@@ -1,9 +1,9 @@
 # Eval Report
 
-- Date: 2026-11-24T03:18:17.585Z
+- Date: 2026-11-29T19:37:18.343Z
 - Eligibility model: claude-sonnet-4-6
 - Judge model: claude-haiku-4-5-20251001
-- Git SHA: d74f1b4
+- Git SHA: 04d0bb4
 - Runs per case: 1
 - Cases: 14
 
@@ -11,21 +11,21 @@
 
 | case | F1 | precision | recall | $ in-range | conf. agree | reasoning pass | flags |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| maria | 0.95 | 0.91 | 1.00 | 93% | 100% | 80% |  |
+| maria | 0.95 | 0.91 | 1.00 | 88% | 100% | 94% |  |
 | james | 1.00 | 1.00 | 1.00 | 100% | 100% | 93% |  |
 | rose | 1.00 | 1.00 | 1.00 | 100% | — | 69% |  |
-| cliff-snap-under | 1.00 | 1.00 | 1.00 | 100% | 100% | 94% |  |
-| cliff-snap-over | 0.87 | 0.77 | 1.00 | 100% | — | 71% |  |
-| cliff-ohp-under | 1.00 | 1.00 | 1.00 | 100% | — | 91% |  |
-| cliff-ohp-over | 0.92 | 0.86 | 1.00 | 100% | — | 82% |  |
-| zip-gresham | 1.00 | 1.00 | 1.00 | 93% | — | 43% |  |
-| rent-increase-9pct | 1.00 | 1.00 | 1.00 | 100% | — | 76% |  |
-| eviction-notice | 1.00 | 1.00 | 1.00 | 100% | — | 83% |  |
-| veteran-renter | 1.00 | 1.00 | 1.00 | 100% | — | 71% |  |
-| senior-renter | 0.95 | 0.90 | 1.00 | 100% | — | 86% |  |
-| pregnant-household | 0.93 | 0.88 | 1.00 | 100% | — | 92% |  |
-| unhoused | 1.00 | 1.00 | 1.00 | 100% | — | 75% |  |
-| Aggregate | 0.97 | 0.95 | 1.00 | 99% | 100% | 79% |  |
+| cliff-snap-under | 0.96 | 0.92 | 1.00 | 100% | 100% | 82% |  |
+| cliff-snap-over | 0.95 | 0.91 | 1.00 | 100% | — | 87% |  |
+| cliff-ohp-under | 1.00 | 1.00 | 1.00 | 100% | — | 82% |  |
+| cliff-ohp-over | 0.83 | 0.83 | 0.83 | 100% | — | 80% |  |
+| zip-gresham | 0.96 | 0.92 | 1.00 | 87% | — | 53% |  |
+| rent-increase-9pct | 0.96 | 0.93 | 1.00 | 100% | — | 72% |  |
+| eviction-notice | 1.00 | 1.00 | 1.00 | 100% | — | 94% |  |
+| veteran-renter | 0.96 | 0.92 | 1.00 | 100% | — | 87% |  |
+| senior-renter | 1.00 | 1.00 | 1.00 | 100% | — | 69% |  |
+| pregnant-household | 0.82 | 0.70 | 1.00 | 100% | — | 86% |  |
+| unhoused | 0.92 | 0.86 | 1.00 | 100% | — | 77% |  |
+| Aggregate | 0.95 | 0.92 | 0.99 | 98% | 100% | 80% |  |
 
 ## Failures
 
@@ -33,91 +33,95 @@
 
 - False positive: oregon-eitc
 - Dollar violation: ohp: $8000 outside [$3000–$6000]
-- Judge failure: ohp: Estimated annual value of $8,000 contradicts the program's stated range of $3,000–$6,000 (median $4,000).
-- Judge failure: oregon-eitc: The reasoning invokes federal EITC rules and phase-out thresholds, but the program definition specifies only Oregon EIC with an income_max_annual of $30,000; the determination contradicts the stated program ceiling by accepting $48,000 income based on external federal logic not in the program data.
-- Judge failure: school-meals: The reasoning states the household qualifies for reduced-price meals at 145% FPL, but the program's eligibility threshold is 185% FPL with no two-tier structure (free vs. reduced) defined in the program definition—the program only specifies a single income_max_pct_fpl of 185%, not separate free/reduced tiers.
+- Dollar violation: erdc: $0 outside [$8000–$18000]
+- Judge failure: oregon-eitc: Program's income_max_annual is $30,000; household income of $48,000 exceeds this limit, contradicting eligibility determination.
 
 ### james
 
-- Judge failure: double-up-food-bucks: The reasoning assumes the applicant is 'highly likely to be approved for SNAP' but provides no factual basis for this assumption; SNAP eligibility is not established by the intake data and is a mandatory prerequisite that cannot be inferred from $0 income alone.
+- Judge failure: trimet-low-income-fare: Reasoning assumes age 18–64 without basis; intake provides no age field, and disability alone does not confirm age eligibility.
 
 ### rose
 
-- Judge failure: ohp: Reasoning states "138% FPL ($22,025)" but 138% of $15,960 (1-person FPL) = $22,025.08, which contradicts the claim that income of $21,600 is "just under that threshold" — it is actually under, making the hedged language about "even if slightly over" unsupported and misleading about the applicant's actual position relative to the stated adult threshold.
-- Judge failure: advsd: Reasoning assumes applicant is 60+ based on 'retired senior' status, but intake contains no age field; retirement alone does not confirm OAA priority eligibility (60+), and the program definition requires age verification for direct services prioritization.
-- Judge failure: lifeline: Income $21,600 exceeds 135% FPL limit of $21,546 for a 1-person household; determination cannot rely on unverified categorical enrollment to override income ineligibility.
-- Judge failure: double-up-food-bucks: The determination assumes SNAP eligibility as a prerequisite but does not verify or confirm that the household actually holds a current SNAP/EBT-food recipient (Oregon Trail Card), which is the sole eligibility gate stated in the program definition.
+- Judge failure: snap: Reasoning states income exceeds 130% FPL threshold ($21,600 > $20,748) but concludes eligible without explaining how the gross income test is waived; the exemption for seniors applies only to the net income test, not to bypass the gross income limit entirely.
+- Judge failure: cep-weatherization: Reasoning assumes applicant is 55+ based solely on 'has_senior_in_household: true', but intake data does not confirm applicant's age; the program requires the applicant themselves to be 55+ and/or have a disability, not merely have a senior in the household.
+- Judge failure: lifeline: Determination assumes OHP/Medicaid eligibility without evidence in intake data; income of $21,600 exceeds the 135% FPL threshold of $21,546 by $54, failing the primary income test; no qualifying program enrollment is documented in the household facts.
+- Judge failure: double-up-food-bucks: Determination contradicts itself: marks eligible=true while reasoning 'ineligible pending SNAP enrollment confirmation'; also claims income is 'slightly above gross income threshold' without citing any FPL table value provided to the engine.
 
 ### cliff-snap-under
 
-- Judge failure: lifeline: Determination assumes applicant qualifies for SNAP or OHP without evidence in intake; intake contains no data confirming enrollment in any qualifying program.
+- False positive: pdx-renter-relocation
+- Judge failure: ohp: The reasoning conflates adult and child FPL thresholds; it should evaluate the household against the applicable limits (138% FPL for adults, 305% FPL for children) separately, not use the adult threshold to justify overall eligibility.
+- Judge failure: pdx-renter-relocation: Determination marked eligible=true but reasoning explains why the triggering event is absent, making the household ineligible; this is internally contradictory.
+- Judge failure: double-up-food-bucks: Reasoning asserts applicant 'appears likely' to be SNAP-approved, but program explicitly requires SNAP enrollment as sole eligibility gate; intake contains no SNAP/EBT enrollment status field, so this cannot be verified from household facts.
 
 ### cliff-snap-over
+
+- False positive: double-up-food-bucks
+- Judge failure: erdc: Monthly income calculation is incorrect: $36,000/year ÷ 12 = $3,000/month, but the reasoning states this falls in the '$2,277–$3,414/month bracket' when it actually falls in the '$3,415–$3,984.99' bracket (copay $10), not '$5–$10/month range'.
+- Judge failure: double-up-food-bucks: Determination marks eligible=true but reasoning states 'marking ineligible pending SNAP determination'—a direct contradiction.
+
+### cliff-ohp-under
+
+- Judge failure: oregon-eitc: The reasoning estimates Oregon EIC value at $800, but conflates federal EITC with Oregon EIC and misrepresents Oregon EIC as a percentage add-on (9-12%) to federal EITC; Oregon EIC is a separate state credit with its own calculation, not simply 9% of federal EITC.
+- Judge failure: cep-weatherization: The determination marks eligible=true for a renter, but the program definition explicitly requires 'owning and occupying the home' for the flagship free weatherization program.
+
+### cliff-ohp-over
+
+- False positive: multco-eviction-prev
+- False negative: oregon-eitc
+- Judge failure: multco-eviction-prev: Program definition states triggered_by_event: 'eviction_notice' is required for eligibility, but reasoning marks eligible=true while explicitly stating 'No triggering event currently exists' and the applicant has not received an eviction notice.
+- Judge failure: cep-weatherization: The determination marks the applicant eligible despite acknowledging they fail the program's stated requirement (own and occupy home; be 55+ and/or have disability), and does not definitively establish that 'renter-focused' services exist within this program's scope.
+
+### zip-gresham
+
+- False positive: oregon-eitc
+- Dollar violation: ohp: $8000 outside [$3000–$6000]
+- Dollar violation: wic: $0 outside [$312–$1500]
+- Judge failure: ohp: Estimated annual value of $6,000 contradicts the program's stated range (min $3,000, max $6,000); reasoning inflates it to ~$8,000 by multiplying median by household composition, which exceeds the program's maximum.
+- Judge failure: oregon-eitc: Applicant's $40,000 income exceeds the program's stated income_max_annual of $30,000, contradicting the eligibility determination of true.
+- Judge failure: pge-iqbd: Determination contradicts itself: states 'Marking eligible=false only because PGE customer status is unknown' then sets eligible=true, and assigns estimated_annual_value of 0 which contradicts the program's stated range of $300–$1,500 minimum.
+- Judge failure: sun-service-system: ZIP 97030 (Gresham) is not listed in the Portland city limits table and the program requires residence in Multnomah County; while Gresham is within Multnomah County geographically, the program definition states 'must_reside_in: [multnomah]' but does not clarify whether this means the city of Multnomah (County) broadly or specific Portland/SUN service areas, and the determination asserts eligibility based on county residence alone without confirming the child attends or lives near an actual SUN school as required.
+- Judge failure: advsd: ZIP 97030 is not in Multnomah County; the program requires residence in Multnomah County, making this household ineligible.
+- Judge failure: lifeline: Monthly benefit of $9.25 × 12 = $111/year is incorrect; this should be $111/month or ~$1,332/year. The reasoning conflates the median estimated annual value ($111) with the actual monthly benefit amount ($9.25).
+- Judge failure: trimet-low-income-fare: ZIP 97030 (Gresham) is not in Multnomah County; it is in Clackamas County, and the program requires residence in Multnomah County only.
+
+### rent-increase-9pct
+
+- False positive: oregon-tanf
+- Judge failure: ohp: The reasoning applies an adult threshold (138% FPL) to a 2-person household containing 1 adult and 1 child, but should evaluate each household member under their respective category (the adult at 138% FPL and the child at 305% FPL).
+- Judge failure: oregon-eitc: Reasoning contradicts the program definition: Oregon Kids Credit requires children under 6, but applicant's child is age 10 and ineligible; reasoning acknowledges this but still bases eligibility determination on it.
+- Judge failure: lifeline: The reasoning contradicts the program definition: Lifeline eligibility requires EITHER income ≤135% FPL OR enrollment in a qualifying program, but the determination assumes income alone suffices and does not establish that the household is enrolled in SNAP, Medicaid, SSI, or another qualifying program.
+- Judge failure: double-up-food-bucks: Reasoning states household is 'eligible for SNAP (confirmed above)' but no SNAP eligibility determination or confirmation appears in the intake data or prior analysis.
+- Judge failure: oregon-tanf: Household size is 2 but TANF payment standard should be compared to household of 3 (2 adults + 1 child), not household of 2.
+
+### eviction-notice
+
+- Judge failure: ohp: The reasoning applies a single 138% FPL threshold to the household, but OHP requires evaluating adults and children separately against their distinct thresholds; the determination does not clearly establish that both the adult(s) and child meet their respective eligibility criteria as separate lines of analysis.
+
+### veteran-renter
+
+- False positive: multco-eviction-prev
+- Judge failure: multco-eviction-prev: Determination marks applicant as eligible (true) while simultaneously reasoning they are ineligible due to lack of triggering event; these contradict each other.
+- Judge failure: cep-weatherization: Determination marks applicant eligible despite program requirement that flagship weatherization 'requires owning and occupying the home' — applicant is a renter, not a homeowner.
+
+### senior-renter
+
+- Judge failure: cep-weatherization: Determination contradicts program requirement: program requires OWN AND OCCUPY the home; household is a renter, not an owner.
+- Judge failure: lifeline: Determination assumes applicant will enroll in SNAP, but household facts show no current SNAP enrollment and do not establish eligibility for SNAP; reasoning conflates a future contingency with present qualification.
+- Judge failure: trimet-low-income-fare: Program eligibility requires age 18–64; reasoning acknowledges applicant may be 65+ (senior) but still marks as eligible under the 18–64 age-restricted program rather than noting ineligibility or deferring to the separate senior pathway.
+- Judge failure: double-up-food-bucks: Determination marked eligible: true while reasoning states applicant is not yet SNAP-enrolled and therefore ineligible now; these contradict each other.
+
+### pregnant-household
 
 - False positive: snap
 - False positive: oregon-eitc
 - False positive: double-up-food-bucks
-- Judge failure: snap: The reasoning contradicts the program's income rule by applying net income logic and deductions that are not stated in the program definition provided, and by marking eligible=true when gross income ($36,000) exceeds the 130% FPL ceiling ($35,516).
-- Judge failure: ohp: The reasoning conflates household-level income limits with individual eligibility; OHP applies separate FPL thresholds by category (adults at 138%, children at 305%), but the determination does not clarify whether the specific household composition meets the actual eligibility rules, and the 138% calculation ($37,702) is not properly derived from the 3-person FPL of $27,320.
-- Judge failure: oregon-eitc: Determination contradicts program definition: program states income_max_annual of $30,000, applicant income is $36,000, yet determination marks eligible as true without acknowledging this exceeds the stated limit.
-- Judge failure: nw-natural-bill-discount: Income $36,000 falls in the Oregon bracket '$18,455 to $36,908' (50% discount), not '$36,909 to $55,362' (30% discount); the threshold is at $36,909, not $36,000.
-- Judge failure: double-up-food-bucks: Determination marked eligible=true but reasoning states 'Currently marking ineligible pending SNAP determination' — the conclusion contradicts the stated reasoning.
-
-### cliff-ohp-under
-
-- Judge failure: oregon-eitc: Reasoning contradicts program definition: applicant has no children, but Oregon Kids Credit explicitly requires 'children under 6'; Oregon EIC for childless workers typically has income limit ~$18,600, and $21,800 exceeds it, making eligibility determination incorrect.
-
-### cliff-ohp-over
-
-- False positive: pdx-renter-relocation
-- Judge failure: pdx-renter-relocation: Determination grants eligibility (true) while reasoning explains that the triggering event is absent from intake data, which should preclude eligibility.
-- Judge failure: oregon-eitc: Reasoning attributes federal EITC eligibility rules to Oregon EIC program and relies on federal thresholds (~$19,104) rather than the program's stated income_max_annual of $30,000; applicant's $22,300 income is below the program's $30,000 ceiling, making eligibility determination based on federal rules an affirmative contradiction of the program definition provided.
-
-### zip-gresham
-
-- Dollar violation: ohp: $16000 outside [$3000–$6000]
-- Judge failure: ohp: Estimated annual value of $16,000 contradicts the program's stated range (min $3,000, max $6,000, median $4,000); the calculation method and result are unsupported by program data.
-- Judge failure: pge-iqbd: Determination states eligible=true but reasoning concludes 'Setting eligible=false' — internal contradiction on the eligibility decision itself.
-- Judge failure: liheap-energy-trust: Reasoning states household resides in Gresham, but zip code 97030 is not listed in the Portland City Limits table and the determination does not establish Oregon residency requirement is met for LIHEAP eligibility.
-- Judge failure: school-meals: The determination invokes a 130% FPL free-meals threshold that is not in the program definition, which specifies only 185% FPL income_max_pct_fpl.
-- Judge failure: sun-service-system: ZIP 97030 (Gresham) is not in the must_reside_in list (multnomah county programs typically require Portland city limits or specific Multnomah subregions); the determination affirms eligibility without confirming the child attends or lives near a SUN school, which is a stated requirement.
-- Judge failure: advsd: ZIP 97030 (Gresham) is not listed in the Portland city limits table and is outside Multnomah County; the program requires residency in Multnomah County, and Gresham is in a separate county.
-- Judge failure: trimet-low-income-fare: ZIP 97030 (Gresham) is not in the program's service area; program requires residence in Multnomah County, and the reference table explicitly lists only specific Portland-area ZIPs as qualifying.
-- Judge failure: double-up-food-bucks: The determination attributes a 130% FPL income test to Double Up Food Bucks Oregon, but the program definition states 'No separate income test — SNAP enrollment is the sole eligibility gate'; income is not a gate for this program.
-
-### rent-increase-9pct
-
-- Judge failure: oregon-eitc: Reasoning states the child age 10 does not qualify for Oregon Kids Credit (which requires under 6), yet concludes overall eligibility is true without explaining what remaining benefit the applicant receives.
-- Judge failure: cep-weatherization: Determination marks applicant eligible despite program requirement that flagship weatherization program requires homeownership and occupancy (applicant is a renter).
-- Judge failure: lifeline: The determination assumes the household qualifies for SNAP without verification; intake contains no SNAP enrollment status, only employment and income data.
-- Judge failure: trimet-low-income-fare: Determination assumes applicant age 18–64 without verification, but household includes only a 10-year-old child and no adult age data in intake; program requires applicant to be age 18–64, which cannot be confirmed.
-
-### eviction-notice
-
-- Judge failure: pdx-renter-relocation: The reasoning assumes a 2-bedroom unit ($4,200) without evidence in the intake; the benefit schedule requires knowing actual unit size, which is not captured in the household data.
-- Judge failure: cep-weatherization: The reasoning asserts CEP offers weatherization to renters through 'other programs' but the program definition explicitly requires homeownership for the flagship weatherization program and does not define alternate renter-eligible services.
-- Judge failure: double-up-food-bucks: Determination assumes SNAP eligibility without verifying it is actually enrolled; program requires 'current SNAP/EBT-food recipient' status, not prospective eligibility.
-
-### veteran-renter
-
-- Judge failure: oregon-eitc: Oregon EIC program requires children under 6 for Kids' Credit component; reasoning attributes a 9-12% credit calculation to Oregon EIC that is not stated in the program definition and conflates federal EITC with state EIC eligibility criteria.
-- Judge failure: nw-natural-bill-discount: Benefit schedule applied incorrectly: $18,000 income falls in the first Oregon band ($18,454 or less) for 85% discount, not the second band ($18,455–$36,908) for 50% discount.
-- Judge failure: cep-weatherization: Determination marks applicant eligible but reasoning establishes applicant fails the program's core requirement (must own and occupy home), making eligibility determination contradictory.
-- Judge failure: lifeline: Reasoning attributes a categorical eligibility pathway (SNAP/OHP enrollment) to Lifeline that the program definition does not include; Lifeline's other_requirements list only SNAP, Medicaid, SSI, Federal Public Housing, Veterans Pension, and Tribal programs—OHP is not listed.
-
-### senior-renter
-
-- False positive: multco-eviction-prev
-- Judge failure: multco-eviction-prev: The program definition specifies 'triggered_by_event: eviction_notice' as a requirement, but the household has no eviction notice and the determination is marked eligible anyway; the reasoning attempts to bypass this by invoking an energy-assistance subcomponent, but the program definition does not establish that energy assistance is a separable pathway or that it lacks the eviction trigger.
-- Judge failure: trimet-low-income-fare: Reasoning states applicant is eligible under the 18–64 age requirement, but then contradicts itself by acknowledging the person may be 65+ (ineligible under that rule) and would qualify only via a separate senior program, which is a different eligibility pathway not evaluated here.
-
-### pregnant-household
-
-- False positive: oregon-eitc
-- Judge failure: oregon-eitc: Household income of $35,000 exceeds the program's stated income_max_annual of $30,000, making the applicant ineligible.
+- Judge failure: oregon-eitc: Applicant's $35,000 annual income exceeds the program's stated income_max_annual of $30,000.
+- Judge failure: trimet-low-income-fare: The reasoning assumes the applicant qualifies for OHP or SNAP without any evidence in the intake that they are enrolled in or qualify for these programs.
 
 ### unhoused
 
-- Judge failure: inclusionary-housing: Determination requires applicant to be a renter (must_be_renter: true), but household is currently unhoused and eligibility cannot be affirmed until renter status is established.
-- Judge failure: trimet-low-income-fare: Reasoning assumes applicant age is 18-64 without verification, but intake contains no age field and applicant's actual age is unknown.
-- Judge failure: double-up-food-bucks: The determination marks applicant as eligible (true) but the program requires CURRENT SNAP/EBT enrollment, which the intake does not show; eligibility cannot be affirmed without documented current SNAP enrollment.
+- False positive: multco-eviction-prev
+- Judge failure: multco-eviction-prev: Program definition requires 'must_be_renter: true' and 'triggered_by_event: eviction_notice'; applicant is unhoused with no eviction notice, so does not meet the stated triggering criteria.
+- Judge failure: inclusionary-housing: Program requires applicants to be renters (must_be_renter: true); household is unhoused and not currently a renter, making assumption about prospective renter status insufficient without explicit program language permitting it.
+- Judge failure: double-up-food-bucks: Determination assumes applicant will be eligible for SNAP but provides no evidence from intake that SNAP eligibility has been established or that applicant currently holds an Oregon Trail Card, which is the sole eligibility gate for this program.
