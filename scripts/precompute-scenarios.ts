@@ -26,7 +26,7 @@ import { loadDotEnvLocal } from './lib/env';
 const ROOT = process.cwd();
 const OUT_DIR = join(ROOT, 'data', 'scenarios');
 
-// Precompute and runtime now share ELIGIBILITY_MODEL (Sonnet 4.6), so the
+// Precompute and runtime share ELIGIBILITY_MODEL and ELIGIBILITY_EFFORT, so the
 // baked demo fixtures match what live BYOK users get.
 
 async function runOne(

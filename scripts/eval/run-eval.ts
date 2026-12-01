@@ -9,6 +9,11 @@
  *   npm run eval                       # all cases, 1 run each
  *   npm run eval -- maria rose         # only these case ids
  *   npm run eval -- --runs 3           # all cases, 3 runs each (stability check)
+ *   npm run eval -- maria --model claude-sonnet-4-6 --effort default
+ *                                      # compare settings; "default" sends no effort
+ *
+ * Every run overwrites evals/REPORT.md, so restore it after a partial or
+ * comparison run. Each run gets its own JSON file under evals/runs.
  *
  * Env (.env.local): ANTHROPIC_API_KEY
  */
@@ -19,14 +24,20 @@ import { execSync } from 'node:child_process';
 import { CASES } from './cases';
 import { scoreProgramSet, scoreDollars, scoreConfidence } from './scorers';
 import { judgeMatch, JUDGE_MODEL } from './judge';
-import { renderReport } from './report';
+import { effortLabel, renderReport } from './report';
 import type { AttemptResult, CaseResult, ReasoningScore, RunData } from './report';
-import { ELIGIBILITY_MODEL } from '../../lib/eligibility';
+import {
+  EFFORT_LEVELS,
+  ELIGIBILITY_EFFORT,
+  ELIGIBILITY_MODEL,
+  type Effort,
+} from '../../lib/eligibility';
+import type { RequestUsage } from '../../lib/claudeBrowser';
 import type { AnalysisOutput, Program } from '../../types/program';
 import type { EvalCase } from './types';
 import { validateCaseDefinitions } from './validate';
 import { loadDotEnvLocal } from '../lib/env';
-import { collectAnalysis } from '../lib/collectAnalysis';
+import { collectAnalysis, sumUsage } from '../lib/collectAnalysis';
 
 const ROOT = process.cwd();
 
@@ -39,13 +50,39 @@ function parseRunsValue(value: string | undefined): number {
   return parsed;
 }
 
+function parseModelValue(value: string | undefined): string {
+  if (!value || value.startsWith('--')) throw new Error('--model needs a model id');
+  return value;
+}
+
+function parseEffortValue(value: string | undefined): Effort {
+  if (value === 'default') return null;
+  const level = EFFORT_LEVELS.find((l) => l === value);
+  if (!level) throw new Error(`--effort must be one of: ${EFFORT_LEVELS.join(', ')}, default`);
+  return level;
+}
+
+/** The analysis settings one eval run uses. */
+interface EvalSettings {
+  model: string;
+  effort: Effort;
+}
+
+interface EvalArgs extends EvalSettings {
+  caseIds: string[];
+  runs: number;
+}
+
 /**
- * Positional args are case ids; `--runs N` sets attempts per case (default 1).
- * Throws when `--runs` is missing its value or is not a positive integer.
+ * Positional args are case ids. `--runs N` sets attempts per case (default 1).
+ * `--model` and `--effort` override the production settings. Throws when a
+ * flag's value is missing or invalid.
  */
-export function parseEvalArgs(argv: string[]): { caseIds: string[]; runs: number } {
+export function parseEvalArgs(argv: string[]): EvalArgs {
   const caseIds: string[] = [];
   let runs = 1;
+  let model: string = ELIGIBILITY_MODEL;
+  let effort: Effort = ELIGIBILITY_EFFORT;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -54,10 +91,26 @@ export function parseEvalArgs(argv: string[]): { caseIds: string[]; runs: number
       i++;
       continue;
     }
+    if (arg === '--model') {
+      model = parseModelValue(argv[i + 1]);
+      i++;
+      continue;
+    }
+    if (arg === '--effort') {
+      effort = parseEffortValue(argv[i + 1]);
+      i++;
+      continue;
+    }
     caseIds.push(arg);
   }
 
-  return { caseIds, runs };
+  return { caseIds, runs, model, effort };
+}
+
+/** Full timestamp plus settings, so no run overwrites another. */
+export function runFileName(run: Pick<RunData, 'date' | 'model' | 'effort'>): string {
+  const timestamp = run.date.replace(/[:.]/g, '-');
+  return `${timestamp}-${run.model}-${effortLabel(run.effort)}.json`;
 }
 
 /** True when every output's set of eligible program ids is identical (order-insensitive). */
@@ -91,14 +144,26 @@ async function runAttempt(
   kase: EvalCase,
   allPrograms: Program[],
   programById: Map<string, Program>,
+  settings: EvalSettings,
 ): Promise<AttemptResult> {
+  const usages: RequestUsage[] = [];
+  const startedAt = performance.now();
   let output: AnalysisOutput;
   try {
-    output = await collectAnalysis(apiKey, kase.intake, () => process.stdout.write('.'));
+    output = await collectAnalysis(apiKey, kase.intake, () => process.stdout.write('.'), {
+      ...settings,
+      onRequestUsage: (usage) => usages.push(usage),
+    });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(`${kase.id}: ${message}`);
   }
+
+  // Stop the clock before the judge runs.
+  const metrics = {
+    durationMs: Math.round(performance.now() - startedAt),
+    ...sumUsage(usages),
+  };
 
   const programSet = scoreProgramSet(output, kase.expected, allPrograms);
   const dollars = scoreDollars(output, allPrograms, kase.expected.valueOverrides);
@@ -110,7 +175,7 @@ async function runAttempt(
     programById,
   );
 
-  return { output, programSet, dollars, confidence, reasoning, judgeTranscripts };
+  return { output, programSet, dollars, confidence, reasoning, judgeTranscripts, metrics };
 }
 
 /** Judges every model-eligible match sequentially, folding pass/fail/unjudged into a ReasoningScore. */
@@ -181,12 +246,13 @@ async function runCase(
   runs: number,
   allPrograms: Program[],
   programById: Map<string, Program>,
+  settings: EvalSettings,
 ): Promise<CaseResult> {
   const attempts: AttemptResult[] = [];
 
   for (let i = 0; i < runs; i++) {
     try {
-      const attempt = await runAttempt(apiKey, kase, allPrograms, programById);
+      const attempt = await runAttempt(apiKey, kase, allPrograms, programById, settings);
       attempts.push(attempt);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
@@ -202,14 +268,10 @@ async function runCase(
   return result;
 }
 
-function todayIsoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
 async function main(): Promise<void> {
-  // Parse args first so a bad --runs fails fast, before any key or file checks.
+  // Parse args first so a bad flag fails fast, before any key or file checks.
   // A throw here is printed and exits 1 via the main().catch handler below.
-  const { caseIds, runs } = parseEvalArgs(process.argv.slice(2));
+  const { caseIds, runs, model, effort } = parseEvalArgs(process.argv.slice(2));
 
   await loadDotEnvLocal(ROOT);
   const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -238,13 +300,17 @@ async function main(): Promise<void> {
 
   const cases: CaseResult[] = [];
   for (const kase of selectedCases) {
-    const result = await runCase(apiKey, kase, runs, allPrograms, programById);
+    const result = await runCase(apiKey, kase, runs, allPrograms, programById, {
+      model,
+      effort,
+    });
     cases.push(result);
   }
 
   const runData: RunData = {
     date: new Date().toISOString(),
-    model: ELIGIBILITY_MODEL,
+    model,
+    effort,
     judgeModel: JUDGE_MODEL,
     gitSha: execSync('git rev-parse --short HEAD').toString().trim(),
     runsPerCase: runs,
@@ -254,7 +320,7 @@ async function main(): Promise<void> {
   const runsDir = join(ROOT, 'evals', 'runs');
   await mkdir(runsDir, { recursive: true });
 
-  const runPath = join(runsDir, `${todayIsoDate(new Date(runData.date))}-${ELIGIBILITY_MODEL}.json`);
+  const runPath = join(runsDir, runFileName(runData));
   await writeFile(runPath, JSON.stringify(runData, null, 2), 'utf8');
 
   const reportPath = join(ROOT, 'evals', 'REPORT.md');

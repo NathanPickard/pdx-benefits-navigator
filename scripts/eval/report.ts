@@ -1,5 +1,12 @@
 import type { ProgramSetScore, DollarScore, ConfidenceScore, JudgeTranscript } from './types';
+import type { UsageTotals } from '../lib/collectAnalysis';
+import type { Effort } from '../../lib/eligibility';
 import type { AnalysisOutput } from '../../types/program';
+
+/** Wall-clock time and tokens for one analysis. The judge is not included. */
+export interface AttemptMetrics extends UsageTotals {
+  durationMs: number;
+}
 
 export interface ReasoningScore {
   passRate: number; // passes / (passes + fails); 1 when nothing judged
@@ -15,6 +22,7 @@ export interface AttemptResult {
   confidence: ConfidenceScore;
   reasoning: ReasoningScore;
   judgeTranscripts: JudgeTranscript[];
+  metrics?: AttemptMetrics; // missing in runs saved before metrics were recorded
 }
 
 export interface CaseResult {
@@ -28,6 +36,7 @@ export interface CaseResult {
 export interface RunData {
   date: string; // ISO 8601
   model: string;
+  effort: Effort; // null = not sent, so the API default applied
   judgeModel: string;
   gitSha: string;
   runsPerCase: number;
@@ -159,12 +168,18 @@ function renderScoreboardRow(row: ScoreboardRow): string {
   return `| ${cells.join(' | ')} |`;
 }
 
+/** Effort as shown in the report, run filename and `--effort` flag. */
+export function effortLabel(effort: Effort): string {
+  return effort ?? 'default';
+}
+
 function renderHeader(run: RunData): string {
   return [
     '# Eval Report',
     '',
     `- Date: ${run.date}`,
     `- Eligibility model: ${run.model}`,
+    `- Effort: ${effortLabel(run.effort)}`,
     `- Judge model: ${run.judgeModel}`,
     `- Git SHA: ${run.gitSha}`,
     `- Runs per case: ${run.runsPerCase}`,
@@ -265,6 +280,64 @@ function renderFailures(run: RunData): string {
   return ['## Failures', '', ...sections].join('\n').trimEnd();
 }
 
+function renderMetricsRow(label: string, metrics: AttemptMetrics): string {
+  const cells = [
+    label,
+    (metrics.durationMs / 1000).toFixed(1),
+    String(Number(metrics.requests.toFixed(2))),
+    ...[
+      metrics.inputTokens,
+      metrics.cacheWriteTokens,
+      metrics.cacheReadTokens,
+      metrics.outputTokens,
+    ].map((tokens) => String(Math.round(tokens))),
+  ];
+  return `| ${cells.map(sanitizeCell).join(' | ')} |`;
+}
+
+function meanMetrics(all: AttemptMetrics[]): AttemptMetrics {
+  const meanOf = (key: keyof AttemptMetrics) => mean(all.map((m) => m[key]));
+  return {
+    durationMs: meanOf('durationMs'),
+    requests: meanOf('requests'),
+    inputTokens: meanOf('inputTokens'),
+    cacheWriteTokens: meanOf('cacheWriteTokens'),
+    cacheReadTokens: meanOf('cacheReadTokens'),
+    outputTokens: meanOf('outputTokens'),
+  };
+}
+
+/** Time and tokens per attempt. Empty when the run has no metrics. */
+function renderMetrics(run: RunData): string[] {
+  const measured = run.cases.flatMap((c) =>
+    c.attempts.flatMap((attempt, i) =>
+      attempt.metrics
+        ? [{ label: attemptLabel(c.id, i, c.attempts.length), metrics: attempt.metrics }]
+        : [],
+    ),
+  );
+  if (measured.length === 0) return [];
+  return [
+    '## Speed and tokens',
+    '',
+    'Analysis requests only, retries included. The judge is not counted, and neither are analyses that failed.',
+    '',
+    '| case | seconds | requests | input | cache write | cache read | output |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    ...measured.map(({ label, metrics }) => renderMetricsRow(label, metrics)),
+    renderMetricsRow('Mean', meanMetrics(measured.map(({ metrics }) => metrics))),
+    '',
+  ];
+}
+
 export function renderReport(run: RunData): string {
-  return [renderHeader(run), '', renderScoreboard(run), '', renderFailures(run), ''].join('\n');
+  return [
+    renderHeader(run),
+    '',
+    renderScoreboard(run),
+    '',
+    ...renderMetrics(run),
+    renderFailures(run),
+    '',
+  ].join('\n');
 }

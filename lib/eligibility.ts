@@ -41,7 +41,18 @@ function groundedValue(
   return Math.min(Math.max(modelValue, min), max);
 }
 
-export const ELIGIBILITY_MODEL = 'claude-sonnet-4-6';
+export const ELIGIBILITY_MODEL = 'claude-sonnet-5-5';
+
+/** Separate from ELIGIBILITY_MODEL: no eval covers translation, so it changes on its own. */
+export const TRANSLATION_MODEL = 'claude-sonnet-4-6';
+
+export const EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
+
+/** How hard the model works on a request. `null` sends nothing, so the API default applies. */
+export type Effort = (typeof EFFORT_LEVELS)[number] | null;
+
+/** Effort for the eligibility analysis (shared by runtime, bake and eval). */
+export const ELIGIBILITY_EFFORT: Effort = 'low';
 
 export const ELIGIBILITY_SYSTEM_PROMPT = `You are the eligibility engine for PDX Benefits Navigator, helping Portland, Oregon residents identify every benefit program they qualify for.
 

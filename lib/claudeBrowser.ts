@@ -12,12 +12,15 @@ import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 
 import {
+  ELIGIBILITY_EFFORT,
   ELIGIBILITY_MODEL,
   ELIGIBILITY_SYSTEM_PROMPT,
+  TRANSLATION_MODEL,
   deriveEligibility,
   assertConsistency,
   parseJsonObject,
   recomputeTotals,
+  type Effort,
 } from './eligibility';
 import { AnalysisOutputSchema, parseAnalysis } from './eligibilitySchema';
 import type { AnalysisOutput, IntakeData } from '@/types/program';
@@ -34,12 +37,43 @@ export type AnalyzeStreamEvent =
   | { type: 'complete'; output: AnalysisOutput }
   | { type: 'error'; message: string };
 
-/** Output cap for streamed requests (Sonnet 4.6's maximum). */
+/** Tokens billed for one API request. */
+export interface RequestUsage {
+  inputTokens: number;
+  cacheWriteTokens: number;
+  cacheReadTokens: number;
+  outputTokens: number;
+}
+
+/** Settings for one analysis. The defaults are what production uses. */
+export interface AnalysisOptions {
+  model?: string;
+  effort?: Effort;
+  /**
+   * Called once per API request that started streaming, including ones that
+   * failed or were retried. A callback rather than a stream event, so the UI
+   * never sees it.
+   */
+  onRequestUsage?: (usage: RequestUsage) => void;
+}
+
+/** Output cap for streamed requests. Thinking counts toward it. Both models allow up to 128K. */
 const MAX_OUTPUT_TOKENS = 64000;
 
 /** Shown when a translation still ran past the output cap. */
 const TRANSLATION_TRUNCATED_MESSAGE =
   'The translation was cut off before it finished. Please try again.';
+
+/** Shown when the model's safety system declines the analysis. */
+const ANALYSIS_REFUSED_MESSAGE =
+  'Claude declined to analyze these answers. This is not a decision about your eligibility. Please try again, or ask a caseworker for help.';
+
+/** Shown when the model's safety system declines a translation. */
+const TRANSLATION_REFUSED_MESSAGE =
+  'Claude declined to translate these results. You can still read them in English.';
+
+/** The model declined the request. Not retried: the user would pay again for a likely repeat. */
+class RefusalError extends Error {}
 
 /** One initial attempt plus one retry on truncation, parse or server failure. */
 const MAX_ATTEMPTS = 2;
@@ -70,6 +104,15 @@ interface StreamAttemptResult {
   stopReason: string | null;
 }
 
+function toRequestUsage(usage: Anthropic.Usage): RequestUsage {
+  return {
+    inputTokens: usage.input_tokens,
+    cacheWriteTokens: usage.cache_creation_input_tokens ?? 0,
+    cacheReadTokens: usage.cache_read_input_tokens ?? 0,
+    outputTokens: usage.output_tokens,
+  };
+}
+
 /**
  * Run one stream attempt. Yields a progress event as soon as each new
  * program_id appears in the streamed text, then returns { parsed, stopReason }.
@@ -79,16 +122,16 @@ interface StreamAttemptResult {
 async function* runStreamAttempt(
   anthropic: Anthropic,
   intake: IntakeData,
-  model: string,
+  { model = ELIGIBILITY_MODEL, effort = ELIGIBILITY_EFFORT, onRequestUsage }: AnalysisOptions,
   seenIds: Set<string>
 ): AsyncGenerator<AnalyzeStreamEvent, StreamAttemptResult> {
   const stream = anthropic.messages.stream({
     model,
-    // The full 24-program per-requirement analysis runs ~8-12K output tokens;
-    // 64K is safe streaming headroom (timeouts aren't a concern when streaming).
-    // NOTE: adaptive thinking was tried and removed — on this 20-program task it
-    // pushed a streamed analysis past several minutes with no accuracy gain over
-    // Sonnet 4.6's default reasoning (which Phase 0 already validated).
+    // On Sonnet 4.6 the full 24-program analysis ran ~8-12K output tokens. 64K
+    // leaves room for Sonnet 5.5's higher token counts and its thinking.
+    // NOTE: adaptive thinking was tried and removed on Sonnet 4.6: it took
+    // several minutes with no accuracy gain. Sonnet 5.5 thinks by default and
+    // rejects `thinking: disabled`, so ELIGIBILITY_EFFORT keeps thinking short.
     max_tokens: MAX_OUTPUT_TOKENS,
     system: [
       {
@@ -103,25 +146,43 @@ async function* runStreamAttempt(
         content: `Analyze eligibility for this Portland resident:\n\n${JSON.stringify(intake, null, 2)}`,
       },
     ],
-    output_config: { format: zodOutputFormat(AnalysisOutputSchema) },
+    output_config: {
+      format: zodOutputFormat(AnalysisOutputSchema),
+      ...(effort ? { effort } : {}),
+    },
   });
 
   const programIdRegex = /"program_id"\s*:\s*"([^"]+)"/g;
   let buffer = '';
+  let usage = null as RequestUsage | null;
 
-  for await (const event of stream) {
-    if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
-      buffer += event.delta.text;
-      programIdRegex.lastIndex = 0;
-      let match: RegExpExecArray | null;
-      while ((match = programIdRegex.exec(buffer)) !== null) {
-        const id = match[1];
-        if (!seenIds.has(id)) {
-          seenIds.add(id);
-          yield { type: 'progress', programId: id };
+  try {
+    for await (const event of stream) {
+      if (event.type === 'message_start') {
+        usage = toRequestUsage(event.message.usage);
+      } else if (event.type === 'message_delta') {
+        // Output tokens are cumulative; the input counts came with message_start.
+        if (usage) usage = { ...usage, outputTokens: event.usage.output_tokens };
+        // Check here, not on the final message: the SDK parses the output when
+        // the message stops, and a refusal's partial JSON makes that throw.
+        if (event.delta.stop_reason === 'refusal') {
+          throw new RefusalError(ANALYSIS_REFUSED_MESSAGE);
+        }
+      } else if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
+        buffer += event.delta.text;
+        programIdRegex.lastIndex = 0;
+        let match: RegExpExecArray | null;
+        while ((match = programIdRegex.exec(buffer)) !== null) {
+          const id = match[1];
+          if (!seenIds.has(id)) {
+            seenIds.add(id);
+            yield { type: 'progress', programId: id };
+          }
         }
       }
     }
+  } finally {
+    if (usage) onRequestUsage?.(usage);
   }
 
   const finalMessage = await stream.finalMessage();
@@ -139,11 +200,11 @@ export async function* analyzeEligibilityStream(
   apiKey: string,
   intake: IntakeData,
   /**
-   * Optional model override. Defaults to ELIGIBILITY_MODEL (Sonnet 4.6),
-   * which both the runtime BYOK path and the demo precompute now share so
-   * baked fixtures match live results.
+   * Defaults to ELIGIBILITY_MODEL and ELIGIBILITY_EFFORT, which the runtime
+   * BYOK path and the demo bake share so baked fixtures match live results.
+   * Only the eval overrides them.
    */
-  model: string = ELIGIBILITY_MODEL
+  options: AnalysisOptions = {}
 ): AsyncGenerator<AnalyzeStreamEvent> {
   const anthropic = makeClient(apiKey);
   // Shared across attempts, so already-seen program ids aren't re-emitted.
@@ -154,15 +215,15 @@ export async function* analyzeEligibilityStream(
       const isFinalAttempt = attempt === MAX_ATTEMPTS;
       let output: AnalysisOutput | null = null;
       try {
-        const { parsed, stopReason } = yield* runStreamAttempt(anthropic, intake, model, seenIds);
+        const { parsed, stopReason } = yield* runStreamAttempt(anthropic, intake, options, seenIds);
         // A truncated response leaves output null, so the loop retries.
         if (stopReason !== 'max_tokens') output = finalize(parsed);
       } catch (err) {
-        // Client errors (bad key, rate limit, bad request) won't change on a
-        // retry. API errors on the final attempt go to the outer handler for
+        // Refusals and client errors (bad key, rate limit, bad request) are
+        // not retried. API errors on the final attempt go to the outer handler for
         // a specific message. Anything else (parse or pipeline failure) retries,
         // and on the final attempt falls through to TRUNCATED_MESSAGE.
-        if (isNonRetryableApiError(err)) throw err;
+        if (err instanceof RefusalError || isNonRetryableApiError(err)) throw err;
         if (isFinalAttempt && err instanceof Anthropic.APIError) throw err;
       }
       if (output) {
@@ -206,7 +267,7 @@ export async function translatePayload<T>(
   // call had to cap at 16K tokens, which a Vietnamese translation of a large
   // analysis overflows.
   const response = await anthropic.messages.stream({
-    model: ELIGIBILITY_MODEL,
+    model: TRANSLATION_MODEL,
     max_tokens: MAX_OUTPUT_TOKENS,
     messages: [
       {
@@ -216,6 +277,9 @@ export async function translatePayload<T>(
     ],
   }).finalMessage();
 
+  if (response.stop_reason === 'refusal') {
+    throw new RefusalError(TRANSLATION_REFUSED_MESSAGE);
+  }
   if (response.stop_reason === 'max_tokens') {
     throw new Error(TRANSLATION_TRUNCATED_MESSAGE);
   }
