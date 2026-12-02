@@ -21,10 +21,10 @@ export const james: EvalCase = {
   },
   expected: {
     eligible: [
-      'snap',                     // $0 < 130% FPL; disability exempts from ABAWD limit
+      'snap',                     // $0 < 200% FPL; disability exempts from ABAWD limit
       'ohp',                      // $0 < 138% FPL adult
       'pdx-water-fa',             // Portland homeowner/account holder, $0 < $53,940
-      'liheap-energy-trust',      // $0 < $38,384 (60% SMI, hh1)
+      'liheap-energy-trust',      // $0 < $40,326 (60% SMI, hh1)
       'cep-weatherization',       // Portland owner-occupant WITH disability, under 80% AMI
       'senior-prop-tax-deferral', // rule is 62+ OR qualifying disability; homeowner; income < $70k
       'transportation-wallet',    // Portland, under 200% FPL

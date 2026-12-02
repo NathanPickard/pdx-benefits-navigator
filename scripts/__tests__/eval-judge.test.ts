@@ -44,7 +44,7 @@ test('buildJudgePrompt includes the benefit schedule the engine was given', () =
 test('buildJudgePrompt includes the official reference tables from the eligibility engine', () => {
   const p = buildJudgePrompt(intake, program, match);
   assert.ok(p.includes('OFFICIAL REFERENCE TABLES'));
-  assert.ok(p.includes('$38,384'));
+  assert.ok(p.includes('$40,326'));
 });
 
 test('buildJudgePrompt states the tightened contradiction-only failure standard', () => {

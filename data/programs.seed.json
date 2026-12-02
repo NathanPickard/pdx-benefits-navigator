@@ -11,19 +11,20 @@
     "legal_basis": "7 U.S.C. § 2011 et seq.",
     "estimated_annual_value": { "min": 1200, "max": 9000, "median": 3000 },
     "eligibility": {
-      "income_max_pct_fpl": 130,
+      "income_max_pct_fpl": 200,
       "must_reside_in": ["oregon"],
       "citizenship_status": "lpr_or_citizen",
-      "other_requirements": ["Able-bodied adults aged 18 through 64 without dependents face a 3-month time limit unless they meet SNAP work requirements (ABAWD; upper age raised from 54 to 64 by the July 2025 federal law)", "Resource limit applies in some cases"]
+      "other_requirements": ["Oregon's gross income limit is 200% of the federal poverty level, not the federal 130%: $2,660/month for 1 person, $3,607 for 2, plus $947 per additional person (ODHS table, effective March 2026 through February 2027)", "The income limit decides eligibility only. The benefit is the maximum allotment minus about 30% of net income, so it shrinks as income rises; for a household well above the poverty level, estimate at the low end of the range and say the benefit may be small", "A household with a member who is age 60 or older or has a disability does not have to meet the gross income limit; it only has to meet the net income test (net income at or below 100% of the federal poverty level after deductions). The intake cannot compute net income, so above the gross limit treat such a household's income requirement as unknown, not no", "Adults age 60 or older can have out-of-pocket medical costs counted to offset their income (proof required)", "Able-bodied adults aged 18 through 64 without dependents face a 3-month time limit unless they meet SNAP work requirements (ABAWD; upper age raised from 54 to 64 by the July 2025 federal law)", "Resource limit applies in some cases"]
     },
     "application_url": "https://www.oregon.gov/odhs/food/Pages/snap.aspx",
-    "info_urls": ["https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf"],
+    "info_urls": ["https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf", "https://www.fns.usda.gov/snap/eligibility/elderly-disabled-special-rules", "https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf"],
     "application_method": "online",
     "documents_required": ["Photo ID", "Proof of income (last 30 days)", "Proof of housing costs", "Social Security numbers for all household members"],
     "processing_time": "30 days (7 days if expedited)",
     "renewal_cycle": "Every 6-12 months",
     "contact_phone": "1-800-699-9075",
-    "contact_org": "Oregon DHS"
+    "contact_org": "Oregon DHS",
+    "last_verified": "2026-12-02"
   },
   {
     "id": "ohp",
@@ -68,6 +69,7 @@
       "other_requirements": ["Landlord owns 2+ rental units in Portland", "Rent increase >10% in 12 months OR no-cause termination", "Tenant must demand payment in writing within 45 days"]
     },
     "application_url": "https://www.portland.gov/phb/rental-services/mandatory-renter-relocation-assistance",
+    "info_urls": ["https://www.portland.gov/code/30/01/085"],
     "application_method": "mail",
     "documents_required": ["Lease agreement", "Rent increase notice or termination notice", "Written demand letter to landlord"],
     "processing_time": "Payment due within 45 days of demand",
@@ -119,7 +121,7 @@
       "other_requirements": ["Must file Oregon state tax return", "Kids' Credit: children under 6"]
     },
     "application_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
-    "info_urls": ["https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables"],
+    "info_urls": ["https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables", "https://www.oregon.gov/dor/programs/individuals/Pages/okc-faq.aspx"],
     "application_method": "online",
     "documents_required": ["W-2s", "1099s", "Social Security cards", "Children's birth certificates"],
     "processing_time": "Refund within 2-6 weeks",
@@ -215,15 +217,17 @@
       "income_basis": "smi",
       "income_max_pct": 60,
       "must_reside_in": ["oregon"],
-      "other_requirements": ["Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size (FFY2026: ~$38,384/yr for 1 person up to ~$73,816/yr for 4) — NOT the federal poverty level"]
+      "other_requirements": ["Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size (FFY2027: $40,326/yr for 1 person up to $77,550/yr for 4) — NOT the federal poverty level"]
     },
     "application_url": "https://www.oregon.gov/ohcs/energy-weatherization/pages/utility-bill-payment-assistance.aspx",
+    "info_urls": ["https://www.oregon.gov/ohcs/energy-weatherization/Documents/manuals/09-23-2027-PY-2027-EA-Operations-Policy-Manual.pdf"],
     "application_method": "phone",
     "documents_required": ["Proof of income (last 30 days)", "Utility bill", "Social Security numbers", "Photo ID"],
     "processing_time": "4-8 weeks",
     "renewal_cycle": "Annual",
     "contact_phone": "211",
-    "contact_org": "Oregon Housing and Community Services"
+    "contact_org": "Oregon Housing and Community Services",
+    "last_verified": "2026-12-02"
   },
   {
     "id": "wic",
@@ -286,18 +290,20 @@
     "estimated_annual_value": { "min": 500, "max": 5000, "median": 2000 },
     "eligibility": {
       "income_basis": "ami",
-      "income_max_pct": 80,
+      "income_max_pct": 65,
       "must_reside_in": ["multnomah"],
       "must_be_renter": true,
       "triggered_by_event": "eviction_notice",
-      "other_requirements": ["Income is NOT measured against the federal poverty level. Rent assistance (STRA) uses HUD Area Median Income (50%-80% AMI); the energy-assistance component uses 60% of Oregon State Median Income"]
+      "other_requirements": ["Household income at or below 65% of Area Median Income (Multnomah County emergency rent assistance, July 2026 through June 2027) — NOT the federal poverty level. Income is a snapshot of current gross income of all household members", "Must have an eviction notice", "Available regardless of citizenship status. Apply by referral through 211info", "The energy-assistance component uses 60% of Oregon State Median Income"]
     },
     "application_url": "https://multco.us/info/eviction-prevention-and-energy-bill-assistance",
+    "info_urls": ["https://multco.us/info/how-access-emergency-rent-assistance"],
     "application_method": "phone",
     "documents_required": ["Eviction notice OR notice of non-payment", "Lease agreement", "Proof of income", "Photo ID"],
     "processing_time": "3-14 days",
     "contact_phone": "211",
-    "contact_org": "Multnomah County Department of County Human Services"
+    "contact_org": "Multnomah County Department of County Human Services",
+    "last_verified": "2026-12-02"
   },
   {
     "id": "cep-weatherization",
@@ -314,14 +320,16 @@
       "income_basis": "ami",
       "income_max_pct": 80,
       "must_reside_in": ["portland"],
-      "other_requirements": ["Income ceiling is 50%-80% of HUD Area Median Income depending on the service — NOT the federal poverty level. The flagship free home repair/weatherization program also requires owning and occupying the home and being 55+ and/or having a disability"]
+      "other_requirements": ["Free home and energy repairs: income at or below 50% of median income (situationally up to 80%) — NOT the federal poverty level", "The free home repair/weatherization program requires owning and occupying the home in the City of Portland, having homeowners insurance, and being 55 or older and/or having a disability"]
     },
     "application_url": "https://www.communityenergyproject.org/",
+    "info_urls": ["https://www.communityenergyproject.org/home-and-energy-repairs"],
     "application_method": "phone",
     "documents_required": ["Proof of income", "Proof of Portland residency", "Utility bill"],
     "processing_time": "2-6 months for project completion",
     "contact_phone": "503-284-6827",
-    "contact_org": "Community Energy Project"
+    "contact_org": "Community Energy Project",
+    "last_verified": "2026-12-02"
   },
   {
     "id": "senior-prop-tax-deferral",
@@ -339,15 +347,16 @@
       "income_max_annual": 70000,
       "must_be_homeowner": true,
       "must_reside_in": ["oregon"],
-      "other_requirements": ["Eligible if you are EITHER age 62+ OR have a qualifying disability (you do not need both)", "Home must be primary residence", "Net worth excluding the home must be under $500,000 (ORS 311.668)", "Equity requirements apply"]
+      "other_requirements": ["Eligible if you are EITHER age 62+ OR have a qualifying disability (you do not need both)", "Home must be primary residence", "Net worth excluding the home must be under $500,000 (ORS 311.668)", "Equity requirements apply", "File the application with your county assessor between January 1 and April 15. Late applications are accepted April 16 through December 1 with a late fee (2026: $20 minimum, $180 maximum)"]
     },
     "application_url": "https://www.oregon.gov/dor/programs/property/Pages/Deferral.aspx",
     "application_method": "mail",
     "documents_required": ["Property tax statement", "Proof of age", "Proof of income", "Property deed information"],
     "processing_time": "60-90 days",
-    "renewal_cycle": "Annual recertification",
+    "renewal_cycle": "Recertify every two years after initial approval",
     "contact_phone": "503-945-8348",
-    "contact_org": "Oregon Department of Revenue"
+    "contact_org": "Oregon Department of Revenue",
+    "last_verified": "2026-12-01"
   },
   {
     "id": "transportation-wallet",
@@ -392,6 +401,7 @@
       "other_requirements": ["Units are restricted at 60% and 80% of HUD Median Family Income for the Portland MSA (FY2026: 80% MFI is $71,900/yr for 1 person up to $102,650/yr for 4) — NOT the federal poverty level", "No central application portal: find IH units via the Portland Housing Bureau units list and apply directly to each building's own waitlist"]
     },
     "application_url": "https://www.portland.gov/phb/inclusionary-housing",
+    "info_urls": ["https://www.portland.gov/phb/documents/2026-income-and-rent-limits-phb/download"],
     "application_method": "in_person",
     "documents_required": ["Proof of income", "Photo ID", "Rental history", "Credit information"],
     "processing_time": "Varies by building waitlist",
@@ -458,7 +468,7 @@
       "must_be_veteran": true,
       "must_be_homeowner": true,
       "must_reside_in": ["oregon"],
-      "other_requirements": ["Service-connected disability rating, OR surviving spouse of veteran"]
+      "other_requirements": ["Veteran certified by the VA or a branch of the Armed Forces as 40% or more disabled (or certified each year by a licensed physician), OR the qualifying surviving spouse of a veteran", "File the claim with your county assessor on or before April 1 preceding the tax year. Property acquired after March 1 and before July 1: file within 30 days of acquisition"]
     },
     "application_url": "https://www.oregon.gov/odva/benefits/pages/taxes.aspx",
     "info_urls": ["https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf"],
@@ -467,7 +477,8 @@
     "processing_time": "60-90 days",
     "renewal_cycle": "One-time application",
     "contact_phone": "800-692-9666",
-    "contact_org": "Oregon Department of Veterans’ Affairs (ODVA)"
+    "contact_org": "Oregon Department of Veterans’ Affairs (ODVA)",
+    "last_verified": "2026-12-01"
   },
   {
     "id": "lifeline",
@@ -482,15 +493,17 @@
     "estimated_annual_value": { "min": 111, "max": 411, "median": 111 },
     "eligibility": {
       "income_max_pct_fpl": 135,
-      "other_requirements": ["OR enrolled in qualifying program (SNAP, Medicaid, SSI, Federal Public Housing, Veterans Pension, Tribal programs)"]
+      "other_requirements": ["Qualify EITHER by household income at or below 135% of the federal poverty level OR by being enrolled in a qualifying program (SNAP, Medicaid/OHP, SSI, Federal Public Housing, Veterans Pension, Tribal programs) — you do not need both"]
     },
     "application_url": "https://www.usac.org/lifeline/",
+    "info_urls": ["https://www.lifelinesupport.org/how-to-qualify/"],
     "application_method": "online",
     "documents_required": ["Photo ID", "Proof of income OR proof of enrollment in qualifying program"],
     "processing_time": "7-10 days",
     "renewal_cycle": "Annual",
     "contact_phone": "1-800-234-9473",
-    "contact_org": "USAC (Universal Service Administrative Company)"
+    "contact_org": "USAC (Universal Service Administrative Company)",
+    "last_verified": "2026-12-01"
   },
   {
     "id": "multco-preschool-for-all",
@@ -522,6 +535,7 @@
       ]
     },
     "application_url": "https://pfa.multco.us/",
+    "info_urls": ["https://multco.us/info/families-preschool-all"],
     "application_method": "online",
     "documents_required": ["Child's date of birth documentation", "Proof of Multnomah County residency"],
     "processing_time": "Annual lottery; placement decisions in spring",
@@ -638,7 +652,7 @@
       ]
     },
     "application_url": "https://benefits.oregon.gov",
-    "info_urls": ["https://www.oregon.gov/odhs/cash/pages/tanf.aspx"],
+    "info_urls": ["https://www.oregon.gov/odhs/cash/pages/tanf.aspx", "https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf"],
     "application_method": "online",
     "documents_required": ["Photo ID", "Proof of income", "Proof of Oregon residency", "Children's birth certificates/SSNs", "Immigration documents if applicable"],
     "processing_time": "30 days (up to 45 if incomplete)",

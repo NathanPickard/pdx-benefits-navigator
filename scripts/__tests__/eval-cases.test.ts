@@ -71,3 +71,16 @@ test('eval cases: persona intakes match the demo scenarios in lib/scenarios.ts',
     );
   }
 });
+
+test('eval cases: Rose’s SNAP is scored as eligible, not left uncertain', () => {
+  const rose = CASES.find((c) => c.id === 'rose');
+  assert.ok(rose);
+  assert.ok(rose.expected.eligible.includes('snap'));
+  assert.ok(!(rose.expected.uncertain ?? []).includes('snap'));
+});
+
+test('eval cases: no case still cites the 130% SNAP cap', () => {
+  for (const c of CASES) {
+    assert.doesNotMatch(`${c.title} ${c.notes}`, /SNAP[^.]*130%|130%[^.]*cap/i, c.id);
+  }
+});

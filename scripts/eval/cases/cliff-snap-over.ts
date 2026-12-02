@@ -2,7 +2,7 @@ import type { EvalCase } from '../types';
 
 export const cliffSnapOver: EvalCase = {
   id: 'cliff-snap-over',
-  title: 'Household of 3 at $36,000 — $484 OVER the SNAP 130% FPL cap ($35,516)',
+  title: 'Household of 3 at $36,000 — just over the old federal SNAP line ($35,516), still under the Oregon 200% FPL limit ($54,640)',
   intake: {
     household_size: 3,
     num_children: 1,
@@ -24,16 +24,18 @@ export const cliffSnapOver: EvalCase = {
       'ohp',                    // 131.8% < 138% adult cap
       'erdc',                   // child 9 < 13, employed, under 200% FPL
       'school-meals',           // under 185% FPL, school-age child
-      'liheap-energy-trust',    // under $62,005 (60% SMI, hh3)
+      'liheap-energy-trust',    // under $65,142 (60% SMI, hh3)
       'pdx-water-fa',           // Portland, under $69,300 (60% AMI, hh3)
       'transportation-wallet',  // Portland, under 200% FPL
       'inclusionary-housing',   // Portland renter, under $92,400 (80% AMI, hh3)
       'sun-service-system',     // Multnomah, school-age child
       'lifeline',               // $36,000 < $36,882 (135% FPL, hh3)
       'trimet-low-income-fare', // under 200% FPL, adult 18-64
+      'snap',                   // 131.8% < 200% FPL (Oregon gross limit)
+      'double-up-food-bucks',   // rides on SNAP
     ],
     uncertain: ['pge-iqbd', 'nw-natural-bill-discount', 'cep-weatherization', 'advsd'],
   },
   notes:
-    'FPL hh3 = $27,320. SNAP cap 130% = $35,516; income $36,000 is $484 over → ineligible, and Double Up falls with it (requires SNAP). All other verdicts identical to cliff-snap-under: OHP (131.8% < 138%), ERDC, school meals, LIHEAP, Water Bureau, Transportation Wallet, Inclusionary Housing, SUN, Lifeline ($36,000 < $36,882), TriMet. Probes the over side of the same threshold.',
+    'FPL hh3 = $27,320. The Oregon SNAP gross limit is 200% FPL = $54,640, so $36,000 is eligible and Double Up rides on it. Until Dec 2026 the seed used the federal line of $35,516 and this case expected SNAP ineligible; it now checks that the model does not fall back to that line. All verdicts identical to cliff-snap-under: OHP (131.8% < 138%), ERDC, school meals, LIHEAP, Water Bureau, Transportation Wallet, Inclusionary Housing, SUN, Lifeline ($36,000 < $36,882), TriMet. TODO: move this pair to straddle $54,640 so it probes a real cliff again.',
 };

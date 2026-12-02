@@ -21,10 +21,10 @@ export const seniorRenter: EvalCase = {
   },
   expected: {
     eligible: [
-      'snap',                        // $19,000 < $20,748 (130% FPL, hh1); retiree, no ABAWD issue
+      'snap',                        // $19,000 < $31,920 (200% FPL, hh1); retiree, no ABAWD issue
       'double-up-food-bucks',        // rides on SNAP
       'ohp',                         // $19,000 < $22,025 (138% FPL, hh1)
-      'liheap-energy-trust',         // under $38,384 (60% SMI, hh1)
+      'liheap-energy-trust',         // under $40,326 (60% SMI, hh1)
       'pdx-water-fa',                // Portland, renter path with landlord verification
       'transportation-wallet',       // Portland, under $31,920 (200% FPL, hh1)
       'inclusionary-housing',        // Portland renter, under $71,900 (80% AMI, hh1)
@@ -42,7 +42,7 @@ export const seniorRenter: EvalCase = {
   notes:
     'The trap: senior-prop-tax-deferral is ineligible even though age and income both qualify, ' +
     'because the program requires HOMEOWNERSHIP and this household rents (housing_status: "rent"). ' +
-    'FPL hh1 = $15,960. SNAP cap 130% = $20,748. OHP adult cap 138% = $22,025. Lifeline cap 135% = ' +
+    'FPL hh1 = $15,960. SNAP gross limit 200% = $31,920. OHP adult cap 138% = $22,025. Lifeline cap 135% = ' +
     '$21,546. advsd is eligible on has_senior_in_household alone, independent of the deferral trap. ' +
     'Also ineligible: oregon-eitc (retired, no earned income), pdx-renter-relocation and ' +
     'multco-eviction-prev (no triggering event), all child programs (no children), ' +

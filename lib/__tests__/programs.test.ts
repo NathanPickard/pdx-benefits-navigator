@@ -62,3 +62,44 @@ test('compareGemThenValue: hidden gems come first, then higher value', () => {
 test('compareGemThenValue: equal rows compare as 0 so sort stays stable', () => {
   assert.equal(compareGemThenValue(row('a', true, 10), row('b', true, 10)), 0);
 });
+
+// ──── rules checked against official sources (Dec 2026) ────
+
+const requirementsOf = (id: string): string =>
+  (PROGRAM_BY_ID.get(id)?.eligibility.other_requirements ?? []).join(' | ');
+
+test('SNAP uses Oregon’s 200% FPL gross income limit, not the federal 130%', () => {
+  // oregon.gov/odhs/food: $2,660/month for one person (Mar 2026–Feb 2027) = 200% FPL.
+  assert.equal(PROGRAM_BY_ID.get('snap')?.eligibility.income_max_pct_fpl, 200);
+});
+
+test('the property tax programs carry their official filing deadlines', () => {
+  assert.match(requirementsOf('senior-prop-tax-deferral'), /April 15/);
+  assert.match(requirementsOf('senior-prop-tax-deferral'), /county assessor/i);
+  assert.match(requirementsOf('veterans-prop-tax-exempt'), /April 1\b/);
+  assert.match(requirementsOf('veterans-prop-tax-exempt'), /county assessor/i);
+});
+
+test('Lifeline states income and program enrollment as alternatives', () => {
+  assert.match(requirementsOf('lifeline'), /EITHER.*OR/);
+});
+
+test('eviction prevention uses the county’s 65% AMI limit', () => {
+  // multco.us/info/how-access-emergency-rent-assistance (July 2026 – June 2027).
+  const eligibility = PROGRAM_BY_ID.get('multco-eviction-prev')?.eligibility;
+  assert.equal(eligibility?.income_basis, 'ami');
+  assert.equal(eligibility?.income_max_pct, 65);
+});
+
+test('LIHEAP cites the FFY 2027 income table', () => {
+  assert.match(requirementsOf('liheap-energy-trust'), /\$40,326/);
+  assert.doesNotMatch(requirementsOf('liheap-energy-trust'), /38,384/);
+});
+
+test('Community Energy Project lists homeowners insurance', () => {
+  assert.match(requirementsOf('cep-weatherization'), /homeowners insurance/i);
+});
+
+test('SNAP states the net-income-only rule for households with a member 60+ or disabled', () => {
+  assert.match(requirementsOf('snap'), /net income test/i);
+});

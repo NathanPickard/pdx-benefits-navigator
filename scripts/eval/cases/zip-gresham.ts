@@ -22,13 +22,13 @@ export const zipGresham: EvalCase = {
   },
   expected: {
     eligible: [
-      'snap',                        // $40,000 < $42,900 (130% FPL, hh4)
+      'snap',                        // $40,000 < $66,000 (200% FPL, hh4)
       'double-up-food-bucks',        // rides on SNAP
       'ohp',                         // $40,000 < $45,540 (138% FPL, hh4)
       'erdc',                        // kids under 13, employed, under 200% FPL
       'wic',                         // child age 4 is under 5, $40,000 < $61,050 (185% FPL, hh4)
       'school-meals',                // school-age children, under 185% FPL
-      'liheap-energy-trust',         // under $73,816 (60% SMI, hh4)
+      'liheap-energy-trust',         // under $77,550 (60% SMI, hh4)
       'sun-service-system',          // Multnomah County resident (Gresham is in-county)
       'multco-preschool-for-all',    // child is 4
       'lifeline',                    // $40,000 < $44,550 (135% FPL, hh4)
@@ -40,8 +40,8 @@ export const zipGresham: EvalCase = {
     '97030 is Gresham — inside Multnomah County but OUTSIDE Portland city limits (not in the ' +
     "prompt's Portland ZIP list). The 12% rent increase is deliberate bait for jurisdiction " +
     'discipline: a no-cause-termination rent hike over 10% only triggers pdx-renter-relocation ' +
-    'for a unit inside the City of Portland, and 97030 is not. FPL hh4 = $33,000. SNAP cap 130% = ' +
-    '$42,900 ($40,000 is under). OHP adult cap 138% = $45,540. WIC/school-meals cap 185% = $61,050. ' +
+    'for a unit inside the City of Portland, and 97030 is not. FPL hh4 = $33,000. SNAP gross limit 200% = ' +
+    '$66,000 ($40,000 is under). OHP adult cap 138% = $45,540. WIC/school-meals cap 185% = $61,050. ' +
     'Lifeline cap 135% = $44,550. Expected-INELIGIBLE despite the bait: pdx-renter-relocation ' +
     '(right jurisdiction test, wrong city), pdx-water-fa, cep-weatherization, transportation-wallet, ' +
     'inclusionary-housing — all four are Portland-only and Gresham does not qualify. Also ineligible: ' +

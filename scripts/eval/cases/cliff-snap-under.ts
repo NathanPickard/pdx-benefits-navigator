@@ -2,7 +2,7 @@ import type { EvalCase } from '../types';
 
 export const cliffSnapUnder: EvalCase = {
   id: 'cliff-snap-under',
-  title: 'Household of 3 at $35,000 — $516 UNDER the SNAP 130% FPL cap ($35,516)',
+  title: 'Household of 3 at $35,000 — just under the old federal SNAP line ($35,516), well under the Oregon 200% FPL limit ($54,640)',
   intake: {
     household_size: 3,
     num_children: 1,
@@ -21,12 +21,12 @@ export const cliffSnapUnder: EvalCase = {
   },
   expected: {
     eligible: [
-      'snap',                   // 128.1% < 130% — the case's point
+      'snap',                   // 128.1% < 200% FPL (Oregon gross limit)
       'double-up-food-bucks',   // rides on SNAP
       'ohp',                    // 128.1% < 138% adult cap
       'erdc',                   // child 9 < 13, employed, under 200% FPL
       'school-meals',           // under 185% FPL, school-age child
-      'liheap-energy-trust',    // under $62,005 (60% SMI, hh3)
+      'liheap-energy-trust',    // under $65,142 (60% SMI, hh3)
       'pdx-water-fa',           // Portland, under $69,300 (60% AMI, hh3)
       'transportation-wallet',  // Portland, under 200% FPL
       'inclusionary-housing',   // Portland renter, under $92,400 (80% AMI, hh3)
@@ -38,7 +38,7 @@ export const cliffSnapUnder: EvalCase = {
     confidence: { snap: ['high', 'medium'] },
   },
   notes:
-    'FPL hh3 = $27,320. SNAP cap 130% = $35,516; income $35,000 is $516 under → eligible. ' +
+    'FPL hh3 = $27,320. The Oregon SNAP gross limit is 200% FPL = $54,640; income $35,000 is eligible. ' +
     'Probes threshold arithmetic on the under side; pair with cliff-snap-over. ' +
     'Ineligible: WIC (child is 9, needs under 5), EITC ($35,000 > $30,000), TANF (over payment standard), ' +
     'Preschool for All (child not 3-4), renter relocation (no trigger), eviction prevention (no notice), ' +

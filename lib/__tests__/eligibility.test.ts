@@ -420,3 +420,17 @@ test('the prompt lists requirements and reasoning before eligible and the estima
   assert.ok(at('reasoning') < at('eligible'));
   assert.ok(at('eligible') < at('estimated_annual_value'));
 });
+
+// ──── income tables in the prompt ────
+
+test('the prompt carries the FFY 2027 state median income table', () => {
+  assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes('1-person: $40,326'));
+  assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes('8-person: $107,019'));
+  assert.ok(!ELIGIBILITY_SYSTEM_PROMPT.includes('$38,384'));
+});
+
+test('the prompt AMI table has a 65% column for every household size', () => {
+  for (const limit of ['$58,435', '$66,755', '$75,075', '$83,395', '$90,090', '$96,785', '$103,415', '$110,110']) {
+    assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes(limit), limit);
+  }
+});
