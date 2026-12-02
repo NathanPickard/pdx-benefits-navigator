@@ -82,7 +82,7 @@ dashboard: MoneyCounter · FilterChips · BenefitCard[] · ComparisonChart · Ne
 messages.stream(model, system=[PROMPT w/ cache_control ephemeral], user=JSON(intake),
                 output_config={format: zodOutputFormat(AnalysisOutputSchema), effort}, max_tokens=64000)
 → parsed_output (structured) ?? parseAnalysis(JSON.parse(buffer))
-→ up to MAX_ATTEMPTS=2: retry on stop_reason=max_tokens, parse/validation failure, or server error
+→ up to MAX_ATTEMPTS=2: retry on stop_reason=max_tokens, an incomplete result (`assertAllProgramsCovered`: not exactly one match per program), parse/validation failure, or server error
   (5xx or mid-stream, no status). Client errors (status < 500: bad key, rate limit) and refusals are
   NOT retried. A refusal is caught on message_delta, before the SDK parses its partial JSON.
   Attempts share one seenIds set, so no program_id progress event is emitted twice.

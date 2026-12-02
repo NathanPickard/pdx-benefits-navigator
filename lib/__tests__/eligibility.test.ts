@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { deriveEligibility, recomputeTotals } from '../eligibility.js';
+import {
+  ELIGIBILITY_SYSTEM_PROMPT,
+  assertAllProgramsCovered,
+  deriveEligibility,
+  recomputeTotals,
+} from '../eligibility.js';
 import { officialRange } from '../benefitSchedule.js';
 import type { AnalysisOutput, MatchResult, Program } from '../../types/program.js';
 import programs from '../../data/programs.json';
@@ -376,4 +381,42 @@ test('deriveEligibility: a small positive estimate with an unknown requirement i
   const out = deriveOne({ program_id: 'ohp', estimated_annual_value: 1, requirements: enrollmentUnknown });
   assert.equal(out.estimated_annual_value, min);
   assert.equal(out.adjusted_from, 1);
+});
+
+// ──── assertAllProgramsCovered ────
+
+const allProgramMatches = (): MatchResult[] =>
+  (programs as Program[]).map((p) => mk({ program_id: p.id }));
+
+test('assertAllProgramsCovered: accepts one match for every program', () => {
+  assert.doesNotThrow(() => assertAllProgramsCovered(wrap(allProgramMatches())));
+});
+
+test('assertAllProgramsCovered: throws and names the programs that are missing', () => {
+  const onlySnap = wrap([mk({ program_id: 'snap' })]);
+
+  assert.throws(() => assertAllProgramsCovered(onlySnap), /missing.*\bohp\b/i);
+});
+
+test('assertAllProgramsCovered: throws when a program appears twice', () => {
+  const withDuplicate = wrap([...allProgramMatches(), mk({ program_id: 'snap' })]);
+
+  assert.throws(() => assertAllProgramsCovered(withDuplicate), /duplicate.*\bsnap\b/i);
+});
+
+test('assertAllProgramsCovered: throws on a program id that is not in the database', () => {
+  const withUnknown = wrap([...allProgramMatches(), mk({ program_id: 'made-up' })]);
+
+  assert.throws(() => assertAllProgramsCovered(withUnknown), /unknown.*made-up/i);
+});
+
+// ──── prompt field order ────
+
+test('the prompt lists requirements and reasoning before eligible and the estimate', () => {
+  const schemaSection = ELIGIBILITY_SYSTEM_PROMPT.split('==== OUTPUT SCHEMA ====')[1];
+  const at = (field: string) => schemaSection.indexOf(`"${field}"`);
+
+  assert.ok(at('requirements') < at('reasoning'));
+  assert.ok(at('reasoning') < at('eligible'));
+  assert.ok(at('eligible') < at('estimated_annual_value'));
 });

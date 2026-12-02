@@ -139,6 +139,58 @@ test('a malformed result on the final attempt yields the truncated message', asy
   assert.deepEqual(lastEvent(events), { type: 'error', message: TRUNCATED });
 });
 
+/** Valid output that stops after the first two programs, as Sonnet 5.5 did in the eval. */
+const INCOMPLETE_ANALYSIS: AnalysisOutput = {
+  ...MARIA_ANALYSIS,
+  matches: MARIA_ANALYSIS.matches.slice(0, 2),
+};
+
+test('an analysis missing programs is retried, and a complete retry is used', async () => {
+  const mock = mockStream([
+    { kind: 'finish', stopReason: 'end_turn', parsed: INCOMPLETE_ANALYSIS },
+    { kind: 'finish', stopReason: 'end_turn', parsed: MARIA_ANALYSIS },
+  ]);
+
+  const events = await collect();
+
+  assert.equal(mock.calls(), 2);
+  const last = lastEvent(events);
+  assert.equal(last.type, 'complete');
+  assert.equal(
+    last.type === 'complete' ? last.output.matches.length : 0,
+    MARIA_ANALYSIS.matches.length,
+  );
+});
+
+test('an analysis missing programs on both attempts is an error, never a result', async () => {
+  const mock = mockStream([
+    { kind: 'finish', stopReason: 'end_turn', parsed: INCOMPLETE_ANALYSIS },
+    { kind: 'finish', stopReason: 'end_turn', parsed: INCOMPLETE_ANALYSIS },
+  ]);
+
+  const events = await collect();
+
+  assert.equal(mock.calls(), 2);
+  assert.deepEqual(lastEvent(events), { type: 'error', message: TRUNCATED });
+  assert.ok(!events.some((e) => e.type === 'complete'));
+});
+
+test('an analysis that lists a program twice is retried', async () => {
+  const duplicated: AnalysisOutput = {
+    ...MARIA_ANALYSIS,
+    matches: [...MARIA_ANALYSIS.matches, MARIA_ANALYSIS.matches[0]],
+  };
+  const mock = mockStream([
+    { kind: 'finish', stopReason: 'end_turn', parsed: duplicated },
+    { kind: 'finish', stopReason: 'end_turn', parsed: MARIA_ANALYSIS },
+  ]);
+
+  const events = await collect();
+
+  assert.equal(mock.calls(), 2);
+  assert.equal(lastEvent(events).type, 'complete');
+});
+
 test('progress ids are not re-emitted across attempts', async () => {
   mockStream([
     { kind: 'finish', stopReason: 'max_tokens', parsed: MARIA_ANALYSIS },

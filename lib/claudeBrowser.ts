@@ -17,6 +17,7 @@ import {
   ELIGIBILITY_SYSTEM_PROMPT,
   TRANSLATION_MODEL,
   deriveEligibility,
+  assertAllProgramsCovered,
   assertConsistency,
   parseJsonObject,
   recomputeTotals,
@@ -75,11 +76,11 @@ const TRANSLATION_REFUSED_MESSAGE =
 /** The model declined the request. Not retried: the user would pay again for a likely repeat. */
 class RefusalError extends Error {}
 
-/** One initial attempt plus one retry on truncation, parse or server failure. */
+/** One initial attempt plus one retry on truncation, an incomplete result, parse or server failure. */
 const MAX_ATTEMPTS = 2;
 
 /**
- * Shown when every attempt was truncated or produced an unusable result. A
+ * Shown when every attempt was truncated, left programs out or was otherwise unusable. A
  * parse or pipeline failure on the final attempt also lands here.
  */
 const TRUNCATED_MESSAGE = 'The analysis response was cut off — please try again.';
@@ -92,8 +93,12 @@ function isNonRetryableApiError(err: unknown): boolean {
   return err instanceof Anthropic.APIError && typeof err.status === 'number' && err.status < 500;
 }
 
-/** Derive eligibility, check consistency and recompute dollar totals. */
+/**
+ * Reject an analysis that does not cover every program (the caller retries),
+ * then derive eligibility, check consistency and recompute dollar totals.
+ */
 function finalize(parsed: AnalysisOutput): AnalysisOutput {
+  assertAllProgramsCovered(parsed);
   const derived = deriveEligibility(parsed);
   assertConsistency(derived);
   return recomputeTotals(derived);
@@ -221,7 +226,7 @@ export async function* analyzeEligibilityStream(
       } catch (err) {
         // Refusals and client errors (bad key, rate limit, bad request) are
         // not retried. API errors on the final attempt go to the outer handler for
-        // a specific message. Anything else (parse or pipeline failure) retries,
+        // a specific message. Anything else (missing programs, parse or pipeline failure) retries,
         // and on the final attempt falls through to TRUNCATED_MESSAGE.
         if (err instanceof RefusalError || isNonRetryableApiError(err)) throw err;
         if (isFinalAttempt && err instanceof Anthropic.APIError) throw err;

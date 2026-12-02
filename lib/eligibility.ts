@@ -111,7 +111,7 @@ ${JSON.stringify(programs, null, 2)}
 
 ==== ANALYSIS INSTRUCTIONS ====
 
-1. For EVERY program, evaluate eligibility against intake data. Do not skip any.
+1. For EVERY program, evaluate eligibility against intake data. Do not skip any. "matches" must contain exactly one entry for each of the ${(programs as Program[]).length} programs in the database, each program_id once — an output with fewer is rejected and re-run.
 
 2. For EVERY program, populate a "requirements" array — one entry per hard requirement that program imposes, drawn from its eligibility object (income, residency, citizenship, household composition, age, disability/veteran/senior/pregnancy status, triggering event, or categorical enrollment). For each:
    - "key": one of income | residency | citizenship | household | age | status | event | enrollment
@@ -119,7 +119,7 @@ ${JSON.stringify(programs, null, 2)}
    - "detail": one plain-language sentence with the specific numbers/facts (e.g. "Income $48,000 is under the $66,000 limit (200% FPL) for a household of 4")
    Only include requirements the program actually imposes. A program with no income test has no "income" requirement entry.
 
-3. Set "eligible" = true unless ANY requirement has met="no". (A requirement with met="unknown" does NOT make the program ineligible — it lowers confidence and should be called out in next_steps as something to verify.) Your "eligible" boolean MUST equal this rule applied to your own requirements array; the app re-derives it and will log any disagreement.
+3. Within each match, write "requirements" first, then "reasoning", and only then "eligible", "confidence" and "estimated_annual_value" — decide the verdict FROM the requirements you just wrote, never before them. Set "eligible" = true unless ANY requirement has met="no". (A requirement with met="unknown" does NOT make the program ineligible — it lowers confidence and should be called out in next_steps as something to verify.) Your "eligible" boolean MUST equal this rule applied to your own requirements array; the app re-derives it and will log any disagreement.
 
 4. Confidence levels (refer to the eligibility DECISION, not the application advice):
    - "high": Intake data clearly satisfies (eligible=true) or clearly violates (eligible=false) all hard requirements.
@@ -160,13 +160,13 @@ ${JSON.stringify(programs, null, 2)}
   "matches": [
     {
       "program_id": string,
-      "eligible": boolean,
-      "confidence": "high" | "medium" | "low",
       "requirements": [
         { "key": "income"|"residency"|"citizenship"|"household"|"age"|"status"|"event"|"enrollment", "met": "yes"|"no"|"unknown", "detail": string }
       ],
-      "estimated_annual_value": number,
       "reasoning": string,
+      "eligible": boolean,
+      "confidence": "high" | "medium" | "low",
+      "estimated_annual_value": number,
       "next_steps": [string],
       "required_documents": [string],
       "application_deadline": string | null,
@@ -179,6 +179,28 @@ ${JSON.stringify(programs, null, 2)}
   "priority_application_order": [string],
   "warnings": [string]
 }`;
+
+/**
+ * Throws unless the analysis has exactly one match for every program in the
+ * database (hard rule #1: every program is always evaluated). A reply can be
+ * valid JSON and still stop early — Sonnet 5.5 returned 1 and 2 of 24 programs
+ * in the Dec 2026 eval — so the schema alone does not catch this.
+ */
+export function assertAllProgramsCovered(output: AnalysisOutput): void {
+  const ids = output.matches.map((m) => m.program_id);
+  const seen = new Set(ids);
+  const missing = Object.keys(PROGRAM_BY_ID).filter((id) => !seen.has(id));
+  const duplicate = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+  const unknown = [...seen].filter((id) => !Object.hasOwn(PROGRAM_BY_ID, id));
+  const problems = [
+    missing.length > 0 ? `missing: ${missing.join(', ')}` : null,
+    duplicate.length > 0 ? `duplicate: ${duplicate.join(', ')}` : null,
+    unknown.length > 0 ? `unknown: ${unknown.join(', ')}` : null,
+  ].filter((p) => p !== null);
+  if (problems.length > 0) {
+    throw new Error(`Incomplete analysis (${problems.join('; ')})`);
+  }
+}
 
 /**
  * Words/phrases that signal the model concluded an applicant is NOT eligible.

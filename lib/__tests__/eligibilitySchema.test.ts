@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAnalysis } from '../eligibilitySchema.js';
+import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
+import { AnalysisOutputSchema, parseAnalysis } from '../eligibilitySchema.js';
 
 // ──── Helpers ────
 
@@ -139,4 +140,22 @@ test('parseAnalysis: accepts warnings array', () => {
   const output = { ...validOutput(), warnings: ['Eviction notice detected — urgent!'] };
   const result = parseAnalysis(output);
   assert.equal(result.warnings[0], 'Eviction notice detected — urgent!');
+});
+
+// ──── field order sent to the API ────
+
+test('the output format asks for requirements and reasoning before the verdict', () => {
+  // The model writes fields in schema order, so it must work through the
+  // requirements before it commits to eligible and a dollar value.
+  const format = zodOutputFormat(AnalysisOutputSchema) as unknown as {
+    schema: { properties: { matches: { items: { properties: Record<string, unknown> } } } };
+  };
+  const fields = Object.keys(format.schema.properties.matches.items.properties);
+  const at = (field: string) => fields.indexOf(field);
+
+  assert.equal(at('program_id'), 0);
+  assert.ok(at('requirements') < at('reasoning'));
+  assert.ok(at('reasoning') < at('eligible'));
+  assert.ok(at('eligible') < at('confidence'));
+  assert.ok(at('confidence') < at('estimated_annual_value'));
 });
