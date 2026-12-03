@@ -32,7 +32,7 @@ Each claim below links to the code or report that backs it, so you can check it 
 
 | Claim | Evidence |
 |---|---|
-| **The AI is graded, not trusted.** 14 hand-derived ground-truth households, including income cliffs and jurisdiction traps, score the live engine on which programs it finds, whether dollar estimates fall inside official ranges, confidence, and reasoning checked by a second model. | [`evals/REPORT.md`](evals/REPORT.md): F1 0.99 (precision 1.00, recall 0.99) and 99% of dollar estimates inside official ranges, measured on Sonnet 5.5 across three runs per household. Every failure is listed by name. |
+| **The AI is graded, not trusted.** 14 hand-derived ground-truth households, including income cliffs and jurisdiction traps, score the live engine on which programs it finds, whether dollar estimates fall inside official ranges, confidence, and reasoning checked by a second model. | [`evals/REPORT.md`](evals/REPORT.md): F1 1.00 (precision 1.00, recall 1.00) and 99% of dollar estimates inside official ranges, measured on Sonnet 5.5 across three runs per household. Every failure is listed by name. |
 | **The grader gets graded too.** The eval has caught three bugs in its own scoring: a judge that lacked the income tables, two wrong answer-key calls, and a dollar check that marked official SNAP amounts as wrong. | [`CASE_STUDY.md` §3](CASE_STUDY.md#3-grading-the-ai-with-receipts), [`adr/0001`](adr/0001-widened-official-range.md) |
 | **Eligibility is derived, not declared.** The model fills in a checklist with one line per program requirement. Code computes eligibility from that checklist and recomputes every dollar total, overriding the model's own verdict. | [`lib/eligibility.ts`](lib/eligibility.ts) `deriveEligibility` and `recomputeTotals`, structured output via Zod in [`lib/claudeBrowser.ts`](lib/claudeBrowser.ts) |
 | **Privacy by architecture.** The browser calls Anthropic directly with the visitor's own API key. The app's one API route renders a PDF and stores nothing. There's no database, no analytics, and no logging of answers. | [How your data flows](#how-your-data-flows), [`app/api/packet/route.ts`](app/api/packet/route.ts) |
@@ -307,7 +307,7 @@ No. It's an independent project built for the AI Portland Build Challenge. Treat
 <details>
 <summary><strong>Is it free to use?</strong></summary>
 
-The hosted app is free. A personalized analysis uses the Anthropic API key you provide. In the latest eval, one analysis cost $0.13 to $0.20 at Sonnet 5.5 list prices and took about 50 seconds. The three demo households cost nothing.
+The hosted app is free. A personalized analysis uses the Anthropic API key you provide. In the latest eval, one analysis cost $0.13 to $0.20 at Sonnet 5.5 list prices and took about 45 seconds. The three demo households cost nothing.
 </details>
 
 <details>
