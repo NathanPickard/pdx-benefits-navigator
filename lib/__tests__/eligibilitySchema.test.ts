@@ -159,3 +159,22 @@ test('the output format asks for requirements and reasoning before the verdict',
   assert.ok(at('eligible') < at('confidence'));
   assert.ok(at('confidence') < at('estimated_annual_value'));
 });
+
+test('each requirement asks for the detail before the met verdict', () => {
+  // Same reason as the match order: with met first, Sonnet 5.5 wrote "no" and
+  // then corrected itself in the detail, leaving the wrong verdict in place.
+  const format = zodOutputFormat(AnalysisOutputSchema) as unknown as {
+    schema: {
+      properties: {
+        matches: {
+          items: { properties: { requirements: { items: { properties: Record<string, unknown> } } } };
+        };
+      };
+    };
+  };
+  const fields = Object.keys(
+    format.schema.properties.matches.items.properties.requirements.items.properties,
+  );
+
+  assert.deepEqual(fields, ['key', 'detail', 'met']);
+});

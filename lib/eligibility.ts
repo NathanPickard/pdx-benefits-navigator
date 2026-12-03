@@ -115,8 +115,8 @@ ${JSON.stringify(programs, null, 2)}
 
 2. For EVERY program, populate a "requirements" array — one entry per hard requirement that program imposes, drawn from its eligibility object (income, residency, citizenship, household composition, age, disability/veteran/senior/pregnancy status, triggering event, or categorical enrollment). For each:
    - "key": one of income | residency | citizenship | household | age | status | event | enrollment
-   - "met": "yes" if the intake data satisfies it, "no" if the intake data violates it, "unknown" if the intake doesn't capture the fact needed to decide
    - "detail": one plain-language sentence with the specific numbers/facts (e.g. "Income $48,000 is under the $66,000 limit (200% FPL) for a household of 4")
+   - "met": "yes" if the intake data satisfies it, "no" if the intake data violates it, "unknown" if the intake doesn't capture the fact needed to decide. Write "detail" first, working out the comparison with the actual numbers, and then set "met" to match what the detail concluded. Never set "met" before the detail.
    Only include requirements the program actually imposes. A program with no income test has no "income" requirement entry.
    - Alternative routes: when a program says you qualify EITHER one way OR another (Lifeline: income OR enrollment in a qualifying program; property tax deferral: age 62+ OR disability), write ONE requirement for the whole either/or. It is "yes" if any route is met, "no" only if every route is ruled out, and "unknown" otherwise. Never mark a failed route "no" while another route is still open.
    - Enrollment in another program: if a program requires enrollment in a program you evaluated in this analysis, mark it "no" when you found that program ineligible, and "unknown" when you found it eligible but the intake does not confirm enrollment.
@@ -151,7 +151,7 @@ ${JSON.stringify(programs, null, 2)}
    - If user had rent increase >10% → Portland Renter Relocation Assistance is event-triggered
    - If user has school-age children → SUN Schools is high-priority
    - Surface these in "warnings" array
-   - For each eligible match whose program data states a filing deadline, an application window, limited funding or a waitlist, put it in "urgency_note" as one short sentence that says what to do and by when, and what the data says happens otherwise. Keep it short; do not pad other fields.
+   - For each eligible match whose program data states a filing deadline, an application window, limited funding or a waitlist, put it in "urgency_note" as one short sentence that says what to do and by when, plus what happens otherwise if the program data states it. Address it to the resident; do not write "the data says". Keep it short; do not pad other fields.
    - Dates and deadlines must come from the program data. Set "application_deadline" only to a deadline the program data states; otherwise null. Never supply a date, fee or consequence from memory.
 
 8. For each match, generate 2-4 concrete next_steps starting with strong verbs ("Call 503-...", "Visit oregon.gov/...", "Gather your last 2 paystubs").
@@ -166,7 +166,7 @@ ${JSON.stringify(programs, null, 2)}
     {
       "program_id": string,
       "requirements": [
-        { "key": "income"|"residency"|"citizenship"|"household"|"age"|"status"|"event"|"enrollment", "met": "yes"|"no"|"unknown", "detail": string }
+        { "key": "income"|"residency"|"citizenship"|"household"|"age"|"status"|"event"|"enrollment", "detail": string, "met": "yes"|"no"|"unknown" }
       ],
       "reasoning": string,
       "eligible": boolean,

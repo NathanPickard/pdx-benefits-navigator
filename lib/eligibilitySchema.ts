@@ -3,8 +3,10 @@ import type { AnalysisOutput } from '@/types/program';
 
 export const RequirementSchema = z.object({
   key: z.enum(['income', 'residency', 'citizenship', 'household', 'age', 'status', 'event', 'enrollment']),
-  met: z.enum(['yes', 'no', 'unknown']),
+  // Detail before met, for the same reason as the match field order below:
+  // the model must work out the comparison before it commits to a verdict.
   detail: z.string(),
+  met: z.enum(['yes', 'no', 'unknown']),
 });
 
 export const MatchSchema = z.object({

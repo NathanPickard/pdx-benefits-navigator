@@ -434,3 +434,13 @@ test('the prompt AMI table has a 65% column for every household size', () => {
     assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes(limit), limit);
   }
 });
+
+test('the prompt shows each requirement as key, detail, then met', () => {
+  const schemaSection = ELIGIBILITY_SYSTEM_PROMPT.split('==== OUTPUT SCHEMA ====')[1];
+
+  assert.ok(schemaSection.indexOf('"detail": string') < schemaSection.indexOf('"met":'));
+});
+
+test('the prompt does not tell the model to quote "the data" to the resident', () => {
+  assert.ok(!ELIGIBILITY_SYSTEM_PROMPT.includes('what the data says happens otherwise'));
+});
