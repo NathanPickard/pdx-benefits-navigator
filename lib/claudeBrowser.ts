@@ -83,7 +83,7 @@ const MAX_ATTEMPTS = 2;
  * Shown when every attempt was truncated, left programs out or was otherwise unusable. A
  * parse or pipeline failure on the final attempt also lands here.
  */
-const TRUNCATED_MESSAGE = 'The analysis response was cut off — please try again.';
+const TRUNCATED_MESSAGE = 'The analysis came back incomplete — please try again.';
 
 /**
  * Client errors (status < 500: bad key, rate limit, bad request) fail the same

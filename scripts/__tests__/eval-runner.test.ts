@@ -57,6 +57,16 @@ test('runFileName: runs on the same day with different settings or times do not 
   assert.equal(names[1], '2026-11-29T19-37-18-343Z-claude-sonnet-5-5-default.json');
 });
 
+test('runFileName: a model id with path separators stays one file in evals/runs', () => {
+  const run = { date: '2026-11-29T19:37:18.343Z', effort: 'low' as const };
+  assert.equal(
+    runFileName({ ...run, model: 'us.anthropic/claude-sonnet-5-5' }),
+    '2026-11-29T19-37-18-343Z-us.anthropic_claude-sonnet-5-5-low.json'
+  );
+  assert.ok(!runFileName({ ...run, model: '../../x' }).includes('/'));
+  assert.ok(!runFileName({ ...run, model: 'a\\b' }).includes('\\'));
+});
+
 test('parseEvalArgs: rejects non-positive or non-numeric --runs', () => {
   for (const bad of ['0', '-1', 'abc', '2x']) {
     assert.throws(() => parseEvalArgs(['--runs', bad]), /--runs must be a positive integer/, bad);

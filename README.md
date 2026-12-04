@@ -72,7 +72,7 @@ To see it working without a key, open [María's demo](https://pdx-benefits-navig
 
 ## Why the local layer matters
 
-National benefit screeners check federal programs, and some add state programs. They skip the county and city programs where Portland invests its own money, such as Renter Relocation Assistance ($2,900–$4,500 after a rent increase of 10% or more) and the Water Bureau's bill discount. For the three demo households, those local programs add about $8,600 to $19,800 a year.
+National benefit screeners check federal programs, and some add state programs. They skip the county and city programs where Portland invests its own money, such as Renter Relocation Assistance ($2,900–$4,500 after a rent increase of 10% or more) and the Water Bureau's bill discount. For the three demo households, those local programs add about $8,600 to $17,700 a year.
 
 <!-- README:HOOK:START -->
 > Federal and Oregon programs alone come to **$24,511/yr** for María's family.

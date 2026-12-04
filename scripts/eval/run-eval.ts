@@ -107,10 +107,15 @@ export function parseEvalArgs(argv: string[]): EvalArgs {
   return { caseIds, runs, model, effort };
 }
 
-/** Full timestamp plus settings, so no run overwrites another. */
+/**
+ * Full timestamp plus settings, so no run overwrites another. Characters a
+ * file name can't safely hold (path separators in Bedrock or Vertex ids) become
+ * `_`, so the write after a paid run can't fail or land outside evals/runs.
+ */
 export function runFileName(run: Pick<RunData, 'date' | 'model' | 'effort'>): string {
   const timestamp = run.date.replace(/[:.]/g, '-');
-  return `${timestamp}-${run.model}-${effortLabel(run.effort)}.json`;
+  const model = run.model.replace(/[^A-Za-z0-9._-]/g, '_');
+  return `${timestamp}-${model}-${effortLabel(run.effort)}.json`;
 }
 
 /** True when every output's set of eligible program ids is identical (order-insensitive). */

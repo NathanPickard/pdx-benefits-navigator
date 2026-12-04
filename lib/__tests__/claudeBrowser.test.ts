@@ -14,7 +14,7 @@ const MARIA_ANALYSIS = JSON.parse(
   readFileSync(new URL('../../data/scenarios/maria.json', import.meta.url), 'utf8'),
 ) as AnalysisOutput;
 
-const TRUNCATED = 'The analysis response was cut off — please try again.';
+const TRUNCATED = 'The analysis came back incomplete — please try again.';
 
 /** One scripted stream attempt: either throws mid-stream or finishes. */
 type AttemptScript =
