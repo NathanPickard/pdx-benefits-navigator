@@ -21,6 +21,7 @@ export const unhoused: EvalCase = {
   },
   expected: {
     eligible: [
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'snap',                   // deep poverty, $6,000 far under $31,920 (200% FPL, hh1);
       // the ABAWD time-limit is a caveat on continued receipt, not initial ineligibility
       'double-up-food-bucks',   // rides on SNAP
@@ -30,6 +31,8 @@ export const unhoused: EvalCase = {
       'trimet-low-income-fare', // under 200% FPL, adult 18-64
     ],
     uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
+      'portland-rides-ebike',       // income and age qualify, but the program needs proof of a Portland address
       'pdx-water-fa',           // assumes a utility account tied to a dwelling
       'liheap-energy-trust',    // assumes a utility account tied to a dwelling
       'pge-iqbd',               // assumes a utility account tied to a dwelling

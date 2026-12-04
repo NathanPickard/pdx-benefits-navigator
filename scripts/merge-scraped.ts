@@ -29,8 +29,13 @@ const OUT_PATH = path.join(ROOT, 'data', 'programs.json');
 
 /** Programs whose seed version is kept even if scraped successfully. */
 const KEEP_SEED = new Set<string>([
-  // No active opt-outs. Add an id here if a scrape produces drift you can't fix
-  // (e.g., wrong enum value) and you want to fall back to the seed until a fix.
+  // Add an id here if a scrape produces drift you can't fix (e.g., wrong enum
+  // value) and you want to fall back to the seed until a fix.
+  //
+  // oregon-eitc: the stored scrape predates splitting the Oregon Kids Credit
+  // into its own program, so its name and description still describe both.
+  // Remove once the program is re-scraped.
+  'oregon-eitc',
 ]);
 
 /** Fields the scrape must never touch — seed wins unconditionally. */

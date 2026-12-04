@@ -21,6 +21,9 @@ export const james: EvalCase = {
   },
   expected: {
     eligible: [
+      'pdx-garbage-discount',       // Portland homeowner under the Water Bureau Tier 2 limit
+      'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'snap',                     // $0 < 200% FPL; disability exempts from ABAWD limit
       'ohp',                      // $0 < 138% FPL adult
       'pdx-water-fa',             // Portland homeowner/account holder, $0 < $53,940
@@ -35,6 +38,7 @@ export const james: EvalCase = {
       'double-up-food-bucks',     // SNAP-eligible household
     ],
     uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
       'pge-iqbd',                 // utility customership unknowable from intake
       'nw-natural-bill-discount',
     ],

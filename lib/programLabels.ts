@@ -12,4 +12,5 @@ export const CATEGORY_LABEL: Record<Program['category'], string> = {
   transportation: 'Transportation',
   cash: 'Cash',
   connectivity: 'Connectivity',
+  recreation: 'Recreation',
 };

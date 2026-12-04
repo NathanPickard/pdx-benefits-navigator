@@ -20,6 +20,9 @@ export const rose: EvalCase = {
   },
   expected: {
     eligible: [
+      'pdx-garbage-discount',       // Portland homeowner under the Water Bureau Tier 2 limit
+      'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'ohp',                      // $21,600 < $22,025 (138% FPL adult) — barely under
       'pdx-water-fa',             // Portland homeowner, under $53,940
       'liheap-energy-trust',      // under $40,326 (60% SMI, hh1)
@@ -31,6 +34,7 @@ export const rose: EvalCase = {
       'double-up-food-bucks',     // rides on SNAP
     ],
     uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
       'pge-iqbd',
       'nw-natural-bill-discount',
       'trimet-low-income-fare',   // seed caps at age 64; seniors 65+ qualify via a separate honored-citizen path

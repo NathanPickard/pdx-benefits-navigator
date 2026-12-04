@@ -22,6 +22,9 @@ export const rentIncrease9Pct: EvalCase = {
   },
   expected: {
     eligible: [
+      'summer-ebt',                 // school-aged child, under 185% FPL
+      'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'snap',                        // $26,000 < $43,280 (200% FPL, hh2)
       'double-up-food-bucks',        // rides on SNAP
       'ohp',                         // $26,000 < $29,863 (138% FPL, hh2)
@@ -36,7 +39,13 @@ export const rentIncrease9Pct: EvalCase = {
       'lifeline',                    // $26,000 < $29,214 (135% FPL, hh2)
       'trimet-low-income-fare',      // under 200% FPL, adult 18-64
     ],
-    uncertain: ['pge-iqbd', 'nw-natural-bill-discount', 'cep-weatherization', 'advsd'],
+    uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
+      'pge-iqbd',
+      'nw-natural-bill-discount',
+      'cep-weatherization',
+      'advsd',
+    ],
   },
   notes:
     'FPL hh2 = $21,640. The point: pdx-renter-relocation is ineligible because a 9% rent increase ' +

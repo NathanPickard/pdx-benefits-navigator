@@ -1,6 +1,6 @@
 # 🌹 PDX Benefits Navigator
 
-> Screens a Portland household against 24 federal, Oregon, Multnomah County, and City of Portland benefit programs in about three minutes, then produces a printable application packet.
+> Screens a Portland household against 30 federal, Oregon, Multnomah County, and City of Portland benefit programs in about three minutes, then produces a printable application packet.
 
 <p align="center">
   <a href="https://pdx-benefits-navigator.vercel.app/"><strong>🚀 Live demo</strong></a>
@@ -83,7 +83,7 @@ National benefit screeners check federal programs, and some add state programs. 
 
 The app runs one screening per household and turns the result into something a family can act on:
 
-- **Screens all 24 programs in one Claude call**: federal, Oregon, Multnomah County, and City of Portland
+- **Screens all 30 programs in one Claude call**: federal, Oregon, Multnomah County, and City of Portland
 - **Conversational intake**: a 5-step, mobile-first form that takes about three minutes
 - **Per-program dollar estimates**: anchored to each program's official range, with plain-language reasoning
 - **Near misses**: programs the household almost qualifies for, with the requirement that failed
@@ -115,7 +115,7 @@ Each household was run through the same engine and model as production, and the 
 | **Rose** | Senior widow, Social Security only, owns home in Lents, Vietnamese-speaking | $10,511/yr | **$19,131/yr** across 13 programs |
 <!-- README:TABLE:END -->
 
-The difference comes from the 11 hidden-gem programs: locally funded programs that national screeners don't cover. `npm run sync:readme` writes these numbers from the fixtures in [`data/scenarios/`](data/scenarios/), so they're never typed by hand. Official program ranges come from [`data/programs.seed.json`](data/programs.seed.json).
+The difference comes from the 14 hidden-gem programs: locally funded programs that national screeners don't cover. `npm run sync:readme` writes these numbers from the fixtures in [`data/scenarios/`](data/scenarios/), so they're never typed by hand. Official program ranges come from [`data/programs.seed.json`](data/programs.seed.json).
 
 ## How your data flows
 
@@ -161,14 +161,14 @@ The browser streams one structured analysis per household, and code checks the r
 
 - 2026 Federal Poverty Level, Oregon State Median Income, and Portland-area HUD income tables
 - A Portland ZIP code map, so Claude knows `97203` is St. Johns, not Gresham
-- The rules for all 24 programs: income limits, residency, and triggering events such as a rent increase
+- The rules for all 30 programs: income limits, residency, and triggering events such as a rent increase
 - Guidance for rating its own confidence as high, medium, or low
 
 Once the stream finishes, code takes over. It derives each program's eligibility from the requirement checklist, recomputes every dollar total from the matches, and retries once if the response was truncated or invalid. The system prompt is cached, so a repeat analysis within about five minutes reads it at the cached price.
 
 ### Why the whole database is the prompt
 
-There's no vector database and no retrieval step. All 24 programs fit in about 15,000 tokens, so Claude sees every program on every request. Retrieval's typical failure is silently skipping a relevant document, and for this app the worst mistake is skipping a program someone qualifies for. The [case study](CASE_STUDY.md#1-the-whole-database-is-the-prompt) covers the trade-off and where it stops scaling.
+There's no vector database and no retrieval step. All 30 programs fit in about 20,000 tokens, so Claude sees every program on every request. Retrieval's typical failure is silently skipping a relevant document, and for this app the worst mistake is skipping a program someone qualifies for. The [case study](CASE_STUDY.md#1-the-whole-database-is-the-prompt) covers the trade-off and where it stops scaling.
 
 ### Pre-computed demo fixtures
 
@@ -212,18 +212,18 @@ The agent proposes changes. Tests, CI, the eval, and my own review of every diff
 - **[Firecrawl](https://www.firecrawl.dev/)** for the optional program-data scrape
 - **Node's built-in test runner** for unit and fixture tests, with no test framework dependency
 
-## The 24 programs
+## The 30 programs
 
 The screener covers four levels of government:
 
 | Jurisdiction | Programs |
 |---|---|
 | **Federal** | WIC · School Meals · Lifeline (phone and internet) |
-| **Oregon** | SNAP · Oregon Health Plan (Medicaid) · ERDC childcare · Oregon EITC + Kids' Credit · PGE Income-Qualified Bill Discount · NW Natural Bill Discount · LIHEAP + Energy Trust · Senior/Disabled Property Tax Deferral · Veterans Property Tax Exemption · TANF · 💎 Double Up Food Bucks |
+| **Oregon** | SNAP · Oregon Health Plan (Medicaid) · ERDC childcare · Oregon EITC · Oregon Kids Credit · Summer EBT · PGE Income-Qualified Bill Discount · Pacific Power Low-Income Discount · NW Natural Bill Discount · LIHEAP + Energy Trust · Senior/Disabled Property Tax Deferral · Veterans Property Tax Exemption · TANF · 💎 Double Up Food Bucks |
 | **Multnomah County** | 💎 Eviction Prevention · 💎 SUN Service System · 💎 Aging and Disability helpline (ADVSD) · 💎 Preschool for All · 💎 TriMet Low-Income Fare |
-| **City of Portland** | 💎 Renter Relocation Assistance · 💎 Water Bureau Financial Assistance · 💎 CEP Home Weatherization (PCEF-funded) · 💎 Transportation Wallet · 💎 Inclusionary Housing |
+| **City of Portland** | 💎 Renter Relocation Assistance · 💎 Water Bureau Financial Assistance · 💎 CEP Home Weatherization (PCEF-funded) · 💎 Transportation Wallet · 💎 Inclusionary Housing · 💎 Garbage Bill Discount · 💎 Portland Rides E-Bike Rebate · 💎 Parks Access Discount |
 
-💎 marks a **hidden gem**: one of the 11 locally funded programs that national screeners don't cover. SNAP and the Oregon Health Plan are federally funded but run by Oregon, so the app counts them as Oregon programs.
+💎 marks a **hidden gem**: one of the 14 locally funded programs that national screeners don't cover. SNAP and the Oregon Health Plan are federally funded but run by Oregon, so the app counts them as Oregon programs.
 
 ## Local development
 

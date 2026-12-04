@@ -22,6 +22,9 @@ export const maria: EvalCase = {
   },
   expected: {
     eligible: [
+      'summer-ebt',                 // school-aged child, under 185% FPL
+      'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'ohp',                    // children eligible to 305% FPL (145.5% < 305)
       'pdx-renter-relocation',  // Portland renter, 12% > 10% trigger
       'erdc',                   // 145.5% < 200% FPL, kids under 13, employed
@@ -36,6 +39,7 @@ export const maria: EvalCase = {
       'double-up-food-bucks',   // rides on SNAP
     ],
     uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
       'pge-iqbd',                 // income under 60% SMI but PGE customership unknowable from intake
       'nw-natural-bill-discount', // same — NW Natural customership unknown
       'cep-weatherization',       // renter: flagship needs owner-occupant 55+/disabled; other PCEF services vary

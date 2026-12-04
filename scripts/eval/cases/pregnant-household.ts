@@ -21,6 +21,8 @@ export const pregnantHousehold: EvalCase = {
   },
   expected: {
     eligible: [
+      'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'wic',                    // the point: $35,000 < $40,034 (185% FPL, hh2), pregnant
       'ohp',                    // pregnancy path: $35,000 < $41,116 (190% FPL, hh2) — the 138%
       // adult cap of $29,863 is EXCEEDED, but the pregnancy path is decisive
@@ -33,6 +35,7 @@ export const pregnantHousehold: EvalCase = {
       'double-up-food-bucks',   // rides on SNAP
     ],
     uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
       'pge-iqbd',
       'nw-natural-bill-discount',
       'cep-weatherization',

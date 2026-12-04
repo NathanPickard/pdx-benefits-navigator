@@ -46,7 +46,7 @@ const ProgramSchema = z.object({
   short_name: z.string().min(1),
   category: z.enum([
     'food', 'healthcare', 'housing', 'utility', 'childcare',
-    'education', 'tax', 'transportation', 'cash', 'connectivity',
+    'education', 'tax', 'transportation', 'cash', 'connectivity', 'recreation',
   ]),
   jurisdiction: z.enum(['federal', 'oregon', 'multnomah', 'portland']),
   hidden_gem: z.boolean(),

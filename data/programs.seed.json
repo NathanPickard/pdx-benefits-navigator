@@ -105,28 +105,32 @@
   },
   {
     "id": "oregon-eitc",
-    "name": "Oregon Earned Income Tax Credit + Kids' Credit",
-    "short_name": "Oregon EITC + Kids' Credit",
+    "name": "Oregon Earned Income Credit",
+    "short_name": "Oregon EITC",
     "category": "tax",
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Refundable state tax credits for working families. Oregon EITC is 9-12% of federal EITC; Kids' Credit is $1,000 per child under 5 for low-income families.",
-    "legal_basis": "ORS 315.266, ORS 315.282",
-    "estimated_annual_value": { "min": 500, "max": 4000, "median": 1800 },
+    "description": "Refundable Oregon tax credit for workers who qualify for the federal Earned Income Tax Credit: 9% of the federal credit, or 12% with a dependent under age 3. The Oregon Kids Credit is a separate program.",
+    "legal_basis": "ORS 315.266",
+    "estimated_annual_value": { "min": 10, "max": 966, "median": 390 },
     "eligibility": {
       "income_max_annual": 30000,
       "must_reside_in": ["oregon"],
       "employment_required": true,
-      "other_requirements": ["Must file Oregon state tax return", "Kids' Credit: children under 6"]
+      "other_requirements": [
+        "Must file Oregon state tax return",
+        "Largest Oregon credit for tax year 2025: $58 with no children, $390 with one child ($519 if a dependent is under 3), $644 with two ($858), $724 with three or more ($966)"
+      ]
     },
     "application_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
-    "info_urls": ["https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables", "https://www.oregon.gov/dor/programs/individuals/Pages/okc-faq.aspx"],
+    "info_urls": ["https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables"],
     "application_method": "online",
-    "documents_required": ["W-2s", "1099s", "Social Security cards", "Children's birth certificates"],
+    "documents_required": ["W-2s", "1099s", "Social Security cards"],
     "processing_time": "Refund within 2-6 weeks",
     "renewal_cycle": "Annual (with tax filing)",
-    "contact_org": "Oregon Department of Revenue"
+    "contact_org": "Oregon Department of Revenue",
+    "last_verified": "2026-12-04"
   },
   {
     "id": "pge-iqbd",
@@ -142,7 +146,12 @@
     "eligibility": {
       "income_basis": "smi",
       "income_max_pct": 60,
-      "other_requirements": ["Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size — NOT the federal poverty level. Discount tiers (15%-80%) scale by SMI band", "Must be PGE customer", "Account holder name match required"]
+      "other_requirements": [
+        "Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size — NOT the federal poverty level. Discount tiers (15%-80%) scale by SMI band",
+        "Must be PGE customer",
+        "Account holder name match required",
+        "Past-due balance: per Multnomah County, PGE's Income Qualified Bill Discount Arrearage Relief Program gives customers enrolled at the 50% or 80% discount level up to $500 a year (October through September) toward a past-due or payment-arrangement balance, with nothing to repay. Call PGE at 503-228-6322 to confirm and apply"
+      ]
     },
     "application_url": "https://portlandgeneral.com/income-qualified-bill-discount",
     "application_method": "online",
@@ -168,13 +177,19 @@
       "income_basis": "ami",
       "income_max_pct": 60,
       "must_reside_in": ["portland"],
-      "other_requirements": ["Income ceiling is 60% of Oregon state median family income (~$52,128/yr for 1 person to ~$74,460/yr for 4); the HUD AMI 60% column is a close proxy. NOT the federal poverty level", "Must be account holder OR have landlord verification"]
+      "other_requirements": [
+        "Income ceiling is 60% of Oregon state median family income (~$52,128/yr for 1 person to ~$74,460/yr for 4); the HUD AMI 60% column is a close proxy. NOT the federal poverty level",
+        "Must be account holder OR have landlord verification",
+        "Crisis assistance: enrolled customers who had a personal crisis (loss of job or income, medical emergency, domestic violence, natural disaster) can request a voucher of up to $500 once every 12 months. Call 503-823-7770",
+        "Enrolled homeowners can also apply for free home water leak repair; funds are limited",
+        "Homeowners at Tier 2 (30% of state median family income) also qualify for the Portland garbage bill discount"
+      ]
     },
     "application_url": "https://www.portland.gov/water/customer-service/apply-financial-assistance",
     "application_method": "online",
     "documents_required": ["Water bill", "Proof of income (last 30 days)", "Photo ID"],
     "processing_time": "30 days",
-    "renewal_cycle": "Annual",
+    "renewal_cycle": "Every two years",
     "contact_phone": "503-823-7770",
     "contact_org": "Portland Water Bureau"
   },
@@ -192,7 +207,11 @@
     "eligibility": {
       "income_basis": "smi",
       "income_max_pct": 60,
-      "other_requirements": ["Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size — NOT the federal poverty level. Discount (15%-85% in Oregon) scales by SMI band", "Must be NW Natural customer"]
+      "other_requirements": [
+        "Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size — NOT the federal poverty level. Discount (15%-85% in Oregon) scales by SMI band",
+        "Must be NW Natural customer",
+        "Past-due balance: NW Natural also offers grants totaling up to $1,500 over a two-year period to active Oregon customers with household income at or below 15% of state median income. Call 800-422-4012. Grants can be combined with the Bill Discount Program and payment plans"
+      ]
     },
     "application_url": "https://www.nwnatural.com/account/bill-discount-program",
     "application_method": "online",
@@ -493,17 +512,20 @@
     "estimated_annual_value": { "min": 111, "max": 411, "median": 111 },
     "eligibility": {
       "income_max_pct_fpl": 135,
-      "other_requirements": ["Qualify EITHER by household income at or below 135% of the federal poverty level OR by being enrolled in a qualifying program (SNAP, Medicaid/OHP, SSI, Federal Public Housing, Veterans Pension, Tribal programs) — you do not need both"]
+      "other_requirements": [
+        "Qualify EITHER by household income at or below 135% of the federal poverty level OR by being enrolled in a qualifying program (SNAP, Medicaid/OHP, SSI, Federal Public Housing, Veterans Pension, Tribal programs) — you do not need both",
+        "In Oregon the program is Oregon Lifeline, run by the Public Utility Commission: up to $19.25 a month off phone service or up to $24.25 a month off high-speed internet (up to $15 for slower internet) with a participating provider. Apply through Oregon Lifeline at 800-848-4442"
+      ]
     },
     "application_url": "https://www.usac.org/lifeline/",
-    "info_urls": ["https://www.lifelinesupport.org/how-to-qualify/"],
+    "info_urls": ["https://www.lifelinesupport.org/how-to-qualify/", "https://www.oregon.gov/puc/Pages/Discounted-Service.aspx"],
     "application_method": "online",
     "documents_required": ["Photo ID", "Proof of income OR proof of enrollment in qualifying program"],
     "processing_time": "7-10 days",
     "renewal_cycle": "Annual",
     "contact_phone": "1-800-234-9473",
     "contact_org": "USAC (Universal Service Administrative Company)",
-    "last_verified": "2026-12-01"
+    "last_verified": "2026-12-04"
   },
   {
     "id": "multco-preschool-for-all",
@@ -661,5 +683,234 @@
     "contact_org": "Oregon Department of Human Services (ODHS)",
     "source_url": "https://www.oregon.gov/odhs/cash/pages/tanf.aspx",
     "last_verified": "2026-06-22"
+  },
+  {
+    "id": "oregon-kids-credit",
+    "name": "Oregon Kids Credit",
+    "short_name": "Oregon Kids Credit",
+    "category": "tax",
+    "jurisdiction": "oregon",
+    "hidden_gem": false,
+    "urgency": "standard",
+    "description": "Refundable Oregon tax credit of $1,050 per child age 5 or younger, for up to five children. Families with no income or no tax owed still get it as a refund by filing an Oregon return.",
+    "estimated_annual_value": { "min": 50, "max": 5250, "median": 1050 },
+    "benefit_schedule": {
+      "description": "Full credit by number of children age 5 or younger, at modified adjusted gross income of $26,550 or less (tax year 2025)",
+      "unit": "usd_annual",
+      "amounts": [
+        { "condition": "1 child age 5 or younger", "value": 1050 },
+        { "condition": "2 children age 5 or younger", "value": 2100 },
+        { "condition": "3 children age 5 or younger", "value": 3150 },
+        { "condition": "4 children age 5 or younger", "value": 4200 },
+        { "condition": "5 or more children age 5 or younger", "value": 5250 }
+      ]
+    },
+    "eligibility": {
+      "income_max_annual": 31550,
+      "must_have_children_under": 6,
+      "must_reside_in": ["oregon"],
+      "other_requirements": [
+        "Tax year 2025 figures: the full credit is $1,050 per child at modified adjusted gross income of $26,550 or less; above that the credit shrinks, and it is $0 at $31,550. The limit is the same for every filing status and household size — NOT a percent of the federal poverty level",
+        "Count only children who are age 5 or younger at the end of the tax year and lived with the filer for more than half the year, up to five children",
+        "No earned income is required: a household with no income still qualifies",
+        "Must file an Oregon personal income tax return; married filing separately does not qualify",
+        "Filers and children with an ITIN qualify"
+      ]
+    },
+    "application_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
+    "info_urls": ["https://www.oregon.gov/dor/programs/individuals/Pages/okc-faq.aspx"],
+    "application_method": "online",
+    "documents_required": ["Social Security number or ITIN for you and each child", "Income records for the tax year (W-2s, 1099s), if you had income"],
+    "processing_time": "Paid with your Oregon tax refund",
+    "renewal_cycle": "Annual (with tax filing)",
+    "contact_phone": "503-378-4988",
+    "contact_org": "Oregon Department of Revenue",
+    "last_verified": "2026-12-04"
+  },
+  {
+    "id": "summer-ebt",
+    "name": "Oregon Summer EBT",
+    "short_name": "Summer EBT",
+    "category": "food",
+    "jurisdiction": "oregon",
+    "hidden_gem": false,
+    "urgency": "time_sensitive",
+    "description": "One $120 grocery payment each summer for every eligible school-aged child, loaded on an Oregon EBT card. Many children get it automatically; other families apply.",
+    "estimated_annual_value": { "min": 120, "max": 600, "median": 240 },
+    "benefit_schedule": {
+      "description": "One payment each summer per eligible school-aged child",
+      "unit": "usd_annual",
+      "amounts": [
+        { "condition": "1 school-aged child", "value": 120 },
+        { "condition": "2 school-aged children", "value": 240 },
+        { "condition": "3 school-aged children", "value": 360 },
+        { "condition": "4 school-aged children", "value": 480 },
+        { "condition": "5 school-aged children", "value": 600 }
+      ]
+    },
+    "eligibility": {
+      "income_max_pct_fpl": 185,
+      "must_have_children_under": 19,
+      "must_reside_in": ["oregon"],
+      "other_requirements": [
+        "Qualify EITHER automatically (the household received SNAP or TANF, a member received Oregon Health Plan with income under 185% of the federal poverty level, or the child was in foster care) OR by application (the child attended a school in the National School Lunch or School Breakfast Program and the household meets the free or reduced-price meal income guidelines, 185% of the federal poverty level) — you do not need both",
+        "Only school-aged children count: multiply $120 by the number of school-aged children. A household whose children are all younger than school age does not qualify",
+        "The 2026 application period closed September 1, 2026. Paper applications for 2027 are accepted now; the online application is open June through September each year. Benefits return in spring 2027",
+        "Benefits expire 122 days after they are added to the Oregon EBT card",
+        "As of September 18, 2026, Summer EBT can be counted in an immigrant's public charge test, though many immigrants are exempt. Oregon Legal Aid's Public Benefits Hotline: 800-520-5292"
+      ]
+    },
+    "application_url": "https://www.oregon.gov/odhs/food/pages/sebt.aspx",
+    "application_method": "mail",
+    "documents_required": ["Summer EBT application (paper now, online June through September)", "Name of the school each child attends", "Household income information"],
+    "processing_time": "Paid once each summer",
+    "renewal_cycle": "Each summer",
+    "contact_org": "Oregon Department of Human Services",
+    "last_verified": "2026-12-04"
+  },
+  {
+    "id": "pacific-power-lid",
+    "name": "Pacific Power Low-Income Discount",
+    "short_name": "Pacific Power Bill Discount",
+    "category": "utility",
+    "jurisdiction": "oregon",
+    "hidden_gem": false,
+    "urgency": "standard",
+    "description": "Pacific Power residential customers at or below 60% of Oregon State Median Income get a monthly discount of up to 40% on their electric bill. Pacific Power serves parts of Portland; most of the city is served by PGE.",
+    "estimated_annual_value": { "min": 200, "max": 900, "median": 400 },
+    "eligibility": {
+      "income_basis": "smi",
+      "income_max_pct": 60,
+      "must_reside_in": ["oregon"],
+      "other_requirements": [
+        "Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size — NOT the federal poverty level ($40,326 for 1 person, $77,550 for 4, effective October 1, 2026)",
+        "Must be a Pacific Power residential customer; the discount applies only to the primary residence",
+        "A home has one electric utility, so a household can get this discount or the PGE Income Qualified Bill Discount, never both. The intake does not say which utility serves the home: unless Pacific Power service is confirmed, mark this requirement unknown, report no estimate (0), and tell the resident to check which company sends their electric bill",
+        "Enrolled customers who are behind on their bill may also get arrearage forgiveness or a longer payment plan"
+      ]
+    },
+    "application_url": "https://www.pacificpower.net/my-account/payments/bill-payment-assistance/oregon-low-income-discount-program.html",
+    "application_method": "online",
+    "documents_required": ["Pacific Power account number", "Household size and gross annual household income"],
+    "processing_time": "Discount appears on future bills after enrollment",
+    "renewal_cycle": "Every two years",
+    "contact_phone": "1-888-221-7070",
+    "contact_org": "Pacific Power",
+    "last_verified": "2026-12-04"
+  },
+  {
+    "id": "pdx-garbage-discount",
+    "name": "Portland Garbage Bill Financial Assistance",
+    "short_name": "Garbage Bill Discount",
+    "category": "utility",
+    "jurisdiction": "portland",
+    "hidden_gem": true,
+    "urgency": "standard",
+    "description": "Portland homeowners who get Tier 2 help on their sewer, stormwater, and water bill also get $22.55 a month off their garbage bill.",
+    "estimated_annual_value": { "min": 270, "max": 271, "median": 271 },
+    "benefit_schedule": {
+      "description": "Flat monthly garbage bill discount, regardless of cart size",
+      "unit": "usd_monthly",
+      "amounts": [
+        { "condition": "Homeowner in a single-family house with Water Bureau Tier 2 assistance", "value": 22.55 }
+      ]
+    },
+    "eligibility": {
+      "must_be_homeowner": true,
+      "must_reside_in": ["portland"],
+      "other_requirements": [
+        "Income must be at or below the Water Bureau Tier 2 limit (30% of state median family income). Gross MONTHLY limits, valid until July 2027: 1 person $2,242; 2 people $2,564; 3 $2,886; 4 $3,208; 5 $3,530; 6 $3,852; 7 $4,174; 8 $4,496; add $322 for each additional person. Compare annual income divided by 12 — NOT the federal poverty level",
+        "Must be enrolled in Portland Water Bureau financial assistance at Tier 2; households receiving Tier 1 assistance do not qualify",
+        "Must own and live in a single-family house and be the account holder for both the garbage bill and the sewer, stormwater, and water bill",
+        "Not available to renters or to homes with more than one unit (duplexes, triplexes, accessory dwelling units)",
+        "Enrollment is automatic when the Water Bureau application authorizes sharing contact information; otherwise submit the short garbage bill assistance form",
+        "Households that use adult incontinence supplies can also apply for extra garbage service at no cost"
+      ]
+    },
+    "application_url": "https://www.portland.gov/bps/garbage-recycling/garbage-bill-assistance",
+    "info_urls": ["https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance"],
+    "application_method": "online",
+    "documents_required": ["Portland Water Bureau financial assistance enrollment at Tier 2", "Garbage bill showing you as the account holder"],
+    "processing_time": "One to two billing cycles",
+    "renewal_cycle": "Continues while enrolled in Water Bureau Tier 2 assistance",
+    "contact_phone": "503-823-7202",
+    "contact_org": "Portland Bureau of Planning and Sustainability",
+    "last_verified": "2026-12-04"
+  },
+  {
+    "id": "portland-rides-ebike",
+    "name": "Portland Rides E-Bike Rebate",
+    "short_name": "E-Bike Rebate",
+    "category": "transportation",
+    "jurisdiction": "portland",
+    "hidden_gem": true,
+    "urgency": "standard",
+    "description": "Rebate toward a new e-bike at participating Portland bike shops, funded by the Portland Clean Energy Community Benefits Fund: up to $1,600 for a standard e-bike or $2,350 for a cargo e-bike, plus up to $300 for accessories. Standard and cargo rebates are awarded by random drawing.",
+    "estimated_annual_value": { "min": 1600, "max": 2650, "median": 1900 },
+    "benefit_schedule": {
+      "description": "One-time rebate by e-bike type, before the accessories rebate of up to $300",
+      "unit": "usd_one_time",
+      "amounts": [
+        { "condition": "Standard e-bike (up to)", "value": 1600 },
+        { "condition": "Cargo e-bike (up to)", "value": 2350 }
+      ]
+    },
+    "eligibility": {
+      "income_basis": "ami",
+      "income_max_pct": 60,
+      "age_min": 18,
+      "must_reside_in": ["portland"],
+      "other_requirements": [
+        "Standard and cargo rebates are awarded by automated random drawing, not first come, first served. Being selected is a requirement the intake cannot confirm: mark it unknown and report no estimate (0) until the resident is selected",
+        "Applications are open year-round. The final 2026 rebate release was August 17, 2026; applications already on file are entered automatically in the 2027 releases",
+        "Must complete the online safety training module before applying and agree not to sell the e-bike for at least one year",
+        "Adaptive e-bike rebates (up to $8,500, or up to $2,800 for an adaptive conversion) are for residents with a chronic or permanent disability who cannot safely ride a standard or cargo e-bike. Their income limit is 80% of area median income and they are approved on a rolling basis, not by drawing. All 2026 adaptive rebates have been distributed; applications reopen in early 2027"
+      ]
+    },
+    "application_url": "https://portlandebikerebate.com/",
+    "info_urls": ["https://www.portland.gov/bps/cleanenergy/news/2026/4/6/city-portland-announces-launch-portland-rides-e-bike-rebate-program"],
+    "application_method": "online",
+    "documents_required": ["Proof of Portland address", "Proof of income", "Safety training completion certificate"],
+    "processing_time": "Selected applicants are notified by email after each rebate release",
+    "contact_phone": "503-563-0624",
+    "contact_org": "Portland Clean Energy Community Benefits Fund",
+    "last_verified": "2026-12-04"
+  },
+  {
+    "id": "pdx-parks-access-discount",
+    "name": "Portland Parks & Recreation Access Discount",
+    "short_name": "Parks Access Discount",
+    "category": "recreation",
+    "jurisdiction": "portland",
+    "hidden_gem": true,
+    "urgency": "standard",
+    "description": "Portland residents choose a 25%, 50%, 75%, or 90% discount on Portland Parks & Recreation fees: pool and community center admission, classes, camps, swim lessons, preschool, and after-school programs. No proof of income is required.",
+    "estimated_annual_value": { "min": 15, "max": 180, "median": 53 },
+    "benefit_schedule": {
+      "description": "Discount level the resident chooses, applied to activity fees for 12 months",
+      "unit": "percent_discount",
+      "amounts": [
+        { "condition": "Lowest discount level", "value": 25 },
+        { "condition": "Middle discount level", "value": 50 },
+        { "condition": "Higher discount level", "value": 75 },
+        { "condition": "Highest discount level, for the greatest financial need", "value": 90 }
+      ]
+    },
+    "eligibility": {
+      "must_reside_in": ["portland"],
+      "other_requirements": [
+        "No proof of income is required; residents choose their own discount level. Use the suggested annual income guideline as the income test: single adult up to $49,000; family of 2 or 3 up to $58,000; family of 4 up to $66,000; family of 5 up to $74,000; family of 6 up to $83,000 — NOT the federal poverty level",
+        "Savings depend on what the household signs up for. Official examples: a $106 adult 20-visit community center pass costs $53 at 50% off; $60 swim lessons cost $30 at 50% off; a $200 youth camp costs $50 at 75% off. Base the estimate on one such purchase",
+        "Each household member who will use the discount registers for it; it lasts 12 months"
+      ]
+    },
+    "application_url": "https://www.portland.gov/parks/discount",
+    "application_method": "online",
+    "documents_required": ["Portland home address"],
+    "processing_time": "Applies as soon as you register",
+    "renewal_cycle": "Every 12 months",
+    "contact_phone": "503-823-2525",
+    "contact_org": "Portland Parks & Recreation",
+    "last_verified": "2026-12-04"
   }
 ]

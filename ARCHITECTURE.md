@@ -8,7 +8,7 @@ Machine-oriented blueprint. Read this before touching code. Prose rationale live
 what:     BYOK eligibility screener for Portland, OR benefit programs (federal → city)
 stack:    Next.js 16 App Router · React 19 · TS · Tailwind 4 · Base UI · zod 4 · @anthropic-ai/sdk
 runtime:  Vercel (Node), one server route. All AI calls run in the browser with the user's key.
-data:     24 programs in JSON, embedded whole into the system prompt. No DB. No vector store.
+data:     30 programs in JSON, embedded whole into the system prompt. No DB. No vector store.
 model:    ELIGIBILITY_MODEL + ELIGIBILITY_EFFORT in lib/eligibility.ts (shared by runtime, bake, eval);
           TRANSLATION_MODEL for translation
 verify:   npm run lint && npm run typecheck && npm run validate:data && npm test && npm run build && npm run test:e2e
@@ -144,7 +144,7 @@ Program schema essentials (`types/program.ts`): `id`, `jurisdiction` (federal|or
 
 ```
 npm run eval -- [caseId ...] [--runs N] [--model ID] [--effort LEVEL|default]      scripts/eval/run-eval.ts
-   cases/     14 ground-truth EvalCase (personas + income-cliff pairs + trap cases)
+   cases/     15 ground-truth EvalCase (personas + income-cliff pairs + trap cases)
    scorers.ts pure: program-set F1, dollar in-range vs the official range (lib/benefitSchedule.ts:
               published range widened by a benefit-kind dollar schedule), confidence agreement
    judge.ts   LLM judge (Haiku) grades reasoning per match
@@ -155,7 +155,7 @@ Run it after any prompt or model change. The scoreboard in `evals/REPORT.md` is 
 
 ## 7. Invariants (break these and the product is wrong)
 
-1. All 24 programs go to Claude on every analysis. No pre-filtering. `hidden_gem` programs are the product.
+1. All 30 programs go to Claude on every analysis. No pre-filtering. `hidden_gem` programs are the product.
 2. Dollar estimates must fall inside the program's `estimated_annual_value` or `benefit_schedule`. The eval dollar scorer enforces this.
 3. Only server route is `/api/packet` and it does PDF rendering. No `ANTHROPIC_API_KEY` on the server hot path.
 4. Intake never leaves the browser except inside the Anthropic request and the packet POST.

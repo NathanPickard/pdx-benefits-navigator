@@ -21,6 +21,9 @@ export const cliffSnapUnder: EvalCase = {
   },
   expected: {
     eligible: [
+      'summer-ebt',                 // school-aged child, under 185% FPL
+      'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'snap',                   // 128.1% < 200% FPL (Oregon gross limit)
       'double-up-food-bucks',   // rides on SNAP
       'ohp',                    // 128.1% < 138% adult cap
@@ -34,7 +37,13 @@ export const cliffSnapUnder: EvalCase = {
       'lifeline',               // $35,000 < $36,882 (135% FPL, hh3)
       'trimet-low-income-fare', // under 200% FPL, adult 18-64
     ],
-    uncertain: ['pge-iqbd', 'nw-natural-bill-discount', 'cep-weatherization', 'advsd'],
+    uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
+      'pge-iqbd',
+      'nw-natural-bill-discount',
+      'cep-weatherization',
+      'advsd',
+    ],
     confidence: { snap: ['high', 'medium'] },
   },
   notes:
