@@ -25,13 +25,15 @@ export const maria: EvalCase = {
       'ohp',                    // children eligible to 305% FPL (145.5% < 305)
       'pdx-renter-relocation',  // Portland renter, 12% > 10% trigger
       'erdc',                   // 145.5% < 200% FPL, kids under 13, employed
-      'liheap-energy-trust',    // $48,000 < $73,816 (60% SMI, hh4)
+      'liheap-energy-trust',    // $48,000 < $77,550 (60% SMI, hh4)
       'pdx-water-fa',           // Portland, $48,000 < $76,980 (60% AMI, hh4)
       'school-meals',           // 145.5% < 185% FPL, school-age kids
       'transportation-wallet',  // Portland, 145.5% < 200% FPL
       'inclusionary-housing',   // Portland renter, $48,000 < $102,650 (80% AMI, hh4)
       'sun-service-system',     // Multnomah, school-age kids
       'trimet-low-income-fare', // Multnomah, 145.5% < 200% FPL, adult 18-64
+      'snap',                   // 145.5% < 200% FPL (Oregon gross limit, hh4 = $66,000); LPR qualifies
+      'double-up-food-bucks',   // rides on SNAP
     ],
     uncertain: [
       'pge-iqbd',                 // income under 60% SMI but PGE customership unknowable from intake
@@ -46,10 +48,10 @@ export const maria: EvalCase = {
     },
   },
   notes:
-    'FPL hh4 = $33,000 → $48,000 = 145.5%. SNAP ineligible (130% cap = $42,900). ' +
+    'FPL hh4 = $33,000 → $48,000 = 145.5%. SNAP eligible: the Oregon gross limit is 200% FPL = $66,000 (benefit likely small at this income). ' +
     'WIC ineligible: youngest child is 5 (needs under 5) and not pregnant. ' +
     'Oregon EITC ineligible: $48,000 > $30,000 cap. TANF ineligible: far over payment standard. ' +
-    'Preschool for All ineligible: kids 5 and 8 (needs age 3-4). Double Up ineligible: requires SNAP. ' +
+    'Preschool for All ineligible: kids 5 and 8 (needs age 3-4). Double Up rides on SNAP. ' +
     'Veterans exemption / senior deferral ineligible: not veteran, no senior, renter. ' +
     'Eviction prevention ineligible: no eviction notice. Renter Relocation: PCC 30.01.085, >10% increase. ' +
     'Lifeline moved to uncertain after eval run 1 (2026-09-14): the seed\'s program-based path says ENROLLED, not eligible-for — either verdict is defensible.',

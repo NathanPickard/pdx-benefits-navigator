@@ -21,11 +21,11 @@ export const veteranRenter: EvalCase = {
   },
   expected: {
     eligible: [
-      'snap',                        // $18,000 < $20,748 (130% FPL, hh1)
+      'snap',                        // $18,000 < $31,920 (200% FPL, hh1)
       'double-up-food-bucks',        // rides on SNAP
       'ohp',                         // $18,000 < $22,025 (138% FPL, hh1)
       'oregon-eitc',                 // $18,000 < $30,000, employed
-      'liheap-energy-trust',         // under $38,384 (60% SMI, hh1)
+      'liheap-energy-trust',         // under $40,326 (60% SMI, hh1)
       'pdx-water-fa',                // Portland renter, under $53,940 (60% AMI, hh1)
       'transportation-wallet',       // Portland, under $31,920 (200% FPL, hh1)
       'inclusionary-housing',        // Portland renter, under $71,900 (80% AMI, hh1)
@@ -40,7 +40,7 @@ export const veteranRenter: EvalCase = {
     'program requires OWNING a home AND a service-connected disability — this household rents ' +
     '(housing_status) and has no disability (has_disability: false). senior-prop-tax-deferral is ' +
     'also ineligible: renter, no disability, no senior in household. FPL hh1 = $15,960. SNAP cap ' +
-    '130% = $20,748. OHP adult cap 138% = $22,025. EITC cap $30,000 earned income. Lifeline cap ' +
+    '200% SNAP limit = $31,920. OHP adult cap 138% = $22,025. EITC cap $30,000 earned income. Lifeline cap ' +
     '135% = $21,546. advsd is eligible on veteran status alone, independent of the property-tax ' +
     'trap. Also ineligible: pdx-renter-relocation (no rent-increase/no-cause trigger), ' +
     'multco-eviction-prev (no eviction notice), all child programs (no children), and oregon-tanf ' +

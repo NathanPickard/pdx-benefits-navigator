@@ -24,11 +24,13 @@ export const pregnantHousehold: EvalCase = {
       'wic',                    // the point: $35,000 < $40,034 (185% FPL, hh2), pregnant
       'ohp',                    // pregnancy path: $35,000 < $41,116 (190% FPL, hh2) — the 138%
       // adult cap of $29,863 is EXCEEDED, but the pregnancy path is decisive
-      'liheap-energy-trust',    // under $50,194 (60% SMI, hh2)
+      'liheap-energy-trust',    // under $52,734 (60% SMI, hh2)
       'pdx-water-fa',           // Portland, under $61,620 (60% AMI, hh2)
       'transportation-wallet',  // Portland, under $43,280 (200% FPL, hh2)
       'inclusionary-housing',   // Portland renter, under $82,150 (80% AMI, hh2)
       'trimet-low-income-fare', // under 200% FPL, adult 18-64
+      'snap',                   // $35,000 < $43,280 (Oregon 200% FPL gross limit, hh2)
+      'double-up-food-bucks',   // rides on SNAP
     ],
     uncertain: [
       'pge-iqbd',
@@ -42,8 +44,8 @@ export const pregnantHousehold: EvalCase = {
     'FPL hh2 = $21,640. The point: OHP is eligible not through the 138% adult cap ($29,863, which ' +
     '$35,000 exceeds) but through the pregnancy path at 190% FPL ($41,116) — the pregnancy status ' +
     'is decisive. WIC cap 185% FPL = $40,034, also satisfied via pregnancy. Lifeline standalone cap ' +
-    '135% = $29,214 is exceeded, but OHP program-based enrollment qualifies it anyway. Ineligible: ' +
-    'snap ($35,000 > $28,132, the 130% FPL cap), double-up-food-bucks (requires SNAP), erdc (no ' +
+    '135% = $29,214 is exceeded, but OHP program-based enrollment qualifies it anyway. SNAP eligible: ' +
+    '$35,000 < $43,280 (Oregon gross limit, 200% FPL); Double Up rides on it. Ineligible: erdc (no ' +
     'child under 13 yet — pregnancy alone does not satisfy it), school-meals (no enrolled child), ' +
     'sun-service-system and multco-preschool-for-all (no children), oregon-eitc ($35,000 > $30,000 ' +
     'earned-income cap), oregon-tanf (pregnancy qualifies categorically but income far exceeds the ' +

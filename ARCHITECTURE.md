@@ -9,7 +9,8 @@ what:     BYOK eligibility screener for Portland, OR benefit programs (federal �
 stack:    Next.js 16 App Router · React 19 · TS · Tailwind 4 · Base UI · zod 4 · @anthropic-ai/sdk
 runtime:  Vercel (Node), one server route. All AI calls run in the browser with the user's key.
 data:     24 programs in JSON, embedded whole into the system prompt. No DB. No vector store.
-model:    ELIGIBILITY_MODEL in lib/eligibility.ts (shared by runtime, bake, eval)
+model:    ELIGIBILITY_MODEL + ELIGIBILITY_EFFORT in lib/eligibility.ts (shared by runtime, bake, eval);
+          TRANSLATION_MODEL for translation
 verify:   npm run lint && npm run typecheck && npm run validate:data && npm test && npm run build && npm run test:e2e
           (CI also fails on README drift from fixtures and on high/critical npm audit advisories in prod deps)
 ```
@@ -79,10 +80,11 @@ dashboard: MoneyCounter · FilterChips · BenefitCard[] · ComparisonChart · Ne
 
 ```
 messages.stream(model, system=[PROMPT w/ cache_control ephemeral], user=JSON(intake),
-                output_config=zodOutputFormat(AnalysisOutputSchema), max_tokens=64000)
+                output_config={format: zodOutputFormat(AnalysisOutputSchema), effort}, max_tokens=64000)
 → parsed_output (structured) ?? parseAnalysis(JSON.parse(buffer))
-→ up to MAX_ATTEMPTS=2: retry on stop_reason=max_tokens, parse/validation failure, or server error
-  (5xx or mid-stream, no status). Client errors (status < 500: bad key, rate limit) are NOT retried.
+→ up to MAX_ATTEMPTS=2: retry on stop_reason=max_tokens, an incomplete result (`assertAllProgramsCovered`: not exactly one match per program), parse/validation failure, or server error
+  (5xx or mid-stream, no status). Client errors (status < 500: bad key, rate limit) and refusals are
+  NOT retried. A refusal is caught on message_delta, before the SDK parses its partial JSON.
   Attempts share one seenIds set, so no program_id progress event is emitted twice.
 → deriveEligibility → assertConsistency (warn only) → recomputeTotals → yield complete
 ```
@@ -141,12 +143,12 @@ Program schema essentials (`types/program.ts`): `id`, `jurisdiction` (federal|or
 ## 6. Eval harness
 
 ```
-npm run eval [-- caseId ...] [-- --runs N]      scripts/eval/run-eval.ts
+npm run eval -- [caseId ...] [--runs N] [--model ID] [--effort LEVEL|default]      scripts/eval/run-eval.ts
    cases/     14 ground-truth EvalCase (personas + income-cliff pairs + trap cases)
    scorers.ts pure: program-set F1, dollar in-range vs the official range (lib/benefitSchedule.ts:
               published range widened by a benefit-kind dollar schedule), confidence agreement
    judge.ts   LLM judge (Haiku) grades reasoning per match
-   report.ts  → evals/REPORT.md scoreboard (+ evals/runs/*.json, gitignored)
+   report.ts  → evals/REPORT.md scoreboard, time and tokens (+ evals/runs/*.json, gitignored)
 ```
 
 Run it after any prompt or model change. The scoreboard in `evals/REPORT.md` is the merge evidence.
@@ -163,7 +165,8 @@ Run it after any prompt or model change. The scoreboard in `evals/REPORT.md` is 
 ## 8. Gotchas the code does not confess
 
 - `ELIGIBILITY_MODEL` is advertised in the README badge. `npm run sync:readme` syncs numeric claims; change model and badge together.
-- Adaptive thinking was tried and removed: multi-minute streams, no accuracy gain. Do not re-add without eval evidence.
+- Adaptive thinking was tried and removed on Sonnet 4.6: multi-minute streams, no accuracy gain. Sonnet 5.5 thinks by default and rejects `thinking: disabled`, so `ELIGIBILITY_EFFORT` is `low`. Do not raise it without eval evidence (accuracy, time and tokens).
+- `TRANSLATION_MODEL` is separate from `ELIGIBILITY_MODEL` because the eval does not cover translation.
 - Progress events come from regex-sniffing `"program_id"` in the partial stream, so progress order equals model output order, not program order. Because progress is yielded from inside the stream loop, leaving the results page stops the analysis at the next streamed event (the loader returns from its `for await`, which closes the SDK stream).
 - The loader effect in `app/results/useAnalysisLoader.ts` is guarded against React StrictMode double-invocation; `pdx_demo_simulate` is removed only after the fake stream finishes.
 - `translatePayload` returns whatever the model sends back. Never store it directly: `mergeTranslatedStrings` starts from the English analysis and copies only string fields, so totals, `eligible`, estimates and program ids can't drift. `LanguageToggle` keeps the English original and swaps views.
@@ -188,7 +191,7 @@ Run it after any prompt or model change. The scoreboard in `evals/REPORT.md` is 
 | intake question | `components/intake/steps.tsx` (+ `fields.tsx`), `IntakeData` type, `lib/intakeSchema.ts`, `lib/scenarios.ts`, matching eval persona in `scripts/eval/cases/` | `npm test` (drift checks), re-bake |
 | landing / about copy with numbers | `components/landing/content.ts`, `lib/hiddenGemHighlights.ts`; counts from `lib/programs.ts` | `npm test` (highlight drift test) |
 | PDF | `lib/packet.tsx` | POST `/api/packet` locally |
-| model | `ELIGIBILITY_MODEL` + README badge | eval + bake |
+| model or effort | `ELIGIBILITY_MODEL` / `ELIGIBILITY_EFFORT` + README badge, model name and cost | eval + bake |
 
 ## 10. Size map (largest files, for context budgeting)
 

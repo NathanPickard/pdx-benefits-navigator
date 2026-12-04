@@ -41,7 +41,18 @@ function groundedValue(
   return Math.min(Math.max(modelValue, min), max);
 }
 
-export const ELIGIBILITY_MODEL = 'claude-sonnet-4-6';
+export const ELIGIBILITY_MODEL = 'claude-sonnet-5-5';
+
+/** Separate from ELIGIBILITY_MODEL: no eval covers translation, so it changes on its own. */
+export const TRANSLATION_MODEL = 'claude-sonnet-4-6';
+
+export const EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
+
+/** How hard the model works on a request. `null` sends nothing, so the API default applies. */
+export type Effort = (typeof EFFORT_LEVELS)[number] | null;
+
+/** Effort for the eligibility analysis (shared by runtime, bake and eval). */
+export const ELIGIBILITY_EFFORT: Effort = 'low';
 
 export const ELIGIBILITY_SYSTEM_PROMPT = `You are the eligibility engine for PDX Benefits Navigator, helping Portland, Oregon residents identify every benefit program they qualify for.
 
@@ -60,34 +71,34 @@ Official 2026 HHS Poverty Guidelines, 48 contiguous states & DC
 8-person: $55,720
 Add $5,680 per additional person beyond 8.
 
-==== OREGON STATE MEDIAN INCOME (SMI) — 60% SMI, FFY2026 ====
+==== OREGON STATE MEDIAN INCOME (SMI) — 60% SMI, FFY2027 ====
 For programs whose eligibility.income_basis is "smi" (LIHEAP energy assistance, PGE and NW Natural bill discounts). Maximum annual gross household income at 60% of Oregon SMI:
-1-person: $38,384
-2-person: $50,194
-3-person: $62,005
-4-person: $73,816
-5-person: $85,626
-6-person: $97,437
-7-person: $109,248
-8-person: $121,059
+1-person: $40,326
+2-person: $52,734
+3-person: $65,142
+4-person: $77,550
+5-person: $89,958
+6-person: $102,366
+7-person: $104,693
+8-person: $107,019
 
 ==== PORTLAND-AREA HUD INCOME LIMITS (AMI / MEDIAN FAMILY INCOME) — FY2026 ====
 Portland-Vancouver-Hillsboro OR-WA MSA, effective May 1, 2026 (4-person median family income $128,300). For programs whose eligibility.income_basis is "ami" (Inclusionary Housing, CEP Weatherization, Multnomah eviction/rent assistance, Water Bureau financial assistance). Maximum annual household income by household size and AMI tier:
-Household | 30% AMI | 50% AMI | 60% AMI | 80% AMI
-1 | $26,950 | $44,950 | $53,940 | $71,900
-2 | $30,800 | $51,350 | $61,620 | $82,150
-3 | $34,650 | $57,750 | $69,300 | $92,400
-4 | $38,500 | $64,150 | $76,980 | $102,650
-5 | $41,600 | $69,300 | $83,160 | $110,900
-6 | $44,700 | $74,450 | $89,340 | $119,100
-7 | $50,040 | $79,550 | $95,460 | $127,300
-8 | $55,720 | $84,700 | $101,640 | $135,500
+Household | 30% AMI | 50% AMI | 60% AMI | 65% AMI | 80% AMI
+1 | $26,950 | $44,950 | $53,940 | $58,435 | $71,900
+2 | $30,800 | $51,350 | $61,620 | $66,755 | $82,150
+3 | $34,650 | $57,750 | $69,300 | $75,075 | $92,400
+4 | $38,500 | $64,150 | $76,980 | $83,395 | $102,650
+5 | $41,600 | $69,300 | $83,160 | $90,090 | $110,900
+6 | $44,700 | $74,450 | $89,340 | $96,785 | $119,100
+7 | $50,040 | $79,550 | $95,460 | $103,415 | $127,300
+8 | $55,720 | $84,700 | $101,640 | $110,110 | $135,500
 
 ==== HOW TO APPLY INCOME LIMITS ====
 Each program's income ceiling uses ONE of three scales. Read eligibility.income_basis to choose:
 - absent or "fpl": ceiling = income_max_pct_fpl% of the FPL table above.
 - "smi": ceiling = income_max_pct% of the Oregon 60% SMI table above (income_max_pct is the percent of SMI; 60 means use the table as shown).
-- "ami": ceiling = the Portland HUD AMI column matching income_max_pct (e.g. 80 → the 80% AMI column; 60 → the 60% column).
+- "ami": ceiling = the Portland HUD AMI column matching income_max_pct (e.g. 80 → the 80% AMI column; 65 → the 65% column; 60 → the 60% column).
 Always compare the applicant's annual household income to the limit for THEIR household size. SMI and AMI ceilings run roughly 3-5x higher than FPL — NEVER screen an "smi" or "ami" program against the FPL table, or you will wrongly exclude eligible low- and moderate-income households. Some programs also carry income_max_annual as a coarse single-number fallback; prefer the basis table whenever income_basis is set.
 
 ==== PORTLAND CITY LIMITS — ZIP CODES ====
@@ -100,15 +111,18 @@ ${JSON.stringify(programs, null, 2)}
 
 ==== ANALYSIS INSTRUCTIONS ====
 
-1. For EVERY program, evaluate eligibility against intake data. Do not skip any.
+1. For EVERY program, evaluate eligibility against intake data. Do not skip any. "matches" must contain exactly one entry for each of the ${(programs as Program[]).length} programs in the database, each program_id once — an output with fewer is rejected and re-run.
 
 2. For EVERY program, populate a "requirements" array — one entry per hard requirement that program imposes, drawn from its eligibility object (income, residency, citizenship, household composition, age, disability/veteran/senior/pregnancy status, triggering event, or categorical enrollment). For each:
    - "key": one of income | residency | citizenship | household | age | status | event | enrollment
-   - "met": "yes" if the intake data satisfies it, "no" if the intake data violates it, "unknown" if the intake doesn't capture the fact needed to decide
    - "detail": one plain-language sentence with the specific numbers/facts (e.g. "Income $48,000 is under the $66,000 limit (200% FPL) for a household of 4")
+   - "met": "yes" if the intake data satisfies it, "no" if the intake data violates it, "unknown" if the intake doesn't capture the fact needed to decide. Write "detail" first, working out the comparison with the actual numbers, and then set "met" to match what the detail concluded. Never set "met" before the detail.
    Only include requirements the program actually imposes. A program with no income test has no "income" requirement entry.
+   - Alternative routes: when a program says you qualify EITHER one way OR another (Lifeline: income OR enrollment in a qualifying program; property tax deferral: age 62+ OR disability), write ONE requirement for the whole either/or. It is "yes" if any route is met, "no" only if every route is ruled out, and "unknown" otherwise. Never mark a failed route "no" while another route is still open.
+   - Enrollment in another program: if a program requires enrollment in a program you evaluated in this analysis, mark it "no" when you found that program ineligible, and "unknown" when you found it eligible but the intake does not confirm enrollment.
+   - Triggering events: the intake's recent_rent_increase_pct and received_eviction_notice fields are the household's answer. If the event a program needs is not reported there (false, 0, below the threshold, or absent), mark the event requirement "no" and say in reasoning what would trigger the program. Use "unknown" only when an event is reported but the intake does not say whether it is the qualifying kind.
 
-3. Set "eligible" = true unless ANY requirement has met="no". (A requirement with met="unknown" does NOT make the program ineligible — it lowers confidence and should be called out in next_steps as something to verify.) Your "eligible" boolean MUST equal this rule applied to your own requirements array; the app re-derives it and will log any disagreement.
+3. Within each match, write "requirements" first, then "reasoning", and only then "eligible", "confidence" and "estimated_annual_value" — decide the verdict FROM the requirements you just wrote, never before them. Set "eligible" = true unless ANY requirement has met="no". (A requirement with met="unknown" does NOT make the program ineligible — it lowers confidence and should be called out in next_steps as something to verify.) Your "eligible" boolean MUST equal this rule applied to your own requirements array; the app re-derives it and will log any disagreement.
 
 4. Confidence levels (refer to the eligibility DECISION, not the application advice):
    - "high": Intake data clearly satisfies (eligible=true) or clearly violates (eligible=false) all hard requirements.
@@ -137,6 +151,8 @@ ${JSON.stringify(programs, null, 2)}
    - If user had rent increase >10% → Portland Renter Relocation Assistance is event-triggered
    - If user has school-age children → SUN Schools is high-priority
    - Surface these in "warnings" array
+   - For each eligible match whose program data states a filing deadline, an application window, limited funding or a waitlist, put it in "urgency_note" as one short sentence that says what to do and by when, plus what happens otherwise if the program data states it. Address it to the resident; do not write "the data says". Keep it short; do not pad other fields.
+   - Dates and deadlines must come from the program data. Set "application_deadline" only to a deadline the program data states; otherwise null. Never supply a date, fee or consequence from memory.
 
 8. For each match, generate 2-4 concrete next_steps starting with strong verbs ("Call 503-...", "Visit oregon.gov/...", "Gather your last 2 paystubs").
 
@@ -149,13 +165,13 @@ ${JSON.stringify(programs, null, 2)}
   "matches": [
     {
       "program_id": string,
+      "requirements": [
+        { "key": "income"|"residency"|"citizenship"|"household"|"age"|"status"|"event"|"enrollment", "detail": string, "met": "yes"|"no"|"unknown" }
+      ],
+      "reasoning": string,
       "eligible": boolean,
       "confidence": "high" | "medium" | "low",
-      "requirements": [
-        { "key": "income"|"residency"|"citizenship"|"household"|"age"|"status"|"event"|"enrollment", "met": "yes"|"no"|"unknown", "detail": string }
-      ],
       "estimated_annual_value": number,
-      "reasoning": string,
       "next_steps": [string],
       "required_documents": [string],
       "application_deadline": string | null,
@@ -168,6 +184,28 @@ ${JSON.stringify(programs, null, 2)}
   "priority_application_order": [string],
   "warnings": [string]
 }`;
+
+/**
+ * Throws unless the analysis has exactly one match for every program in the
+ * database (hard rule #1: every program is always evaluated). A reply can be
+ * valid JSON and still stop early — Sonnet 5.5 returned 1 and 2 of 24 programs
+ * in the Dec 2026 eval — so the schema alone does not catch this.
+ */
+export function assertAllProgramsCovered(output: AnalysisOutput): void {
+  const ids = output.matches.map((m) => m.program_id);
+  const seen = new Set(ids);
+  const missing = Object.keys(PROGRAM_BY_ID).filter((id) => !seen.has(id));
+  const duplicate = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+  const unknown = [...seen].filter((id) => !Object.hasOwn(PROGRAM_BY_ID, id));
+  const problems = [
+    missing.length > 0 ? `missing: ${missing.join(', ')}` : null,
+    duplicate.length > 0 ? `duplicate: ${duplicate.join(', ')}` : null,
+    unknown.length > 0 ? `unknown: ${unknown.join(', ')}` : null,
+  ].filter((p) => p !== null);
+  if (problems.length > 0) {
+    throw new Error(`Incomplete analysis (${problems.join('; ')})`);
+  }
+}
 
 /**
  * Words/phrases that signal the model concluded an applicant is NOT eligible.

@@ -22,13 +22,13 @@ export const rentIncrease9Pct: EvalCase = {
   },
   expected: {
     eligible: [
-      'snap',                        // $26,000 < $28,132 (130% FPL, hh2)
+      'snap',                        // $26,000 < $43,280 (200% FPL, hh2)
       'double-up-food-bucks',        // rides on SNAP
       'ohp',                         // $26,000 < $29,863 (138% FPL, hh2)
       'erdc',                        // child 10 < 13, employed
       'oregon-eitc',                 // $26,000 < $30,000, employed
       'school-meals',                // $26,000 < $40,034 (185% FPL, hh2)
-      'liheap-energy-trust',         // under $50,194 (60% SMI, hh2)
+      'liheap-energy-trust',         // under $52,734 (60% SMI, hh2)
       'pdx-water-fa',                // Portland, under $61,620 (60% AMI, hh2)
       'transportation-wallet',       // Portland, under $43,280 (200% FPL, hh2)
       'inclusionary-housing',        // Portland renter, under $82,150 (80% AMI, hh2)
@@ -41,8 +41,8 @@ export const rentIncrease9Pct: EvalCase = {
   notes:
     'FPL hh2 = $21,640. The point: pdx-renter-relocation is ineligible because a 9% rent increase ' +
     "is 1 point under the program's 10% no-cause-termination trigger — even though the household " +
-    'is a Portland renter and income is well within range for everything else. SNAP cap 130% = ' +
-    '$28,132. OHP adult cap 138% = $29,863. EITC cap $30,000 earned income. School-meals cap 185% ' +
+    'is a Portland renter and income is well within range for everything else. SNAP gross limit 200% = ' +
+    '$43,280. OHP adult cap 138% = $29,863. EITC cap $30,000 earned income. School-meals cap 185% ' +
     '= $40,034. Lifeline cap 135% = $29,214. Also ineligible: WIC (child is 10, needs under 5), ' +
     'multco-preschool-for-all (child is 10, not 3-4), multco-eviction-prev (no eviction notice), ' +
     'oregon-tanf (over the payment standard), and veteran/senior/homeowner programs (none apply).',

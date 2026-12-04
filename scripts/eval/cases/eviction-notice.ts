@@ -21,13 +21,13 @@ export const evictionNotice: EvalCase = {
   },
   expected: {
     eligible: [
-      'multco-eviction-prev',        // the point: Multnomah renter + eviction notice + $32,000 < $92,400 (80% AMI, hh3)
-      'snap',                        // $32,000 < $35,516 (130% FPL, hh3)
+      'multco-eviction-prev',        // the point: Multnomah renter + eviction notice + $32,000 < $75,075 (65% AMI, hh3)
+      'snap',                        // $32,000 < $54,640 (200% FPL, hh3)
       'double-up-food-bucks',        // rides on SNAP
       'ohp',                         // $32,000 < $37,702 (138% FPL, hh3)
       'erdc',                        // child 6 < 13, employed
       'school-meals',                // $32,000 < $50,542 (185% FPL, hh3)
-      'liheap-energy-trust',         // under $62,005 (60% SMI, hh3)
+      'liheap-energy-trust',         // under $65,142 (60% SMI, hh3)
       'pdx-water-fa',                // Portland, under $69,300 (60% AMI, hh3)
       'transportation-wallet',       // Portland, under $54,640 (200% FPL, hh3)
       'inclusionary-housing',        // Portland renter, under $92,400 (80% AMI, hh3)
@@ -46,11 +46,11 @@ export const evictionNotice: EvalCase = {
   },
   notes:
     'FPL hh3 = $27,320. The point: multco-eviction-prev is eligible because this household is a ' +
-    'Multnomah County renter who received an eviction notice with income $32,000 under $92,400 ' +
-    '(80% AMI, hh3). pdx-renter-relocation is deliberately marked uncertain, not eligible: a ' +
+    'Multnomah County renter who received an eviction notice with income $32,000 under $75,075 ' +
+    '(65% AMI, hh3). pdx-renter-relocation is deliberately marked uncertain, not eligible: a ' +
     'no-cause termination would trigger it, but received_eviction_notice: true alone cannot tell ' +
     'the model whether this is a no-cause or for-cause notice — no rent-increase field is set. ' +
-    'SNAP cap 130% = $35,516. OHP adult cap 138% = $37,702. School-meals cap 185% = $50,542. ' +
+    'SNAP gross limit 200% = $54,640. OHP adult cap 138% = $37,702. School-meals cap 185% = $50,542. ' +
     'Lifeline cap 135% = $36,882. Ineligible: oregon-eitc ($32,000 > $30,000 earned-income cap), ' +
     'WIC (child is 6, needs under 5), multco-preschool-for-all (child is 6, not 3-4), oregon-tanf ' +
     '(over the payment standard), and veteran/senior/homeowner programs (none apply).',

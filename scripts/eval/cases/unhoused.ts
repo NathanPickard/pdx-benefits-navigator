@@ -21,7 +21,7 @@ export const unhoused: EvalCase = {
   },
   expected: {
     eligible: [
-      'snap',                   // deep poverty, $6,000 far under $20,748 (130% FPL, hh1);
+      'snap',                   // deep poverty, $6,000 far under $31,920 (200% FPL, hh1);
       // the ABAWD time-limit is a caveat on continued receipt, not initial ineligibility
       'double-up-food-bucks',   // rides on SNAP
       'ohp',                    // $6,000 < $22,025 (138% FPL, hh1)
@@ -41,7 +41,7 @@ export const unhoused: EvalCase = {
   },
   notes:
     'FPL hh1 = $15,960. Deep poverty at $6,000 clears every income cap with room to spare: SNAP ' +
-    '130% cap = $20,748, OHP 138% cap = $22,025, transportation-wallet 200% cap = $31,920, Lifeline ' +
+    '200% SNAP limit = $31,920, OHP 138% cap = $22,025, transportation-wallet 200% cap = $31,920, Lifeline ' +
     '135% cap = $21,546. The point: housing_status "unhoused" makes utility-account-dependent ' +
     'programs (LIHEAP, PGE, NW Natural, Portland water) genuinely ambiguous rather than a clean yes ' +
     'or no, since none of them can attach to a dwelling that does not exist — hence uncertain, not ' +

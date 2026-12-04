@@ -20,7 +20,7 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 
 | Concern | File |
 |---|---|
-| Runtime model | `ELIGIBILITY_MODEL` constant in `lib/eligibility.ts` |
+| Runtime model and effort | `ELIGIBILITY_MODEL` and `ELIGIBILITY_EFFORT` in `lib/eligibility.ts` (translation: `TRANSLATION_MODEL`) |
 | System prompt | `lib/eligibility.ts` |
 | Browser Anthropic client | `lib/claudeBrowser.ts` |
 | BYOK localStorage + provider | `lib/userKey.tsx` |
@@ -56,9 +56,9 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 
 **Adding an intake question.** Update `IntakeData` in `types/program.ts` and `IntakeSchema` in `lib/intakeSchema.ts` together (a compile-time check fails if they drift), add the step UI in `components/intake/steps.tsx`, then update `lib/scenarios.ts` and the matching eval personas (`npm test` checks they agree) and re-bake.
 
-**Changing the runtime model.** Edit `ELIGIBILITY_MODEL` in `lib/eligibility.ts`. The README badge advertises the current value — update both together.
+**Changing the runtime model.** Edit `ELIGIBILITY_MODEL` (and `ELIGIBILITY_EFFORT` if needed) in `lib/eligibility.ts`. The README badge, model name and cost estimate advertise the current value — update them together. Translation uses `TRANSLATION_MODEL`, which the eval does not cover.
 
-**Re-baking demo fixtures.** After changing the system prompt, the model, or the programs database, the pre-baked fixtures in `data/scenarios/*.json` go stale. Run `npm run bake` (alias for `scripts/precompute-scenarios.ts`), which calls `analyzeEligibilityStream()` from `lib/claudeBrowser.ts` directly in Node using `ANTHROPIC_API_KEY` from `.env.local`. It uses the same `ELIGIBILITY_MODEL` as the runtime, so demos match live results. Do NOT add a server-side AI route — that would violate hard rule #3.
+**Re-baking demo fixtures.** After changing the system prompt, the model, or the programs database, the pre-baked fixtures in `data/scenarios/*.json` go stale. Run `npm run bake` (alias for `scripts/precompute-scenarios.ts`), which calls `analyzeEligibilityStream()` from `lib/claudeBrowser.ts` directly in Node using `ANTHROPIC_API_KEY` from `.env.local`. It uses the same `ELIGIBILITY_MODEL` and `ELIGIBILITY_EFFORT` as the runtime, so demos match live results. Do NOT add a server-side AI route — that would violate hard rule #3.
 
 **Refreshing program data from official sites.** `scripts/scrape-programs.ts` uses Firecrawl. The seed file is the source of truth; scrape output is opportunistic enrichment.
 

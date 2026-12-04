@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { deriveEligibility, recomputeTotals } from '../eligibility.js';
+import {
+  ELIGIBILITY_SYSTEM_PROMPT,
+  assertAllProgramsCovered,
+  deriveEligibility,
+  recomputeTotals,
+} from '../eligibility.js';
 import { officialRange } from '../benefitSchedule.js';
 import type { AnalysisOutput, MatchResult, Program } from '../../types/program.js';
 import programs from '../../data/programs.json';
@@ -376,4 +381,66 @@ test('deriveEligibility: a small positive estimate with an unknown requirement i
   const out = deriveOne({ program_id: 'ohp', estimated_annual_value: 1, requirements: enrollmentUnknown });
   assert.equal(out.estimated_annual_value, min);
   assert.equal(out.adjusted_from, 1);
+});
+
+// ──── assertAllProgramsCovered ────
+
+const allProgramMatches = (): MatchResult[] =>
+  (programs as Program[]).map((p) => mk({ program_id: p.id }));
+
+test('assertAllProgramsCovered: accepts one match for every program', () => {
+  assert.doesNotThrow(() => assertAllProgramsCovered(wrap(allProgramMatches())));
+});
+
+test('assertAllProgramsCovered: throws and names the programs that are missing', () => {
+  const onlySnap = wrap([mk({ program_id: 'snap' })]);
+
+  assert.throws(() => assertAllProgramsCovered(onlySnap), /missing.*\bohp\b/i);
+});
+
+test('assertAllProgramsCovered: throws when a program appears twice', () => {
+  const withDuplicate = wrap([...allProgramMatches(), mk({ program_id: 'snap' })]);
+
+  assert.throws(() => assertAllProgramsCovered(withDuplicate), /duplicate.*\bsnap\b/i);
+});
+
+test('assertAllProgramsCovered: throws on a program id that is not in the database', () => {
+  const withUnknown = wrap([...allProgramMatches(), mk({ program_id: 'made-up' })]);
+
+  assert.throws(() => assertAllProgramsCovered(withUnknown), /unknown.*made-up/i);
+});
+
+// ──── prompt field order ────
+
+test('the prompt lists requirements and reasoning before eligible and the estimate', () => {
+  const schemaSection = ELIGIBILITY_SYSTEM_PROMPT.split('==== OUTPUT SCHEMA ====')[1];
+  const at = (field: string) => schemaSection.indexOf(`"${field}"`);
+
+  assert.ok(at('requirements') < at('reasoning'));
+  assert.ok(at('reasoning') < at('eligible'));
+  assert.ok(at('eligible') < at('estimated_annual_value'));
+});
+
+// ──── income tables in the prompt ────
+
+test('the prompt carries the FFY 2027 state median income table', () => {
+  assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes('1-person: $40,326'));
+  assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes('8-person: $107,019'));
+  assert.ok(!ELIGIBILITY_SYSTEM_PROMPT.includes('$38,384'));
+});
+
+test('the prompt AMI table has a 65% column for every household size', () => {
+  for (const limit of ['$58,435', '$66,755', '$75,075', '$83,395', '$90,090', '$96,785', '$103,415', '$110,110']) {
+    assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes(limit), limit);
+  }
+});
+
+test('the prompt shows each requirement as key, detail, then met', () => {
+  const schemaSection = ELIGIBILITY_SYSTEM_PROMPT.split('==== OUTPUT SCHEMA ====')[1];
+
+  assert.ok(schemaSection.indexOf('"detail": string') < schemaSection.indexOf('"met":'));
+});
+
+test('the prompt does not tell the model to quote "the data" to the resident', () => {
+  assert.ok(!ELIGIBILITY_SYSTEM_PROMPT.includes('what the data says happens otherwise'));
 });

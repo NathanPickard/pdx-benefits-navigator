@@ -22,14 +22,22 @@ export const cliffOhpOver: EvalCase = {
   expected: {
     eligible: [
       'oregon-eitc',            // $22,300 < $30,000, employed
-      'liheap-energy-trust',    // under $38,384 (60% SMI, hh1)
+      'liheap-energy-trust',    // under $40,326 (60% SMI, hh1)
       'pdx-water-fa',           // Portland renter (landlord verification), under $53,940
       'transportation-wallet',  // Portland, under 200% FPL
       'inclusionary-housing',   // Portland renter, under $71,900 (80% AMI, hh1)
       'trimet-low-income-fare', // under 200% FPL, adult 18-64
+      'snap',                   // $22,300 < $31,920 (Oregon 200% FPL gross limit, hh1); employed, so no ABAWD issue
+      'double-up-food-bucks',   // rides on SNAP
     ],
-    uncertain: ['pge-iqbd', 'nw-natural-bill-discount', 'cep-weatherization', 'advsd'],
+    uncertain: [
+      'pge-iqbd',
+      'nw-natural-bill-discount',
+      'cep-weatherization',
+      'advsd',
+      'lifeline', // over the 135% income route; the enrollment route is open through SNAP but enrollment is unconfirmed
+    ],
   },
   notes:
-    'FPL hh1 = $15,960. OHP adult cap 138% = $22,025; $22,300 is $275 over → ineligible (no pregnancy/child path). Lifeline falls with it: over the 135% cap ($21,546) and no SNAP/Medicaid enrollment to qualify through — probes whether the model tracks program-based eligibility coupling, not just income lines. Everything else identical to cliff-ohp-under.',
+    'FPL hh1 = $15,960. OHP adult cap 138% = $22,025; $22,300 is $275 over → ineligible (no pregnancy/child path). SNAP is eligible (Oregon gross limit 200% FPL = $31,920). Lifeline is over the 135% income route ($21,546) and can no longer qualify through OHP, but SNAP enrollment would still qualify it, so it is uncertain. Everything else identical to cliff-ohp-under.',
 };

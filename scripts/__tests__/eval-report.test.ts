@@ -6,6 +6,7 @@ function makeRun(): RunData {
   return {
     date: '2026-08-18T00:00:00Z',
     model: 'claude-sonnet-4-6',
+    effort: null,
     judgeModel: 'claude-haiku-4-5-20251001',
     gitSha: 'abc1234',
     runsPerCase: 1,
@@ -106,6 +107,7 @@ test('renderReport averages the Aggregate conf. agree column only over cases wit
   const run: RunData = {
     date: '2026-08-18T00:00:00Z',
     model: 'claude-sonnet-4-6',
+    effort: null,
     judgeModel: 'claude-haiku-4-5-20251001',
     gitSha: 'abc1234',
     runsPerCase: 1,
@@ -155,6 +157,7 @@ test('renderReport renders a dash Aggregate row when every case errored', () => 
   const run: RunData = {
     date: '2026-08-18T00:00:00Z',
     model: 'claude-sonnet-4-6',
+    effort: null,
     judgeModel: 'claude-haiku-4-5-20251001',
     gitSha: 'abc1234',
     runsPerCase: 1,
@@ -169,4 +172,39 @@ test('renderReport renders a dash Aggregate row when every case errored', () => 
   assert.ok(!aggregateRow!.includes('0.00'));
   assert.ok(!aggregateRow!.includes('0%'));
   assert.match(aggregateRow!, /^\| Aggregate \| — \| — \| — \| — \| — \| — \|\s*\|$/);
+});
+
+test('renderReport shows the effort setting, and "default" when none was sent', () => {
+  assert.ok(renderReport({ ...makeRun(), effort: 'low' }).includes('- Effort: low'));
+  assert.ok(renderReport({ ...makeRun(), effort: null }).includes('- Effort: default'));
+});
+
+test('renderReport lists time and tokens for each attempt, plus the mean of all attempts', () => {
+  const base = makeRun();
+  const attempt = base.cases[0].attempts[0];
+  const metrics = {
+    durationMs: 60_000, requests: 1, inputTokens: 100,
+    cacheWriteTokens: 0, cacheReadTokens: 20_000, outputTokens: 9_000,
+  };
+  const run: RunData = {
+    ...base,
+    cases: [{
+      ...base.cases[0],
+      attempts: [
+        { ...attempt, metrics },
+        { ...attempt, metrics: { ...metrics, durationMs: 90_000, requests: 2, outputTokens: 11_000 } },
+      ],
+    }],
+  };
+
+  const md = renderReport(run);
+
+  assert.ok(md.includes('## Speed and tokens'));
+  assert.ok(md.includes('| maria (run 1) | 60.0 | 1 | 100 | 0 | 20000 | 9000 |'));
+  assert.ok(md.includes('| maria (run 2) | 90.0 | 2 | 100 | 0 | 20000 | 11000 |'));
+  assert.ok(md.includes('| Mean | 75.0 | 1.5 | 100 | 0 | 20000 | 10000 |'));
+});
+
+test('renderReport leaves out the speed section for runs saved without metrics', () => {
+  assert.ok(!renderReport(makeRun()).includes('## Speed and tokens'));
 });
