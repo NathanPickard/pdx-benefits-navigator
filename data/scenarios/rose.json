@@ -5,7 +5,7 @@
       "requirements": [
         {
           "key": "income",
-          "detail": "Income $21,600/yr ($1,800/mo) is under the $31,920/yr ($2,660/mo) gross limit (200% FPL) for a household of 1.",
+          "detail": "Income $21,600/yr ($1,800/mo) is under the $2,660/mo (200% FPL, $31,920/yr) gross limit for 1 person.",
           "met": "yes"
         },
         {
@@ -19,14 +19,14 @@
           "met": "yes"
         }
       ],
-      "reasoning": "Income is under the gross limit. The benefit shrinks as income rises, so the estimate is at the low end of the range. A senior in the household may also be exempt from the gross test and ABAWD work rules, and may get medical costs counted.",
+      "reasoning": "Income is under Oregon's 200% FPL gross limit. Benefit shrinks as income rises, so the estimate is at the low end. Older adults can count medical costs, which may raise the benefit.",
       "eligible": true,
       "confidence": "medium",
       "estimated_annual_value": 1200,
       "next_steps": [
-        "Visit benefits.oregon.gov to apply online or call 211",
-        "Gather proof of income, housing costs and your Social Security number",
-        "Ask about the medical-expense deduction for adults 60+"
+        "Visit oregon.gov/odhs/food/Pages/snap.aspx or benefits.oregon.gov to apply online",
+        "Call 211 for application help in Vietnamese",
+        "Gather proof of out-of-pocket medical costs and housing costs"
       ],
       "required_documents": [
         "Photo ID",
@@ -42,23 +42,23 @@
       "requirements": [
         {
           "key": "income",
-          "detail": "Income $21,600 is under the adult limit of 138% FPL ($22,025) for a household of 1, with about $425 to spare.",
+          "detail": "Income $21,600 is under the adult limit of 138% FPL ($22,025) for 1 person, but only by about $425.",
           "met": "yes"
         },
         {
           "key": "residency",
-          "detail": "ZIP 97266 is in Oregon.",
+          "detail": "Lives in Portland, Oregon.",
           "met": "yes"
         }
       ],
-      "reasoning": "Income is just under the adult OHP limit. Confirm Medicare status, since it can change which coverage applies.",
+      "reasoning": "Income is about 135% FPL, just under the 138% adult limit. A small income change could affect eligibility, so confidence is medium.",
       "eligible": true,
       "confidence": "medium",
       "estimated_annual_value": 4000,
       "next_steps": [
-        "Apply at oregon.gov/oha/hsd/ohp or call 1-800-273-0557",
-        "Check whether you have Medicare or other coverage",
-        "Request Vietnamese interpreter services"
+        "Apply online at oregon.gov/oha/hsd/ohp",
+        "Call 1-800-273-0557 for language interpretation in Vietnamese",
+        "If you have Medicare, ask how OHP can work alongside it"
       ],
       "required_documents": [
         "Photo ID",
@@ -73,27 +73,22 @@
       "program_id": "pdx-renter-relocation",
       "requirements": [
         {
-          "key": "residency",
-          "detail": "ZIP 97266 is in the City of Portland.",
-          "met": "yes"
-        },
-        {
           "key": "status",
-          "detail": "Applicant owns their home and is not a renter.",
+          "detail": "Applicant owns their home; the program is for renters.",
           "met": "no"
         },
         {
           "key": "event",
-          "detail": "No rent increase over 10% or no-cause eviction was reported.",
+          "detail": "No rent increase over 10% or no-cause termination reported.",
           "met": "no"
         }
       ],
-      "reasoning": "This program is for renters. A homeowner does not qualify.",
+      "reasoning": "Homeowner, not a renter, and no triggering event. It would apply only to a renter facing a no-cause eviction or a rent increase over 10%.",
       "eligible": false,
       "confidence": "high",
       "estimated_annual_value": 0,
       "next_steps": [
-        "Call 503-823-1303 if you ever rent and receive a no-cause notice"
+        "Share this program with any renter friends or family in Portland"
       ],
       "required_documents": [
         "Lease agreement",
@@ -112,19 +107,19 @@
         },
         {
           "key": "status",
-          "detail": "Applicant is retired, so the employment requirement is not met.",
+          "detail": "Applicant is retired; ERDC requires employment or school.",
           "met": "no"
         }
       ],
-      "reasoning": "ERDC requires a working parent with a child under 13.",
+      "reasoning": "No child needing care, and the applicant is not working.",
       "eligible": false,
       "confidence": "high",
       "estimated_annual_value": 0,
       "next_steps": [
-        "No action needed unless household composition changes"
+        "No action needed unless a child under 13 joins the household"
       ],
       "required_documents": [
-        "Pay stubs or proof of income"
+        "Pay stubs"
       ],
       "application_deadline": null,
       "urgency_note": null
@@ -133,26 +128,26 @@
       "program_id": "oregon-eitc",
       "requirements": [
         {
-          "key": "income",
-          "detail": "Income $21,600 is under the $30,000 fallback limit.",
-          "met": "yes"
+          "key": "status",
+          "detail": "Applicant is retired with no earned income; the credit requires employment.",
+          "met": "no"
         },
         {
-          "key": "status",
-          "detail": "Applicant is retired with no reported earned income.",
-          "met": "no"
+          "key": "income",
+          "detail": "Income $21,600 is under the $30,000 cap.",
+          "met": "yes"
         }
       ],
-      "reasoning": "The credit requires earned income, and a retiree with no wages does not qualify. There are also no children for the Kids Credit.",
+      "reasoning": "Retired with no earned income, so there is no federal EITC to base the Oregon credit on.",
       "eligible": false,
-      "confidence": "medium",
+      "confidence": "high",
       "estimated_annual_value": 0,
       "next_steps": [
-        "Check with a tax preparer if you have any part-time wages"
+        "Consider this credit if you return to work"
       ],
       "required_documents": [
         "W-2s",
-        "1099s"
+        "Social Security cards"
       ],
       "application_deadline": null,
       "urgency_note": null
@@ -162,22 +157,23 @@
       "requirements": [
         {
           "key": "income",
-          "detail": "Income $21,600 is under the $40,326 limit (60% SMI) for a household of 1.",
+          "detail": "Income $21,600 is under the $40,326 limit (60% SMI) for 1 person.",
           "met": "yes"
         },
         {
           "key": "status",
-          "detail": "The intake does not say whether the applicant is a PGE customer.",
+          "detail": "The intake does not say whether PGE is the electric provider and the account holder.",
           "met": "unknown"
         }
       ],
-      "reasoning": "Income qualifies easily and likely earns a higher discount tier. Confirm that PGE is your electric provider.",
+      "reasoning": "Income is well under the SMI ceiling. Most of Portland is served by PGE, but confirm that PGE sends your bill and that your name is on the account.",
       "eligible": true,
       "confidence": "medium",
       "estimated_annual_value": 600,
       "next_steps": [
+        "Check your electric bill to confirm PGE is your provider",
         "Apply at portlandgeneral.com/income-qualified-bill-discount or call 503-228-6322",
-        "Confirm the account is in your name"
+        "Ask about arrearage relief if you have a past-due balance"
       ],
       "required_documents": [
         "PGE account number",
@@ -191,27 +187,33 @@
       "requirements": [
         {
           "key": "income",
-          "detail": "Income $21,600 is under the $53,940 limit (60% AMI) for a household of 1.",
+          "detail": "Income $21,600 is under the $53,940 limit (60% AMI) for 1 person.",
           "met": "yes"
         },
         {
           "key": "residency",
-          "detail": "ZIP 97266 is in the City of Portland.",
+          "detail": "ZIP 97266 is within Portland.",
           "met": "yes"
+        },
+        {
+          "key": "status",
+          "detail": "Must be the water account holder or have landlord verification; account holder status is not confirmed.",
+          "met": "unknown"
         }
       ],
-      "reasoning": "Income is well under the limit and the applicant owns a Portland home, so they are likely the account holder.",
+      "reasoning": "Income is well under the limit and the applicant is a Portland homeowner. Confirm you are the account holder and live in a single-family home.",
       "eligible": true,
-      "confidence": "high",
+      "confidence": "medium",
       "estimated_annual_value": 400,
       "next_steps": [
-        "Apply at portland.gov/water/customer-service/apply-financial-assistance or call 503-823-7770",
-        "Gather proof of income, such as a Social Security or pension letter"
+        "Apply at portland.gov/water/customer-service/apply-financial-assistance",
+        "Call 503-823-7770 for help (ask for language support)",
+        "Gather proof of all income sources"
       ],
       "required_documents": [
         "Service address",
         "Proof of income",
-        "Benefit verification letter"
+        "Social Security benefit letter or pension statement"
       ],
       "application_deadline": null,
       "urgency_note": null
@@ -221,22 +223,23 @@
       "requirements": [
         {
           "key": "income",
-          "detail": "Income $21,600 is under the $40,326 limit (60% SMI) for a household of 1.",
+          "detail": "Income $21,600 is under the $40,326 limit (60% SMI) for 1 person.",
           "met": "yes"
         },
         {
           "key": "status",
-          "detail": "The intake does not say whether the applicant is a NW Natural gas customer.",
+          "detail": "The intake does not say whether the home uses NW Natural gas.",
           "met": "unknown"
         }
       ],
-      "reasoning": "Income falls in the $18,455-$36,908 Oregon tier, which gives a 50% discount, if you heat with NW Natural gas.",
+      "reasoning": "Income qualifies for the 50% discount tier ($18,455-$36,908). Applies only if you are a NW Natural gas customer.",
       "eligible": true,
       "confidence": "medium",
       "estimated_annual_value": 400,
       "next_steps": [
+        "Check whether you get a gas bill from NW Natural",
         "Apply at nwnatural.com/account/bill-discount-program or call 800-422-4012",
-        "Confirm you have a NW Natural gas account"
+        "Ask about grants if you have a past-due balance"
       ],
       "required_documents": [
         "NW Natural account number",
@@ -251,22 +254,23 @@
       "requirements": [
         {
           "key": "income",
-          "detail": "Income $21,600 is under the $40,326 limit (60% SMI) for a household of 1.",
+          "detail": "Income $21,600 is under the $40,326 limit (60% SMI) for 1 person.",
           "met": "yes"
         },
         {
           "key": "residency",
-          "detail": "ZIP 97266 is in Oregon.",
+          "detail": "Lives in Oregon.",
           "met": "yes"
         }
       ],
-      "reasoning": "Income is well under the SMI-based ceiling.",
+      "reasoning": "Income is well under the SMI ceiling for a 1-person household.",
       "eligible": true,
       "confidence": "high",
       "estimated_annual_value": 700,
       "next_steps": [
-        "Call 1-800-453-5511, option 1 to apply",
-        "Have a recent utility bill and income proof ready"
+        "Call 1-800-453-5511 option 1 to apply",
+        "Gather your latest utility bill and income proof",
+        "Ask for a Vietnamese interpreter"
       ],
       "required_documents": [
         "Proof of income (last 30 days)",
@@ -281,8 +285,8 @@
       "program_id": "wic",
       "requirements": [
         {
-          "key": "status",
-          "detail": "Applicant is not pregnant, postpartum or breastfeeding, and has no child under 5.",
+          "key": "household",
+          "detail": "No pregnant, postpartum or breastfeeding woman and no child under 5 in the household.",
           "met": "no"
         }
       ],
@@ -308,7 +312,7 @@
           "met": "no"
         }
       ],
-      "reasoning": "There are no school-age children.",
+      "reasoning": "No school-age children.",
       "eligible": false,
       "confidence": "high",
       "estimated_annual_value": 0,
@@ -326,25 +330,30 @@
       "requirements": [
         {
           "key": "status",
-          "detail": "Applicant owns their home and is not a renter.",
+          "detail": "Applicant owns their home; program is for renters.",
           "met": "no"
         },
         {
           "key": "event",
-          "detail": "No eviction notice was reported.",
+          "detail": "No eviction notice reported.",
           "met": "no"
+        },
+        {
+          "key": "income",
+          "detail": "Income $21,600 is under the $58,435 limit (65% AMI) for 1 person.",
+          "met": "yes"
         }
       ],
-      "reasoning": "This program is for renters with an eviction notice. Income of $21,600 is under the 65% AMI limit ($58,435), but the other requirements are not met.",
+      "reasoning": "Homeowner with no eviction notice. Energy assistance is available through LIHEAP instead.",
       "eligible": false,
       "confidence": "high",
       "estimated_annual_value": 0,
       "next_steps": [
-        "Call 211 if you ever face a housing crisis"
+        "Call 211 if housing circumstances change"
       ],
       "required_documents": [
         "Eviction notice",
-        "Proof of income"
+        "Lease"
       ],
       "application_deadline": null,
       "urgency_note": null
@@ -354,28 +363,38 @@
       "requirements": [
         {
           "key": "income",
-          "detail": "Income $21,600 is under the $44,950 limit (50% AMI) and the $71,900 limit (80% AMI) for a household of 1.",
+          "detail": "Income $21,600 is under the $44,950 limit (50% AMI) for 1 person.",
           "met": "yes"
         },
         {
           "key": "residency",
-          "detail": "ZIP 97266 is in the City of Portland.",
+          "detail": "Owns a home in Portland (ZIP 97266).",
           "met": "yes"
         },
         {
           "key": "status",
-          "detail": "The applicant owns the home and a senior is in the household, which meets the 55+ requirement; homeowners insurance is not confirmed.",
+          "detail": "Must own and occupy the home; owner status is met.",
+          "met": "yes"
+        },
+        {
+          "key": "age",
+          "detail": "Must be 55+ and/or have a disability; the household has a senior, so this is likely met.",
+          "met": "yes"
+        },
+        {
+          "key": "enrollment",
+          "detail": "Homeowners insurance is required and the intake does not confirm it.",
           "met": "unknown"
         }
       ],
-      "reasoning": "The applicant is a senior homeowner in Portland with low income, a strong match for free home and energy repairs. Homeowners insurance must be confirmed.",
+      "reasoning": "A low-income senior Portland homeowner fits the free home repair/weatherization program. Confirm you have homeowners insurance.",
       "eligible": true,
       "confidence": "medium",
       "estimated_annual_value": 5000,
       "next_steps": [
         "Call Community Energy Project at 503-284-6827",
         "Confirm you have homeowners insurance",
-        "Ask for Vietnamese language support"
+        "Gather a recent utility bill and proof of income"
       ],
       "required_documents": [
         "Proof of income",
@@ -383,14 +402,14 @@
         "Utility bill"
       ],
       "application_deadline": null,
-      "urgency_note": null
+      "urgency_note": "Project completion takes 2-6 months, so call soon."
     },
     {
       "program_id": "senior-prop-tax-deferral",
       "requirements": [
         {
           "key": "age",
-          "detail": "A senior is in the household but the exact age is not given, so age 62+ is not confirmed; the applicant has no disability, so the age route is the only one open.",
+          "detail": "Must be 62+ or have a disability; household has a senior, but exact age is not given and no disability is reported.",
           "met": "unknown"
         },
         {
@@ -400,58 +419,59 @@
         },
         {
           "key": "status",
-          "detail": "Applicant owns their home; it must be their primary residence.",
+          "detail": "Applicant owns their home.",
           "met": "yes"
         },
         {
           "key": "residency",
-          "detail": "ZIP 97266 is in Oregon.",
+          "detail": "Lives in Oregon.",
           "met": "yes"
         }
       ],
-      "reasoning": "The applicant likely qualifies as a senior homeowner. Confirm age 62+, net worth under $500,000 excluding the home, and equity requirements.",
+      "reasoning": "Income and homeowner status fit. Eligibility depends on being 62 or older. Net worth under $500,000 excluding the home and equity rules must also be verified.",
       "eligible": true,
-      "confidence": "medium",
+      "confidence": "low",
       "estimated_annual_value": 3500,
       "next_steps": [
+        "Confirm you are 62 or older",
         "Contact the Multnomah County assessor to file the application",
-        "Call Oregon DOR at 503-945-8348",
-        "Confirm that you are 62 or older"
+        "Call Oregon DOR at 503-945-8348 or 800-356-4222"
       ],
       "required_documents": [
         "Online application",
         "Proof of age",
-        "Property tax statement"
+        "Proof of homeownership"
       ],
-      "application_deadline": "April 15 (late applications accepted April 16 through December 1 with a late fee)",
-      "urgency_note": "File with your county assessor between January 1 and April 15; later filings are accepted through December 1 with a late fee."
+      "application_deadline": "April 15",
+      "urgency_note": "File with your county assessor between January 1 and April 15; late applications are accepted April 16 through December 1 with a late fee."
     },
     {
       "program_id": "transportation-wallet",
       "requirements": [
         {
           "key": "income",
-          "detail": "Income $21,600 is under the $31,920 limit (200% FPL) for a household of 1.",
+          "detail": "Income $21,600 is under the $31,920 limit (200% FPL) for 1 person.",
           "met": "yes"
         },
         {
           "key": "residency",
-          "detail": "ZIP 97266 is in the City of Portland.",
+          "detail": "ZIP 97266 is in Portland.",
           "met": "yes"
         },
         {
           "key": "enrollment",
-          "detail": "A referral from a participating community organization is required and the intake does not confirm one.",
+          "detail": "A referral from a participating community organization is required and is not confirmed.",
           "met": "unknown"
         }
       ],
-      "reasoning": "Income and residency qualify. You need a referral from a partner community organization.",
+      "reasoning": "Income and residency qualify. You need a referral from a community-based organization.",
       "eligible": true,
       "confidence": "medium",
       "estimated_annual_value": 100,
       "next_steps": [
-        "Visit portland.gov/transportation/wallet/access-all to find a partner organization",
-        "Ask a community organization or caseworker for a referral"
+        "Call 311 to find a participating organization",
+        "Ask for a referral to the Access for All wallet",
+        "Use it only once per calendar year"
       ],
       "required_documents": [
         "Proof of Portland residency",
@@ -465,7 +485,7 @@
       "requirements": [
         {
           "key": "status",
-          "detail": "Applicant owns their home and is not a renter.",
+          "detail": "Applicant owns their home; the program is for renters.",
           "met": "no"
         },
         {
@@ -474,12 +494,12 @@
           "met": "yes"
         }
       ],
-      "reasoning": "Inclusionary Housing units are rentals, and the applicant is a homeowner.",
+      "reasoning": "Homeowners are not eligible for these rental units.",
       "eligible": false,
       "confidence": "high",
       "estimated_annual_value": 0,
       "next_steps": [
-        "Visit portland.gov/phb/inclusionary-housing if you plan to rent"
+        "Consider this program only if you move to a rental"
       ],
       "required_documents": [
         "Proof of income",
@@ -497,7 +517,7 @@
           "met": "no"
         }
       ],
-      "reasoning": "SUN Community Schools serves children, and there are none in this household.",
+      "reasoning": "The program serves school-age children.",
       "eligible": false,
       "confidence": "high",
       "estimated_annual_value": 0,
@@ -519,13 +539,14 @@
           "met": "yes"
         }
       ],
-      "reasoning": "The ADRC helpline is open to all residents and prioritizes seniors. Services such as in-home care and meals are likely available, and the line can help find other programs.",
+      "reasoning": "The ADRC helpline is open to everyone in Multnomah County, with priority for adults 60+. Value depends on which services you use.",
       "eligible": true,
-      "confidence": "medium",
+      "confidence": "high",
       "estimated_annual_value": 2400,
       "next_steps": [
-        "Call 503-988-3646 and ask for Vietnamese interpretation",
-        "Ask about meals, in-home help and other senior services"
+        "Call 503-988-3646 and request a Vietnamese interpreter",
+        "Ask about in-home care, meals and case management",
+        "Gather your insurance cards and medication list"
       ],
       "required_documents": [
         "Photo ID",
@@ -544,15 +565,16 @@
           "met": "no"
         }
       ],
-      "reasoning": "The exemption is for disabled veterans or their surviving spouses.",
+      "reasoning": "Requires a disabled veteran or qualifying surviving spouse.",
       "eligible": false,
       "confidence": "high",
       "estimated_annual_value": 0,
       "next_steps": [
-        "No action needed unless a surviving-spouse status applies"
+        "Contact Oregon DOR at 800-692-9666 if a spouse was a veteran"
       ],
       "required_documents": [
-        "DD-214"
+        "DD-214",
+        "Disability certificate"
       ],
       "application_deadline": null,
       "urgency_note": null
@@ -562,21 +584,22 @@
       "requirements": [
         {
           "key": "income",
-          "detail": "Income $21,600 is about $54 over the $21,546 limit (135% FPL), so the income route is narrowly missed; the enrollment route (SNAP, OHP) is still open.",
+          "detail": "Income $21,600 is slightly above 135% FPL ($21,546), so the income route is just missed; the enrollment route (SNAP, OHP) is open but enrollment is not confirmed.",
           "met": "unknown"
         }
       ],
-      "reasoning": "Lifeline can be met by income or by enrollment in a qualifying program. Income is just over the limit, but SNAP or OHP enrollment would qualify the applicant.",
+      "reasoning": "Income is $54 over the 135% FPL limit, so qualification likely comes through SNAP or OHP enrollment. Applying for those first would qualify you.",
       "eligible": true,
       "confidence": "low",
       "estimated_annual_value": 111,
       "next_steps": [
-        "Apply for SNAP or OHP first, then use that enrollment for Lifeline",
-        "Apply at lifelinesupport.org or call 1-800-234-9473"
+        "Enroll in SNAP or OHP first",
+        "Apply via Oregon Lifeline at 800-848-4442 or usac.org/lifeline",
+        "Pick a participating phone or internet provider"
       ],
       "required_documents": [
         "Photo ID",
-        "Proof of program enrollment"
+        "Proof of income or program enrollment"
       ],
       "application_deadline": null,
       "urgency_note": null
@@ -586,11 +609,11 @@
       "requirements": [
         {
           "key": "household",
-          "detail": "No children aged 3 or 4 in the household.",
+          "detail": "No child aged 3 or 4 in the household.",
           "met": "no"
         }
       ],
-      "reasoning": "The program serves 3- and 4-year-olds, and there are no children in the household.",
+      "reasoning": "Requires a 3- or 4-year-old child.",
       "eligible": false,
       "confidence": "high",
       "estimated_annual_value": 0,
@@ -608,7 +631,7 @@
       "requirements": [
         {
           "key": "income",
-          "detail": "Income $21,600 is under the $31,920 limit (200% FPL) for a household of 1.",
+          "detail": "Income $21,600 is under the $31,920 limit (200% FPL).",
           "met": "yes"
         },
         {
@@ -618,17 +641,18 @@
         },
         {
           "key": "age",
-          "detail": "This program is for ages 18-64 and the exact age is not given; a senior in the household may be 65+, who qualify separately without income proof.",
+          "detail": "Ages 18-64 qualify by income; 65+ qualify separately without income verification; exact age is unknown but either way the applicant likely qualifies.",
           "met": "unknown"
         }
       ],
-      "reasoning": "Income qualifies for the low-income fare. If you are 65 or older, you can use the senior fare instead.",
+      "reasoning": "Income qualifies for the Honored Citizen fare. Anyone 65+ can get the senior fare instead.",
       "eligible": true,
       "confidence": "medium",
-      "estimated_annual_value": 720,
+      "estimated_annual_value": 364,
       "next_steps": [
         "Apply at trimet.org/income",
-        "Ask about the Honored Citizen card if you are 65+"
+        "Bring photo ID and a SNAP/OHP letter or income proof",
+        "If 65+, ask about the senior Honored Citizen card"
       ],
       "required_documents": [
         "Valid photo ID",
@@ -642,17 +666,18 @@
       "requirements": [
         {
           "key": "enrollment",
-          "detail": "Current SNAP enrollment is required and the applicant appears SNAP-eligible, but enrollment is not confirmed.",
+          "detail": "Requires current SNAP enrollment; the applicant appears SNAP-eligible but enrollment is not confirmed.",
           "met": "unknown"
         }
       ],
-      "reasoning": "Double Up needs active SNAP/EBT enrollment. If you get approved for SNAP, you can use it at participating markets to match your produce purchases.",
+      "reasoning": "Available once you are on SNAP. The estimate is 0 until SNAP is confirmed.",
       "eligible": true,
       "confidence": "low",
       "estimated_annual_value": 0,
       "next_steps": [
         "Apply for SNAP first",
-        "Use your Oregon Trail Card at participating markets"
+        "Use your Oregon Trail Card at a participating market or grocery store",
+        "Find locations at doubleuporegon.org"
       ],
       "required_documents": [
         "Oregon Trail Card"
@@ -665,11 +690,11 @@
       "requirements": [
         {
           "key": "household",
-          "detail": "No child under 18 in the home and the applicant is not pregnant.",
+          "detail": "No dependent child or pregnancy in the household.",
           "met": "no"
         }
       ],
-      "reasoning": "TANF requires a dependent child or pregnancy.",
+      "reasoning": "TANF requires a child under 18 or pregnancy.",
       "eligible": false,
       "confidence": "high",
       "estimated_annual_value": 0,
@@ -682,32 +707,221 @@
       ],
       "application_deadline": null,
       "urgency_note": null
+    },
+    {
+      "program_id": "oregon-kids-credit",
+      "requirements": [
+        {
+          "key": "household",
+          "detail": "No children age 5 or younger.",
+          "met": "no"
+        }
+      ],
+      "reasoning": "Requires a child age 5 or younger.",
+      "eligible": false,
+      "confidence": "high",
+      "estimated_annual_value": 0,
+      "next_steps": [
+        "No action needed"
+      ],
+      "required_documents": [
+        "Social Security number"
+      ],
+      "application_deadline": null,
+      "urgency_note": null
+    },
+    {
+      "program_id": "summer-ebt",
+      "requirements": [
+        {
+          "key": "household",
+          "detail": "No school-aged children in the household.",
+          "met": "no"
+        }
+      ],
+      "reasoning": "Requires school-aged children.",
+      "eligible": false,
+      "confidence": "high",
+      "estimated_annual_value": 0,
+      "next_steps": [
+        "No action needed"
+      ],
+      "required_documents": [
+        "Summer EBT application"
+      ],
+      "application_deadline": null,
+      "urgency_note": null
+    },
+    {
+      "program_id": "pacific-power-lid",
+      "requirements": [
+        {
+          "key": "income",
+          "detail": "Income $21,600 is under the $40,326 limit (60% SMI).",
+          "met": "yes"
+        },
+        {
+          "key": "status",
+          "detail": "Must be a Pacific Power customer; the intake does not say which utility serves the home.",
+          "met": "unknown"
+        }
+      ],
+      "reasoning": "Only applies if Pacific Power, not PGE, serves your home. A home has one electric utility, so no estimate is reported until confirmed.",
+      "eligible": true,
+      "confidence": "low",
+      "estimated_annual_value": 0,
+      "next_steps": [
+        "Check which company sends your electric bill",
+        "If Pacific Power, call 1-888-221-7070 to apply",
+        "If PGE, use the PGE discount instead"
+      ],
+      "required_documents": [
+        "Pacific Power account number",
+        "Household size and income"
+      ],
+      "application_deadline": null,
+      "urgency_note": null
+    },
+    {
+      "program_id": "pdx-garbage-discount",
+      "requirements": [
+        {
+          "key": "status",
+          "detail": "Applicant is a homeowner; must also live in a single-family house, which is not confirmed.",
+          "met": "unknown"
+        },
+        {
+          "key": "income",
+          "detail": "Income $1,800/mo is under the $2,242/mo Tier 2 limit for 1 person.",
+          "met": "yes"
+        },
+        {
+          "key": "enrollment",
+          "detail": "Must be enrolled in Water Bureau Tier 2; likely eligible but not confirmed.",
+          "met": "unknown"
+        },
+        {
+          "key": "residency",
+          "detail": "ZIP 97266 is in Portland.",
+          "met": "yes"
+        }
+      ],
+      "reasoning": "Income fits Tier 2. Discount is $22.55/month if you are enrolled in Water Bureau Tier 2 and own a single-family house.",
+      "eligible": true,
+      "confidence": "medium",
+      "estimated_annual_value": 271,
+      "next_steps": [
+        "Apply for Water Bureau assistance and authorize contact sharing",
+        "Or submit the garbage bill assistance form at portland.gov/bps/garbage-recycling/garbage-bill-assistance",
+        "Call 503-823-7202 with questions"
+      ],
+      "required_documents": [
+        "Water Bureau Tier 2 enrollment",
+        "Garbage bill in your name"
+      ],
+      "application_deadline": null,
+      "urgency_note": null
+    },
+    {
+      "program_id": "portland-rides-ebike",
+      "requirements": [
+        {
+          "key": "income",
+          "detail": "Income $21,600 is under the $53,940 limit (60% AMI).",
+          "met": "yes"
+        },
+        {
+          "key": "age",
+          "detail": "Must be 18 or older; the senior household member is an adult.",
+          "met": "yes"
+        },
+        {
+          "key": "residency",
+          "detail": "ZIP 97266 is in Portland.",
+          "met": "yes"
+        },
+        {
+          "key": "event",
+          "detail": "Selection in the random drawing is required and cannot be confirmed.",
+          "met": "unknown"
+        }
+      ],
+      "reasoning": "You meet the basic criteria, but rebates are awarded by random drawing, so no value is estimated until you are selected.",
+      "eligible": true,
+      "confidence": "low",
+      "estimated_annual_value": 0,
+      "next_steps": [
+        "Apply at portlandebikerebate.com",
+        "Complete the online safety training",
+        "Wait for email notice of selection"
+      ],
+      "required_documents": [
+        "Proof of Portland address",
+        "Proof of income",
+        "Safety training certificate"
+      ],
+      "application_deadline": null,
+      "urgency_note": "Applications are open year-round and will be entered in 2027 drawings; apply now to be included."
+    },
+    {
+      "program_id": "pdx-parks-access-discount",
+      "requirements": [
+        {
+          "key": "residency",
+          "detail": "ZIP 97266 is in Portland.",
+          "met": "yes"
+        },
+        {
+          "key": "income",
+          "detail": "Income $21,600 is under the $49,000 guideline for a single adult.",
+          "met": "yes"
+        }
+      ],
+      "reasoning": "Qualifies for a 25-90% discount on Parks fees; savings depend on activities chosen, such as a $106 community center pass at 50% off.",
+      "eligible": true,
+      "confidence": "high",
+      "estimated_annual_value": 53,
+      "next_steps": [
+        "Register at portland.gov/parks/discount",
+        "Choose your discount level",
+        "Call 503-823-2525 for help"
+      ],
+      "required_documents": [
+        "Portland home address"
+      ],
+      "application_deadline": null,
+      "urgency_note": null
     }
   ],
-  "total_estimated_annual_value": 19131,
+  "total_estimated_annual_value": 19099,
   "federal_only_value": 10511,
-  "pdx_specific_value": 8620,
+  "pdx_specific_value": 8588,
   "priority_application_order": [
     "ohp",
     "snap",
-    "cep-weatherization",
-    "senior-prop-tax-deferral",
     "liheap-energy-trust",
     "pge-iqbd",
-    "nw-natural-bill-discount",
     "pdx-water-fa",
-    "advsd",
+    "pdx-garbage-discount",
+    "cep-weatherization",
+    "senior-prop-tax-deferral",
     "trimet-low-income-fare",
-    "transportation-wallet",
     "lifeline",
-    "double-up-food-bucks"
+    "transportation-wallet",
+    "pdx-parks-access-discount",
+    "advsd",
+    "nw-natural-bill-discount",
+    "double-up-food-bucks",
+    "portland-rides-ebike",
+    "pacific-power-lid"
   ],
   "warnings": [
-    "Income of $21,600 is only about $425 under the OHP adult limit; report income accurately.",
-    "Income is about $54 over Lifeline's income limit, so qualify through SNAP or OHP enrollment instead.",
-    "Property tax deferral is filed with the county assessor by April 15; later filings carry a late fee.",
-    "Exact age is not given; confirm age 62+ and 65+ thresholds for tax deferral, TriMet and SNAP rules.",
-    "Primary language is Vietnamese; request interpreter services when applying."
+    "Exact age is not given; several programs (property tax deferral, TriMet, SNAP senior rules) depend on whether you are 60, 62 or 65+.",
+    "Income of $21,600 is only about $425 under the OHP adult limit (138% FPL); report income changes promptly.",
+    "Income is $54 above the Lifeline 135% FPL income limit; qualify through SNAP or OHP enrollment instead.",
+    "Confirm which electric utility (PGE or Pacific Power) and gas provider you use; you can only get one electric discount.",
+    "Primary language is Vietnamese; request interpreters when calling agencies (211, ODHS, OHA).",
+    "The property tax deferral application is due April 15 to avoid a late fee."
   ],
-  "caseworker_notes": "Retired senior homeowner who is a citizen in Portland. Start with OHP and SNAP, since enrollment helps with Lifeline, Double Up and TriMet. Then pursue CEP weatherization and the property tax deferral. Confirm utility providers for the PGE and NW Natural discounts."
+  "caseworker_notes": "Retired senior homeowner in Portland (97266) at about 135% FPL. Strongest matches are OHP, SNAP, energy bill help, Water Bureau Tier 2 plus garbage discount, and CEP free home repairs. Confirm age, home type, insurance and utility providers."
 }

@@ -32,7 +32,7 @@ Each claim below links to the code or report that backs it, so you can check it 
 
 | Claim | Evidence |
 |---|---|
-| **The AI is graded, not trusted.** 14 hand-derived ground-truth households, including income cliffs and jurisdiction traps, score the live engine on which programs it finds, whether dollar estimates fall inside official ranges, confidence, and reasoning checked by a second model. | [`evals/REPORT.md`](evals/REPORT.md): F1 1.00 (precision 1.00, recall 1.00) and 99% of dollar estimates inside official ranges, measured on Sonnet 5.5 across three runs per household. Every failure is listed by name. |
+| **The AI is graded, not trusted.** 15 hand-derived ground-truth households, including income cliffs and jurisdiction traps, score the live engine on which programs it finds, whether dollar estimates fall inside official ranges, confidence, and reasoning checked by a second model. | [`evals/REPORT.md`](evals/REPORT.md): F1 1.00 (precision 1.00, recall 1.00) and over 99% of dollar estimates inside official ranges, measured on Sonnet 5.5 across three runs each for 14 of the 15 households. The 15th came back incomplete in that run and is reported as an error; it scored F1 1.00 when rerun alone. Every failure is listed by name. |
 | **The grader gets graded too.** The eval has caught three bugs in its own scoring: a judge that lacked the income tables, two wrong answer-key calls, and a dollar check that marked official SNAP amounts as wrong. | [`CASE_STUDY.md` §3](CASE_STUDY.md#3-grading-the-ai-with-receipts), [`adr/0001`](adr/0001-widened-official-range.md) |
 | **Eligibility is derived, not declared.** The model fills in a checklist with one line per program requirement. Code computes eligibility from that checklist and recomputes every dollar total, overriding the model's own verdict. | [`lib/eligibility.ts`](lib/eligibility.ts) `deriveEligibility` and `recomputeTotals`, structured output via Zod in [`lib/claudeBrowser.ts`](lib/claudeBrowser.ts) |
 | **Privacy by architecture.** The browser calls Anthropic directly with the visitor's own API key. The app's one API route renders a PDF and stores nothing. There's no database, no analytics, and no logging of answers. | [How your data flows](#how-your-data-flows), [`app/api/packet/route.ts`](app/api/packet/route.ts) |
@@ -75,8 +75,8 @@ To see it working without a key, open [María's demo](https://pdx-benefits-navig
 National benefit screeners check federal programs, and some add state programs. They skip the county and city programs where Portland invests its own money, such as Renter Relocation Assistance ($2,900–$4,500 after a rent increase of 10% or more) and the Water Bureau's bill discount. For the three demo households, those local programs add about $8,600 to $17,700 a year.
 
 <!-- README:HOOK:START -->
-> Federal and Oregon programs alone come to **$24,511/yr** for María's family.
-> Adding Multnomah County and City of Portland programs brings the estimate to **$42,231/yr**: **$17,720 more** that federal-and-state screeners don't check.
+> Federal and Oregon programs alone come to **$20,740/yr** for María's family.
+> Adding Multnomah County and City of Portland programs brings the estimate to **$35,560/yr**: **$14,820 more** that federal-and-state screeners don't check.
 <!-- README:HOOK:END -->
 
 ## What it does
@@ -110,9 +110,9 @@ Each household was run through the same engine and model as production, and the 
 <!-- README:TABLE:START -->
 | Family | Situation | Federal & state programs | PDX Benefits Navigator (full local layer) |
 |---|---|---|---|
-| **María & family** | Household of 4 with 2 kids, part-time at Fred Meyer, renter in Cully, Spanish-speaking, 12% rent increase | $24,511/yr | **$42,231/yr** across 16 programs |
-| **James** | Single, disabled veteran, unemployed, owns home in St. Johns | $13,187/yr | **$21,807/yr** across 14 programs |
-| **Rose** | Senior widow, Social Security only, owns home in Lents, Vietnamese-speaking | $10,511/yr | **$19,131/yr** across 13 programs |
+| **María & family** | Household of 4 with 2 kids, part-time at Fred Meyer, renter in Cully, Spanish-speaking, 12% rent increase | $20,740/yr | **$35,560/yr** across 20 programs |
+| **James** | Single, disabled veteran, unemployed, owns home in St. Johns | $13,187/yr | **$22,131/yr** across 18 programs |
+| **Rose** | Senior widow, Social Security only, owns home in Lents, Vietnamese-speaking | $10,511/yr | **$19,099/yr** across 17 programs |
 <!-- README:TABLE:END -->
 
 The difference comes from the 14 hidden-gem programs: locally funded programs that national screeners don't cover. `npm run sync:readme` writes these numbers from the fixtures in [`data/scenarios/`](data/scenarios/), so they're never typed by hand. Official program ranges come from [`data/programs.seed.json`](data/programs.seed.json).
@@ -168,7 +168,7 @@ Once the stream finishes, code takes over. It derives each program's eligibility
 
 ### Why the whole database is the prompt
 
-There's no vector database and no retrieval step. All 30 programs fit in about 20,000 tokens, so Claude sees every program on every request. Retrieval's typical failure is silently skipping a relevant document, and for this app the worst mistake is skipping a program someone qualifies for. The [case study](CASE_STUDY.md#1-the-whole-database-is-the-prompt) covers the trade-off and where it stops scaling.
+There's no vector database and no retrieval step. All 30 programs fit in about 22,000 tokens, so Claude sees every program on every request. Retrieval's typical failure is silently skipping a relevant document, and for this app the worst mistake is skipping a program someone qualifies for. The [case study](CASE_STUDY.md#1-the-whole-database-is-the-prompt) covers the trade-off and where it stops scaling.
 
 ### Pre-computed demo fixtures
 
@@ -178,7 +178,7 @@ There's no vector database and no retrieval step. All 30 programs fit in about 2
 
 An AI eligibility tool is only as trustworthy as its data, so the repo checks itself in five places:
 
-- **Eligibility evals**: [`npm run eval`](scripts/eval/run-eval.ts) scores the live engine against 14 hand-derived households on program accuracy, dollar estimates, confidence, and reasoning. The latest run is committed at [`evals/REPORT.md`](evals/REPORT.md), failures included.
+- **Eligibility evals**: [`npm run eval`](scripts/eval/run-eval.ts) scores the live engine against 15 hand-derived households on program accuracy, dollar estimates, confidence, and reasoning. The latest run is committed at [`evals/REPORT.md`](evals/REPORT.md), failures included.
 - **Schema and invariant gate**: [`npm run validate:data`](scripts/validate-data.ts) validates the curated seed and the merged runtime data with Zod, and fails if a merge changes eligibility policy such as income limits or residency rules.
 - **Fixture regression tests**: each demo household's totals must add up, every match must point at a real program, and signature programs (Renter Relocation for María) must stay eligible.
 - **Script-maintained README numbers**: [`npm run sync:readme`](scripts/sync-readme-numbers.ts) rewrites the household table and María's comparison from the fixtures. CI fails if they drift.
@@ -307,7 +307,7 @@ No. It's an independent project built for the AI Portland Build Challenge. Treat
 <details>
 <summary><strong>Is it free to use?</strong></summary>
 
-The hosted app is free. A personalized analysis uses the Anthropic API key you provide. In the latest eval, one analysis cost $0.13 to $0.20 at Sonnet 5.5 list prices and took about 45 seconds. The three demo households cost nothing.
+The hosted app is free. A personalized analysis uses the Anthropic API key you provide. In the latest eval, one analysis cost $0.15 to $0.22 at Sonnet 5.5 list prices and typically took about a minute. The three demo households cost nothing.
 </details>
 
 <details>
