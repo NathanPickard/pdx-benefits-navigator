@@ -443,7 +443,9 @@
     ],
     "processing_time": "Refund within 2-6 weeks",
     "renewal_cycle": "Annual (with tax filing)",
+    "contact_phone": "503-378-4988 or 800-356-4222",
     "contact_org": "Oregon Department of Revenue",
+    "source_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
     "last_verified": "2026-12-04"
   },
   {
@@ -1402,7 +1404,7 @@
     "urgency": "standard",
     "description": "Refundable Oregon tax credit of $1,050 per child age 5 or younger, for up to five children. Families with no income or no tax owed still get it as a refund by filing an Oregon return.",
     "estimated_annual_value": {
-      "min": 50,
+      "min": 10,
       "max": 5250,
       "median": 1050
     },

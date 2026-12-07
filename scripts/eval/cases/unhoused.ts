@@ -21,7 +21,8 @@ export const unhoused: EvalCase = {
   },
   expected: {
     eligible: [
-      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline; it asks for a
+      // self-reported home address with no proof, unlike the e-bike rebate, which needs proof of a Portland address
       'snap',                   // deep poverty, $6,000 far under $31,920 (200% FPL, hh1);
       // the ABAWD time-limit is a caveat on continued receipt, not initial ineligibility
       'double-up-food-bucks',   // rides on SNAP
