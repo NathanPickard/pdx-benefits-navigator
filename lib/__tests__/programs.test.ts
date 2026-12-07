@@ -137,6 +137,20 @@ test('Oregon EITC no longer bundles the Kids Credit', () => {
   assert.equal(program?.estimated_annual_value.max, 966);
 });
 
+test('Oregon EITC uses the federal EITC income limits by number of children, not a flat cap', () => {
+  // irs.gov/credits-deductions/individuals/earned-income-tax-credit/
+  // earned-income-and-earned-income-tax-credit-eitc-tables (tax year 2025).
+  const eligibility = PROGRAM_BY_ID.get('oregon-eitc')?.eligibility;
+  assert.equal(eligibility?.income_max_annual, undefined);
+
+  const requirements = requirementsOf('oregon-eitc');
+  const singleFilerLimits = ['$19,104', '$50,434', '$57,310', '$61,555'];
+  const jointFilerLimits = ['$26,214', '$57,554', '$64,430', '$68,675'];
+  for (const limit of [...singleFilerLimits, ...jointFilerLimits]) {
+    assert.ok(requirements.includes(limit), `missing federal EITC limit ${limit}`);
+  }
+});
+
 test('Pacific Power discount uses 60% SMI and cannot stack with the PGE discount', () => {
   const eligibility = PROGRAM_BY_ID.get('pacific-power-lid')?.eligibility;
   assert.equal(eligibility?.income_basis, 'smi');

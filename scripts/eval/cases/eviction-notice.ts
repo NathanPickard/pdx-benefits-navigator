@@ -21,6 +21,7 @@ export const evictionNotice: EvalCase = {
   },
   expected: {
     eligible: [
+      'oregon-eitc',                 // $32,000 < $50,434 (federal EITC limit, 1 child), employed
       'summer-ebt',                 // school-aged child, under 185% FPL
       'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
       'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
@@ -55,7 +56,7 @@ export const evictionNotice: EvalCase = {
     'no-cause termination would trigger it, but received_eviction_notice: true alone cannot tell ' +
     'the model whether this is a no-cause or for-cause notice — no rent-increase field is set. ' +
     'SNAP gross limit 200% = $54,640. OHP adult cap 138% = $37,702. School-meals cap 185% = $50,542. ' +
-    'Lifeline cap 135% = $36,882. Ineligible: oregon-eitc ($32,000 > $30,000 earned-income cap), ' +
+    'Lifeline cap 135% = $36,882. Oregon EITC limit with 1 child = $50,434. Ineligible: ' +
     'WIC (child is 6, needs under 5), multco-preschool-for-all (child is 6, not 3-4), oregon-tanf ' +
     '(over the payment standard), and veteran/senior/homeowner programs (none apply).',
 };

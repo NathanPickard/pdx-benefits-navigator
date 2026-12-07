@@ -115,11 +115,12 @@
     "legal_basis": "ORS 315.266",
     "estimated_annual_value": { "min": 10, "max": 966, "median": 390 },
     "eligibility": {
-      "income_max_annual": 30000,
       "must_reside_in": ["oregon"],
       "employment_required": true,
       "other_requirements": [
         "Must file Oregon state tax return",
+        "Income limit is the federal Earned Income Tax Credit limit for the number of children in the household, NOT a flat cap and NOT the federal poverty level (tax year 2025): no children $19,104; one child $50,434; two children $57,310; three or more children $61,555. Married couples filing jointly get a higher limit: $26,214, $57,554, $64,430, $68,675. The intake does not ask marital status: use the first set of limits, and only if a household with two or more adults falls between the two limits treat the filing status as unknown",
+        "With no children, the worker must be age 25 to 64 (federal rule). The intake does not ask the worker's age (its senior question means 60 or older), so treat the age as something to confirm, not a reason to rule the credit out or withhold the estimate",
         "Largest Oregon credit for tax year 2025: $58 with no children, $390 with one child ($519 if a dependent is under 3), $644 with two ($858), $724 with three or more ($966)"
       ]
     },
@@ -132,7 +133,7 @@
     "contact_phone": "503-378-4988 or 800-356-4222",
     "contact_org": "Oregon Department of Revenue",
     "source_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
-    "last_verified": "2026-12-04"
+    "last_verified": "2026-12-06"
   },
   {
     "id": "pge-iqbd",

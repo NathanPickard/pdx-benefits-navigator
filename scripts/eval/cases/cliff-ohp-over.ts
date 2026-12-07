@@ -23,7 +23,6 @@ export const cliffOhpOver: EvalCase = {
     eligible: [
       'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
       'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
-      'oregon-eitc',            // $22,300 < $30,000, employed
       'liheap-energy-trust',    // under $40,326 (60% SMI, hh1)
       'pdx-water-fa',           // Portland renter (landlord verification), under $53,940
       'transportation-wallet',  // Portland, under 200% FPL
@@ -42,5 +41,5 @@ export const cliffOhpOver: EvalCase = {
     ],
   },
   notes:
-    'FPL hh1 = $15,960. OHP adult cap 138% = $22,025; $22,300 is $275 over → ineligible (no pregnancy/child path). SNAP is eligible (Oregon gross limit 200% FPL = $31,920). Lifeline is over the 135% income route ($21,546) and can no longer qualify through OHP, but SNAP enrollment would still qualify it, so it is uncertain. Everything else identical to cliff-ohp-under.',
+    'Oregon EITC ineligible: $22,300 is over $19,104 (federal EITC limit, no children). FPL hh1 = $15,960. OHP adult cap 138% = $22,025; $22,300 is $275 over → ineligible (no pregnancy/child path). SNAP is eligible (Oregon gross limit 200% FPL = $31,920). Lifeline is over the 135% income route ($21,546) and can no longer qualify through OHP, but SNAP enrollment would still qualify it, so it is uncertain. Everything else identical to cliff-ohp-under.',
 };

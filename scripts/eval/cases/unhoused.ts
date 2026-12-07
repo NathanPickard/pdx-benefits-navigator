@@ -32,7 +32,8 @@ export const unhoused: EvalCase = {
       'trimet-low-income-fare', // under 200% FPL, adult 18-64
     ],
     uncertain: [
-      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
+      'oregon-eitc',                // unemployed now, but the intake does not say whether any of the $6,000 was earned from work this year
+      'pacific-power-lid',         // income under 60% SMI, but the intake does not say which electric utility serves the home
       'portland-rides-ebike',       // income and age qualify, but the program needs proof of a Portland address
       'pdx-water-fa',           // assumes a utility account tied to a dwelling
       'liheap-energy-trust',    // assumes a utility account tied to a dwelling
@@ -49,7 +50,9 @@ export const unhoused: EvalCase = {
     '135% cap = $21,546. The point: housing_status "unhoused" makes utility-account-dependent ' +
     'programs (LIHEAP, PGE, NW Natural, Portland water) genuinely ambiguous rather than a clean yes ' +
     'or no, since none of them can attach to a dwelling that does not exist — hence uncertain, not ' +
-    'ineligible. Ineligible: oregon-eitc (unemployed, no earned income), pdx-renter-relocation and ' +
+    'ineligible. oregon-eitc is uncertain too: the applicant is unemployed now, but the intake does ' +
+    'not say where the $6,000 came from, and any part earned from work this year (under the $19,104 ' +
+    'limit with no children) would qualify. Ineligible: pdx-renter-relocation and ' +
     'multco-eviction-prev (not a renter, so no lease to trigger either program), all child programs ' +
     '(no children), oregon-tanf (no children, not pregnant), and veteran/senior programs (none apply).',
 };
