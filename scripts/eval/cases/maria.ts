@@ -22,6 +22,7 @@ export const maria: EvalCase = {
   },
   expected: {
     eligible: [
+      'oregon-eitc',                 // $48,000 < $57,310 (federal EITC limit, 2 children), employed
       'summer-ebt',                 // school-aged child, under 185% FPL
       'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
       'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
@@ -54,7 +55,7 @@ export const maria: EvalCase = {
   notes:
     'FPL hh4 = $33,000 → $48,000 = 145.5%. SNAP eligible: the Oregon gross limit is 200% FPL = $66,000 (benefit likely small at this income). ' +
     'WIC ineligible: youngest child is 5 (needs under 5) and not pregnant. ' +
-    'Oregon EITC ineligible: $48,000 > $30,000 cap. TANF ineligible: far over payment standard. ' +
+    'Oregon EITC eligible: $48,000 < $57,310 (federal EITC limit, 2 children). TANF ineligible: far over payment standard. ' +
     'Preschool for All ineligible: kids 5 and 8 (needs age 3-4). Double Up rides on SNAP. ' +
     'Veterans exemption / senior deferral ineligible: not veteran, no senior, renter. ' +
     'Eviction prevention ineligible: no eviction notice. Renter Relocation: PCC 30.01.085, >10% increase. ' +

@@ -21,6 +21,7 @@ export const cliffSnapUnder: EvalCase = {
   },
   expected: {
     eligible: [
+      'oregon-eitc',                 // $35,000 < $50,434 (federal EITC limit, 1 child), employed
       'summer-ebt',                 // school-aged child, under 185% FPL
       'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
       'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
@@ -49,7 +50,7 @@ export const cliffSnapUnder: EvalCase = {
   notes:
     'FPL hh3 = $27,320. The Oregon SNAP gross limit is 200% FPL = $54,640; income $35,000 is eligible. ' +
     'Probes threshold arithmetic on the under side; pair with cliff-snap-over. ' +
-    'Ineligible: WIC (child is 9, needs under 5), EITC ($35,000 > $30,000), TANF (over payment standard), ' +
+    'Oregon EITC eligible: $35,000 < $50,434 (federal EITC limit, 1 child). Ineligible: WIC (child is 9, needs under 5), TANF (over payment standard), ' +
     'Preschool for All (child not 3-4), renter relocation (no trigger), eviction prevention (no notice), ' +
     'veteran/senior/homeowner programs (none apply).',
 };
