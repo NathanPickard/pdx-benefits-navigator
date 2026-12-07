@@ -21,6 +21,8 @@ export const seniorRenter: EvalCase = {
   },
   expected: {
     eligible: [
+      'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'snap',                        // $19,000 < $31,920 (200% FPL, hh1); retiree, no ABAWD issue
       'double-up-food-bucks',        // rides on SNAP
       'ohp',                         // $19,000 < $22,025 (138% FPL, hh1)
@@ -32,6 +34,7 @@ export const seniorRenter: EvalCase = {
       'lifeline',                    // $19,000 < $21,546 (135% FPL, hh1)
     ],
     uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
       'pge-iqbd',
       'nw-natural-bill-discount',
       'cep-weatherization',    // renter — the flagship weatherization service is owner-occupant only,

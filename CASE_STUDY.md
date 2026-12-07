@@ -13,7 +13,7 @@ about why it's built the way it is.
 
 ## 1. The whole database is the prompt
 
-There is no vector database, no retrieval step, and no rules engine. All 24
+There is no vector database, no retrieval step, and no rules engine. All 30
 programs — income limits, jurisdiction requirements, trigger events, official
 dollar ranges — are embedded in the system prompt, along with the 2026 Federal
 Poverty Level, Oregon SMI, and Portland-area AMI tables. Claude sees the entire
@@ -29,7 +29,7 @@ eligibility rules is editing JSON, not tuning a pipeline.
 The trade-off is that the prompt is the source of truth: eligibility logic lives
 in natural language, not a deterministic state machine. That's a real cost (see
 section 3 for how I measure it), and the approach has a ceiling — somewhere well
-past 24 programs, context quality or cost would force a retrieval layer. I'd
+past 30 programs, context quality or cost would force a retrieval layer. I'd
 rather cross that bridge when the program count demands it than pay for it now.
 
 ## 2. The server never sees anything

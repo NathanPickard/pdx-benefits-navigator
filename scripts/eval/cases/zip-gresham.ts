@@ -22,6 +22,7 @@ export const zipGresham: EvalCase = {
   },
   expected: {
     eligible: [
+      'summer-ebt',                 // school-aged child, under 185% FPL
       'snap',                        // $40,000 < $66,000 (200% FPL, hh4)
       'double-up-food-bucks',        // rides on SNAP
       'ohp',                         // $40,000 < $45,540 (138% FPL, hh4)
@@ -34,7 +35,12 @@ export const zipGresham: EvalCase = {
       'lifeline',                    // $40,000 < $44,550 (135% FPL, hh4)
       'trimet-low-income-fare',      // under 200% FPL, adult 18-64
     ],
-    uncertain: ['pge-iqbd', 'nw-natural-bill-discount', 'advsd'],
+    uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
+      'pge-iqbd',
+      'nw-natural-bill-discount',
+      'advsd',
+    ],
   },
   notes:
     '97030 is Gresham — inside Multnomah County but OUTSIDE Portland city limits (not in the ' +

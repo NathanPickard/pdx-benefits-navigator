@@ -21,6 +21,8 @@ export const veteranRenter: EvalCase = {
   },
   expected: {
     eligible: [
+      'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'snap',                        // $18,000 < $31,920 (200% FPL, hh1)
       'double-up-food-bucks',        // rides on SNAP
       'ohp',                         // $18,000 < $22,025 (138% FPL, hh1)
@@ -33,7 +35,12 @@ export const veteranRenter: EvalCase = {
       'lifeline',                    // $18,000 < $21,546 (135% FPL, hh1)
       'trimet-low-income-fare',      // under 200% FPL, adult 18-64
     ],
-    uncertain: ['pge-iqbd', 'nw-natural-bill-discount', 'cep-weatherization'],
+    uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
+      'pge-iqbd',
+      'nw-natural-bill-discount',
+      'cep-weatherization',
+    ],
   },
   notes:
     'The trap: veterans-prop-tax-exempt is ineligible even though is_veteran is true, because the ' +

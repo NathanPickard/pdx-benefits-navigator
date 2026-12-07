@@ -5,7 +5,6 @@
  */
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
   analyzeEligibilityStream,
   translatePayload,
@@ -14,11 +13,9 @@ import {
   type RequestUsage,
 } from '../claudeBrowser.js';
 import { scenarios } from '../scenarios.js';
+import { COMPLETE_MARIA_ANALYSIS } from './completeMariaAnalysis.js';
 
-const MARIA_JSON = readFileSync(
-  new URL('../../data/scenarios/maria.json', import.meta.url),
-  'utf8',
-);
+const MARIA_JSON = JSON.stringify(COMPLETE_MARIA_ANALYSIS);
 
 interface FakeReply {
   stopReason: string;

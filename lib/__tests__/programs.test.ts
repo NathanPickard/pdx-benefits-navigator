@@ -103,3 +103,93 @@ test('Community Energy Project lists homeowners insurance', () => {
 test('SNAP states the net-income-only rule for households with a member 60+ or disabled', () => {
   assert.match(requirementsOf('snap'), /net income test/i);
 });
+
+// ──── programs added from official sources (Dec 2026 discovery pass) ────
+
+const scheduleValues = (id: string): number[] =>
+  (PROGRAM_BY_ID.get(id)?.benefit_schedule?.amounts ?? []).map((row) => row.value);
+
+test('Summer EBT pays $120 per school-aged child and tests income at 185% FPL', () => {
+  // oregon.gov/odhs/food/pages/sebt.aspx
+  const program = PROGRAM_BY_ID.get('summer-ebt');
+  assert.equal(program?.jurisdiction, 'oregon');
+  assert.equal(program?.eligibility.income_max_pct_fpl, 185);
+  assert.equal(program?.benefit_schedule?.unit, 'usd_annual');
+  assert.equal(scheduleValues('summer-ebt')[0], 120);
+  assert.match(requirementsOf('summer-ebt'), /EITHER.*OR/);
+});
+
+test('Oregon Kids Credit is its own program and needs no earned income', () => {
+  // oregon.gov/dor/programs/individuals/pages/credits.aspx (tax year 2025).
+  const eligibility = PROGRAM_BY_ID.get('oregon-kids-credit')?.eligibility;
+  assert.equal(eligibility?.income_max_annual, 31550);
+  assert.equal(eligibility?.must_have_children_under, 6);
+  assert.equal(eligibility?.employment_required, undefined);
+  assert.match(requirementsOf('oregon-kids-credit'), /\$26,550/);
+  assert.equal(scheduleValues('oregon-kids-credit')[0], 1050);
+});
+
+test('Oregon EITC no longer bundles the Kids Credit', () => {
+  const program = PROGRAM_BY_ID.get('oregon-eitc');
+  assert.doesNotMatch(program?.name ?? '', /Kids/);
+  assert.doesNotMatch(requirementsOf('oregon-eitc'), /Kids/);
+  // Largest Oregon credit DOR publishes: $966 (three or more children, one under 3).
+  assert.equal(program?.estimated_annual_value.max, 966);
+});
+
+test('Pacific Power discount uses 60% SMI and cannot stack with the PGE discount', () => {
+  const eligibility = PROGRAM_BY_ID.get('pacific-power-lid')?.eligibility;
+  assert.equal(eligibility?.income_basis, 'smi');
+  assert.equal(eligibility?.income_max_pct, 60);
+  assert.match(requirementsOf('pacific-power-lid'), /never both/);
+});
+
+test('garbage bill discount is $22.55 a month for Portland homeowners at Water Bureau Tier 2', () => {
+  // portland.gov/bps/garbage-recycling/garbage-bill-assistance
+  const program = PROGRAM_BY_ID.get('pdx-garbage-discount');
+  assert.equal(program?.hidden_gem, true);
+  assert.equal(program?.eligibility.must_be_homeowner, true);
+  assert.deepEqual(program?.eligibility.must_reside_in, ['portland']);
+  assert.deepEqual(scheduleValues('pdx-garbage-discount'), [22.55]);
+  assert.match(requirementsOf('pdx-garbage-discount'), /Tier 2/);
+  assert.match(requirementsOf('pdx-garbage-discount'), /\$2,242/);
+});
+
+test('Portland Rides e-bike rebate is a drawing, so selection is an unknown requirement', () => {
+  // portlandebikerebate.com
+  const program = PROGRAM_BY_ID.get('portland-rides-ebike');
+  assert.equal(program?.hidden_gem, true);
+  assert.equal(program?.eligibility.income_basis, 'ami');
+  assert.equal(program?.eligibility.income_max_pct, 60);
+  assert.equal(program?.eligibility.age_min, 18);
+  assert.deepEqual(scheduleValues('portland-rides-ebike'), [1600, 2350]);
+  assert.match(requirementsOf('portland-rides-ebike'), /random drawing/);
+  assert.match(requirementsOf('portland-rides-ebike'), /unknown/);
+});
+
+test('Parks Access Discount publishes its four discount levels', () => {
+  // portland.gov/parks/discount
+  const program = PROGRAM_BY_ID.get('pdx-parks-access-discount');
+  assert.equal(program?.category, 'recreation');
+  assert.equal(program?.benefit_schedule?.unit, 'percent_discount');
+  assert.deepEqual(scheduleValues('pdx-parks-access-discount'), [25, 50, 75, 90]);
+  assert.match(requirementsOf('pdx-parks-access-discount'), /\$49,000/);
+});
+
+test('utility entries carry their past-due and crisis help', () => {
+  assert.match(requirementsOf('pdx-water-fa'), /crisis.*\$500/i);
+  assert.match(requirementsOf('pdx-water-fa'), /leak repair/i);
+  assert.match(requirementsOf('nw-natural-bill-discount'), /\$1,500/);
+  assert.match(requirementsOf('pge-iqbd'), /Arrearage Relief.*\$500/);
+});
+
+test('Lifeline points Oregon residents to Oregon Lifeline', () => {
+  // oregon.gov/puc/Pages/Discounted-Service.aspx
+  assert.match(requirementsOf('lifeline'), /Oregon Lifeline/);
+  assert.match(requirementsOf('lifeline'), /\$24\.25/);
+});
+
+test('every program category has a display label', async () => {
+  const { CATEGORY_LABEL } = await import('../programLabels.js');
+  for (const p of PROGRAMS) assert.ok(CATEGORY_LABEL[p.category], `${p.id}: ${p.category}`);
+});

@@ -21,6 +21,8 @@ export const cliffOhpOver: EvalCase = {
   },
   expected: {
     eligible: [
+      'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'oregon-eitc',            // $22,300 < $30,000, employed
       'liheap-energy-trust',    // under $40,326 (60% SMI, hh1)
       'pdx-water-fa',           // Portland renter (landlord verification), under $53,940
@@ -31,6 +33,7 @@ export const cliffOhpOver: EvalCase = {
       'double-up-food-bucks',   // rides on SNAP
     ],
     uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
       'pge-iqbd',
       'nw-natural-bill-discount',
       'cep-weatherization',

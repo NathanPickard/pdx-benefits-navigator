@@ -21,6 +21,9 @@ export const cliffSnapOver: EvalCase = {
   },
   expected: {
     eligible: [
+      'summer-ebt',                 // school-aged child, under 185% FPL
+      'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'ohp',                    // 131.8% < 138% adult cap
       'erdc',                   // child 9 < 13, employed, under 200% FPL
       'school-meals',           // under 185% FPL, school-age child
@@ -34,7 +37,13 @@ export const cliffSnapOver: EvalCase = {
       'snap',                   // 131.8% < 200% FPL (Oregon gross limit)
       'double-up-food-bucks',   // rides on SNAP
     ],
-    uncertain: ['pge-iqbd', 'nw-natural-bill-discount', 'cep-weatherization', 'advsd'],
+    uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
+      'pge-iqbd',
+      'nw-natural-bill-discount',
+      'cep-weatherization',
+      'advsd',
+    ],
   },
   notes:
     'FPL hh3 = $27,320. The Oregon SNAP gross limit is 200% FPL = $54,640, so $36,000 is eligible and Double Up rides on it. Until Dec 2026 the seed used the federal line of $35,516 and this case expected SNAP ineligible; it now checks that the model does not fall back to that line. All verdicts identical to cliff-snap-under: OHP (131.8% < 138%), ERDC, school meals, LIHEAP, Water Bureau, Transportation Wallet, Inclusionary Housing, SUN, Lifeline ($36,000 < $36,882), TriMet. TODO: move this pair to straddle $54,640 so it probes a real cliff again.',

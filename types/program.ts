@@ -12,7 +12,8 @@ export interface Program {
     | 'tax'
     | 'transportation'
     | 'cash'
-    | 'connectivity';
+    | 'connectivity'
+    | 'recreation';
   jurisdiction: 'federal' | 'oregon' | 'multnomah' | 'portland';
   hidden_gem: boolean;
   urgency: 'standard' | 'time_sensitive' | 'event_triggered';

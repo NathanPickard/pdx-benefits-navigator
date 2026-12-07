@@ -13,6 +13,7 @@ import { veteranRenter } from './veteran-renter';
 import { seniorRenter } from './senior-renter';
 import { pregnantHousehold } from './pregnant-household';
 import { unhoused } from './unhoused';
+import { kidsCreditNoIncome } from './kids-credit-no-income';
 
 export type { EvalCase };
 
@@ -21,4 +22,5 @@ export const CASES: EvalCase[] = [
   cliffSnapUnder, cliffSnapOver, cliffOhpUnder, cliffOhpOver,
   zipGresham, rentIncrease9Pct, evictionNotice,
   veteranRenter, seniorRenter, pregnantHousehold, unhoused,
+  kidsCreditNoIncome,
 ];

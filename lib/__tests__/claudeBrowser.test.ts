@@ -1,6 +1,5 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import Anthropic from '@anthropic-ai/sdk';
 import {
   analyzeEligibilityStream,
@@ -8,11 +7,10 @@ import {
   type AnalyzeStreamEvent,
 } from '../claudeBrowser.js';
 import { scenarios } from '../scenarios.js';
+import { COMPLETE_MARIA_ANALYSIS } from './completeMariaAnalysis.js';
 import type { AnalysisOutput } from '../../types/program.js';
 
-const MARIA_ANALYSIS = JSON.parse(
-  readFileSync(new URL('../../data/scenarios/maria.json', import.meta.url), 'utf8'),
-) as AnalysisOutput;
+const MARIA_ANALYSIS = COMPLETE_MARIA_ANALYSIS;
 
 const TRUNCATED = 'The analysis came back incomplete — please try again.';
 

@@ -21,6 +21,9 @@ export const evictionNotice: EvalCase = {
   },
   expected: {
     eligible: [
+      'summer-ebt',                 // school-aged child, under 185% FPL
+      'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
+      'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'multco-eviction-prev',        // the point: Multnomah renter + eviction notice + $32,000 < $75,075 (65% AMI, hh3)
       'snap',                        // $32,000 < $54,640 (200% FPL, hh3)
       'double-up-food-bucks',        // rides on SNAP
@@ -36,6 +39,7 @@ export const evictionNotice: EvalCase = {
       'trimet-low-income-fare',      // under 200% FPL, adult 18-64
     ],
     uncertain: [
+      'pacific-power-lid',          // income under 60% SMI, but the intake does not say which electric utility serves the home
       'pdx-renter-relocation', // a no-cause termination WOULD trigger it, but the intake cannot
       // distinguish a no-cause eviction notice from a for-cause one
       'pge-iqbd',
