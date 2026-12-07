@@ -32,7 +32,7 @@ Each claim below links to the code or report that backs it, so you can check it 
 
 | Claim | Evidence |
 |---|---|
-| **The AI is graded, not trusted.** 15 hand-derived ground-truth households, including income cliffs and jurisdiction traps, score the live engine on which programs it finds, whether dollar estimates fall inside official ranges, confidence, and reasoning checked by a second model. | [`evals/REPORT.md`](evals/REPORT.md): F1 1.00 (precision 1.00, recall 1.00) and over 99% of dollar estimates inside official ranges, measured on Sonnet 5.5 across three runs each for 14 of the 15 households. The 15th came back incomplete in that run and is reported as an error; it scored F1 1.00 when rerun alone. Every failure is listed by name. |
+| **The AI is graded, not trusted.** 15 hand-derived ground-truth households, including income cliffs and jurisdiction traps, score the live engine on which programs it finds, whether dollar estimates fall inside official ranges, confidence, and reasoning checked by a second model. | [`evals/REPORT.md`](evals/REPORT.md): F1 1.00 (precision 1.00, recall 1.00) and over 99% of dollar estimates inside official ranges, measured on Sonnet 5.5 across three runs each for all 15 households. Two households came back incomplete in the full run and were rerun on their own the same day; the report says which. Every failure is listed by name. |
 | **The grader gets graded too.** The eval has caught three bugs in its own scoring: a judge that lacked the income tables, two wrong answer-key calls, and a dollar check that marked official SNAP amounts as wrong. | [`CASE_STUDY.md` §3](CASE_STUDY.md#3-grading-the-ai-with-receipts), [`adr/0001`](adr/0001-widened-official-range.md) |
 | **Eligibility is derived, not declared.** The model fills in a checklist with one line per program requirement. Code computes eligibility from that checklist and recomputes every dollar total, overriding the model's own verdict. | [`lib/eligibility.ts`](lib/eligibility.ts) `deriveEligibility` and `recomputeTotals`, structured output via Zod in [`lib/claudeBrowser.ts`](lib/claudeBrowser.ts) |
 | **Privacy by architecture.** The browser calls Anthropic directly with the visitor's own API key. The app's one API route renders a PDF and stores nothing. There's no database, no analytics, and no logging of answers. | [How your data flows](#how-your-data-flows), [`app/api/packet/route.ts`](app/api/packet/route.ts) |
@@ -72,11 +72,11 @@ To see it working without a key, open [María's demo](https://pdx-benefits-navig
 
 ## Why the local layer matters
 
-National benefit screeners check federal programs, and some add state programs. They skip the county and city programs where Portland invests its own money, such as Renter Relocation Assistance ($2,900–$4,500 after a rent increase of 10% or more) and the Water Bureau's bill discount. For the three demo households, those local programs add about $8,600 to $14,800 a year.
+National benefit screeners check federal programs, and some add state programs. They skip the county and city programs where Portland invests its own money, such as Renter Relocation Assistance ($2,900–$4,500 after a rent increase of 10% or more) and the Water Bureau's bill discount. For the three demo households, those local programs add about $8,600 to $17,300 a year.
 
 <!-- README:HOOK:START -->
-> Federal and Oregon programs alone come to **$20,740/yr** for María's family.
-> Adding Multnomah County and City of Portland programs brings the estimate to **$35,560/yr**: **$14,820 more** that federal-and-state screeners don't check.
+> Federal and Oregon programs alone come to **$20,351/yr** for María's family.
+> Adding Multnomah County and City of Portland programs brings the estimate to **$37,624/yr**: **$17,273 more** that federal-and-state screeners don't check.
 <!-- README:HOOK:END -->
 
 ## What it does
@@ -110,9 +110,9 @@ Each household was run through the same engine and model as production, and the 
 <!-- README:TABLE:START -->
 | Family | Situation | Federal & state programs | PDX Benefits Navigator (full local layer) |
 |---|---|---|---|
-| **María & family** | Household of 4 with 2 kids, part-time at Fred Meyer, renter in Cully, Spanish-speaking, 12% rent increase | $20,740/yr | **$35,560/yr** across 20 programs |
-| **James** | Single, disabled veteran, unemployed, owns home in St. Johns | $13,187/yr | **$22,131/yr** across 18 programs |
-| **Rose** | Senior widow, Social Security only, owns home in Lents, Vietnamese-speaking | $10,511/yr | **$19,099/yr** across 17 programs |
+| **María & family** | Household of 4 with 2 kids, part-time at Fred Meyer, renter in Cully, Spanish-speaking, 12% rent increase | $20,351/yr | **$37,624/yr** across 21 programs |
+| **James** | Single, disabled veteran, unemployed, owns home in St. Johns | $13,187/yr | **$21,775/yr** across 18 programs |
+| **Rose** | Senior widow, Social Security only, owns home in Lents, Vietnamese-speaking | $10,400/yr | **$19,344/yr** across 17 programs |
 <!-- README:TABLE:END -->
 
 The difference comes from the 14 hidden-gem programs: locally funded programs that national screeners don't cover. `npm run sync:readme` writes these numbers from the fixtures in [`data/scenarios/`](data/scenarios/), so they're never typed by hand. Official program ranges come from [`data/programs.seed.json`](data/programs.seed.json).
@@ -319,7 +319,7 @@ Your intake answers stay in your browser's `sessionStorage`. They're sent to Ant
 <details>
 <summary><strong>How accurate are the dollar estimates?</strong></summary>
 
-The prompt anchors each estimate to the program's official range, and the eval harness measures how often estimates stay inside it: 99% in the latest run, with every exception listed in [`evals/REPORT.md`](evals/REPORT.md). Actual amounts depend on caseworker review and current funding. Treat the results as a starting point, not a guarantee.
+The prompt anchors each estimate to the program's official range, and the eval harness measures how often estimates stay inside it: over 99% in the latest run, with every exception listed in [`evals/REPORT.md`](evals/REPORT.md). Actual amounts depend on caseworker review and current funding. Treat the results as a starting point, not a guarantee.
 </details>
 
 <details>
@@ -340,7 +340,7 @@ These are the known gaps, most important first:
 
 - **Estimates only, not legal advice**: confirm with the program before applying
 - **Rules live in the prompt**: eligibility logic is written in natural language, not a deterministic rules engine, so the eval harness is the guardrail
-- **Some estimates miss**: 1% of dollar estimates in the latest eval fell outside official ranges, and some eligible programs come back at $0 while they wait on a fact the intake cannot confirm; both are listed in the report
+- **Some estimates miss**: under 1% of dollar estimates in the latest eval fell outside official ranges, and some eligible programs come back at $0 while they wait on a fact the intake cannot confirm; both are listed in the report
 - **Program data is a snapshot**: poverty guidelines change every year and local programs change funding cycles, so `data/programs.seed.json` needs periodic updates
 - **Translation needs a key**: only the results page is translated, and translation uses your API key, so the keyless demos are English only
 - **AI-generated translations**: Spanish and Vietnamese results are produced by Claude, not certified translators
