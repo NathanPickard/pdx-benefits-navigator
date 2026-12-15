@@ -152,6 +152,14 @@ test('Oregon EITC uses the federal EITC income limits by number of children, not
   assert.match(requirements, /\$26,214, \$57,554, \$64,430, \$68,675/);
 });
 
+test('Oregon EITC ties the credit to earned income in the tax year and keeps the age caveat to age only', () => {
+  // The intake asks current employment status, not where this year's income came from.
+  const requirements = requirementsOf('oregon-eitc');
+  assert.match(requirements, /\$0 income or retired, mark it "no"/);
+  assert.match(requirements, /unemployed or disabled with income above \$0, mark it "unknown"/);
+  assert.match(requirements, /This applies to the age check only/);
+});
+
 test('Oregon EITC gives the federal phase-in and phase-out so the model can ground amounts below the largest credit', () => {
   // IRS Rev. Proc. 2024-40, tax year 2025. Each row ties together:
   // phase-in rate x earned amount = largest credit, and

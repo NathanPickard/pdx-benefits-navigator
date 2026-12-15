@@ -78,10 +78,13 @@ Its one false positive is county eviction prevention, marked eligible at $0.
 The eval earns its keep by what it caught. The model let SNAP through for a
 household $484 *over* the 130% FPL cutoff in two separate runs: first with an
 arithmetic error the judge flagged, then by citing a SNAP categorical-eligibility
-rule my database doesn't encode. It repeatedly overrides the database's Oregon EITC income cap with its
-own world knowledge. And it sometimes invents dollar figures outside official
-ranges (a $16,000 OHP estimate against a $3,000–$6,000 published range) —
-directly violating a project hard rule, now visible instead of anecdotal.
+rule my database doesn't encode. It repeatedly overrode the database's flat
+$30,000 Oregon EITC income cap with its own world knowledge. That one exposed a
+data bug: the real limit depends on family size, and the database now carries
+the federal limits by number of children. And it sometimes invents dollar
+figures outside official ranges (a $16,000 OHP estimate against a $3,000–$6,000
+published range) — directly violating a project hard rule, now visible instead
+of anecdotal.
 
 Three of my own mistakes are part of the record. First, the judge originally
 graded reasoning without the FPL/SMI/AMI tables the engine sees, so it called
@@ -115,8 +118,9 @@ on every push.
 ## What I'd do differently
 
 The eval surfaced two bugs in my *data*, not just the model: the EITC income cap
-is too coarse (real limits for families run far higher), and the seed doesn't
-encode the elderly-household SNAP waiver. Fixing rules beats fixing prompts.
+was too coarse (a flat $30,000, when real limits for families run far higher), and
+the seed doesn't encode the elderly-household SNAP waiver. The EITC entry now uses
+the federal limits by family size. Fixing rules beats fixing prompts.
 Beyond that, the known next problem is the BYOK barrier — the architecture's
 best property is also its biggest adoption cost, and a funded server-side path
 is the likely successor.
