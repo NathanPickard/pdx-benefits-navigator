@@ -41,6 +41,10 @@ export const veteranRenter: EvalCase = {
       'nw-natural-bill-discount',
       'cep-weatherization',
     ],
+    valueOverrides: {
+      // Phase-out, no children: $649 - 7.65% x ($18,000 - $10,620) = $84 federal, 9% = about $8.
+      'oregon-eitc': [5, 10],
+    },
   },
   notes:
     'The trap: veterans-prop-tax-exempt is ineligible even though is_veteran is true, because the ' +

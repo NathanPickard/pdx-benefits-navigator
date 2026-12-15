@@ -113,7 +113,7 @@
     "urgency": "standard",
     "description": "Refundable Oregon tax credit for workers who qualify for the federal Earned Income Tax Credit: 9% of the federal credit, or 12% with a dependent under age 3. The Oregon Kids Credit is a separate program.",
     "legal_basis": "ORS 315.266",
-    "estimated_annual_value": { "min": 10, "max": 966, "median": 390 },
+    "estimated_annual_value": { "min": 1, "max": 966, "median": 390 },
     "eligibility": {
       "must_reside_in": ["oregon"],
       "employment_required": true,
@@ -121,7 +121,8 @@
         "Must file Oregon state tax return",
         "Income limit is the federal Earned Income Tax Credit limit for the number of children in the household, NOT a flat cap and NOT the federal poverty level (tax year 2025): no children $19,104; one child $50,434; two children $57,310; three or more children $61,555. Married couples filing jointly get a higher limit: $26,214, $57,554, $64,430, $68,675. The intake does not ask marital status: use the first set of limits, and only if a household with two or more adults falls between the two limits treat the filing status as unknown",
         "With no children, the worker must be age 25 to 64 (federal rule). The intake does not ask the worker's age (its senior question means 60 or older), so treat the age as something to confirm, not a reason to rule the credit out or withhold the estimate",
-        "Largest Oregon credit for tax year 2025: $58 with no children, $390 with one child ($519 if a dependent is under 3), $644 with two ($858), $724 with three or more ($966)"
+        "Largest Oregon credit for tax year 2025: $58 with no children, $390 with one child ($519 if a dependent is under 3), $644 with two ($858), $724 with three or more ($966)",
+        "To estimate an amount below the largest credit, compute the federal credit for tax year 2025 and take 9% of it (12% with a dependent under 3); do not guess. Treat the intake income as both earned income and adjusted gross income. Largest federal credit: no children $649, one child $4,328, two children $7,152, three or more children $8,046. While earned income is under $8,490 no children, $12,730 one child, $17,880 two or more, the federal credit is earned income times the phase-in rate: 7.65% no children, 34% one child, 40% two children, 45% three or more. Above the phase-out start ($10,620 with no children and $23,350 with children; $17,730 and $30,470 for married filing jointly), the federal credit is the largest credit minus the phase-out rate times income over the start: 7.65% no children, 15.98% one child, 21.06% two or more. Example: two children, $48,000, not married: $7,152 minus 21.06% of $24,650 = $1,961 federal, so about $176 Oregon. Near the income limit the Oregon credit is only a few dollars"
       ]
     },
     "application_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",

@@ -51,6 +51,11 @@ export const maria: EvalCase = {
       'pdx-renter-relocation': ['high'],  // trigger facts are explicit in intake
       'school-meals': ['high'],
     },
+    valueOverrides: {
+      // Phase-out, two children, none under 3 so 9%: $7,152 - 21.06% x ($48,000 - start).
+      // Single start $23,350 gives about $176; joint start $30,470 gives about $311.
+      'oregon-eitc': [170, 315],
+    },
   },
   notes:
     'FPL hh4 = $33,000 → $48,000 = 145.5%. SNAP eligible: the Oregon gross limit is 200% FPL = $66,000 (benefit likely small at this income). ' +
