@@ -53,38 +53,43 @@ analysis, which trades this architecture's purity for reach.
 
 An AI eligibility engine is a claim: *the model applies the rules correctly.*
 The eval harness ([`npm run eval`](scripts/eval/run-eval.ts)) tests that claim.
-I hand-derived ground truth for 14 households — working program-by-program
+I hand-derived ground truth for 15 households — working program-by-program
 through the official rules, arithmetic documented in every case file — and
 designed them adversarially: incomes a few hundred dollars on either side of the
-SNAP and OHP cutoffs, a Gresham address baited with a 12% rent increase (inside
+OHP cutoff and the federal SNAP line, a Gresham address baited with a 12% rent increase (inside
 the county, outside the city — Portland programs must NOT match), a veteran who
 rents (the property-tax exemption requires owning), a senior renter (same trap).
 Each run scores program-set precision/recall, dollar plausibility against
 official ranges, confidence calibration, and reasoning quality via an LLM judge
 whose full transcripts are saved for audit.
 
-The current scoreboard ([`evals/REPORT.md`](evals/REPORT.md)):
+The current scoreboard ([`evals/REPORT.md`](evals/REPORT.md)) covers three runs
+per household. Each row averages its three runs:
 
 | case | F1 | precision | recall | $ in-range |
 | --- | --- | --- | --- | --- |
-| zip-gresham (jurisdiction trap) | 1.00 | 1.00 | 1.00 | 86% |
-| veteran-renter (false-positive trap) | 0.96 | 0.92 | 1.00 | 93% |
-| cliff-snap-over ($484 over the cutoff) | 0.91 | 0.83 | 1.00 | 100% |
-| **Aggregate (14 cases)** | **0.95** | **0.94** | **0.98** | **96%** |
+| zip-gresham (jurisdiction trap) | 1.00 | 1.00 | 1.00 | 98% |
+| veteran-renter (false-positive trap) | 1.00 | 1.00 | 1.00 | 100% |
+| cliff-snap-over ($484 over the federal line) | 1.00 | 1.00 | 1.00 | 100% |
+| **Aggregate (15 cases)** | **1.00** | **1.00** | **1.00** | **99%** |
 
-The veteran-renter trap held: the property-tax exemption was correctly denied.
-Its one false positive is county eviction prevention, marked eligible at $0.
+An earlier run, with 14 households, scored F1 0.95 with 96% of dollar estimates in
+range. The gain is not the model's alone: between the two runs I changed models,
+corrected program data, and corrected the answer key where it was wrong. Programs
+the intake can't settle are listed as `uncertain` and left out of F1.
 
-The eval earns its keep by what it caught. The model let SNAP through for a
-household $484 *over* the 130% FPL cutoff in two separate runs: first with an
-arithmetic error the judge flagged, then by citing a SNAP categorical-eligibility
-rule my database doesn't encode. It repeatedly overrode the database's flat
-$30,000 Oregon EITC income cap with its own world knowledge. That one exposed a
-data bug: the real limit depends on family size, and the database now carries
-the federal limits by number of children. And it sometimes invents dollar
-figures outside official ranges (a $16,000 OHP estimate against a $3,000–$6,000
-published range) — directly violating a project hard rule, now visible instead
-of anecdotal.
+The eval earns its keep by what it caught. In earlier runs the model let SNAP
+through for a household $484 *over* the 130% FPL cutoff twice: first with an
+arithmetic error the judge flagged, then by citing a SNAP
+categorical-eligibility rule my database didn't encode. The cutoff itself was my
+mistake: Oregon's gross income limit is 200% FPL, so that household qualifies,
+and the database and answer key now say so. The model also repeatedly overrode
+the database's flat $30,000 Oregon EITC income cap with its own world knowledge.
+That one exposed a data bug: the real limit depends on family size, and the
+database now carries the federal limits by number of children. And it sometimes
+invented dollar figures outside official ranges (a $16,000 OHP estimate against
+a $3,000–$6,000 published range), directly violating a project hard rule. That
+is now visible instead of anecdotal.
 
 Three of my own mistakes are part of the record. First, the judge originally
 graded reasoning without the FPL/SMI/AMI tables the engine sees, so it called
@@ -117,10 +122,10 @@ on every push.
 
 ## What I'd do differently
 
-The eval surfaced two bugs in my *data*, not just the model: the EITC income cap
-was too coarse (a flat $30,000, when real limits for families run far higher), and
-the seed doesn't encode the elderly-household SNAP waiver. The EITC entry now uses
-the federal limits by family size. Fixing rules beats fixing prompts.
+The eval surfaced three bugs in my *data*, not just the model: the EITC income cap
+was too coarse (a flat $30,000, when real limits for families run far higher), the
+SNAP limit was the federal 130% FPL instead of Oregon's 200%, and the seed didn't
+encode the elderly-household SNAP waiver. The first two are fixed. Fixing rules beats fixing prompts.
 Beyond that, the known next problem is the BYOK barrier — the architecture's
 best property is also its biggest adoption cost, and a funded server-side path
 is the likely successor.

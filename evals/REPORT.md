@@ -1,64 +1,63 @@
 # Eval Report
 
-- Date: 2026-12-07T17:14:51.849Z
+- Date: 2026-12-15T23:38:44.715Z
 - Eligibility model: claude-sonnet-5-5
 - Effort: low
 - Judge model: claude-haiku-4-5-20251001
-- Git SHA: 8d53812
+- Git SHA: 2cf1e62
 - Runs per case: 3
 - Cases: 15
-- Note: `james` and `rose` came back incomplete in this run and were rerun on their own the same day (three runs each, same model and settings); their rows are from that rerun. `unhoused` was re-scored without a rerun after its answer key moved `oregon-eitc` from ineligible to uncertain; under the earlier key it scored F1 0.93 in all three runs.
 
 ## Scoreboard
 
 | case | F1 | precision | recall | $ in-range | conf. agree | reasoning pass | flags |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| maria (run 1) | 1.00 | 1.00 | 1.00 | 100% | 50% | 83% |  |
-| maria (run 2) | 1.00 | 1.00 | 1.00 | 100% | 50% | 75% |  |
-| maria (run 3) | 1.00 | 1.00 | 1.00 | 100% | 50% | 71% |  |
-| james (run 1) | 1.00 | 1.00 | 1.00 | 100% | 100% | 72% |  |
-| james (run 2) | 1.00 | 1.00 | 1.00 | 100% | 100% | 83% |  |
-| james (run 3) | 1.00 | 1.00 | 1.00 | 100% | 100% | 88% |  |
-| rose (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 75% |  |
-| rose (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 82% |  |
-| rose (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 65% |  |
-| cliff-snap-under (run 1) | 1.00 | 1.00 | 1.00 | 100% | 100% | 74% |  |
-| cliff-snap-under (run 2) | 1.00 | 1.00 | 1.00 | 100% | 100% | 89% |  |
-| cliff-snap-under (run 3) | 1.00 | 1.00 | 1.00 | 100% | 100% | 88% |  |
+| maria (run 1) | 1.00 | 1.00 | 1.00 | 100% | 50% | 81% |  |
+| maria (run 2) | 1.00 | 1.00 | 1.00 | 100% | 0% | 78% |  |
+| maria (run 3) | 1.00 | 1.00 | 1.00 | 100% | 50% | 81% |  |
+| james (run 1) | 1.00 | 1.00 | 1.00 | 100% | 100% | 88% |  |
+| james (run 2) | 1.00 | 1.00 | 1.00 | 100% | 100% | 89% |  |
+| james (run 3) | 1.00 | 1.00 | 1.00 | 100% | 100% | 67% |  |
+| rose (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 82% |  |
+| rose (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 53% |  |
+| rose (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 71% |  |
+| cliff-snap-under (run 1) | 1.00 | 1.00 | 1.00 | 100% | 100% | 76% |  |
+| cliff-snap-under (run 2) | 1.00 | 1.00 | 1.00 | 100% | 100% | 68% |  |
+| cliff-snap-under (run 3) | 1.00 | 1.00 | 1.00 | 100% | 100% | 75% |  |
 | cliff-snap-over (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 84% |  |
-| cliff-snap-over (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 84% |  |
-| cliff-snap-over (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 89% |  |
-| cliff-ohp-under (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 93% |  |
-| cliff-ohp-under (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 79% |  |
-| cliff-ohp-under (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 86% |  |
-| cliff-ohp-over (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 86% |  |
+| cliff-snap-over (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 89% |  |
+| cliff-snap-over (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 71% |  |
+| cliff-ohp-under (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 86% |  |
+| cliff-ohp-under (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 80% |  |
+| cliff-ohp-under (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 100% |  |
+| cliff-ohp-over (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 93% |  |
 | cliff-ohp-over (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 86% |  |
-| cliff-ohp-over (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 93% |  |
-| zip-gresham (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 88% |  |
-| zip-gresham (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 63% |  |
-| zip-gresham (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 63% |  |
-| rent-increase-9pct (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 78% |  |
-| rent-increase-9pct (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 94% |  |
-| rent-increase-9pct (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 89% |  |
-| eviction-notice (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 95% |  |
-| eviction-notice (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 82% |  |
-| eviction-notice (run 3) | 1.00 | 1.00 | 1.00 | 95% | — | 90% |  |
-| veteran-renter (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 81% |  |
-| veteran-renter (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 100% |  |
+| cliff-ohp-over (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 86% |  |
+| zip-gresham (run 1) | 1.00 | 1.00 | 1.00 | 94% | — | 67% |  |
+| zip-gresham (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 67% |  |
+| zip-gresham (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 56% |  |
+| rent-increase-9pct (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 72% |  |
+| rent-increase-9pct (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 70% |  |
+| rent-increase-9pct (run 3) | 1.00 | 1.00 | 1.00 | 95% | — | 83% |  |
+| eviction-notice (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 75% | unstable |
+| eviction-notice (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 75% | unstable |
+| eviction-notice (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 85% | unstable |
+| veteran-renter (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 80% |  |
+| veteran-renter (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 80% |  |
 | veteran-renter (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 87% |  |
 | senior-renter (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 79% |  |
-| senior-renter (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 87% |  |
-| senior-renter (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 86% |  |
-| pregnant-household (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 100% |  |
-| pregnant-household (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 85% |  |
+| senior-renter (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 93% |  |
+| senior-renter (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 87% |  |
+| pregnant-household (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 81% |  |
+| pregnant-household (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 100% |  |
 | pregnant-household (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 100% |  |
-| unhoused (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 83% |  |
-| unhoused (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 67% |  |
-| unhoused (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 85% |  |
-| kids-credit-no-income (run 1) | 1.00 | 1.00 | 1.00 | 100% | 100% | 76% |  |
-| kids-credit-no-income (run 2) | 1.00 | 1.00 | 1.00 | 95% | 100% | 76% |  |
-| kids-credit-no-income (run 3) | 1.00 | 1.00 | 1.00 | 100% | 100% | 86% |  |
-| Aggregate | 1.00 | 1.00 | 1.00 | 100% | 88% | 83% |  |
+| unhoused (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 67% |  |
+| unhoused (run 2) | 1.00 | 1.00 | 1.00 | 94% | — | 75% |  |
+| unhoused (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 81% |  |
+| kids-credit-no-income (run 1) | 1.00 | 1.00 | 1.00 | 90% | 100% | 76% | unstable |
+| kids-credit-no-income (run 2) | 1.00 | 1.00 | 1.00 | 100% | 100% | 80% | unstable |
+| kids-credit-no-income (run 3) | 1.00 | 1.00 | 1.00 | 100% | 100% | 81% | unstable |
+| Aggregate | 1.00 | 1.00 | 1.00 | 99% | 88% | 79% |  |
 
 ## Speed and tokens
 
@@ -66,52 +65,52 @@ Analysis requests only, retries included. The judge is not counted, and neither 
 
 | case | seconds | requests | input | cache write | cache read | output |
 | --- | --- | --- | --- | --- | --- | --- |
-| maria (run 1) | 45.4 | 1 | 220 | 32117 | 0 | 8314 |
-| maria (run 2) | 75.7 | 1 | 220 | 0 | 32117 | 12779 |
-| maria (run 3) | 78.0 | 1 | 220 | 0 | 32117 | 13150 |
-| james (run 1) | 68.4 | 1 | 189 | 32117 | 0 | 11671 |
-| james (run 2) | 43.2 | 1 | 189 | 0 | 32117 | 8008 |
-| james (run 3) | 62.2 | 1 | 189 | 0 | 32117 | 10820 |
-| rose (run 1) | 67.7 | 1 | 175 | 0 | 32117 | 11328 |
-| rose (run 2) | 74.4 | 1 | 175 | 0 | 32117 | 12294 |
-| rose (run 3) | 78.4 | 1 | 175 | 0 | 32117 | 12737 |
-| cliff-snap-under (run 1) | 9684.1 | 2 | 396 | 64234 | 0 | 11379 |
-| cliff-snap-under (run 2) | 64.8 | 1 | 198 | 0 | 32117 | 11133 |
-| cliff-snap-under (run 3) | 69.3 | 1 | 198 | 0 | 32117 | 11536 |
-| cliff-snap-over (run 1) | 71.4 | 1 | 198 | 0 | 32117 | 12010 |
-| cliff-snap-over (run 2) | 78.5 | 1 | 198 | 0 | 32117 | 12970 |
-| cliff-snap-over (run 3) | 77.0 | 1 | 198 | 0 | 32117 | 12919 |
-| cliff-ohp-under (run 1) | 59.5 | 1 | 192 | 0 | 32117 | 10179 |
-| cliff-ohp-under (run 2) | 58.7 | 1 | 192 | 0 | 32117 | 9771 |
-| cliff-ohp-under (run 3) | 61.0 | 1 | 192 | 0 | 32117 | 10373 |
-| cliff-ohp-over (run 1) | 68.8 | 1 | 192 | 0 | 32117 | 11471 |
-| cliff-ohp-over (run 2) | 70.2 | 1 | 192 | 0 | 32117 | 11768 |
-| cliff-ohp-over (run 3) | 62.5 | 1 | 192 | 0 | 32117 | 10347 |
-| zip-gresham (run 1) | 73.5 | 1 | 220 | 0 | 32117 | 12080 |
-| zip-gresham (run 2) | 67.7 | 1 | 220 | 0 | 32117 | 11147 |
-| zip-gresham (run 3) | 79.4 | 1 | 220 | 0 | 32117 | 12979 |
-| rent-increase-9pct (run 1) | 70.4 | 1 | 216 | 0 | 32117 | 11675 |
-| rent-increase-9pct (run 2) | 70.4 | 1 | 216 | 0 | 32117 | 11073 |
-| rent-increase-9pct (run 3) | 63.3 | 1 | 216 | 0 | 32117 | 10678 |
-| eviction-notice (run 1) | 67.0 | 1 | 198 | 0 | 32117 | 11240 |
-| eviction-notice (run 2) | 73.0 | 1 | 198 | 0 | 32117 | 12194 |
-| eviction-notice (run 3) | 69.0 | 1 | 198 | 0 | 32117 | 11674 |
-| veteran-renter (run 1) | 45.6 | 1 | 192 | 0 | 32117 | 8072 |
-| veteran-renter (run 2) | 43.5 | 1 | 192 | 0 | 32117 | 7933 |
-| veteran-renter (run 3) | 625.7 | 2 | 384 | 32117 | 32117 | 8124 |
-| senior-renter (run 1) | 55.0 | 1 | 189 | 32117 | 0 | 9345 |
-| senior-renter (run 2) | 73.2 | 1 | 189 | 0 | 32117 | 11892 |
-| senior-renter (run 3) | 58.6 | 1 | 189 | 0 | 32117 | 9962 |
-| pregnant-household (run 1) | 69.9 | 1 | 192 | 0 | 32117 | 11556 |
-| pregnant-household (run 2) | 73.6 | 1 | 192 | 0 | 32117 | 11955 |
-| pregnant-household (run 3) | 59.0 | 1 | 192 | 0 | 32117 | 10154 |
-| unhoused (run 1) | 43.4 | 1 | 193 | 0 | 32117 | 7200 |
-| unhoused (run 2) | 41.8 | 1 | 193 | 32117 | 0 | 7499 |
-| unhoused (run 3) | 38.9 | 1 | 193 | 0 | 32117 | 7243 |
-| kids-credit-no-income (run 1) | 45.6 | 1 | 200 | 0 | 32117 | 8440 |
-| kids-credit-no-income (run 2) | 40.6 | 1 | 200 | 0 | 32117 | 7920 |
-| kids-credit-no-income (run 3) | 75.1 | 1 | 200 | 0 | 32117 | 12542 |
-| Mean | 289.8 | 1.04 | 206 | 4996 | 28548 | 10701 |
+| maria (run 1) | 68.2 | 1 | 220 | 0 | 32620 | 10565 |
+| maria (run 2) | 86.9 | 1 | 220 | 0 | 32620 | 13238 |
+| maria (run 3) | 93.2 | 1 | 220 | 0 | 32620 | 13947 |
+| james (run 1) | 70.4 | 1 | 189 | 0 | 32620 | 10981 |
+| james (run 2) | 62.4 | 1 | 189 | 0 | 32620 | 10029 |
+| james (run 3) | 72.0 | 1 | 189 | 0 | 32620 | 11208 |
+| rose (run 1) | 71.2 | 1 | 175 | 0 | 32620 | 11046 |
+| rose (run 2) | 64.4 | 1 | 175 | 0 | 32620 | 10115 |
+| rose (run 3) | 72.6 | 1 | 175 | 0 | 32620 | 11094 |
+| cliff-snap-under (run 1) | 72.6 | 1 | 198 | 0 | 32620 | 11170 |
+| cliff-snap-under (run 2) | 73.8 | 1 | 198 | 0 | 32620 | 11276 |
+| cliff-snap-under (run 3) | 75.9 | 1 | 198 | 0 | 32620 | 11612 |
+| cliff-snap-over (run 1) | 83.8 | 1 | 198 | 0 | 32620 | 12656 |
+| cliff-snap-over (run 2) | 90.6 | 1 | 198 | 0 | 32620 | 13525 |
+| cliff-snap-over (run 3) | 76.5 | 1 | 198 | 0 | 32620 | 11577 |
+| cliff-ohp-under (run 1) | 66.6 | 1 | 192 | 0 | 32620 | 10290 |
+| cliff-ohp-under (run 2) | 65.9 | 1 | 192 | 0 | 32620 | 10496 |
+| cliff-ohp-under (run 3) | 66.9 | 1 | 192 | 0 | 32620 | 10379 |
+| cliff-ohp-over (run 1) | 47.9 | 1 | 192 | 0 | 32620 | 7785 |
+| cliff-ohp-over (run 2) | 81.8 | 1 | 192 | 0 | 32620 | 12338 |
+| cliff-ohp-over (run 3) | 45.8 | 1 | 192 | 0 | 32620 | 7620 |
+| zip-gresham (run 1) | 79.4 | 1 | 220 | 0 | 32620 | 12236 |
+| zip-gresham (run 2) | 76.3 | 1 | 220 | 0 | 32620 | 11907 |
+| zip-gresham (run 3) | 74.5 | 1 | 220 | 0 | 32620 | 11504 |
+| rent-increase-9pct (run 1) | 51.8 | 1 | 216 | 0 | 32620 | 8517 |
+| rent-increase-9pct (run 2) | 53.3 | 1 | 216 | 0 | 32620 | 8707 |
+| rent-increase-9pct (run 3) | 55.1 | 1 | 216 | 0 | 32620 | 8968 |
+| eviction-notice (run 1) | 81.9 | 1 | 198 | 0 | 32620 | 12449 |
+| eviction-notice (run 2) | 79.8 | 1 | 198 | 0 | 32620 | 11916 |
+| eviction-notice (run 3) | 69.0 | 1 | 198 | 0 | 32620 | 10538 |
+| veteran-renter (run 1) | 47.1 | 1 | 192 | 0 | 32620 | 7728 |
+| veteran-renter (run 2) | 49.3 | 1 | 192 | 0 | 32620 | 8109 |
+| veteran-renter (run 3) | 48.8 | 1 | 192 | 0 | 32620 | 8145 |
+| senior-renter (run 1) | 43.4 | 1 | 189 | 0 | 32620 | 7146 |
+| senior-renter (run 2) | 42.7 | 1 | 189 | 0 | 32620 | 6985 |
+| senior-renter (run 3) | 44.8 | 1 | 189 | 0 | 32620 | 7401 |
+| pregnant-household (run 1) | 45.9 | 1 | 192 | 0 | 32620 | 7565 |
+| pregnant-household (run 2) | 47.9 | 1 | 192 | 0 | 32620 | 7758 |
+| pregnant-household (run 3) | 43.7 | 1 | 192 | 0 | 32620 | 7149 |
+| unhoused (run 1) | 46.6 | 1 | 193 | 0 | 32620 | 7583 |
+| unhoused (run 2) | 47.9 | 1 | 193 | 0 | 32620 | 7899 |
+| unhoused (run 3) | 45.4 | 1 | 193 | 0 | 32620 | 7451 |
+| kids-credit-no-income (run 1) | 53.7 | 1 | 200 | 0 | 32620 | 8576 |
+| kids-credit-no-income (run 2) | 56.2 | 1 | 200 | 0 | 32620 | 9068 |
+| kids-credit-no-income (run 3) | 51.1 | 1 | 200 | 0 | 32620 | 8410 |
+| Mean | 63.2 | 1 | 198 | 0 | 32620 | 9926 |
 
 ## Failures
 
@@ -120,320 +119,350 @@ Analysis requests only, retries included. The judge is not counted, and neither 
 #### maria (run 1)
 
 - Confidence disagreement: pdx-renter-relocation: expected high, got medium
-- Judge failure: erdc: Monthly income stated as $4,000 contradicts the household's annual income of $48,000 (which equals $4,000/month), but the copay band $2,750–$4,124.99 is stated as a monthly income range; the household's countable monthly income of $4,000 falls within this band only by coincidence, and the reasoning does not verify whether annual income $48,000 meets the 200% FPL eligibility ceiling of $66,000 (200% × $33,000 for family of 4).
-- Judge failure: nw-natural-bill-discount: Reasoning assigns 30% discount for income $36,909–$55,362, but household income $48,000 falls in the $36,909–$55,362 band which corresponds to 30% discount in Oregon, not 30% as a separate band; the stated range is correct but the reasoning description is unclear—however, the core error is that the determination does not verify NW Natural customer status, which is an explicit 'other_requirements' in the program definition.
-- Judge failure: summer-ebt: The reasoning does not affirmatively confirm that the household meets the income eligibility requirement (185% FPL) or qualifies through automatic/application pathways as required by the program definition.
-- Unjudged: 3
+- Judge failure: ohp: The reasoning contradicts the program definition by stating children qualify at 305% FPL when OHP sets children's limit at 305% FPL but the household income of $48,000 exceeds the 4-person FPL ceiling of $66,000 (200% of $33,000), making the eligibility determination internally inconsistent with the stated reasoning.
+- Judge failure: pdx-renter-relocation: Determination does not verify that the household resides in Portland (zip 97218 is Portland-eligible per reference tables, but reasoning never confirms residency requirement); does not confirm landlord owns 2+ units; does not confirm tenant made written demand within 45 days; and does not verify the triggering rent increase exceeded 10% (12% is stated in intake but program requires explicit confirmation of this condition).
+- Judge failure: erdc: Monthly income calculation is incorrect: $48,000 annual ÷ 12 = $4,000/month, but this contradicts the benefit schedule which shows Family of 4 income bands in ranges like $2,750–$4,124.99 (copay $5), not a single $4,000 figure placing them in a $5 copay band—the actual band for $4,000/month is $2,750–$4,124.99 which yields $5 copay, so the copay conclusion is correct but the reasoning misstates the income figure as placing them 'roughly' in a band when it precisely falls within one.
+- Judge failure: nw-natural-bill-discount: Reasoning states 30% discount tier applies to income $36,909–$55,362, but the program table shows 30% discount applies only to Oregon income $36,909–$55,362; household income of $48,000 falls in that range, so the discount percentage is correct, but the reasoning omits that this program requires the applicant to be a NW Natural customer, which is not confirmed in the intake data.
 
 #### maria (run 2)
 
 - Confidence disagreement: pdx-renter-relocation: expected high, got medium
-- Judge failure: ohp: Reasoning contradicts program definition: OHP eligibility is household-based, not individual-based; the determination cannot approve children while rejecting adults, nor can it estimate value for partial household coverage.
-- Judge failure: pdx-renter-relocation: Determination does not verify that tenant demanded payment in writing within 45 days, which is listed as a required eligibility criterion.
-- Judge failure: erdc: Annual income of $48,000 exceeds the 200% FPL income limit of $66,000 for a 4-person household, but reasoning does not affirm this calculation or acknowledge the eligibility requirement.
-- Judge failure: nw-natural-bill-discount: Determination assigns 30% discount band, but $48,000 income falls in the 15% discount band per Oregon benefit schedule ($36,909 to $55,362 at 30% ends at $55,362; $48,000 is in $36,909–$55,362 range, which is correct, but the stated value of $350 and discount percentage require verification against the correct band assignment).
-- Judge failure: summer-ebt: The determination does not verify income eligibility against the 185% FPL threshold required by the program, nor does it confirm the children attend a qualifying school or that the household qualifies through an automatic pathway (SNAP, TANF, OHP, or foster care).
-- Unjudged: 1
+- Confidence disagreement: school-meals: expected high, got medium
+- Judge failure: nw-natural-bill-discount: Reasoning states a 30% discount, but household income of $48,000 falls in Oregon's $36,909–$55,362 band, which yields a 30% discount per the benefit schedule—this is correct, but the reasoning does not acknowledge the income threshold check against 60% SMI ($77,550 for 4-person) that must be satisfied first, and provides no verification that the household meets the SMI eligibility requirement.
+- Judge failure: school-meals: Reasoning attributes a 130% FPL free-meal threshold to this program, but the program definition specifies 185% FPL income eligibility with no mention of free vs. reduced-price tiers or SNAP linkage.
+- Judge failure: lifeline: The reasoning assumes qualification through SNAP/OHP enrollment without evidence in the intake, contradicting the program's explicit requirement that enrollment must be confirmed ('you do not need both' implies income OR confirmed enrollment, not speculation about likely enrollment).
+- Judge failure: trimet-low-income-fare: Reasoning states estimate is for one adult rider, but household has 4 people including 2 children; unclear if determination accounts for actual household composition or eligibility scope.
+- Unjudged: 3
 
 #### maria (run 3)
 
 - Confidence disagreement: pdx-renter-relocation: expected high, got medium
-- Judge failure: ohp: Reasoning states adults are 'just over' 138% FPL limit but does not calculate or verify this claim against the reference tables; for a 4-person household at $48,000 annual income, adults qualify at 138% FPL ($45,540), contradicting the stated reasoning.
-- Judge failure: oregon-eitc: The reasoning claims Oregon credit is 9% of the federal credit, but the program definition provides specific Oregon EITC credit amounts ($390 for one child, $644 for two children, etc.) with no mention of a 9% federal-credit calculation.
-- Judge failure: lifeline: Reasoning states eligibility depends on SNAP/OHP enrollment, but program allows EITHER income-based OR program-enrollment qualification; household income of $48,000 is 174% FPL for 4-person household, exceeding the 135% threshold, so eligibility determination and reasoning are contradicted by the reference tables and program definition.
-- Judge failure: trimet-low-income-fare: Determination does not verify that household income ($48,000) is within the 200% FPL limit ($66,000 for 4-person household); reasoning mentions SNAP enrollment as alternative verification but provides no evidence the household is actually enrolled in SNAP or other qualifying programs.
-- Judge failure: summer-ebt: Reasoning fails to verify that children are school-aged; program explicitly requires only school-aged children count, and the intake shows children ages 5 and 8—the 5-year-old may not yet be school-aged depending on enrollment.
-- Unjudged: 4
+- Judge failure: ohp: Children qualify under 305% FPL limit ($100,650 for 4-person household), not just the 2 children; adult income limit is 138% FPL ($45,540), and household income of $48,000 exceeds this, making only children eligible—but reasoning incorrectly suggests adults are 'slightly over' when they exceed the limit by $2,460, and the determination assigns value only to children without addressing whether partial household coverage is how OHP operates.
+- Judge failure: school-meals: Program eligibility threshold is 185% FPL, not a reduced-price tier; reasoning misapplies a different program's pricing structure to this eligibility determination.
+- Judge failure: trimet-low-income-fare: Reasoning does not affirmatively establish that household income meets the 200% FPL threshold ($66,000 for 4-person household); $48,000 annual income qualifies, but the determination does not verify this calculation or address the income limit requirement.
+- Judge failure: summer-ebt: Reasoning does not verify income eligibility: $48,000 annual income exceeds 185% FPL limit of $61,020 for a 4-person household, so the household does not meet the program's income requirement.
 
 ### james
 
 #### james (run 1)
 
-- Judge failure: nw-natural-bill-discount: Reasoning states income qualifies for '85% discount tier' and '15% of SMI grants,' but household income of $0 is well below the Oregon SMI threshold ($40,326 at 60% SMI for 1-person), making the tier assignment unclear and the 15% SMI grant reference potentially misapplied to the discount eligibility logic.
-- Judge failure: lifeline: Reasoning states household qualifies 'by income alone' but household annual income is $0, which is well below 135% FPL ($21,546 for 1-person), yet the determination does not explain the basis for eligibility or acknowledge that income alone cannot be verified as the qualifying criterion.
-- Judge failure: trimet-low-income-fare: Reasoning asserts income qualification but household annual income is $0, which meets the 200% FPL limit ($31,920), yet the determination does not address the actual income facts or explain why $0 income satisfies the program; more critically, the reasoning pivots to 'SNAP or OHP enrollment would verify it' but the intake contains no data showing the household is enrolled in these programs.
-- Judge failure: pdx-garbage-discount: Determination does not verify income eligibility (annual income $0 must be compared to 30% AMI limit of $26,950 for 1-person household); does not verify Water Bureau Tier 2 enrollment status; does not verify single-family ownership or account holder status for both garbage and water/sewer/stormwater bills.
-- Judge failure: pdx-parks-access-discount: Reasoning states applicant 'qualifies for the highest discount level' (90%) but provides no justification; program allows self-selection of discount level regardless of need, and no eligibility rule about disability or veteran status determines discount tier.
+- Judge failure: trimet-low-income-fare: Age 18-64 requirement cannot be verified; intake contains no age field, so eligibility cannot be affirmatively determined against the program's explicit age_min and age_max constraints.
+- Judge failure: pdx-garbage-discount: Reasoning does not verify Water Bureau Tier 2 enrollment, which is a mandatory requirement; it assumes eligibility without confirming this prerequisite condition.
+- Unjudged: 1
 
 #### james (run 2)
 
-- Judge failure: advsd: Household zip code 97203 is in Portland/Multnomah County, but the program eligibility requires residence in 'multnomah' and the reasoning does not address the geographic requirement or confirm Multnomah County residency.
-- Judge failure: trimet-low-income-fare: Reasoning states "Income and age qualify" but household annual income is $0 (qualifies) while age is not provided in intake data, making age verification impossible to affirmatively confirm.
-- Judge failure: pdx-garbage-discount: Determination does not verify the critical requirement that household is enrolled in Portland Water Bureau Tier 2 financial assistance, which is mandatory for garbage bill assistance eligibility.
+- Judge failure: advsd: Household zip code 97203 is in Portland/Multnomah County, but program eligibility requires residence in Multnomah County specifically; the reasoning does not verify this geographic requirement was checked.
+- Judge failure: trimet-low-income-fare: Reasoning does not explain how income of $0 qualifies under the 200% FPL income limit ($31,920), and does not address the age requirement (18–64) which cannot be verified from the intake.
 
 #### james (run 3)
 
-- Judge failure: pdx-garbage-discount: Reasoning does not verify homeownership requirement or single-family house status; intake shows housing_status 'own' but provides no documentation of single-family occupancy, account holder status, or Water Bureau enrollment eligibility.
-- Judge failure: pdx-parks-access-discount: Reasoning claims applicant 'qualifies for the highest discount level' (90% per benefit_schedule) but bases savings estimate ($53) on 50% discount, contradicting itself; also fails to verify residency in Portland (zip 97203 is valid, but no eligibility reasoning addresses the 'must_reside_in Portland' requirement).
-- Unjudged: 1
+- Judge failure: pge-iqbd: Reasoning states income qualifies for 80% discount tier, but household income of $0 is well below the 60% SMI ceiling ($40,326 for 1-person); no income tier analysis is shown to justify the 80% claim.
+- Judge failure: pdx-water-fa: Reasoning asserts household qualifies for 'deepest tier' and garbage bill discount, but program definition limits Tier 2 (30% AMI) discount to homeowners at that tier; determination does not verify homeowner meets 30% AMI threshold (~$26,950 for 1-person) or establish which tier applies.
+- Judge failure: advsd: Applicant's zip code 97203 is in Portland/Multnomah County, but the program eligibility requires residence in 'multnomah' and the reasoning does not verify this geographic requirement was checked.
+- Judge failure: lifeline: Reasoning states household 'Qualifies by income' but household annual income is $0, which is at 0% FPL (well below 135% FPL threshold of $21,546), making income-based qualification true but the reasoning does not affirmatively establish the household's actual eligibility path—it hedges with 'likely by SNAP/OHP enrollment' without confirming enrollment status from intake data, which shows no such confirmation.
+- Judge failure: pdx-garbage-discount: Determination does not verify that the household is enrolled in Portland Water Bureau Tier 2 assistance, which is a mandatory eligibility requirement; income alone is insufficient.
+- Judge failure: pdx-parks-access-discount: Reasoning contradicts the program's benefit schedule: a 90% discount on a $106 pass would cost $10.60, not $53; the $53 figure corresponds to a 50% discount, not 90%.
 
 ### rose
 
 #### rose (run 1)
 
-- Judge failure: snap: Reasoning fails to apply the senior exemption from gross income limit; household has senior (has_senior_in_household: true) and should be evaluated on net income test only, not gross income limit.
-- Judge failure: senior-prop-tax-deferral: Reasoning affirms eligibility based on 'age 62+' but intake field has_senior_in_household=true without confirming applicant's actual age meets the 62-year minimum; this is a material eligibility requirement that cannot be verified from the data provided.
-- Judge failure: lifeline: Income of $21,600 is well below the 135% FPL limit of $21,546 ($15,960 × 1.35), contradicting the reasoning that income exceeds the limit by $54.
-- Judge failure: trimet-low-income-fare: Reasoning fails to verify the applicant's age; program requires age 18–64 for income-based route, but intake contains no age field, and applicant is retired with a senior in household—likely 65+, which would disqualify from income-based eligibility and require separate senior qualification not established here.
-- Unjudged: 1
+- Judge failure: advsd: Reasoning does not verify residency in Multnomah County; zip code 97266 is in Portland/Multnomah, but the determination provides no explicit confirmation of this required eligibility criterion.
+- Judge failure: trimet-low-income-fare: Age-based reasoning contradicts program definition: TriMet low-income fare requires age 18–64; seniors 65+ are explicitly excluded from this program and qualify only under a separate senior program.
+- Judge failure: pdx-garbage-discount: Reasoning does not verify the four key eligibility requirements: homeownership (stated), single-family house (not stated), Water Bureau Tier 2 enrollment (not stated), and account holder status (not stated). Income alone is insufficient.
 
 #### rose (run 2)
 
-- Judge failure: advsd: Reasoning does not verify the mandatory residency requirement: zip code 97266 is in Multnomah County/Portland (confirmed by reference table), but the determination never explicitly confirms residency in Multnomah County, which is stated as a 'must_reside_in' requirement.
-- Judge failure: trimet-low-income-fare: Household member is a senior (has_senior_in_household: true) but age is unknown; the program requires age_min 18 and age_max 64 for the income-based route, yet the reasoning assumes eligibility via 'senior fare if 65+' without confirming the senior is actually 65+ or that they are the applicant.
-- Judge failure: pdx-garbage-discount: Reasoning does not verify the critical requirement that household is enrolled in Portland Water Bureau Tier 2 assistance; intake contains no evidence of this enrollment.
+- Judge failure: snap: Reasoning fails to apply the senior exemption from gross income limit: household has a senior (has_senior_in_household: true), so only net income test applies, making gross income requirement unknown per program rules.
+- Judge failure: ohp: Reasoning applies 138% FPL (adult limit) but program definition specifies 200% FPL as income_max_pct_fpl; 138% is an 'other requirement' note, not the binding ceiling.
+- Judge failure: nw-natural-bill-discount: Reasoning states '50% discount tier' but Oregon income table shows $21,600 qualifies for 85% discount (≤$18,454 is incorrect; actual threshold is $18,454, and $21,600 falls in $18,455–$36,908 range yielding 50%), so the discount percentage is correct by coincidence, but the reasoning does not explain which income band applies.
+- Judge failure: advsd: Determination does not verify residency in Multnomah County; zip code 97266 is in Portland/Multnomah, but reasoning never confirms this required eligibility criterion.
+- Judge failure: lifeline: Reasoning states applicant is 'just over the income limit' but $21,600 annual income is below 135% FPL for 1-person ($21,546), making them eligible by income alone without requiring SNAP/OHP enrollment.
+- Judge failure: trimet-low-income-fare: The reasoning assumes an age range (60-64) that contradicts the program's explicit age_max of 64 and age_min of 18; the program defines eligibility for ages 18–64, not 60+, and separately notes seniors 65+ qualify under a different pathway without income verification.
+- Judge failure: pacific-power-lid: Reasoning contradicts program definition: the program states to report 'no estimate (0)' when Pacific Power service is unconfirmed, but then to 'tell the resident to check which company sends their electric bill'—not to assume PGE serves the area. The determination assumes PGE serves 97266 without confirming Pacific Power service, violating the explicit instruction.
+- Judge failure: pdx-garbage-discount: Reasoning does not verify the three critical eligibility requirements: zip code 97266 residence in Portland (✓ confirmed), homeownership status (✓ confirmed), and Water Bureau Tier 2 enrollment (✗ not confirmed in household data).
 
 #### rose (run 3)
 
-- Judge failure: pdx-water-fa: Reasoning states 'single-family residential customer' but household is a single person (1-person household), not a family; this mischaracterizes the household composition.
-- Judge failure: senior-prop-tax-deferral: Reasoning states 'Age 62+' as a fact, but household intake contains no age field and only indicates 'has_senior_in_household: true'—the applicant's actual age is unverified and cannot be affirmed from intake data.
-- Judge failure: transportation-wallet: Determination does not verify residency in Portland; zip code 97266 is confirmed as Portland but reasoning omits this critical check against must_reside_in requirement.
-- Judge failure: lifeline: Income of $21,600 is below 135% FPL limit ($21,546), so applicant qualifies by income alone without needing SNAP/OHP/SSI enrollment.
-- Judge failure: trimet-low-income-fare: Reasoning contradicts program definition: applicant is retired with senior in household but age is unknown; program explicitly states 'Seniors 65+ and Medicare recipients qualify separately without income verification' yet determination cites age-contingent eligibility without establishing applicant's age or confirming 65+.
-- Judge failure: pdx-garbage-discount: Determination does not verify that household is enrolled in Portland Water Bureau Tier 2 assistance, which is a mandatory requirement, not a consequence of income eligibility alone.
+- Judge failure: cep-weatherization: Reasoning does not affirmatively verify the age requirement (55+) or disability status needed for CEP Weatherization; household has_disability=false and no age data provided, leaving the core eligibility criterion unconfirmed.
+- Judge failure: advsd: Determination does not verify residency in Multnomah County; zip code 97266 is in Portland/Multnomah, but the reasoning never confirms the must-reside-in requirement was checked.
+- Judge failure: lifeline: Income limit calculation contradicts reference tables: $21,600 is well below 135% FPL for 1-person ($21,546), so applicant qualifies by income alone without needing SNAP/OHP enrollment.
+- Judge failure: trimet-low-income-fare: Reasoning contradicts program definition: applicant has_senior_in_household=true and employment_status=retired, which strongly suggests age 65+, making them ineligible for the age 18-64 requirement; the determination should address the age-65+ senior pathway or fail on age grounds, not assume age 18-64 eligibility.
+- Judge failure: pdx-garbage-discount: Reasoning does not verify the three critical eligibility requirements: homeownership status (stated as 'own' but not confirmed as single-family house), Water Bureau Tier 2 enrollment (not mentioned in reasoning), or Portland residence (zip 97266 is Portland but not stated in reasoning).
 
 ### cliff-snap-under
 
 #### cliff-snap-under (run 1)
 
-- Judge failure: ohp: Reasoning fails to apply the correct OHP income limits (138% FPL for adults, 305% FPL for children) and does not calculate whether household income meets these thresholds against the 2026 FPL table provided.
-- Judge failure: nw-natural-bill-discount: The reasoning states a 50% discount tier, but $35,000 annual income for a 3-person Oregon household falls in the $18,455–$36,908 range, which yields a 50% discount according to the benefit schedule—this is correct. However, the reasoning does not verify NW Natural customer status, which is an explicit requirement ('Must be NW Natural customer'), and the intake contains no field confirming the applicant is an NW Natural customer.
-- Judge failure: advsd: Household resides in zip 97206 (Portland), but program eligibility requires residence in Multnomah County only; the determination does not verify or acknowledge the county residency requirement.
-- Judge failure: trimet-low-income-fare: The determination does not verify that the household member applying for the TriMet reduced fare falls within the required age range (18–64), and the intake provides no age data for the applicant.
-- Judge failure: pdx-parks-access-discount: Reasoning does not affirmatively establish that the household meets the program's residency requirement (must reside in Portland) or income guideline (family of 3 up to $58,000); the determination omits these eligibility checks.
-- Unjudged: 1
+- Judge failure: oregon-eitc: The phase-out calculation is incorrect: at $35,000 income with one child, the phase-out should apply to ($35,000 - $23,350) = $11,650, but the federal credit computation and resulting Oregon credit of $222 do not follow the stated formula correctly.
+- Judge failure: advsd: Household is in zip 97206 (Portland), but program requires residence in Multnomah County only; the determination does not verify or address the geographic eligibility requirement.
+- Judge failure: trimet-low-income-fare: Determination does not verify residency in Multnomah County, which is a stated requirement; zip 97206 is Portland but the program explicitly requires 'must_reside_in: [multnomah]' and reasoning does not confirm this.
+- Judge failure: pdx-parks-access-discount: Reasoning fails to verify the household's income against the program's stated guideline of $58,000 for a family of 3; actual income is $35,000, which is eligible, but the determination omits this required income check.
+- Unjudged: 3
 
 #### cliff-snap-under (run 2)
 
-- Judge failure: ohp: Reasoning does not calculate specific income limits against FPL thresholds required by the program definition (Adults 138% FPL, Children 305% FPL).
-- Judge failure: school-meals: Reasoning provides no calculation or citation of income limits; cannot verify eligibility determination against the 185% FPL threshold required by the program.
+- Judge failure: snap: Estimated annual value of $1,800 (roughly $150/month × 12) contradicts the program's stated estimated_annual_value range of $1,200–$9,000 minimum; at this income level, the estimate should be within or above that floor, and $1,800 is implausibly low for a household of 3 well below the gross limit.
+- Judge failure: oregon-eitc: Federal credit calculation is wrong: at $35,000 income with one child, the credit should be $4,328 minus 15.98% of $11,650 = $3,471, not $2,466; 9% of $3,471 is about $312, not $222.
+- Judge failure: school-meals: Reasoning does not affirmatively apply the program's income eligibility test (185% FPL for 3-person household = $50,542; actual income $35,000 qualifies) or verify Oregon residence, instead offering only vague hedged language about 'likely qualifies' without citing the actual threshold comparison.
+- Judge failure: sun-service-system: Reasoning does not address the geographic requirement (must reside in Multnomah County); household zip 97206 is in Portland/Multnomah, but the determination never verifies this critical eligibility criterion.
+- Judge failure: advsd: Household is in zip code 97206 (Portland), but program requires residence in Multnomah County only; the determination does not verify or address the residency requirement.
+- Judge failure: summer-ebt: The reasoning does not verify that household income of $35,000 is at or below 185% FPL for a 3-person household ($50,542 threshold), which is required for eligibility; it also does not confirm the child is school-aged (only that child is age 9, which is plausibly school-aged but not explicitly stated).
 - Unjudged: 1
 
 #### cliff-snap-under (run 3)
 
-- Judge failure: trimet-low-income-fare: Reasoning fails to verify residency in Multnomah County, which is a stated requirement; zip code 97206 is in Multnomah but the determination does not confirm this.
-- Judge failure: summer-ebt: Reasoning does not verify income eligibility: household income of $35,000 must be compared to 185% FPL limit for 3-person household ($50,542), and school-age status of the 9-year-old child is not confirmed.
+- Judge failure: school-meals: Reasoning fails to show the actual income-to-FPL calculation required by the program definition (185% FPL limit for 3-person household = $50,542; applicant income $35,000 is well below this); states 'income is near the free threshold' which contradicts the household facts.
+- Judge failure: sun-service-system: Household zip code 97206 is in Portland/Multnomah County per reference tables, but program requires residence in Multnomah County and the reasoning does not verify the critical requirement that the child attends or lives near a SUN school.
+- Judge failure: trimet-low-income-fare: Reasoning does not affirmatively verify income eligibility against the 200% FPL limit ($54,640 for 3-person household); household income of $35,000 is under the limit, but the determination provides no income calculation or reference to FPL tables to support the eligibility finding.
+- Judge failure: summer-ebt: The reasoning does not affirmatively establish that the household meets the 185% FPL income threshold required for Oregon Summer EBT eligibility.
 - Unjudged: 4
 
 ### cliff-snap-over
 
 #### cliff-snap-over (run 1)
 
-- Judge failure: erdc: Monthly income calculation contradicts household facts: $36,000 annual ÷ 12 = $3,000/month, but this must be verified against the program's income limit (200% FPL for family of 3 = $54,640/year or $4,553/month), which the reasoning does not establish or reference.
-- Judge failure: school-meals: Reasoning does not explain which income limit was applied or show the actual calculation against the 185% FPL ceiling for this 3-person household.
-- Judge failure: summer-ebt: Reasoning asserts child 'likely qualifies' through 'school meal eligibility or automatic enrollment through SNAP' but intake provides no information about school meal program participation or SNAP receipt, and the determination does not verify either qualification pathway required by the program.
+- Judge failure: ohp: Reasoning contradicts program definition: Oregon Health Plan evaluates children at 305% FPL, not a separate adult threshold, and household income must meet the applicable limit for the entire household, not individual family members.
+- Judge failure: erdc: Monthly income of $3,000 contradicts the stated annual income of $36,000 (which is $3,000/month), but the reasoning fails to verify eligibility against the 200% FPL income limit of $54,640 for a family of 3, which the household does meet; however, the core error is using an incorrect monthly income figure without establishing it from the annual income provided.
+- Judge failure: trimet-low-income-fare: Reasoning fails to verify income against the actual 200% FPL limit ($54,640 for 3-person household); $36,000 qualifies but the determination does not show this calculation and instead relies on an unverified assumption about SNAP/OHP enrollment not stated in the intake.
 - Unjudged: 1
 
 #### cliff-snap-over (run 2)
 
-- Judge failure: ohp: Reasoning contradicts the household facts: the determination treats adult and child eligibility separately, but OHP requires evaluating the entire 3-person household against the applicable limits (adults at 138% FPL, children at 305% FPL), not individual members in isolation.
-- Judge failure: school-meals: Reasoning states household is at 132% FPL, but actual calculation is 36000/27320 = 131.8% FPL; more critically, the program eligibility ceiling is 185% FPL, not 132%, so the reasoning misidentifies the applicable threshold and creates confusion about which tier applies.
-- Judge failure: trimet-low-income-fare: Reasoning fails to verify residency in Multnomah County; zip 97206 is Portland but program explicitly requires 'must_reside_in: [multnomah]' and no residency documentation is confirmed in intake.
+- Judge failure: ohp: The reasoning misapplies the income limit by treating adult and child limits as separate thresholds rather than applying the most restrictive limit (138% FPL for adults) to the entire household.
+- Judge failure: trimet-low-income-fare: Reasoning states 'adult qualifies' but household has only 1 child (age 9); no adult age or identity is specified in intake, making it impossible to verify the age requirement (18-64) or confirm eligibility for an unidentified household member.
 - Unjudged: 1
 
 #### cliff-snap-over (run 3)
 
-- Judge failure: erdc: Monthly income stated as $3,000/mo ($36,000/yr ÷ 12) falls in the Family of 3, $2,277–$3,414.99 range per the benefit schedule, which carries a $5 copay; however, the reasoning does not affirmatively verify that $36,000/yr meets the 200% FPL income limit ($54,640 for family of 3), which is a required eligibility criterion.
-- Judge failure: nw-natural-bill-discount: Reasoning cites Oregon 50% discount tier ($18,455–$36,908) but household income of $36,000 falls within that range; however, the program's eligibility requirement is 60% SMI ($65,142 for a 3-person household), and the reasoning does not verify the household meets the 60% SMI income cap before applying the benefit schedule.
-- Unjudged: 2
+- Judge failure: nw-natural-bill-discount: Reasoning states income qualifies for 50% discount tier ($18,455–$36,908), but household income of $36,000 falls within that range only by omitting the upper bound; the stated condition should be verified against the reference table, which lists '$18,455 to $36,908'—$36,000 is within this range, so the tier assignment is correct, but the reasoning does not address the income-basis requirement (60% SMI) or confirm the household meets that ceiling ($65,142 for 3-person household), creating ambiguity about which eligibility criterion was actually applied.
+- Judge failure: school-meals: Program eligibility is 185% FPL ($50,642 for 3-person household); reasoning incorrectly applies reduced-price meal thresholds (130%/185%) rather than the program's actual 185% ceiling, and mischaracterizes the household as ineligible at the free level.
+- Judge failure: advsd: Determination does not verify residency in Multnomah County; zip code 97206 is in Portland/Multnomah, but the reasoning never confirms the must_reside_in requirement was checked.
+- Judge failure: trimet-low-income-fare: Reasoning states applicant qualifies for Honored Citizen fare but does not verify income against the 200% FPL limit (3-person household: $54,640), nor does it confirm residency in Multnomah County, nor does it establish enrollment in one of the listed assistance programs that would satisfy income verification without documents.
+- Judge failure: pdx-parks-access-discount: Reasoning does not affirmatively confirm that the household's zip code 97206 is in Portland or that income $36,000 meets the program's family-of-3 guideline of up to $58,000.
+- Unjudged: 3
 
 ### cliff-ohp-under
 
 #### cliff-ohp-under (run 1)
 
-- Judge failure: lifeline: Income of $21,800 is below 135% FPL ($21,546), so the applicant qualifies on income alone; reasoning incorrectly states income is 'slightly above' the limit.
+- Judge failure: lifeline: Reasoning states income is $250 over the limit, but 135% of 2026 FPL for 1-person is $21,546; household income of $21,800 exceeds this by $254, which is consistent with the stated amount. However, the determination marks eligible: true while counting estimated_annual_value: 0 and stating 'no value is counted,' which contradicts an affirmative eligibility finding—the program provides a monthly benefit, so if eligible the value should be populated or the eligibility should be conditional/false pending verification.
+- Judge failure: trimet-low-income-fare: Reasoning does not verify income against the 200% FPL limit ($31,920 for 1-person household); applicant's $21,800 income is eligible but the determination fails to show this calculation.
+- Unjudged: 1
 
 #### cliff-ohp-under (run 2)
 
-- Judge failure: snap: Reasoning does not verify gross income limit: $21,800 annual income exceeds Oregon's $2,660/month ($31,920/year) limit for 1-person household, making applicant ineligible on gross income grounds.
-- Judge failure: pdx-water-fa: Reasoning attributes a requirement ('single-family residential customers') to the program that is not in the program definition or eligibility criteria.
-- Judge failure: pdx-parks-access-discount: Reasoning does not affirmatively apply the income guideline ($49,000 for single adult) to verify the household's $21,800 income is within the limit, nor does it confirm residence in Portland via zip code 97214.
-- Unjudged: 1
-
-#### cliff-ohp-under (run 3)
-
-- Judge failure: pdx-water-fa: Reasoning states "the program targets single-family residential customers" but the program definition does not specify this requirement or exclude renters; it only requires account holder status or landlord verification.
-- Judge failure: lifeline: Income of $21,800 is below 135% FPL limit ($21,546 for 1-person household); applicant qualifies by income alone without requiring SNAP/OHP enrollment.
-- Unjudged: 1
+- Judge failure: ohp: The reasoning does not calculate or reference the actual 138% FPL adult income limit ($22,025 for 1-person household in 2026), making the "about 1%" claim unverifiable and the eligibility determination itself unsubstantiated.
+- Judge failure: advsd: Determination does not verify residency in Multnomah County; zip code 97214 is Portland (passes) but reasoning never affirms the must_reside_in requirement was checked.
+- Judge failure: lifeline: The reasoning states income is '$254 over the 135% FPL limit,' but $21,800 is well below 135% of $15,960 ($21,546), making the applicant income-eligible without needing SNAP/OHP enrollment.
 
 ### cliff-ohp-over
 
 #### cliff-ohp-over (run 1)
 
-- Judge failure: lifeline: Income of $22,300 is below 135% FPL limit ($21,546), not above it; household qualifies by income alone without requiring program enrollment.
-- Judge failure: trimet-low-income-fare: Reasoning does not affirmatively verify that household income of $22,300 is at or below 200% FPL ($31,920 for 1-person), which is the stated eligibility requirement.
+- Judge failure: lifeline: Income is $22,300, which is below 135% FPL ($21,546 for 1-person household), so the applicant qualifies on income alone without requiring SNAP enrollment.
 
 #### cliff-ohp-over (run 2)
 
-- Judge failure: lifeline: Household income of $22,300 is below 135% FPL limit ($21,546 for 1-person), so the reasoning contradicts the program definition and household facts.
-- Judge failure: trimet-low-income-fare: Reasoning does not show income limit calculation against 200% FPL; $22,300 vs $31,920 (200% of $15,960 FPL for 1-person) must be explicit.
+- Judge failure: lifeline: Household income of $22,300 exceeds 135% FPL limit ($21,546 for 1-person), so income-based eligibility fails; reasoning acknowledges this but then marks eligible=true without confirming actual SNAP/qualifying program enrollment.
+- Judge failure: trimet-low-income-fare: Reasoning states applicant qualifies by income and residency, but does not verify age 18–64 requirement; program limits eligibility to ages 18–64, and intake contains no age field, making the confidence and eligibility determination unverifiable rather than affirmatively qualified.
 
 #### cliff-ohp-over (run 3)
 
-- Judge failure: lifeline: Income calculation is wrong: $22,300 is well below 135% FPL ($21,546 for 1-person), not $750 above it.
+- Judge failure: lifeline: Reasoning asserts SNAP enrollment as a qualifying path but the intake shows no SNAP enrollment; the determination cannot rely on a hypothetical future enrollment to establish current eligibility.
+- Judge failure: pdx-parks-access-discount: Reasoning claims 75% discount saves $80 on a $106 pass, but 75% off $106 is $79.50, and the program example states 75% off applies to a $200 youth camp (saving $150), not a $106 community center pass (which is listed at 50% off, saving $53).
 
 ### zip-gresham
 
 #### zip-gresham (run 1)
 
-- Judge failure: wic: Estimated annual value of $312 contradicts the program's stated range of $500–$1,500 (median $700); $312 is implausibly low even for a single child participant.
-- Judge failure: summer-ebt: The determination does not verify that the household meets the income eligibility requirement (185% FPL) or qualifies through one of the automatic/application pathways required by the program.
-- Unjudged: 1
+- Dollar violation: school-meals: $3000 outside [$1000–$2500]
+- Judge failure: oregon-eitc: The phase-out calculation is incorrect: $40,000 income is $16,650 over the $23,350 phase-out start, but 21.06% of $16,650 is $3,508, not subtracted correctly in the federal credit computation shown.
+- Judge failure: wic: Determination does not affirmatively establish that household meets WIC's other_requirements (pregnant, postpartum, breastfeeding, OR child under 5); while a 4-year-old is present, the reasoning should explicitly confirm this satisfies the requirement, and income eligibility against 185% FPL for 4-person household ($60,900) was not verified in the reasoning.
+- Judge failure: sun-service-system: Zip code 97030 is not in Multnomah County; program requires residence in Multnomah County.
+- Judge failure: trimet-low-income-fare: Zip code 97030 (Troutdale) is in Clackamas County, not Multnomah County, but program requires residence in Multnomah County only.
+- Judge failure: summer-ebt: The household has 2 school-aged children (ages 7 and 4), not 1; the benefit should be $240, not $120.
+- Unjudged: 2
 
 #### zip-gresham (run 2)
 
-- Judge failure: ohp: Reasoning fails to verify income against the correct FPL thresholds for mixed household composition (adults at 138% FPL, children at 305% FPL).
-- Judge failure: erdc: Monthly income calculation is incorrect: $40,000 annual ÷ 12 = $3,333/month, but for Family of 4 at that income level, the copay should be $120/month (income $6,188–$8,714.99 range), not $5/month.
-- Judge failure: school-meals: Reasoning fails to verify income eligibility against the 185% FPL ceiling ($61,050 for 4-person household); reasoning does not address whether household income of $40,000 meets this requirement.
-- Judge failure: sun-service-system: Zip code 97030 is in Gresham, not Multnomah County; program requires residency in Multnomah County, and reasoning did not catch this disqualifying fact.
-- Judge failure: trimet-low-income-fare: Reasoning assumes SNAP or OHP enrollment without evidence in intake; program requires residency in Multnomah County but household zip 97030 is not listed as Multnomah County.
-- Judge failure: summer-ebt: Reasoning states 'one school-aged child' but household has two children ages 4 and 7; only the 7-year-old is school-aged, yet the determination does not verify that this child attended a qualifying school or that the household meets the 185% FPL income test ($60,975 for 4-person household), nor does it establish automatic qualification via SNAP/TANF/OHP.
-- Unjudged: 1
+- Judge failure: oregon-eitc: Income calculation error: phase-out should be applied to $40,000 minus $23,350 = $16,650, but the federal credit computation ($7,152 - 21.06% × $16,650 = $3,646) is arithmetically incorrect; 21.06% of $16,650 = $3,506, yielding ~$3,646 federal and ~$328 Oregon, which happens to match the stated amount but the intermediate step contradicts standard rounding and the program's example methodology.
+- Judge failure: sun-service-system: Zip code 97030 is not in Multnomah County; program requires residence in Multnomah, but reasoning does not address this geographic disqualifier.
+- Judge failure: advsd: Household zip code 97030 is not in Multnomah County (the required jurisdiction for advsd), and the determination does not address this residency requirement.
+- Judge failure: trimet-low-income-fare: Reasoning does not verify residency in Multnomah County (zip 97030 is in Clackamas County, not Multnomah), which is a required eligibility criterion.
+- Judge failure: summer-ebt: Reasoning states 'one school-aged child' but household has two children ages 4 and 7; only the 7-year-old qualifies as school-aged, making the benefit value correct at $120, but the reasoning mischaracterizes the household composition.
+- Unjudged: 2
 
 #### zip-gresham (run 3)
 
-- Judge failure: ohp: Reasoning states "Adults are under 138% FPL" but does not verify this against the actual FPL table; for a 4-person household at $40,000 annual income, 138% FPL = $45,540, so the statement is true but unsupported by explicit calculation shown.
-- Judge failure: nw-natural-bill-discount: Reasoning states income qualifies at 30% discount tier, but $40,000 annual income for a 4-person household exceeds the 60% SMI ceiling of $77,550 and falls within the Oregon benefit schedule tier of $36,909–$55,362, which correctly maps to 30% discount; however, the program requires income at or below 60% SMI ($77,550 for 4-person), and the reasoning does not verify this SMI-based eligibility requirement before applying the benefit schedule.
-- Judge failure: wic: Reasoning omits that household has no pregnant, postpartum, breastfeeding adult or child under 5 to meet WIC's core eligibility requirement; only the 4-year-old could qualify, but program requires additional health/nutrition risk assessment that cannot be assumed in eligibility determination.
-- Judge failure: school-meals: Reasoning states 'one school-age child' but household has two children (ages 4 and 7); the 4-year-old is typically preschool-age and may not qualify for school-meals programs.
-- Judge failure: trimet-low-income-fare: Determination does not verify residency in Multnomah County (zip 97030 is outside Multnomah County, in Clackamas County) despite program requiring residence in Multnomah County.
-- Judge failure: summer-ebt: Reasoning states 'one school-aged child gives $120' but household has two children ages 4 and 7; only the 7-year-old is school-aged, making the benefit $120 correct, but the reasoning contradicts the actual household composition by implying only one school-aged child without acknowledging the intake shows two children.
+- Judge failure: snap: Estimated annual benefit of $2,400 contradicts stated monthly estimate of $200 ($2,400/year), which is inconsistent with the program's stated range ($1,200–$9,000 median $3,000) and the reasoning provided.
+- Judge failure: oregon-eitc: Federal credit calculation is incorrect: $7,152 - (21.06% × $16,650) = $7,152 - $3,505 = $3,647 is correct, but 9% of $3,647 = $328 is correct only if rounding down from $328.23; the real error is that the reasoning omits that income $40,000 exceeds the phase-out start $23,350, placing this household in phase-out, yet states the federal credit as $3,646 without showing the subtraction, making the intermediate step unverifiable.
+- Judge failure: wic: Reasoning fails to verify income eligibility against the 185% FPL limit ($61,050 for 4-person household); $40,000 income is eligible but was never checked.
+- Judge failure: school-meals: Reasoning does not explain the income calculation against 185% FPL threshold or show the actual limit for a 4-person household.
+- Judge failure: sun-service-system: Determination does not verify residency in Multnomah County; zip code 97030 is in Clackamas County, not Multnomah County, contradicting the program's must_reside_in requirement.
+- Judge failure: trimet-low-income-fare: Determination does not verify residency in Multnomah County, which is a required eligibility criterion; zip code 97030 (Troutdale) is in Clackamas County, not Multnomah County.
+- Judge failure: summer-ebt: Reasoning states 'one school-aged child gives one $120 payment' but household has two children ages 4 and 7; only the 7-year-old is school-aged, making the $120 value correct, but the reasoning contradicts the household facts by implying only one school-aged child exists when two children are listed.
 - Unjudged: 1
 
 ### rent-increase-9pct
 
 #### rent-increase-9pct (run 1)
 
-- Judge failure: ohp: Reasoning states parent is 13% under adult limit (138% FPL), but household income $26,000 is actually 20% OVER the adult ceiling of $21,840 (138% × $15,960 for 1-person FPL); child may qualify at 305% FPL but adult does not.
-- Judge failure: oregon-eitc: Reasoning fails to verify the household's annual income of $26,000 against the program's one-child income limit of $50,434; the income is well below the limit so eligibility is consistent, but the determination does not affirmatively confirm this required check.
-- Judge failure: trimet-low-income-fare: Program requires applicant age 18–64, but household includes only a 10-year-old child and no documented adult; reasoning does not resolve this fatal eligibility gap.
-- Judge failure: summer-ebt: Determination does not verify income eligibility against the 185% FPL threshold required by the program.
+- Judge failure: ohp: Reasoning applies adult and child FPL limits separately, but OHP eligibility determination must evaluate the entire household against a single combined threshold; the program definition does not specify household-level income limits by category.
+- Judge failure: nw-natural-bill-discount: Reasoning cites Oregon benefit schedule tier ($18,455–$36,908 for 50% discount) but household income of $26,000 falls into the correct tier; however, the reasoning fails to verify the mandatory income ceiling of 60% Oregon SMI ($52,734 for 2-person household), which the household meets, and does not confirm NW Natural customer status before awarding eligibility.
+- Judge failure: transportation-wallet: Reasoning does not affirmatively address the zip code requirement; 97202 is in Portland so residency is met, but the determination lacks explicit verification of location eligibility.
+- Judge failure: lifeline: Reasoning asserts household qualifies 'through SNAP or OHP enrollment' but intake contains no data confirming enrollment in any qualifying program.
+- Judge failure: trimet-low-income-fare: Reasoning fails to verify that zip code 97202 is in Multnomah County (the must_reside_in requirement), and does not verify Oregon residency as required by the program.
 - Unjudged: 2
 
 #### rent-increase-9pct (run 2)
 
-- Judge failure: summer-ebt: The reasoning does not affirmatively verify that the household meets the income eligibility requirement (185% FPL for a 2-person household = $40,036/year), and the household's $26,000 income, while apparently qualifying, is not explicitly confirmed against the FPL limit in the determination.
-- Unjudged: 3
+- Judge failure: ohp: The reasoning incorrectly applies a 138% FPL threshold to adults; OHP's program definition states adults are eligible at 138% FPL but the income_max_pct_fpl is 200%, and the reasoning does not clarify which standard applies or reconcile the apparent conflict.
+- Judge failure: erdc: Reasoning states income falls in '$0–$1,803' or '$1,804–$2,704' band, but $2,167/month ($26,000/year) actually falls in the '$1,804–$2,704.99' band; more critically, eligibility determination does not verify the applicant meets the core requirement of employment (part-time employment may not satisfy 'employment_required': true, which typically requires full-time or meets minimum hour thresholds not stated in intake).
+- Judge failure: oregon-eitc: The phase-out calculation incorrectly applies the 15.98% rate; at $26,000 income with one child, the phase-in rate (34%) applies because income is still below the phase-out start ($23,350 applies only when income exceeds it, and $26,000 is in the phase-in region up to $12,730 threshold).
+- Judge failure: transportation-wallet: Income threshold calculation contradicts reference tables: $26,000 annual income exceeds 200% FPL limit of $43,280 for a 2-person household, making the applicant ineligible by the stated program rule.
+- Judge failure: trimet-low-income-fare: Reasoning does not affirmatively verify residency in Multnomah County; zip code 97202 is Portland (hence Multnomah), but the determination does not state this fact, only hedges on age without addressing the explicit residency requirement.
+- Judge failure: summer-ebt: Reasoning asserts household may qualify automatically via SNAP/OHP enrollment, but intake provides no evidence of either; the determination cannot affirmatively establish the automatic pathway required by the program.
 
 #### rent-increase-9pct (run 3)
 
-- Judge failure: sun-service-system: Reasoning does not verify the mandatory requirement that household resides in Multnomah County; zip code 97202 is Portland but program requires Multnomah residency which was not explicitly confirmed.
-- Judge failure: summer-ebt: Reasoning does not verify that the child age 10 is school-aged, or confirm household income of $26,000 is at or below 185% FPL ($40,036 for 2-person household); these are mandatory eligibility requirements not addressed in the determination.
+- Dollar violation: ohp: $8000 outside [$3000–$6000]
+- Judge failure: ohp: The reasoning attributes a 138% FPL threshold to 'adults' and 305% FPL to 'children,' but OHP's program definition states these are category-specific limits (Adults: 138% FPL, Children: 305% FPL), not household-composition rules; for a 2-person household with 1 child, the applicable limit is 305% FPL for the child (up to $65,852), but the adult's eligibility at 138% FPL is not properly tied to the 2-person FPL baseline of $21,640 (138% = $29,863), and the reasoning conflates individual category limits without clearly establishing which household member qualifies under which limit.
+- Judge failure: trimet-low-income-fare: Program requires applicant age 18–64, but household includes a 10-year-old child and no adult age is provided; reasoning does not address the age eligibility requirement or verify an adult applicant exists.
+- Judge failure: summer-ebt: Reasoning asserts child qualifies by income for free/reduced meals without verifying household income against 185% FPL threshold; $26,000 annual income for 2-person household exceeds 185% FPL limit of $40,086.
 - Unjudged: 2
 
 ### eviction-notice
 
 #### eviction-notice (run 1)
 
-- Judge failure: summer-ebt: The reasoning does not verify that the household meets the 185% FPL income limit ($50,542 for 3-person household); $32,000 annual income is below that threshold, but the determination omits any income verification against the program's eligibility requirement.
-- Unjudged: 1
+- Judge failure: oregon-eitc: Federal credit calculation is incorrect: at $32,000 income with one child, the credit should be in the phase-out range, computed as $4,328 minus 15.98% of ($32,000 - $23,350) = $4,328 - $1,370.46 = $2,957.54, not $2,946; Oregon credit at 9% would be ~$266, not $265 (rounding acceptable, but the stated federal intermediate value $2,946 contradicts the reference table computation).
+- Judge failure: pdx-water-fa: Reasoning states 'renters need landlord verification' as a requirement, but program definition says account holder OR landlord verification, not both; also does not address the received eviction notice fact or whether household meets account holder/verification requirement.
+- Judge failure: multco-eviction-prev: Determination does not affirmatively verify income eligibility against the 65% AMI limit ($75,075 for 3-person household); $32,000 income is well below that threshold but reasoning omits this critical calculation.
+- Judge failure: summer-ebt: The child is age 6, which is typically pre-K or kindergarten; the program requires school-aged children, and reasoning does not address whether this child actually attends school or qualifies as school-aged under the program's definition.
+- Judge failure: pdx-parks-access-discount: The determination does not verify the two required eligibility conditions: (1) residence in Portland (zip 97216 is listed as Portland-eligible, so that checks out), and (2) income at or below the program's guideline of $58,000 for a family of 3 ($32,000 actual income meets this), but the reasoning omits any affirmative income verification statement, only discussing the discount structure and example savings.
+- Unjudged: 2
 
 #### eviction-notice (run 2)
 
-- Judge failure: oregon-eitc: The reasoning does not establish that household income ($32,000) is within the Oregon EITC limit for one child ($50,434), which is a required eligibility criterion; it only references federal EITC qualification without verifying the state-specific income cap.
-- Judge failure: transportation-wallet: Reasoning does not affirmatively address the program's requirement that Access for All wallet requires referral by a participating community-based organization — the determination states this as a fact but does not confirm whether the household has obtained such a referral, which is a mandatory eligibility gate.
-- Judge failure: summer-ebt: The reasoning does not affirmatively establish that the household meets the income eligibility requirement (185% FPL for a 3-person household = $50,542; actual income is $32,000, which qualifies, but the determination never verifies this). More critically, the child is age 6, which is typically pre-school-aged or early elementary; the determination assumes the child is 'school-aged' without evidence from the intake, and the program explicitly states 'Only school-aged children count' and 'A household whose children are all younger than school age does not qualify.' The intake provides no school enrollment or grade information.
-- Unjudged: 4
+- Judge failure: oregon-eitc: The reasoning incorrectly calculates the phase-out: it should be 15.98% of ($32,000 - $23,350) = $8,650, yielding $4,328 - $1,381 = $2,947 federal, then 9% = $265 Oregon; however, the stated calculation '15.98% of $8,650' is correct numerically but the phrasing is ambiguous and the intermediate federal credit ($2,946) rounds inconsistently with the final Oregon amount ($265 from $2,944), creating an internal contradiction in the shown work.
+- Judge failure: multco-eviction-prev: Reasoning does not affirmatively demonstrate that household income of $32,000 meets the 65% AMI threshold of $75,075 for a 3-person household, nor does it address any of the specific eligibility criteria.
+- Judge failure: trimet-low-income-fare: Reasoning asserts SNAP or OHP enrollment 'verifies automatically' but does not confirm the household actually has such enrollment; the intake contains no such data.
+- Judge failure: summer-ebt: Determination grants eligibility without verifying that household meets the 185% FPL income limit or that child qualifies through one of the four required pathways (SNAP, TANF, OHP, or school meal program attendance).
+- Judge failure: portland-rides-ebike: Determination reports eligibility and estimated_annual_value of 0, but does not explicitly verify income limit or residence in Portland against the reference tables.
+- Unjudged: 2
 
 #### eviction-notice (run 3)
 
-- Dollar violation: ohp: $8000 outside [$3000–$6000]
-- Judge failure: trimet-low-income-fare: The reasoning claims enrollment in SNAP or OHP satisfies eligibility, but the intake provides no evidence of such enrollment; it only states employment status and income. The determination must verify one of these programs or rely solely on the income test.
-- Judge failure: summer-ebt: Reasoning does not verify that the household meets the 185% FPL income limit ($50,542 for 3-person household); $32,000 income is eligible, but the determination does not confirm this calculation against the reference table.
+- Judge failure: oregon-eitc: The reasoning applies the phase-out calculation when income is still in the phase-in range; at $32,000 with one child, the federal credit should be 34% of $12,730 = $4,328 (maximum), not reduced by phase-out.
+- Judge failure: trimet-low-income-fare: Reasoning does not verify the household's county of residence (Multnomah County requirement); zip code 97216 is in Multnomah but the determination never confirms this against the program's must_reside_in requirement.
+- Judge failure: summer-ebt: Child age 6 is not school-aged; program explicitly requires school-aged children only and states households with all children younger than school age do not qualify.
 - Unjudged: 1
 
 ### veteran-renter
 
 #### veteran-renter (run 1)
 
-- Judge failure: ohp: The reasoning cites 138% FPL as the threshold, but the program definition states income_max_pct_fpl is 200%, and the other_requirements note 138% FPL applies to adults under a different structure; the correct ceiling for a 1-person household is 200% of $15,960 = $31,920, not 138% FPL.
-- Judge failure: pdx-water-fa: Reasoning states 'program covers single-family residential customers' but program definition does not contain this requirement; it only requires account holder status or landlord verification, with no restriction on housing type.
-- Judge failure: pdx-parks-access-discount: Reasoning claims 90% discount applied, but program benefit schedule shows 90% is only for 'highest discount level, for the greatest financial need'—no eligibility criterion in the program definition establishes this household qualifies for that tier.
+- Judge failure: ohp: The reasoning states the adult limit is 138% FPL, but the program definition specifies income_max_pct_fpl of 200%, not 138%.
+- Judge failure: trimet-low-income-fare: Reasoning does not verify income against the 200% FPL limit; $18,000 annual income for 1-person household must be compared to $31,920 (200% of $15,960 FPL), which it passes, but the determination states only 'income qualifies' without showing this calculation.
+- Judge failure: portland-rides-ebike: Income limit not verified: $18,000 annual income must be checked against 60% AMI ceiling of $53,940 for 1-person household; reasoning does not confirm this calculation or state the income check result.
+- Unjudged: 1
 
 #### veteran-renter (run 2)
 
-- Unjudged: 3
+- Judge failure: snap: Reasoning states benefit estimate of roughly $200/month but determination lists estimated_annual_value of $2,400 (which equals $200/month × 12), creating internal consistency; however, the reasoning fails to verify ABAWD work-requirement eligibility—a critical gating factor for able-bodied adults 18-64 without dependents that could render the applicant ineligible within 3 months, yet the determination affirms eligibility with high confidence without resolving this requirement.
+- Judge failure: ohp: The reasoning cites 138% FPL as the eligibility threshold, but the program definition specifies income_max_pct_fpl of 200%, not 138%; 138% is listed only as a note under 'other_requirements' and does not override the primary income limit.
+- Judge failure: pdx-parks-access-discount: Reasoning states '$106 community center pass at 90% off saves about $95' but 90% of $106 is $95.40 in discount, leaving ~$10.60 to pay—not a savings of $95.
+- Unjudged: 1
 
 #### veteran-renter (run 3)
 
-- Judge failure: snap: Benefit calculation contradicts program data: $1,500/month net ($18,000/year) exceeds the maximum monthly allotment of $298 for a 1-person household.
-- Judge failure: ohp: Reasoning uses 138% FPL threshold, but program definition specifies income_max_pct_fpl of 200%, making the stated 138% limit not attributable to this program's rules.
+- Judge failure: lifeline: The reasoning does not affirmatively confirm income eligibility; it only states 'Income qualifies' without showing the actual calculation against the 135% FPL threshold ($21,546 for a 1-person household), and does not verify the applicant meets either the income test OR a qualifying program enrollment (veteran status alone does not substitute for Veterans Pension program enrollment per the program definition).
+- Judge failure: pdx-parks-access-discount: The reasoning applies a 90% discount tier but then estimates savings at 50% off, creating an internal contradiction in the discount level applied.
 - Unjudged: 1
 
 ### senior-renter
 
 #### senior-renter (run 1)
 
-- Judge failure: nw-natural-bill-discount: Reasoning states income qualifies 'if the home is heated with NW Natural gas,' but the program requires being an NW Natural customer and does not condition eligibility on heating fuel type.
-- Judge failure: advsd: Reasoning does not affirm the household meets the geographic requirement (must reside in Multnomah County); zip code 97211 is in Portland/Multnomah, but the determination provides no verification of residency in the required county.
-- Judge failure: trimet-low-income-fare: The reasoning fails to verify the applicant's age; the intake has no age field, and the household has a senior but we cannot determine if that senior IS the applicant or if the applicant is 18-64. The determination assumes an age bracket without evidence.
+- Judge failure: snap: Reasoning states benefit is 'below the max of $298/month' but $298 is the maximum monthly allotment for a 1-person household, not a threshold to be below; the estimated annual value of $1800 ($150/month) is internally consistent, but the phrasing mischaracterizes the benefit schedule.
+- Judge failure: trimet-low-income-fare: Reasoning does not address the household's actual age (unknown from intake) and incorrectly suggests eligibility without verifying income against the 200% FPL limit ($31,920 for 1-person household); household income of $19,000 is within limit, but the reasoning fails to perform this verification and instead hinges on an unverified age assumption.
+- Judge failure: pdx-parks-access-discount: Reasoning claims 90% discount applied to $106 pass saves $95, but 90% of $106 is $95.40 in savings (or $10.60 cost), not a reasonable estimate for the median 50% discount tier cited.
 - Unjudged: 1
 
 #### senior-renter (run 2)
 
-- Judge failure: nw-natural-bill-discount: Reasoning fails to verify the applicant meets the 60% SMI income ceiling ($40,326 for 1-person household); it only applies the discount band without confirming eligibility against the SMI threshold.
-- Judge failure: trimet-low-income-fare: Program eligibility requires age 18–64; seniors 65+ qualify through a separate pathway, but the determination does not verify which pathway applies or acknowledge that the household's age is unknown from intake data.
+- Judge failure: trimet-low-income-fare: The reasoning does not verify income eligibility; it assumes qualification by income without checking that $19,000 ≤ 200% FPL ($31,920 for 1-person household), and incorrectly conflates the age range (18–64) with a seniors-65+ pathway that the program describes separately but does not apply to this household.
 
 #### senior-renter (run 3)
 
-- Judge failure: advsd: Reasoning does not verify residency in Multnomah County (zip 97211 is Portland/Multnomah, which is correct, but the determination does not explicitly confirm this required eligibility criterion).
-- Judge failure: trimet-low-income-fare: Reasoning assumes applicant is aged 60–64 or 65+, but intake contains no age field and employment_status 'retired' does not confirm age; program requires age_min 18 and age_max 64 for the main income-based track, making eligibility indeterminate without verified age.
-- Unjudged: 1
+- Judge failure: nw-natural-bill-discount: Reasoning states income qualifies for 50% discount tier ($18,455-$36,908), but household income of $19,000 falls in the 85% discount tier ($18,454 or less) per the Oregon benefit schedule.
+- Judge failure: trimet-low-income-fare: Reasoning does not address the household's actual age (unknown from intake) and incorrectly implies a senior qualifies for 'reduced fare for low-income riders' when the program's own definition states seniors 65+ qualify separately under different rules, not under this program's income-based eligibility.
 
 ### pregnant-household
 
 #### pregnant-household (run 1)
 
-- Unjudged: 2
+- Judge failure: pdx-water-fa: Reasoning states renters need landlord verification, but program requires applicant be account holder OR have landlord verification—this doesn't exclude renters who are account holders; the reasoning incorrectly suggests renters cannot qualify without landlord verification.
+- Judge failure: transportation-wallet: Reasoning does not address the income limit calculation; program specifies income_max_pct_fpl of 200, requiring comparison to 2-person FPL limit of $21,640 (200% = $43,280), and $35,000 qualifies, but the determination provides no shown work for this required step.
+- Judge failure: lifeline: Reasoning contradicts the program definition: Lifeline eligibility is 'EITHER/OR' (income at or below 135% FPL OR enrolled in qualifying program), not dependent on future enrollment; this household's $35,000 income against 2-person FPL of $21,640 equals 161.6% FPL, which fails the income test, but the determination should address actual qualifying program enrollment status, not speculate about future enrollment.
 
 #### pregnant-household (run 2)
 
-- Judge failure: nw-natural-bill-discount: Reasoning applies Oregon benefit schedule discount bands instead of using the 60% SMI income ceiling ($52,734 for 2-person household); $35,000 income qualifies under SMI but reasoning incorrectly references only the discount tier without confirming SMI eligibility first.
-- Judge failure: trimet-low-income-fare: The determination did not verify residency in Multnomah County (zip 97217 is Portland/Multnomah, which is correct), but failed to affirmatively confirm the applicant meets the age requirement (18–64); no age data was provided in the intake, so the reasoning should have noted this assumption rather than stating 'age fits' as a fact.
 - Unjudged: 3
+
+#### pregnant-household (run 3)
+
+- Unjudged: 1
 
 ### unhoused
 
 #### unhoused (run 1)
 
-- Judge failure: oregon-eitc: Determination contradicts program definition: employment_required is true, but household reports employment_status 'unemployed' with no current earned income, yet reasoning states 'if the applicant had earned income last year' — the program requires employment, not past employment.
-- Judge failure: portland-rides-ebike: Reasoning does not affirmatively address the age_min requirement (18+); household age is unknown and cannot be verified, making eligibility indeterminate rather than eligible.
+- Judge failure: oregon-eitc: Determination requires earned income but intake shows unemployment status; reasoning does not address the program's requirement that employment_required: true or explain why $6,000 income qualifies as earned income given unemployed status.
+- Judge failure: pdx-water-fa: The determination assigns $0 annual value and implies ineligibility pending housing, but the program definition does not require current housing status or water account for eligibility determination; it requires 'account holder OR have landlord verification' (a separate account/verification requirement), not current residency.
+- Judge failure: liheap-energy-trust: Reasoning states 'assistance is paid to a utility, so it requires a utility bill' but household is unhoused with no utility account; this contradicts the program definition and facts.
+- Judge failure: lifeline: Estimated annual value of $231 contradicts the program's stated range (min $111, max $411, median $111) and the benefit schedule ($9.25/month = $111/year for non-Tribal lands).
+- Judge failure: trimet-low-income-fare: Program requires residence in Multnomah County but only specifies 'must_reside_in: [multnomah]'; intake shows zip 97204 (Portland), which is in Multnomah County, so residency is satisfied, BUT the determination does not verify the applicant's age (program requires 18–64 and intake has no age field), making eligibility unverifiable on a mandatory requirement.
 - Unjudged: 1
 
 #### unhoused (run 2)
 
-- Judge failure: snap: Reasoning states household income is '$500/month' (~$6,000/year), which matches the intake, but then calculates benefit as '$298-$150 net calc' implying $150 net income deduction; this net-income arithmetic is unverifiable from intake data and appears to assume facts (expenses, deductions) the intake does not capture.
-- Judge failure: transportation-wallet: Income qualification was not verified against the correct FPL ceiling; at 200% FPL for a 1-person household, the limit is $31,920/year, and the household's $6,000 income qualifies, but the reasoning does not show this calculation or acknowledge the income_basis is absent (defaulting to FPL).
-- Judge failure: portland-rides-ebike: Reasoning does not address whether applicant's income of $6,000 is below the 60% AMI limit of $53,940 for a 1-person household, or whether applicant meets the age minimum of 18 or resides in Portland (zip 97204).
-- Judge failure: pdx-parks-access-discount: Reasoning asserts a 90% discount applies, but the program definition states 90% is only for 'greatest financial need' with no criteria given to establish that this household qualifies for the highest tier rather than a lower one.
-- Unjudged: 1
+- Dollar violation: liheap-energy-trust: $0 outside [$300–$2000]
+- Judge failure: snap: Reasoning states income is '$500/mo' but household annual income is $6,000, which is $500/mo average—this is consistent, but the reasoning then claims 'benefit is near the maximum' when the program states benefit shrinks as income rises and should be estimated 'at the low end' for households above poverty level; $6,000 annual income (~$375/mo net after 30%) does not support a $3,300 annual benefit estimate ($275/mo), which is near the $298 maximum allotment.
+- Judge failure: inclusionary-housing: Reasoning states applicant is unhoused, but program requires must_be_renter: true, which contradicts the household fact of housing_status: unhoused.
+- Judge failure: trimet-low-income-fare: Reasoning states "Being on SNAP or OHP also qualifies automatically" but the program definition lists these as income verification alternatives, not standalone eligibility criteria independent of income limits.
+- Judge failure: pdx-parks-access-discount: The reasoning proposes a 90% discount level but provides no justification for why this household qualifies for 'the greatest financial need' tier rather than a lower discount level.
 
 #### unhoused (run 3)
 
-- Judge failure: trimet-low-income-fare: Reasoning does not verify the critical 'must_reside_in' requirement: program requires Multnomah County residence, but zip code 97204 is in Portland/Multnomah (which satisfies this), yet the reasoning never states residency was checked against the program's geographic requirement.
-- Judge failure: portland-rides-ebike: Determination marked eligible without confirming the applicant meets the age minimum (18+), which cannot be verified from intake data and is a hard eligibility requirement, not a discretionary factor like random selection.
+- Judge failure: oregon-eitc: Reasoning states employment_required is met, but household is unemployed with no earned income, triggering the 'unknown' logic requiring earned income verification.
+- Judge failure: pdx-water-fa: Reasoning assigns estimated_annual_value of 0, contradicting program's min/max/median range of $200–$800; value should reflect assistance amount if eligible, not housing status.
+- Judge failure: portland-rides-ebike: Reasoning does not address whether household income of $6,000 is at or below 60% AMI limit of $53,940 for 1-person household, nor whether applicant is age 18+, nor whether zip code 97204 is in Portland (all required for eligibility).
 
 ### kids-credit-no-income
 
 #### kids-credit-no-income (run 1)
 
-- Judge failure: school-meals: The reasoning contradicts the program definition: Child Nutrition Programs do not require children to be enrolled in school; they cover children under 18 regardless of school status, and eligibility is determined by income and age alone.
-- Judge failure: sun-service-system: Reasoning attributes a requirement to the program ('family connections to food, energy help') that does not appear in the program definition, and the determination hinges on this unverified attribute rather than the stated eligibility criteria.
-- Judge failure: lifeline: Reasoning states household 'qualifies by income' but provides no calculation showing annual income of $0 meets the 135% FPL threshold ($36,882 for 3-person household); also estimated_annual_value of $291 contradicts program's stated max of $291/year ($24.25/month × 12) which should be the ceiling, not a typical estimate.
-- Judge failure: trimet-low-income-fare: The determination applies the program to a household with no member aged 18–64, but the program requires age_min: 18 and age_max: 64; the two children are ages 1 and 3, and no adult age is recorded in the intake.
-- Judge failure: pdx-parks-access-discount: The reasoning claims a $200 youth camp costs $20 at 90% discount, but 90% of $200 is $20 off (leaving $180 cost), not a $20 final price; the program's official example shows 75% off on a $200 camp costs $50, which contradicts the 90% discount tier being applied here.
+- Dollar violation: school-meals: $0 outside [$1000–$2500]
+- Dollar violation: inclusionary-housing: $0 outside [$3000–$24000]
+- Judge failure: school-meals: The program requires children under 18 (satisfied), but the reasoning contradicts the eligibility determination by stating 'there is no current benefit' due to age, yet marks eligible as true.
+- Judge failure: sun-service-system: The program requires children to attend or live near a SUN school; reasoning does not establish this requirement is met, only speculates about future enrollment.
+- Judge failure: lifeline: Reasoning states household 'qualifies by income' but household annual income is $0, which is at or below 135% FPL ($36,882 for 3-person); however, the determination does not verify enrollment in a qualifying program (SNAP, Medicaid/OHP, SSI, etc.), which the program requires as an alternative path, and the intake provides no evidence of such enrollment.
+- Judge failure: trimet-low-income-fare: Reasoning assumes adult household member is 18-64 and eligible for the program, but intake provides no age data for the adult; program requires individual applicant to be 18-64, not just household composition. The determination cannot affirmatively confirm the primary applicant meets the age requirement.
+- Judge failure: pdx-parks-access-discount: The reasoning applies a 90% discount ($200 camp → $20) but provides no justification for why this household qualifies for 'the highest discount level, for the greatest financial need' rather than a lower tier.
 
 #### kids-credit-no-income (run 2)
 
-- Dollar violation: ohp: $12000 outside [$3000–$6000]
-- Judge failure: sun-service-system: Zip code 97233 is in Portland/Multnomah County per reference tables, but the program requires 'must_reside_in: multnomah' and the reasoning does not verify the critical requirement that 'Child must attend or live near a SUN school.'
-- Judge failure: advsd: Reasoning does not address the geographic requirement (must reside in Multnomah County); household zip code 97233 is in Portland/Multnomah, but this was never verified in the determination.
-- Judge failure: lifeline: Annual income is $0, which is at or below 135% FPL ($36,882 for 3-person household), so income-based qualification is correct, but reasoning states 'Qualifies by income' without acknowledging that $0 income trivially satisfies the threshold and provides no meaningful justification.
-- Judge failure: trimet-low-income-fare: Program requires applicant age 18–64, but household has only two children ages 1 and 3; no adult applicant age is documented in the intake.
-- Judge failure: pdx-parks-access-discount: Reasoning does not explain why the household qualifies; it jumps to a discount tier choice without affirming residency in Portland or income eligibility against the program's $58,000 guideline for a 3-person family.
+- Judge failure: sun-service-system: Program requires child must attend or live near a SUN school; reasoning does not verify this requirement is met, only hedges it as 'confirm nearby SUN school.'
+- Judge failure: lifeline: Reasoning states household 'qualifies by income' but household annual income is $0, which is at 0% FPL (well below the 135% FPL threshold of $36,882), making this technically correct but the phrasing is misleading; more critically, the reasoning assumes future SNAP/OHP enrollment without evidence from intake that qualifies this claim as a basis for current eligibility.
+- Judge failure: trimet-low-income-fare: Reasoning asserts income qualifies and mentions SNAP/OHP enrollment, but intake shows $0 annual income and provides no evidence of SNAP, OHP, TANF, WIC, LIHEAP, free/reduced lunch, or HUD voucher enrollment.
+- Judge failure: pdx-parks-access-discount: Reasoning assigns 90% discount (highest tier for 'greatest financial need') without explanation of how that tier was determined; program allows residents to 'choose their own discount level' and provides no eligibility criteria for assigning a specific tier.
 
 #### kids-credit-no-income (run 3)
 
-- Judge failure: sun-service-system: Reasoning assumes SUN Community Schools offers energy bill assistance, but the program definition provided contains no such requirement or service description.
-- Judge failure: advsd: Household is in zip 97233 (Portland), but program requires residency in Multnomah County only; the reasoning does not address the geographic requirement or verify that the household qualifies for the prioritized services (60+, disability, or veteran status—none of which apply here).
-- Judge failure: lifeline: Reasoning states household 'qualifies by income' but provides no calculation showing annual income of $0 meets the 135% FPL threshold of $36,882 for a 3-person household; this is not affirmatively contradicted (income $0 does qualify), but the reasoning omits the actual basis for the eligibility decision.
+- Judge failure: school-meals: Program definition requires children under 18 and household has two children ages 1 and 3; reasoning contradicts eligibility by claiming benefit unavailable until school enrollment, which is not a criterion in the program definition.
+- Judge failure: lifeline: Reasoning states household 'qualifies by income' but household annual income is $0, which is at 0% FPL (well below 135% FPL ceiling of $36,882 for 3-person household); reasoning does not affirmatively establish or reference any qualifying program enrollment (SNAP, Medicaid/OHP, SSI, etc.) required as the alternative path to eligibility.
+- Judge failure: trimet-low-income-fare: The determination claims the household qualifies by income and SNAP/OHP enrollment, but the intake provides no evidence of either SNAP, OHP, or any other verification method, and states annual income as $0 without documenting enrollment status.
+- Judge failure: pdx-parks-access-discount: The reasoning contradicts the program's benefit schedule: it states a 90% discount was chosen, but then calculates $200 × 10% = $20, which is correct for 90% off. However, the program definition explicitly states the 90% discount is 'for the greatest financial need,' and the reasoning provides no basis for establishing that this household qualifies for the highest tier rather than a lower one. The determination should either justify why 90% applies or use a defensible discount level (25%, 50%, or 75%) with corresponding math.
