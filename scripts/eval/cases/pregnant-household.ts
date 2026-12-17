@@ -50,8 +50,8 @@ export const pregnantHousehold: EvalCase = {
     '135% = $29,214 is exceeded, but OHP program-based enrollment qualifies it anyway. SNAP eligible: ' +
     '$35,000 < $43,280 (Oregon gross limit, 200% FPL); Double Up rides on it. Ineligible: erdc (no ' +
     'child under 13 yet — pregnancy alone does not satisfy it), school-meals (no enrolled child), ' +
-    'sun-service-system and multco-preschool-for-all (no children), oregon-eitc ($35,000 > $30,000 ' +
-    'earned-income cap), oregon-tanf (pregnancy qualifies categorically but income far exceeds the ' +
+    'sun-service-system and multco-preschool-for-all (no children), oregon-eitc ($35,000 is over the ' +
+    'no-child federal EITC limit: $19,104, or $26,214 filing jointly), oregon-tanf (pregnancy qualifies categorically but income far exceeds the ' +
     'payment standard), pdx-renter-relocation and multco-eviction-prev (no triggering event), and ' +
     'veteran/senior programs (none apply). ' +
     'Lifeline moved to uncertain after eval run 1 (2026-09-14): the seed\'s program-based path says ENROLLED, not eligible-for — either verdict is defensible.',

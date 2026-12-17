@@ -24,7 +24,6 @@ export const cliffOhpUnder: EvalCase = {
       'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
       'pdx-parks-access-discount',  // Portland resident under the suggested income guideline
       'ohp',                    // 136.6% < 138% — the case's point
-      'oregon-eitc',            // $21,800 < $30,000, employed
       'liheap-energy-trust',    // under $40,326 (60% SMI, hh1)
       'pdx-water-fa',           // Portland renter (landlord verification), under $53,940
       'transportation-wallet',  // Portland, under 200% FPL
@@ -46,6 +45,6 @@ export const cliffOhpUnder: EvalCase = {
     'FPL hh1 = $15,960. OHP adult cap 138% = $22,025; $21,800 is $225 under → eligible. ' +
     'SNAP eligible both sides of this pair: Oregon gross limit 200% FPL = $31,920. ' +
     'Lifeline: over the 135% standalone cap ($21,546) but qualifies via OHP/Medicaid enrollment — ' +
-    'this coupling flips in cliff-ohp-over. Child/senior/veteran/homeowner programs ineligible. ' +
+    'this coupling flips in cliff-ohp-over. Oregon EITC ineligible: $21,800 is over $19,104 (federal EITC limit, no children). Child/senior/veteran/homeowner programs ineligible. ' +
     'Lifeline moved to uncertain after eval run 1 (2026-09-14): the seed\'s program-based path says ENROLLED, not eligible-for — either verdict is defensible.',
 };

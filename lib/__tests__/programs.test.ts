@@ -137,6 +137,50 @@ test('Oregon EITC no longer bundles the Kids Credit', () => {
   assert.equal(program?.estimated_annual_value.max, 966);
 });
 
+test('Oregon EITC uses the federal EITC income limits by number of children, not a flat cap', () => {
+  // irs.gov/credits-deductions/individuals/earned-income-tax-credit/
+  // earned-income-and-earned-income-tax-credit-eitc-tables (tax year 2025).
+  const eligibility = PROGRAM_BY_ID.get('oregon-eitc')?.eligibility;
+  assert.equal(eligibility?.income_max_annual, undefined);
+
+  // Match each limit to its family size, in order, so swapped pairs fail.
+  const requirements = requirementsOf('oregon-eitc');
+  assert.match(
+    requirements,
+    /no children \$19,104; one child \$50,434; two children \$57,310; three or more children \$61,555/,
+  );
+  assert.match(requirements, /\$26,214, \$57,554, \$64,430, \$68,675/);
+});
+
+test('Oregon EITC ties the credit to earned income in the tax year and keeps the age caveat to age only', () => {
+  // The intake asks current employment status, not where this year's income came from.
+  const requirements = requirementsOf('oregon-eitc');
+  assert.match(requirements, /\$0 income or retired, mark it "no"/);
+  assert.match(requirements, /unemployed or disabled with income above \$0, mark it "unknown"/);
+  assert.match(requirements, /This applies to the age check only/);
+});
+
+test('Oregon EITC gives the federal phase-in and phase-out so the model can ground amounts below the largest credit', () => {
+  // IRS Rev. Proc. 2024-40, tax year 2025. Each row ties together:
+  // phase-in rate x earned amount = largest credit, and
+  // phase-out start + largest credit / phase-out rate = the income limit above.
+  const requirements = requirementsOf('oregon-eitc');
+  assert.match(
+    requirements,
+    /no children \$649, one child \$4,328, two children \$7,152, three or more children \$8,046/,
+  );
+  assert.match(requirements, /7\.65% no children, 34% one child, 40% two children, 45% three or more/);
+  assert.match(requirements, /\$8,490 no children, \$12,730 one child, \$17,880 two or more/);
+  assert.match(requirements, /\$10,620 with no children and \$23,350 with children/);
+  assert.match(requirements, /\$17,730 and \$30,470 for married filing jointly/);
+  assert.match(requirements, /7\.65% no children, 15\.98% one child, 21\.06% two or more/);
+
+  // Near the income limit the Oregon credit falls to a few dollars, so the
+  // official range must reach that low or estimates get clamped upward.
+  const value = PROGRAM_BY_ID.get('oregon-eitc')?.estimated_annual_value;
+  assert.equal(value?.min, 1);
+});
+
 test('Pacific Power discount uses 60% SMI and cannot stack with the PGE discount', () => {
   const eligibility = PROGRAM_BY_ID.get('pacific-power-lid')?.eligibility;
   assert.equal(eligibility?.income_basis, 'smi');

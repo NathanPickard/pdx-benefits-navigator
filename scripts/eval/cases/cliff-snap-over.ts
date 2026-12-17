@@ -21,6 +21,7 @@ export const cliffSnapOver: EvalCase = {
   },
   expected: {
     eligible: [
+      'oregon-eitc',                 // $36,000 < $50,434 (federal EITC limit, 1 child), employed
       'summer-ebt',                 // school-aged child, under 185% FPL
       'portland-rides-ebike',       // Portland, 18+, under 60% AMI; the drawing is unknown, which does not make it ineligible
       'pdx-parks-access-discount',  // Portland resident under the suggested income guideline

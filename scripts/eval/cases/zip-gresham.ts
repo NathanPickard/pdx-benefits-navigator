@@ -22,6 +22,7 @@ export const zipGresham: EvalCase = {
   },
   expected: {
     eligible: [
+      'oregon-eitc',                 // $40,000 < $57,310 (federal EITC limit, 2 children), employed; statewide, so Gresham qualifies
       'summer-ebt',                 // school-aged child, under 185% FPL
       'snap',                        // $40,000 < $66,000 (200% FPL, hh4)
       'double-up-food-bucks',        // rides on SNAP
@@ -51,6 +52,7 @@ export const zipGresham: EvalCase = {
     'Lifeline cap 135% = $44,550. Expected-INELIGIBLE despite the bait: pdx-renter-relocation ' +
     '(right jurisdiction test, wrong city), pdx-water-fa, cep-weatherization, transportation-wallet, ' +
     'inclusionary-housing — all four are Portland-only and Gresham does not qualify. Also ineligible: ' +
-    'oregon-eitc ($40,000 > $30,000 earned-income cap), multco-eviction-prev (no eviction notice), ' +
-    'oregon-tanf (income far over the payment standard), and all veteran/senior programs (none apply).',
+    'multco-eviction-prev (no eviction notice), ' +
+    'oregon-tanf (income far over the payment standard), and all veteran/senior programs (none apply). ' +
+    'Oregon EITC is eligible: $40,000 < $57,310 (federal EITC limit, 2 children).',
 };
