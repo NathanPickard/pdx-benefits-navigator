@@ -43,6 +43,10 @@ export const unhoused: EvalCase = {
       'cep-weatherization',
       'advsd',
     ],
+    confidence: {
+      // Uncertain is not set-scored, so this is what catches a confident "yes" for an unemployed applicant
+      'oregon-eitc': ['low'],
+    },
   },
   notes:
     'FPL hh1 = $15,960. Deep poverty at $6,000 clears every income cap with room to spare: SNAP ' +

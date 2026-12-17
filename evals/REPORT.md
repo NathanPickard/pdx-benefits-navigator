@@ -4,7 +4,7 @@
 - Eligibility model: claude-sonnet-5-5
 - Effort: low
 - Judge model: claude-haiku-4-5-20251001
-- Git SHA: 2cf1e62
+- Git SHA: 2cf1e62 (Note: the `unhoused` confidence expectation for `oregon-eitc` was added afterward and the saved outputs re-scored offline; no new model calls)
 - Runs per case: 3
 - Cases: 15
 
@@ -51,13 +51,13 @@
 | pregnant-household (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 81% |  |
 | pregnant-household (run 2) | 1.00 | 1.00 | 1.00 | 100% | — | 100% |  |
 | pregnant-household (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 100% |  |
-| unhoused (run 1) | 1.00 | 1.00 | 1.00 | 100% | — | 67% |  |
-| unhoused (run 2) | 1.00 | 1.00 | 1.00 | 94% | — | 75% |  |
-| unhoused (run 3) | 1.00 | 1.00 | 1.00 | 100% | — | 81% |  |
+| unhoused (run 1) | 1.00 | 1.00 | 1.00 | 100% | 100% | 67% |  |
+| unhoused (run 2) | 1.00 | 1.00 | 1.00 | 94% | 100% | 75% |  |
+| unhoused (run 3) | 1.00 | 1.00 | 1.00 | 100% | 100% | 81% |  |
 | kids-credit-no-income (run 1) | 1.00 | 1.00 | 1.00 | 90% | 100% | 76% | unstable |
 | kids-credit-no-income (run 2) | 1.00 | 1.00 | 1.00 | 100% | 100% | 80% | unstable |
 | kids-credit-no-income (run 3) | 1.00 | 1.00 | 1.00 | 100% | 100% | 81% | unstable |
-| Aggregate | 1.00 | 1.00 | 1.00 | 99% | 88% | 79% |  |
+| Aggregate | 1.00 | 1.00 | 1.00 | 99% | 90% | 79% |  |
 
 ## Speed and tokens
 
