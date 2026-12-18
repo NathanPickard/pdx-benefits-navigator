@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
@@ -125,6 +125,17 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
     router.push('/results');
   };
 
+  // Pressing Enter in a step's only text field submits the form, so treat a
+  // submit before the last step as Next.
+  const handleFormSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+    if (step < STEPS.length - 1) {
+      e.preventDefault();
+      void next();
+      return;
+    }
+    void form.handleSubmit(onSubmit)(e);
+  };
+
   return (
     <main
       className="rc-container rc-page-pad"
@@ -160,7 +171,7 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
         <StepNumerals current={step} />
       </header>
 
-      <form onSubmit={(e) => form.handleSubmit(onSubmit)(e)}>
+      <form onSubmit={handleFormSubmit}>
         <div className="rc-card rc-card-pad-lg">
           <div className="rc-enter" key={step}>
             {step === 0 && <Household form={form} />}
@@ -190,12 +201,14 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
             >
               <ArrowLeft size={14} /> Back
             </button>
+            {/* Distinct keys: without them React reuses the Next button as the
+                submit button mid-click, and that click submits the form. */}
             {step < STEPS.length - 1 ? (
-              <button type="button" className="rc-btn rc-btn-primary" onClick={next}>
+              <button key="next" type="button" className="rc-btn rc-btn-primary" onClick={next}>
                 Next <ArrowRight size={14} />
               </button>
             ) : (
-              <button type="submit" className="rc-btn rc-btn-rose" disabled={submitting}>
+              <button key="submit" type="submit" className="rc-btn rc-btn-rose" disabled={submitting}>
                 <Sparkles size={14} />
                 {submitting ? 'Analyzing…' : 'Find my benefits'}
               </button>
