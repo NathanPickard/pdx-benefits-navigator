@@ -1,11 +1,20 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 
 /* ─────────────────────── Atoms ─────────────────────── */
 
-export function StepHeading({ title, sub }: { title: string; sub?: string }) {
+interface StepHeadingProps {
+  title: string;
+  sub?: string;
+  /** Makes the heading focusable from code, so a step change can move focus to it. */
+  headingRef?: Ref<HTMLHeadingElement>;
+}
+
+export function StepHeading({ title, sub, headingRef }: StepHeadingProps) {
   return (
     <div style={{ marginBottom: 28 }}>
       <h2
+        ref={headingRef}
+        tabIndex={headingRef ? -1 : undefined}
         className="font-display"
         style={{
           fontSize: '2rem',

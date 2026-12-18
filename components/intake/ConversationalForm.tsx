@@ -102,6 +102,14 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
     return () => { unsubscribe(); clearTimeout(autosaveTimer.current); };
   }, [form]);
 
+  // Reaching Review replaces the focused Next button with the submit button,
+  // so move focus to the Review heading instead of losing it to <body>.
+  const reviewHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (step === STEPS.length - 1) reviewHeadingRef.current?.focus();
+  }, [step]);
+
   const next = async () => {
     const fields = stepFields[step];
     const ok = fields.length === 0 ? true : await form.trigger(fields);
@@ -178,7 +186,7 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
             {step === 1 && <Income form={form} />}
             {step === 2 && <Housing form={form} />}
             {step === 3 && <AboutYou form={form} />}
-            {step === 4 && <Review values={form.getValues()} programCount={programCount} />}
+            {step === 4 && <Review values={form.getValues()} programCount={programCount} headingRef={reviewHeadingRef} />}
           </div>
 
           <div

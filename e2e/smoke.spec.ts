@@ -81,6 +81,8 @@ test('the intake form shows Review before it submits', async ({ page }) => {
   // Assert: Review is shown, and only its own button submits.
   await expect(page.getByText('Step 5 of 5')).toBeVisible();
   await expect(page).toHaveURL(/\/intake$/);
+  // Focus moves to the Review heading, so keyboard users keep their place.
+  await expect(page.getByRole('heading', { level: 2 })).toBeFocused();
   await page.getByRole('button', { name: 'Find my benefits' }).click();
   await expect(page).toHaveURL(/\/results$/);
 });

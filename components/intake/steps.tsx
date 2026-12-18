@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { Controller, type UseFormReturn } from 'react-hook-form';
 import type { z } from 'zod';
 import { Sparkles } from 'lucide-react';
@@ -388,9 +389,10 @@ const CITIZENSHIP_LABEL: Record<FormValues['citizenship'], string> = {
 interface ReviewProps {
   values: FormValues;
   programCount: number;
+  headingRef?: Ref<HTMLHeadingElement>;
 }
 
-export function Review({ values, programCount }: ReviewProps) {
+export function Review({ values, programCount, headingRef }: ReviewProps) {
   const lines: [string, string][] = [
     ['Household', `${values.household_size} people · ${values.num_children} children`],
     ['Annual income', formatUsd(values.annual_income || 0)],
@@ -415,6 +417,7 @@ export function Review({ values, programCount }: ReviewProps) {
   return (
     <>
       <StepHeading
+        headingRef={headingRef}
         title="Ready to find what you're owed."
         sub={`We'll check all ${programCount} federal, state, county, and Portland programs. The analysis can take a few minutes.`}
       />
