@@ -59,6 +59,47 @@ test('the intake form advances to the next step', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+/** Clicks through Household and Income, then fills in the ZIP on Housing. */
+async function goToHousingStep(page: Page): Promise<void> {
+  await page.goto('/intake');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Step 2 of 5')).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Step 3 of 5')).toBeVisible();
+  await page.getByPlaceholder('97218').fill('97218');
+}
+
+test('the intake form shows Review before it submits', async ({ page }) => {
+  // Arrange
+  await goToHousingStep(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Step 4 of 5')).toBeVisible();
+
+  // Act
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  // Assert: Review is shown, and only its own button submits.
+  await expect(page.getByText('Step 5 of 5')).toBeVisible();
+  await expect(page).toHaveURL(/\/intake$/);
+  // Focus moves to the Review heading, so keyboard users keep their place.
+  await expect(page.getByRole('heading', { level: 2 })).toBeFocused();
+  await page.getByRole('button', { name: 'Find my benefits' }).click();
+  await expect(page).toHaveURL(/\/results$/);
+});
+
+test('Enter in the ZIP field advances one step instead of submitting', async ({ page }) => {
+  // Arrange: homeowners see a single text field, so Enter submits the form.
+  await goToHousingStep(page);
+  await page.getByRole('button', { name: 'Own home' }).click();
+
+  // Act
+  await page.getByPlaceholder('97218').press('Enter');
+
+  // Assert
+  await expect(page.getByText('Step 4 of 5')).toBeVisible();
+  await expect(page).toHaveURL(/\/intake$/);
+});
+
 test('the API key dialog traps focus and returns it on close', async ({ page }) => {
   // Arrange
   await page.goto('/');

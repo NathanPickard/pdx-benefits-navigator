@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
@@ -102,6 +102,14 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
     return () => { unsubscribe(); clearTimeout(autosaveTimer.current); };
   }, [form]);
 
+  // Reaching Review replaces the focused Next button with the submit button,
+  // so move focus to the Review heading instead of losing it to <body>.
+  const reviewHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (step === STEPS.length - 1) reviewHeadingRef.current?.focus();
+  }, [step]);
+
   const next = async () => {
     const fields = stepFields[step];
     const ok = fields.length === 0 ? true : await form.trigger(fields);
@@ -123,6 +131,17 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
     sessionStorage.removeItem(SESSION_KEYS.prebaked);
     sessionStorage.removeItem(SESSION_KEYS.demoSimulate);
     router.push('/results');
+  };
+
+  // Pressing Enter in a step's only text field submits the form, so treat a
+  // submit before the last step as Next.
+  const handleFormSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+    if (step < STEPS.length - 1) {
+      e.preventDefault();
+      void next();
+      return;
+    }
+    void form.handleSubmit(onSubmit)(e);
   };
 
   return (
@@ -160,14 +179,14 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
         <StepNumerals current={step} />
       </header>
 
-      <form onSubmit={(e) => form.handleSubmit(onSubmit)(e)}>
+      <form onSubmit={handleFormSubmit}>
         <div className="rc-card rc-card-pad-lg">
           <div className="rc-enter" key={step}>
             {step === 0 && <Household form={form} />}
             {step === 1 && <Income form={form} />}
             {step === 2 && <Housing form={form} />}
             {step === 3 && <AboutYou form={form} />}
-            {step === 4 && <Review values={form.getValues()} programCount={programCount} />}
+            {step === 4 && <Review values={form.getValues()} programCount={programCount} headingRef={reviewHeadingRef} />}
           </div>
 
           <div
@@ -190,12 +209,14 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
             >
               <ArrowLeft size={14} /> Back
             </button>
+            {/* Distinct keys: without them React reuses the Next button as the
+                submit button mid-click, and that click submits the form. */}
             {step < STEPS.length - 1 ? (
-              <button type="button" className="rc-btn rc-btn-primary" onClick={next}>
+              <button key="next" type="button" className="rc-btn rc-btn-primary" onClick={next}>
                 Next <ArrowRight size={14} />
               </button>
             ) : (
-              <button type="submit" className="rc-btn rc-btn-rose" disabled={submitting}>
+              <button key="submit" type="submit" className="rc-btn rc-btn-rose" disabled={submitting}>
                 <Sparkles size={14} />
                 {submitting ? 'Analyzing…' : 'Find my benefits'}
               </button>
