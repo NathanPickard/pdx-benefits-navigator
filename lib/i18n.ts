@@ -125,7 +125,7 @@ export const CHROME_EN: Chrome = {
   renewalNoneLabel: 'No renewals required',
   urgencyEvictionTitle: 'Apply today — your eviction can likely be stopped',
   urgencyEvictionBody:
-    'Multnomah Eviction Prevention funds emergency rent help, and many Oregon eviction notices have procedural defects that void them. Call 503-988-3646 today — earlier calls have better odds. Start with the program below.',
+    'Multnomah Eviction Prevention funds emergency rent help, and many Oregon eviction notices have procedural defects that void them. Call 211 today — earlier calls have better odds. Start with the program below.',
   urgencyRentIncreaseTitle: 'Apply within 45 days',
   urgencyRentIncreaseBodyTemplate:
     'Your rent went up {pct}% in the past year. Under Portland City Code 30.01.085, your landlord owes you $2,900–$4,500 in Renter Relocation Assistance — but you have only 45 days from the rent-increase notice to send a written demand.',
