@@ -40,6 +40,22 @@ test('parseStoredIntakeFields: an out-of-range value falls back', () => {
   assert.equal(seeded.primary_language, scenarios.rose.primary_language);
 });
 
+test('parseStoredIntakeFields: a blank age in a saved draft does not erase the other ages', () => {
+  // Arrange: JSON has no NaN, so the blank age is stored as null.
+  const draft = { ...FALLBACK, num_children: 3, children_ages: [5, Number.NaN, 11] };
+
+  // Act
+  const seeded = parseStoredIntakeFields(JSON.parse(JSON.stringify(draft)), scenarios.rose);
+
+  // Assert
+  assert.deepEqual(seeded.children_ages, [5, Number.NaN, 11]);
+});
+
+test('parseStoredIntakeFields: an invalid age comes back blank and the other ages are kept', () => {
+  const seeded = parseStoredIntakeFields({ ...FALLBACK, children_ages: [20, 8, 'x'] }, scenarios.rose);
+  assert.deepEqual(seeded.children_ages, [Number.NaN, 8, Number.NaN]);
+});
+
 function firstMessage(overrides: Record<string, unknown>): string | undefined {
   const result = IntakeSchema.safeParse({ ...FALLBACK, ...overrides });
   return result.success ? undefined : result.error.issues[0]?.message;

@@ -134,6 +134,67 @@ test('a new child age starts blank and must be filled in', async ({ page }) => {
   await expect(page.getByText('Step 1 of 5')).toBeVisible();
 });
 
+test('reloading with one blank child age keeps the other ages', async ({ page }) => {
+  // Arrange: two children, only the first age filled in.
+  await page.goto('/intake');
+  const addChild = page.getByRole('button', { name: '+' }).nth(1);
+  await addChild.click();
+  await addChild.click();
+  await page.getByPlaceholder('Child 1').fill('5');
+  // The draft autosaves after a short delay. JSON stores the blank age as null.
+  await expect
+    .poll(() => page.evaluate(() => sessionStorage.getItem('pdx_intake_draft')))
+    .toContain('"children_ages":[5,null]');
+
+  // Act
+  await page.reload();
+
+  // Assert
+  await expect(page.getByPlaceholder('Child 1')).toHaveValue('5');
+  await expect(page.getByPlaceholder('Child 2')).toHaveValue('');
+});
+
+test('removing the child with a blank age clears the age error', async ({ page }) => {
+  // Arrange: two children, the second age blank, and the error showing.
+  await page.goto('/intake');
+  const addChild = page.getByRole('button', { name: '+' }).nth(1);
+  const removeChild = page.getByRole('button', { name: '−' }).nth(1);
+  const error = page.getByText('Enter an age from 0 to 17 for each child');
+  await addChild.click();
+  await addChild.click();
+  await page.getByPlaceholder('Child 1').fill('5');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(error).toBeVisible();
+
+  // Act
+  await removeChild.click();
+
+  // Assert
+  await expect(page.getByPlaceholder('Child 2')).toHaveCount(0);
+  await expect(error).toHaveCount(0);
+});
+
+test('a child added after the age error is cleared does not start as invalid', async ({ page }) => {
+  // Arrange: one child with a blank age, and the error showing.
+  await page.goto('/intake');
+  const addChild = page.getByRole('button', { name: '+' }).nth(1);
+  const removeChild = page.getByRole('button', { name: '−' }).nth(1);
+  const age = page.getByPlaceholder('Child 1');
+  await addChild.click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(age).toHaveAttribute('aria-invalid', 'true');
+
+  // Act
+  await removeChild.click();
+  await expect(age).toHaveCount(0);
+  await addChild.click();
+
+  // Assert
+  await expect(age).toBeVisible();
+  await expect(age).not.toHaveAttribute('aria-invalid');
+  await expect(page.getByText('Enter an age from 0 to 17 for each child')).toHaveCount(0);
+});
+
 test('a rent increase over 100% shows an error instead of a dead Next button', async ({ page }) => {
   // Arrange
   await goToHousingStep(page);

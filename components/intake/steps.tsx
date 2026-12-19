@@ -53,7 +53,9 @@ export function Household({ form }: { form: Form }) {
                 value={field.value}
                 onChange={(n) => {
                   field.onChange(n);
-                  form.setValue('children_ages', alignChildrenAges(children_ages, n));
+                  form.setValue('children_ages', alignChildrenAges(children_ages, n), {
+                    shouldValidate: Boolean(ageErrors),
+                  });
                 }}
                 min={0}
                 max={10}

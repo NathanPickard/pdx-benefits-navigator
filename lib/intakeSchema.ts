@@ -51,10 +51,17 @@ export function alignChildrenAges(ages: readonly number[], count: number): numbe
   return Array.from({ length: count }, (_, i) => ages[i] ?? Number.NaN);
 }
 
+// JSON stores a blank (NaN) age as null, so restore ages one at a time.
+function restoreChildAge(age: unknown): number {
+  const parsed = ChildAge.safeParse(age);
+  return parsed.success ? parsed.data : Number.NaN;
+}
+
 type IntakeKey = keyof typeof IntakeSchema.shape;
 
 // Validates a stored intake one field at a time. A field that is missing or
 // fails its own schema takes the fallback value; valid fields are kept.
+// Children's ages are checked one by one, so one blank age keeps the others.
 export function parseStoredIntakeFields(stored: unknown, fallback: IntakeData): IntakeData {
   if (typeof stored !== 'object' || stored === null) return fallback;
   const record = stored as Record<string, unknown>;
@@ -62,6 +69,9 @@ export function parseStoredIntakeFields(stored: unknown, fallback: IntakeData): 
   return keys.reduce<IntakeData>((seeded, key) => {
     const value = record[key];
     if (value === undefined) return seeded;
+    if (key === 'children_ages' && Array.isArray(value)) {
+      return { ...seeded, children_ages: value.map(restoreChildAge) };
+    }
     const parsed = IntakeSchema.shape[key].safeParse(value);
     return parsed.success ? { ...seeded, [key]: parsed.data } : seeded;
   }, fallback);
