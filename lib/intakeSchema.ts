@@ -1,14 +1,25 @@
 import { z } from 'zod';
 import type { IntakeData } from '@/types/program';
 
+const CHILD_AGE_ERROR = 'Enter an age from 0 to 17 for each child';
+const INCOME_ERROR = 'Enter a yearly income from $0 to $500,000';
+const RENT_INCREASE_ERROR = 'Enter a percentage from 0 to 100';
+const ZIP_ERROR = 'Enter a 5-digit ZIP code';
+
+const ChildAge = z
+  .number({ error: CHILD_AGE_ERROR })
+  .int(CHILD_AGE_ERROR)
+  .min(0, CHILD_AGE_ERROR)
+  .max(17, CHILD_AGE_ERROR);
+
 export const IntakeSchema = z.object({
   household_size: z.number().int().min(1).max(12),
   num_children: z.number().int().min(0).max(10),
-  children_ages: z.array(z.number().int().min(0).max(17)),
-  annual_income: z.number().min(0).max(500000),
-  zip_code: z.string().regex(/^\d{5}$/, '5-digit ZIP'),
+  children_ages: z.array(ChildAge),
+  annual_income: z.number().min(0, INCOME_ERROR).max(500000, INCOME_ERROR),
+  zip_code: z.string().regex(/^\d{5}$/, ZIP_ERROR),
   housing_status: z.enum(['rent', 'own', 'unhoused', 'staying_with_others']),
-  recent_rent_increase_pct: z.number().min(0).max(100).optional(),
+  recent_rent_increase_pct: z.number().min(0, RENT_INCREASE_ERROR).max(100, RENT_INCREASE_ERROR).optional(),
   received_eviction_notice: z.boolean().optional(),
   has_disability: z.boolean(),
   is_veteran: z.boolean(),
@@ -31,6 +42,14 @@ export const IntakeSchema = z.object({
 type MutuallyAssignable<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 const intakeSchemaMatchesIntakeData: MutuallyAssignable<z.infer<typeof IntakeSchema>, IntakeData> = true;
 void intakeSchemaMatchesIntakeData;
+
+/**
+ * Fits the ages list to the number of children. An age not entered yet is NaN,
+ * which the schema rejects, so a blank age is never read as a newborn.
+ */
+export function alignChildrenAges(ages: readonly number[], count: number): number[] {
+  return Array.from({ length: count }, (_, i) => ages[i] ?? Number.NaN);
+}
 
 type IntakeKey = keyof typeof IntakeSchema.shape;
 

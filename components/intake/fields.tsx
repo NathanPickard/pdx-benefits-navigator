@@ -39,11 +39,14 @@ export function Field({
   label,
   hint,
   error,
+  errorId,
   children,
 }: {
   label: string;
   hint?: string;
   error?: string;
+  /** Id for the error text, so the field's input can point aria-describedby at it. */
+  errorId?: string;
   children: ReactNode;
 }) {
   return (
@@ -74,6 +77,7 @@ export function Field({
       )}
       {error && (
         <p
+          id={errorId}
           style={{
             marginTop: 6,
             color: 'oklch(0.55 0.18 25)',

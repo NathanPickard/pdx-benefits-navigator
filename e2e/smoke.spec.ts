@@ -100,6 +100,70 @@ test('Enter in the ZIP field advances one step instead of submitting', async ({ 
   await expect(page).toHaveURL(/\/intake$/);
 });
 
+test('a child age over 17 shows an error instead of a dead Next button', async ({ page }) => {
+  // Arrange
+  await page.goto('/intake');
+  await page.getByRole('button', { name: '+' }).nth(1).click();
+  const age = page.getByPlaceholder('Child 1');
+
+  // Act
+  await age.fill('20');
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  // Assert: the error is shown and tied to the field, which takes focus.
+  await expect(page.getByText('Enter an age from 0 to 17 for each child')).toBeVisible();
+  await expect(page.getByText('Step 1 of 5')).toBeVisible();
+  await expect(age).toBeFocused();
+  await expect(age).toHaveAccessibleDescription(/Enter an age from 0 to 17/);
+  await age.fill('5');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Step 2 of 5')).toBeVisible();
+});
+
+test('a new child age starts blank and must be filled in', async ({ page }) => {
+  // Arrange
+  await page.goto('/intake');
+
+  // Act
+  await page.getByRole('button', { name: '+' }).nth(1).click();
+
+  // Assert
+  await expect(page.getByPlaceholder('Child 1')).toHaveValue('');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Enter an age from 0 to 17 for each child')).toBeVisible();
+  await expect(page.getByText('Step 1 of 5')).toBeVisible();
+});
+
+test('a rent increase over 100% shows an error instead of a dead Next button', async ({ page }) => {
+  // Arrange
+  await goToHousingStep(page);
+  const increase = page.getByRole('spinbutton');
+
+  // Act
+  await increase.fill('150');
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  // Assert
+  await expect(page.getByText('Enter a percentage from 0 to 100')).toBeVisible();
+  await expect(page.getByText('Step 3 of 5')).toBeVisible();
+  await expect(increase).toBeFocused();
+});
+
+test('the income field shows a focus ring', async ({ page }) => {
+  // Arrange
+  await page.goto('/intake');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Step 2 of 5')).toBeVisible();
+  const income = page.getByRole('spinbutton');
+
+  // Act
+  await income.focus();
+
+  // Assert: the ring is drawn on the field's bordered wrapper.
+  const ring = await income.evaluate((el) => getComputedStyle(el.parentElement!).boxShadow);
+  expect(ring).not.toBe('none');
+});
+
 test('the API key dialog traps focus and returns it on close', async ({ page }) => {
   // Arrange
   await page.goto('/');
