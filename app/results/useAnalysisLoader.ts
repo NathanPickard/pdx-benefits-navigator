@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { cacheAnalysis, readCachedAnalysis } from '@/lib/resultsCache';
@@ -13,7 +13,8 @@ export type LoadingProgress = { evaluated: string[] };
 export type State =
   | { kind: 'loading'; progress: LoadingProgress }
   | { kind: 'ok'; data: AnalysisOutput }
-  | { kind: 'error'; message: string }
+  /** `retryable` is false when running the same load again cannot succeed. */
+  | { kind: 'error'; message: string; retryable: boolean }
   | { kind: 'needs-key' };
 
 // Demo replay pacing: one program ticks off every DEMO_TICK_MS, then the
@@ -32,17 +33,24 @@ function appendEvaluated(id: string): (s: State) => State {
 /**
  * Loads the analysis on mount: a pre-baked demo (optionally replayed), a
  * cached live result, or a fresh streamed analysis using the user's key.
+ * `retry` runs the load again after an error.
  */
 export function useAnalysisLoader(
   apiKey: string | null,
   hydrated: boolean
-): { state: State; intake: IntakeData | null } {
+): { state: State; intake: IntakeData | null; retry: () => void } {
   const router = useRouter();
   const [state, setState] = useState<State>({
     kind: 'loading',
     progress: { evaluated: [] },
   });
   const [intake, setIntake] = useState<IntakeData | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  const retry = useCallback(() => {
+    setState({ kind: 'loading', progress: { evaluated: [] } });
+    setAttempt((n) => n + 1);
+  }, []);
 
   // This effect reads browser-only sessionStorage and orchestrates the on-mount
   // data load (demo replay or live streaming analysis), so the synchronous
@@ -57,7 +65,7 @@ export function useAnalysisLoader(
     if (sessionStorage.getItem(SESSION_KEYS.prebaked)) {
       const output = readPrebaked();
       if (!output) {
-        setState({ kind: 'error', message: 'Could not load demo data.' });
+        setState({ kind: 'error', message: 'Could not load demo data.', retryable: false });
         return;
       }
       setIntake(readStoredIntake());
@@ -122,7 +130,7 @@ export function useAnalysisLoader(
           cacheAnalysis(parsed, event.output);
           setState({ kind: 'ok', data: event.output });
         } else {
-          setState({ kind: 'error', message: event.message });
+          setState({ kind: 'error', message: event.message, retryable: true });
         }
       }
     })();
@@ -130,8 +138,8 @@ export function useAnalysisLoader(
     return () => {
       cancelled = true;
     };
-  }, [router, apiKey, hydrated]);
+  }, [router, apiKey, hydrated, attempt]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  return { state, intake };
+  return { state, intake, retry };
 }

@@ -35,7 +35,7 @@ import { useResultsTranslation, type TranslatedBundle } from './useResultsTransl
 
 export default function ResultsPage() {
   const { apiKey, hydrated } = useApiKey();
-  const { state, intake } = useAnalysisLoader(apiKey, hydrated);
+  const { state, intake, retry } = useAnalysisLoader(apiKey, hydrated);
   const originalData = state.kind === 'ok' ? state.data : null;
   const { lang, pendingLang, translateError, translations, handleLanguageChange } =
     useResultsTranslation(originalData, intake, apiKey);
@@ -60,7 +60,7 @@ export default function ResultsPage() {
     return (
       <>
         <AppBar />
-        <ErrorView message={state.message} />
+        <ErrorView message={state.message} onRetry={state.retryable ? retry : undefined} />
       </>
     );
   }

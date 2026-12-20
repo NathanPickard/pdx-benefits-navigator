@@ -1,7 +1,8 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, KeyRound } from 'lucide-react';
+import { ArrowLeft, KeyRound, RotateCw } from 'lucide-react';
 
 import { RoseStamp } from '@/components/brand/RoseStamp';
 import { PROGRAMS, PROGRAM_BY_ID } from '@/lib/programs';
@@ -175,19 +176,53 @@ export function NeedsKeyView() {
   );
 }
 
-export function ErrorView({ message }: { message: string }) {
+/* ─────────────────────── Error view ─────────────────────── */
+
+interface ErrorViewProps {
+  message: string;
+  /** Runs the analysis again. Omit it when retrying cannot help. */
+  onRetry?: () => void;
+}
+
+export function ErrorView({ message, onRetry }: ErrorViewProps) {
+  // The error replaces the loading view, so move focus to its heading: that
+  // announces it and puts the recovery controls next in the tab order.
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
+
   return (
     <main
-      className="flex flex-col items-center justify-center"
-      style={{ padding: '120px 32px', textAlign: 'center' }}
+      className="rc-container flex flex-col items-center justify-center"
+      style={{ paddingTop: 120, paddingBottom: 120, textAlign: 'center' }}
     >
       <h1
+        ref={headingRef}
+        tabIndex={-1}
         className="font-display"
         style={{ fontSize: '2rem', margin: 0, fontWeight: 500 }}
       >
-        Something went wrong
+        {onRetry ? "We couldn't finish your analysis" : "We couldn't load this demo"}
       </h1>
-      <p style={{ marginTop: 12, color: 'var(--ink-2)', maxWidth: 460 }}>{message}</p>
+      <p style={{ margin: '12px 0 24px', color: 'var(--ink-2)', maxWidth: 460 }}>{message}</p>
+      <div className="flex items-center justify-center flex-wrap" style={{ gap: 10 }}>
+        {onRetry ? (
+          <>
+            <Link href="/intake" className="rc-btn rc-btn-outline">
+              <ArrowLeft size={14} /> Edit my answers
+            </Link>
+            <button type="button" className="rc-btn rc-btn-rose" onClick={onRetry}>
+              <RotateCw size={14} /> Try again
+            </button>
+          </>
+        ) : (
+          <Link href="/demo" className="rc-btn rc-btn-outline">
+            <ArrowLeft size={14} /> Back to demos
+          </Link>
+        )}
+      </div>
     </main>
   );
 }
