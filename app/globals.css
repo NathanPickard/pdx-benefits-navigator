@@ -255,6 +255,22 @@
   box-shadow: 0 0 0 3px var(--rose-soft);
 }
 
+/* A bordered wrapper around a bare input and its prefix or suffix. It draws
+   the focus ring, because the input inside has no border of its own. */
+.rc-input-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--rule-2);
+  border-radius: 12px;
+  background: var(--card-rose);
+  padding: 0 16px;
+}
+.rc-input-group:focus-within {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px var(--rose-soft);
+}
+
 .rc-choice {
   display: flex;
   flex-direction: column;

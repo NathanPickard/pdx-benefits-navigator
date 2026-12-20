@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, ArrowRight, Check, Sparkles } from 'lucide-react';
 
-import { IntakeSchema, parseStoredIntakeFields } from '@/lib/intakeSchema';
+import { alignChildrenAges, IntakeSchema, parseStoredIntakeFields } from '@/lib/intakeSchema';
 import { SESSION_KEYS } from '@/lib/sessionState';
 
 import { NoKeyBanner } from './NoKeyBanner';
@@ -58,7 +58,8 @@ function seedFromStorage(): FormValues | null {
     const raw = sessionStorage.getItem(SESSION_KEYS.intakeDraft)
       ?? sessionStorage.getItem(SESSION_KEYS.intake);
     if (!raw) return null;
-    return parseStoredIntakeFields(JSON.parse(raw), DEFAULT_VALUES);
+    const seeded = parseStoredIntakeFields(JSON.parse(raw), DEFAULT_VALUES);
+    return { ...seeded, children_ages: alignChildrenAges(seeded.children_ages, seeded.num_children) };
   } catch {
     return null;
   }
@@ -110,10 +111,24 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
     if (step === STEPS.length - 1) reviewHeadingRef.current?.focus();
   }, [step]);
 
+  // A failed Next moves focus to the first invalid field, so the error next to
+  // it is seen and announced instead of the button appearing to do nothing.
+  const formRef = useRef<HTMLFormElement>(null);
+  const [failedNextCount, setFailedNextCount] = useState(0);
+
+  useEffect(() => {
+    if (failedNextCount === 0) return;
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [failedNextCount]);
+
   const next = async () => {
     const fields = stepFields[step];
     const ok = fields.length === 0 ? true : await form.trigger(fields);
-    if (ok) setStep((s) => Math.min(s + 1, STEPS.length - 1));
+    if (!ok) {
+      setFailedNextCount((count) => count + 1);
+      return;
+    }
+    setStep((s) => Math.min(s + 1, STEPS.length - 1));
   };
   const back = () => setStep((s) => Math.max(s - 1, 0));
 
@@ -179,7 +194,7 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
         <StepNumerals current={step} />
       </header>
 
-      <form onSubmit={handleFormSubmit}>
+      <form ref={formRef} onSubmit={handleFormSubmit}>
         <div className="rc-card rc-card-pad-lg">
           <div className="rc-enter" key={step}>
             {step === 0 && <Household form={form} />}

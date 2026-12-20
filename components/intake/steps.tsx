@@ -1,11 +1,11 @@
-import type { Ref } from 'react';
+import { useId, type Ref } from 'react';
 import { Controller, type UseFormReturn } from 'react-hook-form';
 import type { z } from 'zod';
 import { Sparkles } from 'lucide-react';
 
 import { fplFor } from '@/lib/fpl';
 import { formatUsd } from '@/lib/estimate';
-import type { IntakeSchema } from '@/lib/intakeSchema';
+import { alignChildrenAges, type IntakeSchema } from '@/lib/intakeSchema';
 
 import { Choices, Field, NumStepper, StepHeading, YesNo } from './fields';
 
@@ -17,6 +17,11 @@ type Form = UseFormReturn<FormValues>;
 export function Household({ form }: { form: Form }) {
   const num_children = form.watch('num_children');
   const children_ages = form.watch('children_ages') ?? [];
+  const ageErrors = form.formState.errors.children_ages;
+  const agesError = Array.isArray(ageErrors)
+    ? ageErrors.find(Boolean)?.message
+    : ageErrors?.message;
+  const agesErrorId = useId();
 
   return (
     <>
@@ -48,8 +53,9 @@ export function Household({ form }: { form: Form }) {
                 value={field.value}
                 onChange={(n) => {
                   field.onChange(n);
-                  const ages = Array.from({ length: n }, (_, i) => children_ages[i] ?? 0);
-                  form.setValue('children_ages', ages);
+                  form.setValue('children_ages', alignChildrenAges(children_ages, n), {
+                    shouldValidate: Boolean(ageErrors),
+                  });
                 }}
                 min={0}
                 max={10}
@@ -62,6 +68,8 @@ export function Household({ form }: { form: Form }) {
         <Field
           label="Ages of children"
           hint="Type each child's age — we use this for school-age, WIC, and ERDC eligibility."
+          error={agesError}
+          errorId={agesErrorId}
         >
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {Array.from({ length: num_children }).map((_, i) => (
@@ -72,12 +80,14 @@ export function Household({ form }: { form: Form }) {
                 min={0}
                 max={17}
                 placeholder={`Child ${i + 1}`}
-                value={children_ages[i] ?? ''}
+                value={Number.isNaN(children_ages[i] ?? Number.NaN) ? '' : children_ages[i]}
                 onChange={(e) => {
-                  const ages = [...children_ages];
-                  ages[i] = Number(e.target.value);
+                  const age = e.target.value === '' ? Number.NaN : Number(e.target.value);
+                  const ages = children_ages.map((existing, j) => (j === i ? age : existing));
                   form.setValue('children_ages', ages, { shouldValidate: true });
                 }}
+                aria-invalid={ageErrors?.[i] ? true : undefined}
+                aria-describedby={ageErrors?.[i] ? agesErrorId : undefined}
               />
             ))}
           </div>
@@ -93,6 +103,7 @@ export function Income({ form }: { form: Form }) {
   const household_size = form.watch('household_size') ?? 1;
 
   const pctFpl = Math.round((annual_income / fplFor(household_size)) * 100);
+  const incomeErrorId = useId();
 
   return (
     <>
@@ -104,17 +115,9 @@ export function Income({ form }: { form: Form }) {
         label="Total household annual income (USD)"
         hint={`That's about ${pctFpl}% of the 2026 Federal Poverty Level for a household of ${household_size}.`}
         error={errors.annual_income?.message}
+        errorId={incomeErrorId}
       >
-        <div
-          className="flex items-center"
-          style={{
-            gap: 12,
-            border: '1px solid var(--rule-2)',
-            borderRadius: 12,
-            background: 'var(--card-rose)',
-            padding: '0 16px',
-          }}
-        >
+        <div className="rc-input-group">
           <span
             className="font-display tabular"
             style={{ fontSize: '1.6rem', color: 'var(--rose)' }}
@@ -134,6 +137,8 @@ export function Income({ form }: { form: Form }) {
             }
             placeholder="0"
             className="tabular"
+            aria-invalid={errors.annual_income ? true : undefined}
+            aria-describedby={errors.annual_income ? incomeErrorId : undefined}
             style={{
               flex: 1,
               border: 0,
@@ -177,6 +182,8 @@ export function Housing({ form }: { form: Form }) {
   const errors = form.formState.errors;
   const housing = form.watch('housing_status');
   const zip = form.watch('zip_code');
+  const zipErrorId = useId();
+  const rentIncreaseErrorId = useId();
 
   return (
     <>
@@ -185,7 +192,7 @@ export function Housing({ form }: { form: Form }) {
         sub="Some of Portland's most valuable programs are housing-triggered."
       />
       <div className="rc-housing-grid">
-        <Field label="ZIP code" error={errors.zip_code?.message}>
+        <Field label="ZIP code" error={errors.zip_code?.message} errorId={zipErrorId}>
           <input
             type="text"
             inputMode="numeric"
@@ -198,6 +205,8 @@ export function Housing({ form }: { form: Form }) {
               })
             }
             placeholder="97218"
+            aria-invalid={errors.zip_code ? true : undefined}
+            aria-describedby={errors.zip_code ? zipErrorId : undefined}
           />
         </Field>
         <Field label="Housing situation">
@@ -232,6 +241,8 @@ export function Housing({ form }: { form: Form }) {
             <Field
               label="Rent increase in the past 12 months"
               hint="Renters with increases over 10% in a year qualify for $2,900–$4,500 in relocation assistance."
+              error={errors.recent_rent_increase_pct?.message}
+              errorId={rentIncreaseErrorId}
             >
               <div className="flex items-center" style={{ gap: 8 }}>
                 <Controller
@@ -248,6 +259,8 @@ export function Housing({ form }: { form: Form }) {
                       }
                       className="rc-input tabular"
                       placeholder="0"
+                      aria-invalid={errors.recent_rent_increase_pct ? true : undefined}
+                      aria-describedby={errors.recent_rent_increase_pct ? rentIncreaseErrorId : undefined}
                       style={{ width: 100 }}
                     />
                   )}
