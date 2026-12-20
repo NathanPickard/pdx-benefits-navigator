@@ -19,10 +19,11 @@ export function AppBar({ children }: { children?: React.ReactNode }) {
       }}
     >
       <div
-        className="rc-container rc-appbar-pad flex items-center justify-between gap-3"
+        className="rc-container rc-appbar-pad flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
       >
         <Wordmark />
-        <div className="flex items-center gap-3">
+        {/* ml-auto keeps the controls on the trailing edge when they wrap. */}
+        <div className="ml-auto flex items-center gap-3">
           <Link
             href="/about"
             style={{

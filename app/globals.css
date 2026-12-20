@@ -376,6 +376,10 @@
 @media (min-width: 640px) { .rc-appbar-pad { padding: 12px 24px; } }
 @media (min-width: 1024px) { .rc-appbar-pad { padding: 14px 32px; } }
 
+/* Smaller on phones so the header's name and controls share one row at 390px. */
+.rc-wordmark-name { font-size: 1rem; }
+@media (min-width: 480px) { .rc-wordmark-name { font-size: 1.2rem; } }
+
 /* Stack-then-grid layouts */
 .rc-cols-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
 @media (min-width: 768px) { .rc-cols-2 { grid-template-columns: 1fr 1fr; gap: 18px; } }

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { DEMO_FIXTURES } from '../lib/demoFixtures';
 import { scenarios } from '../lib/scenarios';
 import { SESSION_KEYS } from '../lib/sessionState';
 
@@ -13,6 +14,10 @@ const CORS_HEADERS = {
   'access-control-allow-headers': '*',
   'access-control-allow-methods': 'POST, OPTIONS',
 };
+
+/** Narrow phone widths: a common one, and the WCAG reflow minimum. */
+const NARROW_WIDTHS = [390, 320];
+const PHONE_HEIGHT = 800;
 
 /** Seeds browser storage before the page's own scripts run. */
 async function seedStorage(
@@ -86,3 +91,31 @@ test('a demo that fails to load offers a way back to the demos', async ({ page }
   await expect(page.getByRole('link', { name: 'Back to demos' })).toHaveAttribute('href', '/demo');
   await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
 });
+
+for (const width of NARROW_WIDTHS) {
+  test(`the results header keeps every control on screen at ${width}px`, async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: PHONE_HEIGHT });
+    await seedStorage(page, {
+      [SESSION_KEYS.intake]: JSON.stringify(scenarios.maria),
+      [SESSION_KEYS.prebaked]: JSON.stringify(DEMO_FIXTURES.maria),
+    });
+
+    // Act
+    await page.goto('/results');
+
+    // Assert
+    const header = page.getByRole('banner');
+    const controls = [
+      header.getByRole('button', { name: 'API key settings' }),
+      header.getByRole('group', { name: 'Choose language' }),
+      header.getByRole('link', { name: 'About' }),
+    ];
+    for (const control of controls) {
+      const box = await control.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    }
+  });
+}

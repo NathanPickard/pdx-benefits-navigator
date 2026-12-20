@@ -26,9 +26,8 @@ export function Wordmark() {
         }}
       >
         <span
-          className="font-display"
+          className="font-display rc-wordmark-name"
           style={{
-            fontSize: "1.2rem",
             lineHeight: 1,
             letterSpacing: "-0.015em",
             fontWeight: 500,
