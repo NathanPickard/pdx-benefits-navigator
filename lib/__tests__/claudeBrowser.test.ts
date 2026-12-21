@@ -64,26 +64,101 @@ afterEach(() => {
   Anthropic.Messages.prototype.stream = originalStream;
 });
 
-test('a 401 is not retried and reports a rejected key', async () => {
+/** The final event, which must be an error. */
+function lastError(events: AnalyzeStreamEvent[]): Extract<AnalyzeStreamEvent, { type: 'error' }> {
+  const last = lastEvent(events);
+  assert.equal(last.type, 'error');
+  return last as Extract<AnalyzeStreamEvent, { type: 'error' }>;
+}
+
+test('a 401 is not retried, reports a rejected key and asks for a new key', async () => {
   const authError = new Anthropic.AuthenticationError(401, undefined, 'bad key', new Headers());
   const mock = mockStream([{ kind: 'throw', error: authError }]);
 
   const events = await collect();
 
   assert.equal(mock.calls(), 1);
-  const last = lastEvent(events);
-  assert.equal(last.type, 'error');
-  assert.match(last.type === 'error' ? last.message : '', /API key was rejected/);
+  const error = lastError(events);
+  assert.match(error.message, /API key was rejected/);
+  assert.equal(error.recovery, 'fix-key');
 });
 
-test('a 429 is not retried', async () => {
+test('a 403 is not retried and asks for a new key', async () => {
+  const denied = new Anthropic.PermissionDeniedError(403, undefined, 'no access', new Headers());
+  const mock = mockStream([{ kind: 'throw', error: denied }]);
+
+  const events = await collect();
+
+  assert.equal(mock.calls(), 1);
+  assert.equal(lastError(events).recovery, 'fix-key');
+});
+
+test('a 429 is not retried automatically, but the user may try again', async () => {
   const rateError = new Anthropic.RateLimitError(429, undefined, 'slow down', new Headers());
   const mock = mockStream([{ kind: 'throw', error: rateError }]);
 
   const events = await collect();
 
   assert.equal(mock.calls(), 1);
-  assert.equal(lastEvent(events).type, 'error');
+  assert.equal(lastError(events).recovery, 'retry');
+});
+
+test('a 400 is not retried and does not invite the user to try again', async () => {
+  const badRequest = new Anthropic.BadRequestError(400, undefined, 'bad request', new Headers());
+  const mock = mockStream([{ kind: 'throw', error: badRequest }]);
+
+  const events = await collect();
+
+  assert.equal(mock.calls(), 1);
+  const error = lastError(events);
+  assert.equal(error.recovery, 'edit-answers');
+  assert.doesNotMatch(error.message, /try again/i);
+});
+
+test('an account with no credits is told to add them, then may try again', async () => {
+  // Anthropic reports an empty balance as a 400 invalid_request_error.
+  const body = {
+    type: 'error',
+    error: {
+      type: 'invalid_request_error',
+      message: 'Your credit balance is too low to access the Anthropic API.',
+    },
+  };
+  const noCredits = new Anthropic.BadRequestError(400, body, undefined, new Headers());
+  const mock = mockStream([{ kind: 'throw', error: noCredits }]);
+
+  const events = await collect();
+
+  assert.equal(mock.calls(), 1);
+  const error = lastError(events);
+  assert.match(error.message, /credits/);
+  assert.equal(error.recovery, 'retry');
+});
+
+for (const status of [408, 409]) {
+  test(`a ${status}, which the SDK treats as temporary, lets the user try again`, async () => {
+    const transient = Anthropic.APIError.generate(status, undefined, 'busy', new Headers());
+    mockStream([{ kind: 'throw', error: transient }]);
+
+    const events = await collect();
+
+    assert.equal(lastError(events).recovery, 'retry');
+  });
+}
+
+test('a 5xx on both attempts lets the user try again', async () => {
+  const serverError = new Anthropic.InternalServerError(500, undefined, 'oops', new Headers());
+  const mock = mockStream([
+    { kind: 'throw', error: serverError },
+    { kind: 'throw', error: serverError },
+  ]);
+
+  const events = await collect();
+
+  assert.equal(mock.calls(), 2);
+  const error = lastError(events);
+  assert.match(error.message, /500/);
+  assert.equal(error.recovery, 'retry');
 });
 
 test('a mid-stream error with no status is retried once', async () => {
@@ -121,7 +196,7 @@ test('max_tokens on both attempts yields the truncated message', async () => {
   const events = await collect();
 
   assert.equal(mock.calls(), 2);
-  assert.deepEqual(lastEvent(events), { type: 'error', message: TRUNCATED });
+  assert.deepEqual(lastEvent(events), { type: 'error', message: TRUNCATED, recovery: 'retry' });
 });
 
 test('a malformed result on the final attempt yields the truncated message', async () => {
@@ -134,7 +209,7 @@ test('a malformed result on the final attempt yields the truncated message', asy
   const events = await collect();
 
   assert.equal(mock.calls(), 2);
-  assert.deepEqual(lastEvent(events), { type: 'error', message: TRUNCATED });
+  assert.deepEqual(lastEvent(events), { type: 'error', message: TRUNCATED, recovery: 'retry' });
 });
 
 /** Valid output that stops after the first two programs, as Sonnet 5.5 did in the eval. */
@@ -169,7 +244,7 @@ test('an analysis missing programs on both attempts is an error, never a result'
   const events = await collect();
 
   assert.equal(mock.calls(), 2);
-  assert.deepEqual(lastEvent(events), { type: 'error', message: TRUNCATED });
+  assert.deepEqual(lastEvent(events), { type: 'error', message: TRUNCATED, recovery: 'retry' });
   assert.ok(!events.some((e) => e.type === 'complete'));
 });
 

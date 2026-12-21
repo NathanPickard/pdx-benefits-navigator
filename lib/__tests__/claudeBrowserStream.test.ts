@@ -110,6 +110,7 @@ for (const [label, text] of [
     assert.equal(bodies.length, 1);
     assert.equal(last?.type, 'error');
     assert.match(last?.type === 'error' ? last.message : '', /declined/i);
+    assert.equal(last?.type === 'error' ? last.recovery : undefined, 'retry');
   });
 }
 

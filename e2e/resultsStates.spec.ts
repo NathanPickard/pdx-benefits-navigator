@@ -34,8 +34,28 @@ async function seedStorage(
   );
 }
 
-/** Answers every Anthropic request with a 400 and returns a call counter. */
-async function failAnthropicRequests(page: Page): Promise<{ posts: number }> {
+/** Shaped like a key and different from FAKE_API_KEY. */
+const REPLACEMENT_API_KEY = 'sk-ant-api03-a-replacement-key-for-tests';
+
+/** Status and error type of a mocked Anthropic failure. */
+interface MockedFailure {
+  status: number;
+  errorType: string;
+}
+
+const SERVER_ERROR: MockedFailure = { status: 500, errorType: 'api_error' };
+const REJECTED_KEY: MockedFailure = { status: 401, errorType: 'authentication_error' };
+
+/**
+ * Answers Anthropic requests with the failure `pick` returns for the request's
+ * key, and returns a call counter. `pick` may wait before answering. Responses
+ * carry `x-should-retry: false` so the SDK's own backoff retries stay out of
+ * the count: only the app's retries show.
+ */
+async function mockAnthropic(
+  page: Page,
+  pick: (apiKey: string) => MockedFailure | Promise<MockedFailure>,
+): Promise<{ posts: number }> {
   const calls = { posts: 0 };
   await page.route('https://api.anthropic.com/**', async (route) => {
     if (route.request().method() === 'OPTIONS') {
@@ -43,40 +63,115 @@ async function failAnthropicRequests(page: Page): Promise<{ posts: number }> {
       return;
     }
     calls.posts += 1;
+    const { status, errorType } = await pick(route.request().headers()['x-api-key'] ?? '');
     await route.fulfill({
-      status: 400,
-      headers: CORS_HEADERS,
+      status,
+      // The browser hides response headers from the SDK unless CORS exposes them.
+      headers: {
+        ...CORS_HEADERS,
+        'access-control-expose-headers': 'x-should-retry',
+        'x-should-retry': 'false',
+      },
       contentType: 'application/json',
-      body: JSON.stringify({
-        type: 'error',
-        error: { type: 'invalid_request_error', message: 'mocked failure' },
-      }),
+      body: JSON.stringify({ type: 'error', error: { type: errorType, message: 'mocked failure' } }),
     });
   });
   return calls;
 }
 
-test('a failed analysis offers Try again and a way back to the answers', async ({ page }) => {
-  // Arrange
-  const calls = await failAnthropicRequests(page);
-  await seedStorage(
+/** A promise that settles only when the test calls `open`. */
+function gate(): { opened: Promise<void>; open: () => void } {
+  let open: () => void = () => {};
+  const opened = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { opened, open };
+}
+
+/** Saves `apiKey` through the API key dialog in the header. */
+async function saveKeyInHeader(page: Page, apiKey: string): Promise<void> {
+  await page.getByRole('banner').getByRole('button', { name: 'API key settings' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('API key', { exact: true }).fill(apiKey);
+  await dialog.getByRole('button', { name: 'Save key' }).click();
+}
+
+function seedLiveAnalysis(page: Page): Promise<void> {
+  return seedStorage(
     page,
     { [SESSION_KEYS.intake]: JSON.stringify(scenarios.maria) },
     { [API_KEY_STORAGE_KEY]: FAKE_API_KEY },
   );
+}
+
+test('a failed analysis offers Try again and a way back to the answers', async ({ page }) => {
+  // Arrange: a server error, which the app retries once on its own.
+  const calls = await mockAnthropic(page, () => SERVER_ERROR);
+  await seedLiveAnalysis(page);
 
   // Act
   await page.goto('/results');
 
   // Assert: the error names a next step and gives controls for it.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("We couldn't finish your analysis");
-  await expect(page.getByText('Anthropic API error (400)')).toBeVisible();
+  await expect(page.getByText('Anthropic API error (500)')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Edit my answers' })).toHaveAttribute('href', '/intake');
-  expect(calls.posts).toBe(1);
+  expect(calls.posts).toBe(2);
 
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect.poll(() => calls.posts).toBe(2);
+  await expect.poll(() => calls.posts).toBe(4);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("We couldn't finish your analysis");
+});
+
+test('a rejected key offers no Try again, and a new key starts the analysis', async ({ page }) => {
+  // Arrange: the first key is rejected. Requests with the new key wait until
+  // the test has checked the loading view.
+  const newKeyAnswer = gate();
+  const calls = await mockAnthropic(page, async (apiKey) => {
+    if (apiKey !== REPLACEMENT_API_KEY) return REJECTED_KEY;
+    await newKeyAnswer.opened;
+    return SERVER_ERROR;
+  });
+  await seedLiveAnalysis(page);
+
+  // Act
+  await page.goto('/results');
+
+  // Assert: retrying with the same key cannot work, so it is not offered.
+  await expect(page.getByText('Your API key was rejected')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Edit my answers' })).toBeVisible();
+  expect(calls.posts).toBe(1);
+
+  // Act: paste a new key in the header.
+  await saveKeyInHeader(page, REPLACEMENT_API_KEY);
+
+  // Assert: the new analysis shows the loading view, not the old error.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Checking every program for you…');
+  await expect.poll(() => calls.posts).toBe(2);
+  newKeyAnswer.open();
+});
+
+test('saving a key on the key prompt shows the analysis loading', async ({ page }) => {
+  // Arrange: no key yet. The request waits until the test has checked the
+  // loading view.
+  const answer = gate();
+  const calls = await mockAnthropic(page, async () => {
+    await answer.opened;
+    return SERVER_ERROR;
+  });
+  await seedStorage(page, { [SESSION_KEYS.intake]: JSON.stringify(scenarios.maria) });
+  await page.goto('/results');
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toHaveText('We need your Anthropic API key');
+
+  // Act
+  await saveKeyInHeader(page, REPLACEMENT_API_KEY);
+
+  // Assert: the prompt gives way to the loading view while the analysis runs.
+  await expect(heading).toHaveText('Checking every program for you…');
+  await expect.poll(() => calls.posts).toBe(1);
+  answer.open();
 });
 
 test('a demo that fails to load offers a way back to the demos', async ({ page }) => {

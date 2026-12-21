@@ -33,10 +33,22 @@ function makeClient(apiKey: string): Anthropic {
   });
 }
 
+/**
+ * What the user can do about a failed analysis:
+ * - `retry`: the same request may work next time (rate limit, server or
+ *   network error, refusal, incomplete result).
+ * - `fix-key`: the key was rejected. Saving a new key starts the analysis again.
+ * - `edit-answers`: the request itself was rejected, so sending it again fails
+ *   the same way.
+ */
+export type AnalysisErrorRecovery = 'retry' | 'fix-key' | 'edit-answers';
+
 export type AnalyzeStreamEvent =
   | { type: 'progress'; programId: string }
   | { type: 'complete'; output: AnalysisOutput }
-  | { type: 'error'; message: string };
+  | { type: 'error'; message: string; recovery: AnalysisErrorRecovery };
+
+type AnalyzeErrorEvent = Extract<AnalyzeStreamEvent, { type: 'error' }>;
 
 /** Tokens billed for one API request. */
 export interface RequestUsage {
@@ -89,7 +101,9 @@ const TRUNCATED_MESSAGE = 'The analysis came back incomplete — please try agai
  * Client errors (status < 500: bad key, rate limit, bad request) fail the same
  * way on a retry. Server errors and mid-stream errors (no status) may not.
  */
-function isNonRetryableApiError(err: unknown): boolean {
+function isNonRetryableApiError(
+  err: unknown
+): err is InstanceType<typeof Anthropic.APIError> & { status: number } {
   return err instanceof Anthropic.APIError && typeof err.status === 'number' && err.status < 500;
 }
 
@@ -236,30 +250,74 @@ export async function* analyzeEligibilityStream(
         return;
       }
     }
-    yield { type: 'error', message: TRUNCATED_MESSAGE };
+    yield { type: 'error', message: TRUNCATED_MESSAGE, recovery: 'retry' };
   } catch (e) {
-    if (e instanceof Anthropic.AuthenticationError) {
-      yield {
-        type: 'error',
-        message: 'Your API key was rejected. Check it in the key settings and try again.',
-      };
-    } else if (e instanceof Anthropic.RateLimitError) {
-      yield {
-        type: 'error',
-        message: 'Anthropic is rate-limiting this key. Wait a moment and try again.',
-      };
-    } else if (e instanceof Anthropic.APIError) {
-      yield {
-        type: 'error',
-        message: `Anthropic API error (${e.status ?? '?'}). Please try again.`,
-      };
-    } else {
-      yield {
-        type: 'error',
-        message: e instanceof Error ? e.message : 'Unknown error calling Claude',
-      };
-    }
+    yield toErrorEvent(e);
   }
+}
+
+/** Client errors the SDK itself treats as temporary: request timeout and conflict. */
+const TRANSIENT_CLIENT_STATUSES: ReadonlySet<number> = new Set([408, 409]);
+
+/** Where to paste a new key, for the messages that ask for one. */
+const NEW_KEY_HINT =
+  'Paste a working key with the key button at the top of the page, and your analysis will start again.';
+
+/**
+ * The message and recovery for an analysis that failed with `e`. Client errors
+ * other than a rate limit fail the same way on a retry, so they never offer one.
+ */
+function toErrorEvent(e: unknown): AnalyzeErrorEvent {
+  if (e instanceof Anthropic.AuthenticationError) {
+    return {
+      type: 'error',
+      message: `Your API key was rejected. ${NEW_KEY_HINT}`,
+      recovery: 'fix-key',
+    };
+  }
+  if (e instanceof Anthropic.PermissionDeniedError) {
+    return {
+      type: 'error',
+      message: `Anthropic did not allow this API key to run the analysis (error 403). ${NEW_KEY_HINT}`,
+      recovery: 'fix-key',
+    };
+  }
+  if (e instanceof Anthropic.RateLimitError) {
+    return {
+      type: 'error',
+      message: 'Anthropic is rate-limiting this key. Wait a moment and try again.',
+      recovery: 'retry',
+    };
+  }
+  // Anthropic reports an empty balance as a 400; the same request works once
+  // the user adds credits.
+  if (e instanceof Anthropic.BadRequestError && /credit balance/i.test(e.message)) {
+    return {
+      type: 'error',
+      message:
+        'Your Anthropic account is out of credits. Add credits at console.anthropic.com, then try again.',
+      recovery: 'retry',
+    };
+  }
+  if (isNonRetryableApiError(e) && !TRANSIENT_CLIENT_STATUSES.has(e.status)) {
+    return {
+      type: 'error',
+      message: `Anthropic rejected this request (error ${e.status}). Sending the same answers again would fail the same way.`,
+      recovery: 'edit-answers',
+    };
+  }
+  if (e instanceof Anthropic.APIError) {
+    return {
+      type: 'error',
+      message: `Anthropic API error (${e.status ?? '?'}). Please try again.`,
+      recovery: 'retry',
+    };
+  }
+  return {
+    type: 'error',
+    message: e instanceof Error ? e.message : 'Unknown error calling Claude',
+    recovery: 'retry',
+  };
 }
 
 export async function translatePayload<T>(

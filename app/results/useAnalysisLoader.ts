@@ -6,21 +6,30 @@ import { useRouter } from 'next/navigation';
 import { cacheAnalysis, readCachedAnalysis } from '@/lib/resultsCache';
 import { SESSION_KEYS, readPrebaked, readStoredIntake } from '@/lib/sessionState';
 import { PROGRAMS } from '@/lib/programs';
+import type { AnalysisErrorRecovery } from '@/lib/claudeBrowser';
 import type { AnalysisOutput, IntakeData } from '@/types/program';
 
 export type LoadingProgress = { evaluated: string[] };
 
+/**
+ * What the error screen offers: a live analysis's recovery, or a way back to
+ * the demos when pre-baked demo data could not be read.
+ */
+export type ErrorRecovery = AnalysisErrorRecovery | 'back-to-demos';
+
 export type State =
   | { kind: 'loading'; progress: LoadingProgress }
   | { kind: 'ok'; data: AnalysisOutput }
-  /** `retryable` is false when running the same load again cannot succeed. */
-  | { kind: 'error'; message: string; retryable: boolean }
+  | { kind: 'error'; message: string; recovery: ErrorRecovery }
   | { kind: 'needs-key' };
 
 // Demo replay pacing: one program ticks off every DEMO_TICK_MS, then the
 // results appear DEMO_FINISH_DELAY_MS after the last one.
 const DEMO_TICK_MS = 438;
 const DEMO_FINISH_DELAY_MS = 250;
+
+/** Loading with no programs checked yet. Shared, so setting it again is a no-op. */
+const FRESH_LOADING: State = { kind: 'loading', progress: { evaluated: [] } };
 
 // State updater that records one more evaluated program while loading.
 function appendEvaluated(id: string): (s: State) => State {
@@ -40,17 +49,12 @@ export function useAnalysisLoader(
   hydrated: boolean
 ): { state: State; intake: IntakeData | null; retry: () => void } {
   const router = useRouter();
-  const [state, setState] = useState<State>({
-    kind: 'loading',
-    progress: { evaluated: [] },
-  });
+  const [state, setState] = useState<State>(FRESH_LOADING);
   const [intake, setIntake] = useState<IntakeData | null>(null);
   const [attempt, setAttempt] = useState(0);
 
-  const retry = useCallback(() => {
-    setState({ kind: 'loading', progress: { evaluated: [] } });
-    setAttempt((n) => n + 1);
-  }, []);
+  // The effect shows the loading view when it starts the new analysis.
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   // This effect reads browser-only sessionStorage and orchestrates the on-mount
   // data load (demo replay or live streaming analysis), so the synchronous
@@ -65,7 +69,7 @@ export function useAnalysisLoader(
     if (sessionStorage.getItem(SESSION_KEYS.prebaked)) {
       const output = readPrebaked();
       if (!output) {
-        setState({ kind: 'error', message: 'Could not load demo data.', retryable: false });
+        setState({ kind: 'error', message: 'Could not load demo data.', recovery: 'back-to-demos' });
         return;
       }
       setIntake(readStoredIntake());
@@ -119,6 +123,10 @@ export function useAnalysisLoader(
       return;
     }
 
+    // Every new analysis starts from the loading view, whatever was on screen:
+    // an error after Try again, or the key prompt or an error after a new key.
+    setState(FRESH_LOADING);
+
     let cancelled = false;
     (async () => {
       const { analyzeEligibilityStream } = await import('@/lib/claudeBrowser');
@@ -130,7 +138,7 @@ export function useAnalysisLoader(
           cacheAnalysis(parsed, event.output);
           setState({ kind: 'ok', data: event.output });
         } else {
-          setState({ kind: 'error', message: event.message, retryable: true });
+          setState({ kind: 'error', message: event.message, recovery: event.recovery });
         }
       }
     })();

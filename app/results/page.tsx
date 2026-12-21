@@ -60,7 +60,7 @@ export default function ResultsPage() {
     return (
       <>
         <AppBar />
-        <ErrorView message={state.message} onRetry={state.retryable ? retry : undefined} />
+        <ErrorView message={state.message} recovery={state.recovery} onRetry={retry} />
       </>
     );
   }
