@@ -1,11 +1,12 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, KeyRound } from 'lucide-react';
+import { ArrowLeft, KeyRound, RotateCw } from 'lucide-react';
 
 import { RoseStamp } from '@/components/brand/RoseStamp';
 import { PROGRAMS, PROGRAM_BY_ID } from '@/lib/programs';
-import type { LoadingProgress } from '@/app/results/useAnalysisLoader';
+import type { ErrorRecovery, LoadingProgress } from '@/app/results/useAnalysisLoader';
 
 /* ─────────────────────── Loading ─────────────────────── */
 
@@ -175,19 +176,74 @@ export function NeedsKeyView() {
   );
 }
 
-export function ErrorView({ message }: { message: string }) {
+/* ─────────────────────── Error view ─────────────────────── */
+
+interface ErrorViewProps {
+  message: string;
+  /** Picks the controls: only errors that may clear up offer Try again. */
+  recovery: ErrorRecovery;
+  /** Runs the analysis again. */
+  onRetry: () => void;
+}
+
+export function ErrorView({ message, recovery, onRetry }: ErrorViewProps) {
+  // The error replaces the loading view, so move focus to its heading: that
+  // announces it and puts the recovery controls next in the tab order.
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
+
   return (
     <main
-      className="flex flex-col items-center justify-center"
-      style={{ padding: '120px 32px', textAlign: 'center' }}
+      className="rc-container flex flex-col items-center justify-center"
+      style={{ paddingTop: 120, paddingBottom: 120, textAlign: 'center' }}
     >
       <h1
+        ref={headingRef}
+        tabIndex={-1}
         className="font-display"
         style={{ fontSize: '2rem', margin: 0, fontWeight: 500 }}
       >
-        Something went wrong
+        {recovery === 'back-to-demos'
+          ? "We couldn't load this demo"
+          : "We couldn't finish your analysis"}
       </h1>
-      <p style={{ marginTop: 12, color: 'var(--ink-2)', maxWidth: 460 }}>{message}</p>
+      <p style={{ margin: '12px 0 24px', color: 'var(--ink-2)', maxWidth: 460 }}>{message}</p>
+      <div className="flex items-center justify-center flex-wrap" style={{ gap: 10 }}>
+        <ErrorActions recovery={recovery} onRetry={onRetry} />
+      </div>
     </main>
+  );
+}
+
+/**
+ * The error screen's controls. A rejected key gets no Try again: saving a new
+ * key in the header starts the analysis again, and the message says so.
+ */
+function ErrorActions({ recovery, onRetry }: Omit<ErrorViewProps, 'message'>) {
+  if (recovery === 'back-to-demos') {
+    return (
+      <Link href="/demo" className="rc-btn rc-btn-outline">
+        <ArrowLeft size={14} /> Back to demos
+      </Link>
+    );
+  }
+
+  // Edit my answers is the main control only when the answers are the one
+  // thing left to change.
+  const editVariant = recovery === 'edit-answers' ? 'rc-btn-rose' : 'rc-btn-outline';
+  return (
+    <>
+      <Link href="/intake" className={`rc-btn ${editVariant}`}>
+        <ArrowLeft size={14} /> Edit my answers
+      </Link>
+      {recovery === 'retry' && (
+        <button type="button" className="rc-btn rc-btn-rose" onClick={onRetry}>
+          <RotateCw size={14} /> Try again
+        </button>
+      )}
+    </>
   );
 }
