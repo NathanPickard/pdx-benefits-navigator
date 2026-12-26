@@ -205,11 +205,12 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
           </div>
 
           <div
-            className="flex items-center justify-between"
+            className="flex flex-wrap items-center justify-between"
             style={{
               borderTop: '1px solid var(--rule)',
               marginTop: 32,
               paddingTop: 22,
+              gap: 12,
             }}
           >
             <button
@@ -263,7 +264,7 @@ function StepNumerals({ current }: { current: number }) {
         const state = i < current ? 'done' : i === current ? 'active' : 'next';
         const bg =
           state === 'active'
-            ? 'var(--rose)'
+            ? 'var(--rose-2)'
             : state === 'done'
               ? 'var(--moss-soft)'
               : 'var(--paper-2)';

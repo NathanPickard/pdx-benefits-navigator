@@ -58,7 +58,7 @@ const LD = {
   featureList: [
     `Screens all ${PROGRAM_COUNT} federal, Oregon, Multnomah County, and City of Portland benefit programs`,
     `Highlights ${HIDDEN_GEM_COUNT} locally-funded hidden-gem programs most national tools miss`,
-    "No login required — answers stay in your browser session",
+    "No login required — answers are never stored on our servers",
     "AI-powered eligibility analysis in plain language",
     "Printable PDF packet with program links, deadlines, and document checklists",
     "Renewal calendar download (.ics)",
@@ -87,7 +87,7 @@ export default function RootLayout({
             padding: "10px 16px",
             textAlign: "center",
             fontSize: "0.78rem",
-            color: "var(--ink-4)",
+            color: "var(--ink-3)",
             letterSpacing: "0.01em",
           }}
           data-print="hide"

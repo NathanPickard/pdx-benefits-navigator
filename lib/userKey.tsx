@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useState,
   useSyncExternalStore,
 } from 'react';
 
@@ -58,6 +59,16 @@ interface ApiKeyState {
   setKey: (key: string) => void;
   /** Wipe the key. */
   clearKey: () => void;
+  /**
+   * How many times a key has been saved since the page loaded. Saving the same
+   * key again leaves `apiKey` unchanged, so the results page watches this to
+   * start the analysis again.
+   */
+  keySaveCount: number;
+  /** Whether the API key dialog in the header is open. */
+  keyDialogOpen: boolean;
+  /** Opens or closes the API key dialog from anywhere on the page. */
+  setKeyDialogOpen: (open: boolean) => void;
 }
 
 const ApiKeyContext = createContext<ApiKeyState | null>(null);
@@ -95,8 +106,12 @@ export function ApiKeyProvider({ children }: { children: React.ReactNode }) {
 
   // set/clear write to localStorage and dispatch `pdx-key-changed`, which the
   // subscription above picks up to re-render with the new value.
+  const [keySaveCount, setKeySaveCount] = useState(0);
+  const [keyDialogOpen, setKeyDialogOpen] = useState(false);
+
   const setKey = useCallback((key: string) => {
     setStoredKey(key.trim());
+    setKeySaveCount((count) => count + 1);
   }, []);
 
   const clearKey = useCallback(() => {
@@ -104,8 +119,16 @@ export function ApiKeyProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<ApiKeyState>(
-    () => ({ apiKey, hydrated, setKey, clearKey }),
-    [apiKey, hydrated, setKey, clearKey]
+    () => ({
+      apiKey,
+      hydrated,
+      setKey,
+      clearKey,
+      keySaveCount,
+      keyDialogOpen,
+      setKeyDialogOpen,
+    }),
+    [apiKey, hydrated, setKey, clearKey, keySaveCount, keyDialogOpen]
   );
 
   return <ApiKeyContext.Provider value={value}>{children}</ApiKeyContext.Provider>;

@@ -44,22 +44,29 @@
 
   --ink: oklch(0.30 0.045 230);
   --ink-2: oklch(0.46 0.04 225);
-  --ink-3: oklch(0.62 0.025 220);
+  --ink-3: oklch(0.52 0.03 220);
   --ink-4: oklch(0.74 0.02 220);
 
   --rule: oklch(0.90 0.025 60);
   --rule-2: oklch(0.83 0.035 55);
+  --rule-3: oklch(0.62 0.035 55); /* control boundaries only (3:1). Dividers and card edges stay on --rule / --rule-2. */
 
   --moss: oklch(0.55 0.105 155);
   --moss-2: oklch(0.42 0.09 155);
   --moss-soft: oklch(0.93 0.04 150);
 
   --rose: oklch(0.60 0.11 150);
-  --rose-2: oklch(0.68 0.12 150);
+  --rose-2: oklch(0.52 0.11 150); /* fills that carry a near-white label */
   --rose-soft: oklch(0.94 0.04 150);
 
   --sun: oklch(0.82 0.135 80);
+  --sun-2: oklch(0.63 0.13 75); /* icons on a card (3:1). Tile fills stay on --sun. */
   --sun-soft: oklch(0.95 0.05 85);
+
+  /* Danger and errors only. Named by role so a palette re-hue cannot recolor alerts.
+     --danger-soft sits on the sRGB edge: do not lighten or saturate it. */
+  --danger: oklch(0.50 0.19 27);
+  --danger-soft: oklch(0.94 0.03 25);
 
   --sky: oklch(0.66 0.085 235);
   --sky-soft: oklch(0.92 0.035 232);
@@ -141,7 +148,7 @@
   font-size: 0.78rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--rose);
+  color: var(--moss-2);
   font-weight: 600;
 }
 
@@ -194,18 +201,18 @@
 }
 .rc-btn-primary:hover { background: oklch(0.36 0.04 230); }
 .rc-btn-rose {
-  background: var(--rose);
+  background: var(--rose-2);
   color: oklch(0.99 0.01 150);
-  border-color: var(--rose);
+  border-color: var(--rose-2);
   box-shadow: 0 1px 0 oklch(0.50 0.12 150 / 0.4), 0 6px 16px -4px oklch(0.50 0.12 150 / 0.35);
 }
-.rc-btn-rose:hover { background: var(--rose-2); border-color: var(--rose-2); }
+.rc-btn-rose:hover { background: oklch(0.48 0.11 150); border-color: oklch(0.48 0.11 150); }
 .rc-btn-outline {
   background: transparent;
   color: var(--ink);
-  border-color: var(--rule-2);
+  border-color: var(--rule-3);
 }
-.rc-btn-outline:hover { background: var(--paper-2); border-color: var(--ink-4); }
+.rc-btn-outline:hover { background: var(--paper-2); border-color: var(--ink-3); }
 .rc-btn-ghost {
   background: transparent;
   color: var(--ink-2);
@@ -234,6 +241,8 @@
 .pill-rose { background: var(--rose-soft); color: oklch(0.40 0.10 150); border-color: oklch(0.85 0.05 150); }
 .pill-sky { background: var(--sky-soft); color: oklch(0.45 0.10 232); border-color: oklch(0.84 0.04 232); }
 .pill-sun { background: var(--sun-soft); color: oklch(0.46 0.12 65); border-color: oklch(0.86 0.07 75); }
+/* Deadlines, waitlists and limits: stronger than the soft amber "Hidden gem" pill beside it, and not the red kept for danger. */
+.pill-sun-solid { background: var(--sun); color: oklch(0.32 0.06 70); border-color: var(--sun); }
 .pill-clay { background: var(--paper-2); color: var(--ink-2); border-color: var(--rule); }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -241,7 +250,7 @@
    ─────────────────────────────────────────────────────────────────────── */
 .rc-input {
   background: var(--card-rose);
-  border: 1px solid var(--rule-2);
+  border: 1px solid var(--rule-3);
   border-radius: 14px;
   padding: 0.8rem 1rem;
   font: inherit;
@@ -249,8 +258,15 @@
   color: var(--ink);
   width: 100%;
 }
+/* Tailwind's reset draws placeholders at half strength, which is below 4.5:1 here. */
+.rc-input::placeholder,
+.rc-input-group input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
 .rc-input:focus {
-  outline: none;
+  outline: 2px solid var(--rose);
+  outline-offset: 3px;
   border-color: var(--rose);
   box-shadow: 0 0 0 3px var(--rose-soft);
 }
@@ -261,12 +277,14 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  border: 1px solid var(--rule-2);
+  border: 1px solid var(--rule-3);
   border-radius: 12px;
   background: var(--card-rose);
   padding: 0 16px;
 }
 .rc-input-group:focus-within {
+  outline: 2px solid var(--rose);
+  outline-offset: 3px;
   border-color: var(--rose);
   box-shadow: 0 0 0 3px var(--rose-soft);
 }
@@ -277,7 +295,7 @@
   align-items: flex-start;
   gap: 0.3rem;
   padding: 1rem 1.1rem;
-  border: 1px solid var(--rule-2);
+  border: 1px solid var(--rule-3);
   border-radius: 16px;
   background: var(--card-rose);
   color: var(--ink);
@@ -287,7 +305,12 @@
   font: inherit;
   font-family: var(--font-sans);
 }
-.rc-choice:hover { border-color: var(--rose); background: var(--rose-soft); }
+/* On the narrowest phones two choices share about 240px, so the longest
+   one-word label ("Unemployed") needs the tighter padding to stay inside. */
+@media (max-width: 359px) {
+  .rc-choice { padding: 0.9rem 0.6rem; font-size: 0.94rem; }
+}
+.rc-choice:hover { border-color: var(--ink-3); background: var(--rose-soft); }
 .rc-choice.selected {
   border-color: var(--ink);
   background: var(--ink);
@@ -309,11 +332,56 @@
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
+/* The track holds two copies of the list. Each copy ends with one gap of
+   padding, so moving the track by half its width lands exactly on the second
+   copy and the loop has no jump. */
+.rc-marquee {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-2);
+  padding: 16px 0;
+}
+.rc-marquee-clip {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
 .rc-marquee-track {
   display: flex;
-  gap: 3rem;
   width: max-content;
   animation: rcMarquee 60s linear infinite;
+}
+.rc-marquee-track[data-paused="true"] { animation-play-state: paused; }
+.rc-marquee-list {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 3rem;
+  margin: 0;
+  padding: 0 3rem 0 0;
+  list-style: none;
+}
+.rc-marquee-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+.rc-marquee-pause {
+  flex-shrink: 0;
+  margin: 0 12px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rule-3);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-2);
+  cursor: pointer;
 }
 
 .rc-blob {
@@ -330,7 +398,11 @@
    ─────────────────────────────────────────────────────────────────────── */
 
 /* Page container — max-width + horizontal gutters that scale down on mobile */
+/* width: 100% matters: the container is often a flex item of the column-flex
+   <body> with auto side margins, and without a width it sizes to its
+   content's minimum width, which can be wider than a phone screen. */
 .rc-container {
+  width: 100%;
   max-width: 1240px;
   margin-left: auto;
   margin-right: auto;
@@ -441,25 +513,27 @@
 }
 
 /* BenefitCard header (info + dollar) */
+/* minmax(0, …) lets a track shrink below its content's width, so a long word
+   or URL wraps inside the card on a phone and does not widen it. */
 .rc-benefit-header {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
 @media (min-width: 640px) {
-  .rc-benefit-header { grid-template-columns: 1fr auto; gap: 24px; }
+  .rc-benefit-header { grid-template-columns: minmax(0, 1fr) auto; gap: 24px; }
 }
 
 /* BenefitCard detail (steps + program-info sidebar) */
 .rc-benefit-detail {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
   align-items: start;
 }
 @media (min-width: 768px) {
-  .rc-benefit-detail { grid-template-columns: 1.4fr 1fr; gap: 28px; }
+  .rc-benefit-detail { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; }
 }
 
 /* BenefitCard collapsible body — always in DOM, hidden via CSS so print can reveal */
@@ -508,15 +582,27 @@
    All content stays fully present; only motion is removed.
    ─────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  /* Stop the program-names marquee. The track renders two copies of the
-     items for seamless looping; stopping at translateX(0) shows the first
-     copy with all content visible inside the overflow:hidden wrapper. */
+  /* Stop the program-names marquee. The second copy exists only for the
+     loop, so it goes; the first wraps inside the page so every program is on
+     screen once. With nothing moving, the pause button goes too. */
   .rc-marquee-track {
     animation: none !important;
-    /* Prevent the duplicated second set from spilling out */
     width: 100% !important;
-    flex-wrap: wrap !important;
-    gap: 1rem !important;
+  }
+  .rc-marquee-list {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 2rem;
+    width: 100%;
+    padding: 0 16px;
+  }
+  .rc-marquee-item {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .rc-marquee-copy,
+  .rc-marquee-pause {
+    display: none;
   }
 
   /* Neutralize slide-up reveal transitions — show content at final state */

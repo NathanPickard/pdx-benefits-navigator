@@ -1,10 +1,34 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 import { mergeTranslatedStrings } from '@/lib/results/translation';
 import { CHROME_EN, LANGUAGES, type Chrome, type LanguageCode } from '@/lib/i18n';
 import type { AnalysisOutput, IntakeData } from '@/types/program';
+
+/** One id, so a new translation error replaces the last one. */
+const TRANSLATION_ERROR_TOAST_ID = 'translation-error';
+
+const TRANSLATION_NEEDS_KEY_MESSAGE =
+  'Translation needs an Anthropic API key. Add one with the key button at the top of the page, then choose the language again.';
+
+const TRANSLATOR_LOAD_FAILED_MESSAGE =
+  'We could not load the translator. Check your connection, then choose the language again.';
+
+/**
+ * Shows a translation error where the user is looking. The language toggle is
+ * in the sticky header, so the user may be far down the page; a toast shows
+ * wherever they have scrolled to. It stays until dismissed because it says
+ * what to do next.
+ */
+function showTranslationError(message: string): void {
+  toast.error(message, {
+    id: TRANSLATION_ERROR_TOAST_ID,
+    duration: Infinity,
+    closeButton: true,
+  });
+}
 
 // Languages supported by the results translation path (en/es/vi).
 // Used to guard the intake-language auto-select so unsupported languages
@@ -18,7 +42,6 @@ type TranslationLang = Exclude<LanguageCode, 'en'>;
 export interface ResultsTranslation {
   lang: LanguageCode;
   pendingLang: LanguageCode | null;
-  translateError: string | null;
   translations: Partial<Record<TranslationLang, TranslatedBundle>>;
   handleLanguageChange: (next: LanguageCode) => Promise<void>;
 }
@@ -37,7 +60,6 @@ export function useResultsTranslation(
     Partial<Record<TranslationLang, TranslatedBundle>>
   >({});
   const [pendingLang, setPendingLang] = useState<LanguageCode | null>(null);
-  const [translateError, setTranslateError] = useState<string | null>(null);
   // Sync <html lang> with the active results language so screen readers and
   // the browser's speech engine use the correct language for translated content.
   // Arabic is not a supported results language yet so no dir="rtl" is needed
@@ -49,13 +71,17 @@ export function useResultsTranslation(
   const handleLanguageChange = useCallback(
     async (next: LanguageCode) => {
       if (next === lang || pendingLang !== null) return;
-      setTranslateError(null);
 
+      // An earlier error is dismissed only on a path that cannot show a new
+      // one straight away: the toast library removes a toast a moment after
+      // `dismiss`, which would take a new error with the same id with it.
       if (next === 'en') {
+        toast.dismiss(TRANSLATION_ERROR_TOAST_ID);
         setLang('en');
         return;
       }
       if (translations[next]) {
+        toast.dismiss(TRANSLATION_ERROR_TOAST_ID);
         setLang(next);
         return;
       }
@@ -63,15 +89,17 @@ export function useResultsTranslation(
       // 'en' returned above, so TypeScript narrows next to a translation target.
       const target: TranslationLang = next;
       if (!apiKey) {
-        setTranslateError(
-          'Translation requires an Anthropic API key. Click the key indicator above to add one.'
-        );
+        showTranslationError(TRANSLATION_NEEDS_KEY_MESSAGE);
         return;
       }
 
+      toast.dismiss(TRANSLATION_ERROR_TOAST_ID);
       setPendingLang(target);
+      // Until the translator's code has loaded, the only failure is the load itself.
+      let describeError: (e: unknown) => string = () => TRANSLATOR_LOAD_FAILED_MESSAGE;
       try {
-        const { translatePayload } = await import('@/lib/claudeBrowser');
+        const { describeTranslationError, translatePayload } = await import('@/lib/claudeBrowser');
+        describeError = describeTranslationError;
         const translated = await translatePayload(
           apiKey,
           { output: originalData, chrome: CHROME_EN },
@@ -90,7 +118,7 @@ export function useResultsTranslation(
         setTranslations((prev) => ({ ...prev, [target]: bundle }));
         setLang(target);
       } catch (e) {
-        setTranslateError(e instanceof Error ? e.message : 'Translation failed');
+        showTranslationError(describeError(e));
       } finally {
         setPendingLang(null);
       }
@@ -118,5 +146,5 @@ export function useResultsTranslation(
   }, [originalData, intake, apiKey]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  return { lang, pendingLang, translateError, translations, handleLanguageChange };
+  return { lang, pendingLang, translations, handleLanguageChange };
 }

@@ -27,7 +27,7 @@ export const HIDDEN_GEM_HIGHLIGHTS: readonly HiddenGemHighlight[] = [
     value: '$2,900 – $4,500',
     jurisdiction: 'portland',
     blurb:
-      'When your rent goes up more than 10% in a year, your landlord owes you a lump sum.',
+      'When your rent goes up 10% or more in a year, your landlord may owe you a lump sum.',
   },
   {
     programId: 'cep-weatherization',

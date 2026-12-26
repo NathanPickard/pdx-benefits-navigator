@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import Anthropic from '@anthropic-ai/sdk';
 import {
   analyzeEligibilityStream,
+  describeTranslationError,
   translatePayload,
   type AnalyzeStreamEvent,
 } from '../claudeBrowser.js';
@@ -303,4 +304,39 @@ test('translatePayload reports a cut-off translation in plain words', async () =
     translatePayload('test-key', { greeting: 'hello' }, 'vi'),
     /translation was cut off/i,
   );
+});
+
+test('a rejected key during translation asks for a new key and another try', () => {
+  const authError = new Anthropic.AuthenticationError(401, undefined, 'bad key', new Headers());
+
+  const message = describeTranslationError(authError);
+
+  assert.match(message, /API key was rejected, so the translation did not run/);
+  assert.match(message, /choose the language again/);
+});
+
+test('a rate limit during translation says to wait, then choose the language again', () => {
+  const rateError = new Anthropic.RateLimitError(429, undefined, 'slow down', new Headers());
+
+  const message = describeTranslationError(rateError);
+
+  assert.match(message, /rate-limiting this key/);
+  assert.match(message, /choose the language again/);
+});
+
+test('a server error during translation never shows the raw response body', () => {
+  const body = { type: 'error', error: { type: 'api_error', message: 'internal' } };
+  const serverError = new Anthropic.InternalServerError(500, body, undefined, new Headers());
+
+  const message = describeTranslationError(serverError);
+
+  assert.match(message, /error 500/);
+  assert.doesNotMatch(message, /[{}]/);
+  assert.match(message, /choose the language again/);
+});
+
+test('a cut-off translation keeps its plain-words message', () => {
+  const cutOff = new Error('The translation was cut off before it finished. Please try again.');
+
+  assert.equal(describeTranslationError(cutOff), cutOff.message);
 });

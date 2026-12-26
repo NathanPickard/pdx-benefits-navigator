@@ -1,24 +1,27 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Briefcase, Heart, ShieldCheck } from 'lucide-react';
 
-import { buttonVariants } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { AppBar } from '@/components/brand/AppBar';
 import { formatUsd } from '@/lib/estimate';
 import { DEMO_FIXTURES } from '@/lib/demoFixtures';
 import { PROGRAM_BY_ID, PROGRAM_COUNT, compareGemThenValue } from '@/lib/programs';
+import { SITE_NAME } from '@/lib/site';
 
 type Fixture = {
   total_estimated_annual_value: number;
   matches: { program_id: string; eligible: boolean; estimated_annual_value: number }[];
 };
 
+const TOP_PROGRAM_COUNT = 4;
+const ICON_SIZE = 18;
 
 /**
- * Hero programs for a persona, derived from the fixture: eligible hidden-gem
+ * Top programs for a persona, derived from the fixture: eligible hidden-gem
  * programs first (the differentiator), then the highest-value other eligible
  * programs, capped at n. Always real and always eligible.
  */
-const heroPrograms = (f: Fixture, n = 4): string[] => {
+const topPrograms = (f: Fixture, n = TOP_PROGRAM_COUNT): string[] => {
   return f.matches
     .filter((m) => m.eligible)
     .map((m) => {
@@ -34,24 +37,26 @@ const heroPrograms = (f: Fixture, n = 4): string[] => {
     .map((row) => row.label);
 };
 
-const expectedFromFixture = (f: Fixture) =>
+const estimateFromFixture = (f: Fixture) =>
   `~${formatUsd(f.total_estimated_annual_value)}/year`;
 
 interface ScenarioCard {
   slug: string;
   name: string;
+  /** First name, for the card's link: "See María's results". */
+  short: string;
   tagline: string;
   facts: { label: string; value: string }[];
-  hero: string[];
-  expected: string;
-  icon: React.ReactNode;
-  accentClass: string;
+  topPrograms: string[];
+  estimate: string;
+  icon: ReactNode;
 }
 
 const SCENARIOS: ScenarioCard[] = [
   {
     slug: 'maria',
-    name: 'Maria & family',
+    name: 'María & family',
+    short: 'María',
     tagline: 'Working family, recent 12% rent increase',
     facts: [
       { label: 'Household', value: '4 people · 2 kids (5 & 8)' },
@@ -59,14 +64,14 @@ const SCENARIOS: ScenarioCard[] = [
       { label: 'Where', value: 'Cully (97218) · renting' },
       { label: 'Language', value: 'Spanish · LPR status' },
     ],
-    hero: heroPrograms(DEMO_FIXTURES.maria),
-    expected: expectedFromFixture(DEMO_FIXTURES.maria),
-    icon: <Heart className="h-5 w-5" />,
-    accentClass: 'border-emerald-200 bg-emerald-50/40 hover:border-emerald-300',
+    topPrograms: topPrograms(DEMO_FIXTURES.maria),
+    estimate: estimateFromFixture(DEMO_FIXTURES.maria),
+    icon: <Heart size={ICON_SIZE} />,
   },
   {
     slug: 'james',
     name: 'James',
+    short: 'James',
     tagline: 'Veteran with a disability, lost his job',
     facts: [
       { label: 'Household', value: '1 person, no kids' },
@@ -74,14 +79,14 @@ const SCENARIOS: ScenarioCard[] = [
       { label: 'Where', value: 'St. Johns (97203) · homeowner' },
       { label: 'Status', value: 'Veteran · service-connected disability' },
     ],
-    hero: heroPrograms(DEMO_FIXTURES.james),
-    expected: expectedFromFixture(DEMO_FIXTURES.james),
-    icon: <ShieldCheck className="h-5 w-5" />,
-    accentClass: 'border-blue-200 bg-blue-50/40 hover:border-blue-300',
+    topPrograms: topPrograms(DEMO_FIXTURES.james),
+    estimate: estimateFromFixture(DEMO_FIXTURES.james),
+    icon: <ShieldCheck size={ICON_SIZE} />,
   },
   {
     slug: 'rose',
     name: 'Rose',
+    short: 'Rose',
     tagline: 'Senior on Social Security, owns her home',
     facts: [
       { label: 'Household', value: '1 person, age 73' },
@@ -89,97 +94,129 @@ const SCENARIOS: ScenarioCard[] = [
       { label: 'Where', value: 'Lents (97266) · homeowner' },
       { label: 'Language', value: 'Vietnamese' },
     ],
-    hero: heroPrograms(DEMO_FIXTURES.rose),
-    expected: expectedFromFixture(DEMO_FIXTURES.rose),
-    icon: <Briefcase className="h-5 w-5" />,
-    accentClass: 'border-amber-200 bg-amber-50/40 hover:border-amber-300',
+    topPrograms: topPrograms(DEMO_FIXTURES.rose),
+    estimate: estimateFromFixture(DEMO_FIXTURES.rose),
+    icon: <Briefcase size={ICON_SIZE} />,
   },
 ];
 
 export const metadata = {
-  title: 'Demo scenarios — PDX Benefits Navigator',
+  title: `Demo scenarios — ${SITE_NAME}`,
 };
 
 export default function DemoHubPage() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 py-12">
-      <header className="flex flex-col gap-2">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-emerald-700">
-          Live demo scenarios
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Three example Portland households.
-        </h1>
-        <p className="max-w-2xl text-muted-foreground">
-          Each scenario runs against all {PROGRAM_COUNT} federal, Oregon, Multnomah County, and Portland
-          programs in a single pass. Pick one — we&rsquo;ll show exactly what they qualify
-          for and how to apply.
-        </p>
-      </header>
-
-      <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-3">
-        {SCENARIOS.map((s) => (
-          <Link
-            key={s.slug}
-            href={`/demo/${s.slug}`}
-            className={cn(
-              'group flex flex-col gap-4 rounded-lg border-2 bg-card p-5 shadow-sm transition-colors',
-              s.accentClass
-            )}
+    <>
+      <AppBar />
+      <main className="rc-container rc-page-pad">
+        <header style={{ marginBottom: 32 }}>
+          <div className="eyebrow mb-3" style={{ color: 'var(--moss-2)' }}>
+            Demo scenarios
+          </div>
+          <h1
+            className="font-display"
+            style={{
+              fontSize: 'clamp(2rem, 5vw, 2.6rem)',
+              lineHeight: 1.1,
+              margin: '0 0 12px',
+              fontWeight: 500,
+              letterSpacing: '-0.02em',
+            }}
           >
-            <header className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-background">
-                  {s.icon}
-                </span>
-                <h2 className="text-lg font-semibold">{s.name}</h2>
-              </div>
-            </header>
-            <p className="text-sm text-muted-foreground">{s.tagline}</p>
-            <dl className="flex flex-col gap-1.5 text-xs">
-              {s.facts.map((f) => (
-                <div key={f.label} className="flex justify-between gap-3">
-                  <dt className="text-muted-foreground">{f.label}</dt>
-                  <dd className="text-right font-medium">{f.value}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="flex flex-col gap-1 border-t pt-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Hero programs
-              </p>
-              <ul className="flex flex-col gap-0.5 text-xs">
-                {s.hero.map((h) => (
-                  <li key={h}>· {h}</li>
-                ))}
-              </ul>
-            </div>
-            <footer className="mt-auto flex items-center justify-between border-t pt-3">
-              <span className="text-xs text-muted-foreground">Expected</span>
-              <span className="text-sm font-bold text-emerald-700">{s.expected}</span>
-            </footer>
-            <span
-              className={cn(
-                buttonVariants({ size: 'sm' }),
-                'w-full justify-center transition-transform group-hover:translate-x-0.5'
-              )}
-            >
-              Run scenario
-              <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-            </span>
-          </Link>
-        ))}
-      </div>
+            Three example Portland households.
+          </h1>
+          <p style={{ maxWidth: 640, margin: 0, color: 'var(--ink-2)', lineHeight: 1.55 }}>
+            Each scenario was checked against all {PROGRAM_COUNT} federal, Oregon, Multnomah
+            County, and Portland programs. Pick one to see what that household qualifies for
+            and how to apply. No API key needed.
+          </p>
+        </header>
 
-      <footer className="border-t pt-6 text-xs text-muted-foreground">
-        <p>
+        <div className="rc-cols-3">
+          {SCENARIOS.map((s) => (
+            <ScenarioCardView key={s.slug} scenario={s} />
+          ))}
+        </div>
+
+        <p style={{ marginTop: 32, color: 'var(--ink-2)', fontSize: '0.94rem' }}>
           Or{' '}
-          <Link href="/intake" className="font-medium text-foreground underline">
-            answer your own intake
+          <Link
+            href="/intake"
+            style={{ color: 'var(--ink)', fontWeight: 600, textDecoration: 'underline' }}
+          >
+            answer the questions yourself
           </Link>{' '}
-          and run a personalized analysis.
+          for a personalized analysis.
         </p>
-      </footer>
-    </main>
+      </main>
+    </>
+  );
+}
+
+function ScenarioCardView({ scenario: s }: { scenario: ScenarioCard }) {
+  return (
+    <article className="rc-card flex flex-col" style={{ padding: 24, gap: 16 }}>
+      <div className="flex items-center" style={{ gap: 10 }}>
+        <span
+          aria-hidden="true"
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 999,
+            background: 'var(--paper-2)',
+            color: 'var(--ink-2)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          {s.icon}
+        </span>
+        <h2
+          className="font-display"
+          style={{ fontSize: '1.3rem', margin: 0, fontWeight: 500, letterSpacing: '-0.015em' }}
+        >
+          {s.name}
+        </h2>
+      </div>
+      <p style={{ margin: 0, color: 'var(--ink-2)', fontSize: '0.94rem', lineHeight: 1.5 }}>
+        {s.tagline}
+      </p>
+      <dl className="flex flex-col" style={{ margin: 0, gap: 8, fontSize: '0.86rem' }}>
+        {s.facts.map((f) => (
+          <div key={f.label} className="flex justify-between" style={{ gap: 12 }}>
+            <dt className="tag">{f.label}</dt>
+            <dd style={{ margin: 0, textAlign: 'right', fontWeight: 500 }}>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div style={{ borderTop: '1px solid var(--rule)', paddingTop: 14 }}>
+        <div className="eyebrow mb-2" style={{ color: 'var(--moss-2)' }}>
+          Top programs
+        </div>
+        <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.86rem', lineHeight: 1.6 }}>
+          {s.topPrograms.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      </div>
+      <div
+        className="flex items-baseline justify-between"
+        style={{ marginTop: 'auto', borderTop: '1px solid var(--rule)', paddingTop: 14, gap: 12 }}
+      >
+        <span className="tag">Estimated total</span>
+        <span className="font-display tabular" style={{ fontSize: '1.2rem', fontWeight: 500 }}>
+          {s.estimate}
+        </span>
+      </div>
+      <Link
+        href={`/demo/${s.slug}`}
+        className="rc-btn rc-btn-rose"
+        style={{ width: '100%', justifyContent: 'center' }}
+      >
+        See {s.short}&rsquo;s results <ArrowRight size={14} />
+      </Link>
+    </article>
   );
 }

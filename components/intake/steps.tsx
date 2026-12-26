@@ -6,6 +6,7 @@ import { Sparkles } from 'lucide-react';
 import { fplFor } from '@/lib/fpl';
 import { formatUsd } from '@/lib/estimate';
 import { alignChildrenAges, type IntakeSchema } from '@/lib/intakeSchema';
+import { countLabel } from '@/lib/plural';
 
 import { Choices, Field, NumStepper, StepHeading, YesNo } from './fields';
 
@@ -38,6 +39,8 @@ export function Household({ form }: { form: Form }) {
               <NumStepper
                 value={field.value}
                 onChange={field.onChange}
+                decrementLabel="Remove a person"
+                incrementLabel="Add a person"
                 min={1}
                 max={12}
               />
@@ -57,6 +60,8 @@ export function Household({ form }: { form: Form }) {
                     shouldValidate: Boolean(ageErrors),
                   });
                 }}
+                decrementLabel="Remove a child"
+                incrementLabel="Add a child"
                 min={0}
                 max={10}
               />
@@ -80,6 +85,7 @@ export function Household({ form }: { form: Form }) {
                 min={0}
                 max={17}
                 placeholder={`Child ${i + 1}`}
+                aria-label={`Age of child ${i + 1}`}
                 value={Number.isNaN(children_ages[i] ?? Number.NaN) ? '' : children_ages[i]}
                 onChange={(e) => {
                   const age = e.target.value === '' ? Number.NaN : Number(e.target.value);
@@ -104,6 +110,7 @@ export function Income({ form }: { form: Form }) {
 
   const pctFpl = Math.round((annual_income / fplFor(household_size)) * 100);
   const incomeErrorId = useId();
+  const incomeInputId = useId();
 
   return (
     <>
@@ -113,6 +120,7 @@ export function Income({ form }: { form: Form }) {
       />
       <Field
         label="Total household annual income (USD)"
+        htmlFor={incomeInputId}
         hint={`That's about ${pctFpl}% of the 2026 Federal Poverty Level for a household of ${household_size}.`}
         error={errors.annual_income?.message}
         errorId={incomeErrorId}
@@ -125,6 +133,7 @@ export function Income({ form }: { form: Form }) {
             $
           </span>
           <input
+            id={incomeInputId}
             type="number"
             inputMode="numeric"
             min={0}
@@ -141,6 +150,8 @@ export function Income({ form }: { form: Form }) {
             aria-describedby={errors.annual_income ? incomeErrorId : undefined}
             style={{
               flex: 1,
+              // Lets the input shrink below its default width on a phone.
+              minWidth: 0,
               border: 0,
               outline: 0,
               background: 'transparent',
@@ -183,7 +194,9 @@ export function Housing({ form }: { form: Form }) {
   const housing = form.watch('housing_status');
   const zip = form.watch('zip_code');
   const zipErrorId = useId();
+  const zipInputId = useId();
   const rentIncreaseErrorId = useId();
+  const rentIncreaseInputId = useId();
 
   return (
     <>
@@ -192,8 +205,14 @@ export function Housing({ form }: { form: Form }) {
         sub="Some of Portland's most valuable programs are housing-triggered."
       />
       <div className="rc-housing-grid">
-        <Field label="ZIP code" error={errors.zip_code?.message} errorId={zipErrorId}>
+        <Field
+          label="ZIP code"
+          htmlFor={zipInputId}
+          error={errors.zip_code?.message}
+          errorId={zipErrorId}
+        >
           <input
+            id={zipInputId}
             type="text"
             inputMode="numeric"
             maxLength={5}
@@ -234,13 +253,14 @@ export function Housing({ form }: { form: Form }) {
           className="rc-card-soft rc-enter"
           style={{ padding: 22, marginTop: 8 }}
         >
-          <div className="eyebrow mb-3" style={{ color: 'var(--rose)' }}>
+          <div className="eyebrow mb-3" style={{ color: 'var(--moss-2)' }}>
             <Sparkles size={11} /> Two questions that unlock the hidden gems
           </div>
           <div className="rc-cols-2">
             <Field
               label="Rent increase in the past 12 months"
-              hint="Renters with increases over 10% in a year qualify for $2,900–$4,500 in relocation assistance."
+              htmlFor={rentIncreaseInputId}
+              hint="A rent increase of 10% or more in a year may qualify you for $2,900–$4,500 in relocation assistance."
               error={errors.recent_rent_increase_pct?.message}
               errorId={rentIncreaseErrorId}
             >
@@ -250,6 +270,7 @@ export function Housing({ form }: { form: Form }) {
                   name="recent_rent_increase_pct"
                   render={({ field }) => (
                     <input
+                      id={rentIncreaseInputId}
                       type="number"
                       min={0}
                       max={100}
@@ -407,7 +428,10 @@ interface ReviewProps {
 
 export function Review({ values, programCount, headingRef }: ReviewProps) {
   const lines: [string, string][] = [
-    ['Household', `${values.household_size} people · ${values.num_children} children`],
+    [
+      'Household',
+      `${countLabel(values.household_size, 'person', 'people')} · ${countLabel(values.num_children, 'child', 'children')}`,
+    ],
     ['Annual income', formatUsd(values.annual_income || 0)],
     ['Employment', EMPLOYMENT_LABEL[values.employment_status]],
     ['Location', `${values.zip_code || '—'} · ${HOUSING_LABEL[values.housing_status]}`],
@@ -439,7 +463,7 @@ export function Review({ values, programCount, headingRef }: ReviewProps) {
           {lines.map(([k, v], i) => (
             <div
               key={k}
-              className="flex items-baseline justify-between"
+              className="flex flex-wrap items-baseline justify-between"
               style={{
                 padding: '14px 24px',
                 borderBottom: i < lines.length - 1 ? '1px solid var(--rule)' : '0',

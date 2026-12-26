@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Clipboard, Download, Loader2, Printer } from 'lucide-react';
+import { ArrowLeft, Clipboard, Download, Loader2, Phone, Printer } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { AppBar } from '@/components/brand/AppBar';
@@ -17,7 +17,7 @@ import { NearMissSection } from '@/components/results/NearMissSection';
 import { ProgressBar } from '@/components/results/ProgressBar';
 import { UrgencyBanner } from '@/components/results/UrgencyBanner';
 import { RenewalCalendar } from '@/components/results/RenewalCalendar';
-import { useApplicationStatus } from '@/lib/applicationStatus';
+import { useApplicationStatus, type StatusMap } from '@/lib/applicationStatus';
 import { downloadBlob } from '@/lib/download';
 import {
   buildPlainTextSummary,
@@ -28,16 +28,23 @@ import {
 } from '@/lib/results/derive';
 import { CHROME_EN, type Chrome, type LanguageCode } from '@/lib/i18n';
 import { useApiKey } from '@/lib/userKey';
+import { countLabel } from '@/lib/plural';
 import { PROGRAM_BY_ID } from '@/lib/programs';
 import type { AnalysisOutput, IntakeData, Program } from '@/types/program';
 import { useAnalysisLoader } from './useAnalysisLoader';
 import { useResultsTranslation, type TranslatedBundle } from './useResultsTranslation';
 
+/** One id, so clearing twice shows one toast. */
+const PROGRESS_CLEARED_TOAST_ID = 'progress-cleared';
+
+/** The 211info referral line named in the empty-state copy. */
+const REFERRAL_LINE_TEL = 'tel:211';
+
 export default function ResultsPage() {
-  const { apiKey, hydrated } = useApiKey();
-  const { state, intake, retry } = useAnalysisLoader(apiKey, hydrated);
+  const { apiKey, hydrated, keySaveCount } = useApiKey();
+  const { state, intake, retry } = useAnalysisLoader(apiKey, hydrated, keySaveCount);
   const originalData = state.kind === 'ok' ? state.data : null;
-  const { lang, pendingLang, translateError, translations, handleLanguageChange } =
+  const { lang, pendingLang, translations, handleLanguageChange } =
     useResultsTranslation(originalData, intake, apiKey);
 
   if (state.kind === 'loading') {
@@ -77,6 +84,7 @@ export default function ResultsPage() {
           current={lang}
           pendingLanguage={pendingLang}
           translatedByAILabel={bundle.chrome.translatedByAI}
+          translatingLabel={bundle.chrome.translating}
           onChange={handleLanguageChange}
         />
       </AppBar>
@@ -86,7 +94,6 @@ export default function ResultsPage() {
         intake={intake}
         chrome={bundle.chrome}
         lang={lang}
-        translateError={translateError}
       />
     </>
   );
@@ -100,41 +107,61 @@ function Dashboard({
   intake,
   chrome,
   lang,
-  translateError,
 }: {
   data: AnalysisOutput;
   originalData: AnalysisOutput;
   intake: IntakeData | null;
   chrome: Chrome;
   lang: LanguageCode;
-  translateError: string | null;
 }) {
   const [packetState, setPacketState] = useState<'idle' | 'loading' | 'error'>('idle');
-  const [packetError, setPacketError] = useState<string | null>(null);
-  const { statusFor, setStatus, clearAll, hasAny } = useApplicationStatus();
+  const { statusFor, setStatus, clearAll, restore, hasAny } = useApplicationStatus();
 
+  // Whatever went wrong, the way forward is the same (try again, or print),
+  // so the page shows that and not the server's error text.
   const handleDownloadPacket = useCallback(async () => {
     if (packetState === 'loading' || !intake) return;
     setPacketState('loading');
-    setPacketError(null);
     try {
       const res = await fetch('/api/packet', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ intake, analysis: originalData }),
       });
-      if (!res.ok) {
-        const errBody = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
-        throw new Error(errBody.error ?? `HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const blob = await res.blob();
       downloadBlob(blob, 'pdx-benefits-packet.pdf');
       setPacketState('idle');
-    } catch (e) {
-      setPacketError(e instanceof Error ? e.message : 'Download failed');
+    } catch {
       setPacketState('error');
     }
   }, [packetState, originalData, intake]);
+
+  // Clearing takes effect at once and can be undone from the toast, which
+  // stays until dismissed. Clearing again while the toast is up adds to what
+  // Undo puts back, since the one toast stands for every clear so far.
+  const undoableRef = useRef<StatusMap>({});
+  const handleClearProgress = useCallback(() => {
+    undoableRef.current = { ...undoableRef.current, ...clearAll() };
+    toast(chrome.progressCleared, {
+      id: PROGRESS_CLEARED_TOAST_ID,
+      duration: Infinity,
+      closeButton: true,
+      action: {
+        label: chrome.undo,
+        onClick: () => {
+          restore(undoableRef.current);
+          undoableRef.current = {};
+        },
+      },
+      onDismiss: () => {
+        undoableRef.current = {};
+      },
+    });
+  }, [clearAll, restore, chrome]);
+
+  // Undo works through this page's state, so the offer leaves with the page.
+  useEffect(() => () => void toast.dismiss(PROGRESS_CLEARED_TOAST_ID), []);
 
   const [sortMode, setSortMode] = useState<'gems' | 'amount'>('gems');
   const [filterCategory, setFilterCategory] = useState<Program['category'] | null>(null);
@@ -241,7 +268,6 @@ function Dashboard({
             type="button"
             onClick={handleCopySummary}
             className="rc-btn rc-btn-outline rc-btn-sm"
-            aria-label="Copy plain-text summary to clipboard"
           >
             <Clipboard size={13} />
             {chrome.copySummary}
@@ -250,7 +276,6 @@ function Dashboard({
             type="button"
             onClick={() => window.print()}
             className="rc-btn rc-btn-outline rc-btn-sm"
-            aria-label="Print this page"
           >
             <Printer size={13} />
             {chrome.print}
@@ -258,35 +283,20 @@ function Dashboard({
         </div>
       </div>
 
-      {packetError && (
+      {packetState === 'error' && (
         <div
+          role="alert"
           className="rc-card"
           style={{
             padding: 12,
             fontSize: '0.86rem',
-            color: 'oklch(0.45 0.18 25)',
-            background: 'var(--rose-soft)',
-            borderColor: 'var(--rose)',
+            color: 'var(--danger)',
+            background: 'var(--danger-soft)',
+            borderColor: 'var(--danger)',
             marginBottom: 24,
           }}
         >
-          Packet download failed: {packetError}
-        </div>
-      )}
-
-      {translateError && (
-        <div
-          className="rc-card"
-          style={{
-            padding: 12,
-            fontSize: '0.86rem',
-            color: 'oklch(0.45 0.18 25)',
-            background: 'var(--rose-soft)',
-            borderColor: 'var(--rose)',
-            marginBottom: 24,
-          }}
-        >
-          {translateError}
+          {chrome.packetFailed}
         </div>
       )}
 
@@ -312,12 +322,14 @@ function Dashboard({
               }}
             >
               across{' '}
-              <strong style={{ color: 'var(--ink)' }}>{allEligible.length} program{allEligible.length !== 1 ? 's' : ''}</strong>
+              <strong style={{ color: 'var(--ink)' }}>
+                {countLabel(allEligible.length, 'program', 'programs')}
+              </strong>
               {gemCount > 0 && (
                 <>
                   , including{' '}
-                  <strong style={{ color: 'var(--rose)' }}>
-                    {gemCount} hyperlocal Portland gem{gemCount !== 1 ? 's' : ''}
+                  <strong style={{ color: 'var(--moss-2)' }}>
+                    {countLabel(gemCount, 'hyperlocal Portland gem', 'hyperlocal Portland gems')}
                   </strong>{' '}
                   that national tools would miss
                 </>
@@ -443,7 +455,8 @@ function Dashboard({
             >
               {chrome.emptyStateBody}
             </p>
-            <div
+            <a
+              href={REFERRAL_LINE_TEL}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -454,11 +467,12 @@ function Dashboard({
                 fontSize: '0.9rem',
                 color: 'var(--moss-2)',
                 fontWeight: 500,
+                textDecoration: 'underline',
               }}
             >
-              <span>📞</span>
+              <Phone size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
               <span>{chrome.emptyStateCta}</span>
-            </div>
+            </a>
           </div>
 
           {nearMissRows.length > 0 && (
@@ -472,7 +486,7 @@ function Dashboard({
             <header className="flex items-end justify-between gap-6 flex-wrap mb-8">
               <div>
                 <div className="eyebrow mb-2">
-                  {allEligible.length} program{allEligible.length !== 1 ? 's' : ''} ·{' '}
+                  {countLabel(allEligible.length, 'program', 'programs')} ·{' '}
                   {sortMode === 'gems' ? 'hidden gems first' : 'largest amount first'}
                 </div>
                 <h2
@@ -504,7 +518,7 @@ function Dashboard({
                 {hasAny && (
                   <button
                     type="button"
-                    onClick={clearAll}
+                    onClick={handleClearProgress}
                     style={{
                       background: 'none',
                       border: 0,
@@ -574,7 +588,7 @@ function Dashboard({
                     padding: 0,
                     cursor: 'pointer',
                     fontSize: 'inherit',
-                    color: 'var(--rose)',
+                    color: 'var(--moss-2)',
                     fontWeight: 600,
                     textDecoration: 'underline',
                   }}
@@ -640,7 +654,7 @@ function SortToggle({
       aria-label="Sort benefits"
       className="flex items-center"
       style={{
-        border: '1px solid var(--rule-2)',
+        border: '1px solid var(--rule-3)',
         borderRadius: 999,
         padding: 3,
         background: 'var(--paper-2)',
@@ -658,7 +672,9 @@ function SortToggle({
             key={opt.v}
             type="button"
             onClick={() => onChange(opt.v)}
-            disabled={active}
+            // Pressed, not disabled: a disabled button drops out of the tab
+            // order and is announced as unavailable, which hides the current sort.
+            aria-pressed={active}
             style={{
               padding: '6px 14px',
               borderRadius: 999,
@@ -668,7 +684,7 @@ function SortToggle({
               color: active ? 'var(--ink)' : 'var(--ink-3)',
               border: 0,
               cursor: active ? 'default' : 'pointer',
-              boxShadow: active ? '0 1px 2px oklch(0.5 0.06 50 / 0.15)' : 'none',
+              boxShadow: active ? 'inset 0 0 0 1.5px currentColor, 0 1px 2px oklch(0.5 0.06 50 / 0.15)' : 'none',
               whiteSpace: 'nowrap',
             }}
           >

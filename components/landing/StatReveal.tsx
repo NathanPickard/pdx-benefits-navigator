@@ -20,7 +20,9 @@ export function StatReveal({
   className?: string;
 }) {
   const shouldReduceMotion = useReducedMotion();
-  const count = useMotionValue(0);
+  // Starts at the target so the server-rendered page shows the real number.
+  // With motion allowed, the effect below restarts the count from zero.
+  const count = useMotionValue(target);
   const formatted = useTransform(count, (v) => {
     const num = decimals === 0 ? formatNumber(Math.round(v)) : v.toFixed(decimals);
     return `${prefix}${num}${suffix ? ` ${suffix}` : ''}`;
@@ -32,6 +34,7 @@ export function StatReveal({
       count.set(target);
       return;
     }
+    count.set(0);
     const controls = animate(count, target, { duration, ease: 'easeOut' });
     return controls.stop;
   }, [target, duration, count, shouldReduceMotion]);

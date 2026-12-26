@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode, Ref } from 'react';
+import { useId, type CSSProperties, type ReactNode, type Ref } from 'react';
 
 /* ─────────────────────── Atoms ─────────────────────── */
 
@@ -35,33 +35,51 @@ export function StepHeading({ title, sub, headingRef }: StepHeadingProps) {
   );
 }
 
+const FIELD_LABEL_STYLE: CSSProperties = {
+  fontWeight: 600,
+  fontSize: '0.95rem',
+  color: 'var(--ink)',
+  marginBottom: 8,
+};
+
 export function Field({
   label,
+  htmlFor,
   hint,
   error,
   errorId,
   children,
 }: {
   label: string;
+  /**
+   * Id of the field's single input, which the label then names. Leave it out
+   * for a field made of several controls (choices, a stepper, a set of
+   * inputs): the label names the whole group instead.
+   */
+  htmlFor?: string;
   hint?: string;
   error?: string;
   /** Id for the error text, so the field's input can point aria-describedby at it. */
   errorId?: string;
   children: ReactNode;
 }) {
+  const groupLabelId = useId();
+  const isGroup = htmlFor === undefined;
   return (
-    <div style={{ marginBottom: 24 }}>
-      <label
-        className="block"
-        style={{
-          fontWeight: 600,
-          fontSize: '0.95rem',
-          color: 'var(--ink)',
-          marginBottom: 8,
-        }}
-      >
-        {label}
-      </label>
+    <div
+      role={isGroup ? 'group' : undefined}
+      aria-labelledby={isGroup ? groupLabelId : undefined}
+      style={{ marginBottom: 24 }}
+    >
+      {isGroup ? (
+        <div id={groupLabelId} style={FIELD_LABEL_STYLE}>
+          {label}
+        </div>
+      ) : (
+        <label htmlFor={htmlFor} className="block" style={FIELD_LABEL_STYLE}>
+          {label}
+        </label>
+      )}
       {children}
       {hint && !error && (
         <p
@@ -80,7 +98,7 @@ export function Field({
           id={errorId}
           style={{
             marginTop: 6,
-            color: 'oklch(0.55 0.18 25)',
+            color: 'var(--danger)',
             fontSize: '0.82rem',
           }}
         >
@@ -118,6 +136,7 @@ export function Choices<T extends string>({
             key={opt.value}
             type="button"
             onClick={() => onChange(opt.value)}
+            aria-pressed={selected}
             className={`rc-choice ${selected ? 'selected' : ''}`}
           >
             <span style={{ fontWeight: 500 }}>{opt.label}</span>
@@ -145,11 +164,17 @@ export function YesNo({ value, onChange }: { value: boolean; onChange: (v: boole
 export function NumStepper({
   value,
   onChange,
+  decrementLabel,
+  incrementLabel,
   min = 0,
   max = 12,
 }: {
   value: number;
   onChange: (n: number) => void;
+  /** Accessible name of the minus button, such as "Remove a child". */
+  decrementLabel: string;
+  /** Accessible name of the plus button, such as "Add a child". */
+  incrementLabel: string;
   min?: number;
   max?: number;
 }) {
@@ -168,13 +193,16 @@ export function NumStepper({
         type="button"
         className="rc-btn rc-btn-outline rc-btn-sm"
         onClick={() => onChange(Math.max(min, value - 1))}
+        aria-label={decrementLabel}
         style={btn}
       >
-        −
+        <span aria-hidden="true">−</span>
       </button>
-      <div
+      {/* An <output> is a polite live region, so each new count is read out. */}
+      <output
         className="tabular font-display flex-1 text-center"
         style={{
+          display: 'block',
           fontSize: '1.9rem',
           padding: '0.5rem 1rem',
           border: '1px solid var(--rule-2)',
@@ -184,14 +212,15 @@ export function NumStepper({
         }}
       >
         {value}
-      </div>
+      </output>
       <button
         type="button"
         className="rc-btn rc-btn-outline rc-btn-sm"
         onClick={() => onChange(Math.min(max, value + 1))}
+        aria-label={incrementLabel}
         style={btn}
       >
-        +
+        <span aria-hidden="true">+</span>
       </button>
     </div>
   );

@@ -7,12 +7,10 @@ import { SectionHeading } from "@/components/brand/SectionHeading";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { SoftBlobs } from "@/components/brand/RoseStamp";
 import { JurisdictionPill } from "@/components/brand/JurisdictionPill";
+import { LOCAL_LAYER_MAX, LOCAL_LAYER_MIN } from "@/components/landing/content";
 import { formatUsd } from "@/lib/estimate";
 import { HIDDEN_GEM_COUNT, PROGRAM_COUNT } from "@/lib/programs";
 import { HIDDEN_GEM_HIGHLIGHTS } from "@/lib/hiddenGemHighlights";
-import mariaFixture from "@/data/scenarios/maria.json";
-import jamesFixture from "@/data/scenarios/james.json";
-import roseFixture from "@/data/scenarios/rose.json";
 
 export const metadata: Metadata = {
   title: "About — PDX Benefits Navigator",
@@ -34,19 +32,6 @@ const PRIVACY_BADGES = [
   "Nothing stored on our servers",
   "Session only",
 ] as const;
-
-const LOCAL_LAYER_ROUNDING = 100;
-
-/** Round to the nearest LOCAL_LAYER_ROUNDING dollars for prose ("about $8,600"). */
-function roundForProse(n: number): number {
-  return Math.round(n / LOCAL_LAYER_ROUNDING) * LOCAL_LAYER_ROUNDING;
-}
-
-const LOCAL_LAYER_VALUES = [mariaFixture, jamesFixture, roseFixture].map(
-  (f) => f.pdx_specific_value
-);
-const LOCAL_LAYER_MIN = roundForProse(Math.min(...LOCAL_LAYER_VALUES));
-const LOCAL_LAYER_MAX = roundForProse(Math.max(...LOCAL_LAYER_VALUES));
 
 export default function AboutPage() {
   return (
@@ -139,7 +124,7 @@ export default function AboutPage() {
               style={{ padding: 24 }}
               aria-label="Examples of hidden-gem programs"
             >
-              <div className="eyebrow mb-4" style={{ color: "var(--rose)" }}>
+              <div className="eyebrow mb-4" style={{ color: "var(--moss-2)" }}>
                 {HIDDEN_GEM_HIGHLIGHTS.length} of {HIDDEN_GEM_COUNT} hidden gems
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -157,7 +142,7 @@ export default function AboutPage() {
                     </div>
                     <span
                       className="tabular"
-                      style={{ fontSize: "0.9rem", color: "var(--rose)", fontWeight: 600, whiteSpace: "nowrap" }}
+                      style={{ fontSize: "0.9rem", color: "var(--moss-2)", fontWeight: 600, whiteSpace: "nowrap" }}
                     >
                       {p.value}
                     </span>
@@ -273,8 +258,9 @@ export default function AboutPage() {
               body={
                 <>
                   You paste your own Anthropic API key into the app. The analysis is streamed
-                  directly from <strong>your browser</strong> to Anthropic — our server never
-                  sees the key, the answers, or the results.
+                  directly from <strong>your browser</strong> to Anthropic. Our server never
+                  sees the key, and sees your answers and results only if you download the
+                  PDF packet.
                 </>
               }
             />
@@ -357,7 +343,7 @@ export default function AboutPage() {
         <section className="rc-container rc-section-pad">
           <SectionHeading
             kicker="Privacy"
-            title="Nothing leaves your browser."
+            title="We never store your answers."
           />
 
           <div
@@ -375,12 +361,12 @@ export default function AboutPage() {
                 <PrivacyItem
                   icon={<span style={{ fontSize: 18 }}>🗄️</span>}
                   title="No database"
-                  body="There is no backend database. Your intake answers exist only in your browser's sessionStorage for the duration of your session."
+                  body="There is no backend database. Your intake answers are kept in your browser's sessionStorage for the duration of your session, and sent to Anthropic for the analysis."
                 />
                 <PrivacyItem
                   icon={<span style={{ fontSize: 18 }}>📡</span>}
                   title="No analytics"
-                  body="We run no analytics scripts, no tracking pixels, no third-party telemetry. The only external request is your browser → Anthropic."
+                  body="We run no analytics scripts, no tracking pixels, no third-party telemetry. Your answers leave your browser only for Anthropic's analysis and, if you ask for it, our PDF route."
                 />
                 <PrivacyItem
                   icon={<span style={{ fontSize: 18 }}>🧹</span>}
@@ -492,7 +478,7 @@ export default function AboutPage() {
                 className="rc-card"
                 style={{ padding: "24px 22px", position: "relative", overflow: "hidden" }}
               >
-                <div className="eyebrow mb-2" style={{ color: "var(--rose)" }}>
+                <div className="eyebrow mb-2" style={{ color: "var(--moss-2)" }}>
                   Partner with us
                 </div>
                 <p style={{ color: "var(--ink-2)", fontSize: "0.93rem", lineHeight: 1.65, margin: "0 0 16px" }}>
@@ -530,7 +516,7 @@ export default function AboutPage() {
             <SoftBlobs tone="moss" />
             <div className="rc-cta-grid" style={{ position: "relative" }}>
               <div>
-                <div className="eyebrow mb-3" style={{ color: "var(--rose)" }}>
+                <div className="eyebrow mb-3" style={{ color: "var(--moss-2)" }}>
                   Ready to find what you&rsquo;re owed?
                 </div>
                 <h3
@@ -546,7 +532,7 @@ export default function AboutPage() {
                   Three minutes. No login. Nothing stored.
                 </h3>
                 <p style={{ color: "var(--ink-2)", margin: 0, fontSize: "1rem", maxWidth: 520 }}>
-                  The screening is free, runs entirely in your browser, and gives you a plain-language
+                  The screening is free, needs no account, and gives you a plain-language
                   packet with every program you may qualify for — including the ones national tools miss.
                 </p>
               </div>
@@ -579,7 +565,7 @@ export default function AboutPage() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/about" style={{ color: "var(--rose)", textDecoration: "none" }}>
+                  <Link href="/about" aria-current="page" style={{ color: "var(--moss-2)", fontWeight: 600, textDecoration: "none" }}>
                     About
                   </Link>
                 </li>

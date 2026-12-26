@@ -1,5 +1,6 @@
 import { RoseStamp } from '@/components/brand/RoseStamp';
 import { formatUsd } from '@/lib/estimate';
+import { countLabel } from '@/lib/plural';
 import type { IntakeData } from '@/types/program';
 
 const HOUSING_LABEL: Record<IntakeData['housing_status'], string> = {
@@ -57,7 +58,7 @@ export function HouseholdSummary({ intake }: { intake: IntakeData }) {
           fontSize: '0.86rem',
         }}
       >
-        <KV k="Household" v={`${intake.household_size} people`} />
+        <KV k="Household" v={countLabel(intake.household_size, 'person', 'people')} />
         <KV k="Children" v={String(intake.num_children)} />
         <KV
           k="Income"

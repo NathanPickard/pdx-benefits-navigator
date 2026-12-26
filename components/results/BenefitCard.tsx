@@ -15,6 +15,7 @@ import { JurisdictionPill } from '@/components/brand/JurisdictionPill';
 import type { AppStatus } from '@/lib/applicationStatus';
 import { formatEstimate, hasEstimate } from '@/lib/estimate';
 import type { Chrome } from '@/lib/i18n';
+import { telHref } from '@/lib/phone';
 import { CATEGORY_LABEL } from '@/lib/programLabels';
 import type { MatchResult, Program } from '@/types/program';
 
@@ -28,7 +29,7 @@ function statusOptions(c: Chrome): { value: AppStatus; label: string }[] {
 
 const CONFIDENCE_DOT: Record<MatchResult['confidence'], string> = {
   high: 'var(--moss)',
-  medium: 'var(--sun)',
+  medium: 'var(--sun-2)',
   low: 'var(--ink-3)',
 };
 
@@ -60,17 +61,11 @@ export function BenefitCard({
   collapsed?: boolean;
   onToggleCollapse?: () => void;
 }) {
-  const isApplied = status === 'applied';
+  // An applied card stays at full strength: its steps, phone number and
+  // renewal date are still needed, and the pressed Applied button and the
+  // progress bar already show the status.
   return (
-    <article
-      className="rc-card"
-      style={{
-        padding: 0,
-        overflow: 'hidden',
-        opacity: isApplied ? 0.72 : 1,
-        transition: 'opacity 0.2s ease',
-      }}
-    >
+    <article className="rc-card" style={{ padding: 0, overflow: 'hidden' }}>
       <header
         className="rc-benefit-header"
         style={{ padding: 'clamp(20px, 4vw, 28px)', position: 'relative' }}
@@ -80,7 +75,7 @@ export function BenefitCard({
           <button
             type="button"
             aria-expanded={!collapsed}
-            aria-label={collapsed ? 'Expand card' : 'Collapse card'}
+            aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${program.name}`}
             onClick={onToggleCollapse}
             style={{
               position: 'absolute',
@@ -89,7 +84,7 @@ export function BenefitCard({
               width: 28,
               height: 28,
               borderRadius: 999,
-              border: '1px solid var(--rule-2)',
+              border: '1px solid var(--rule-3)',
               background: 'var(--paper-2)',
               color: 'var(--ink-3)',
               display: 'flex',
@@ -119,7 +114,7 @@ export function BenefitCard({
               </span>
             )}
             {match.urgency_note && (
-              <span className="pill pill-rose">
+              <span className="pill pill-sun-solid">
                 <AlertTriangle size={11} /> Time-sensitive
               </span>
             )}
@@ -212,7 +207,7 @@ export function BenefitCard({
                             style={{
                               flexShrink: 0,
                               marginTop: 2,
-                              color: 'var(--sun)',
+                              color: 'var(--sun-2)',
                             }}
                             aria-label="Unknown"
                           />
@@ -275,7 +270,7 @@ export function BenefitCard({
               aria-labelledby={`status-label-${match.program_id}`}
               className="flex"
               style={{
-                border: '1px solid var(--rule-2)',
+                border: '1px solid var(--rule-3)',
                 borderRadius: 999,
                 padding: 3,
                 background: 'var(--paper)',
@@ -308,6 +303,8 @@ export function BenefitCard({
                           : 'var(--ink)'
                         : 'var(--ink-3)',
                       border: 0,
+                      // An edge in the text color: the fill alone is too close to the track.
+                      boxShadow: active ? 'inset 0 0 0 1.5px currentColor' : 'none',
                       cursor: active ? 'default' : 'pointer',
                       whiteSpace: 'nowrap',
                       transition: 'background 0.15s, color 0.15s',
@@ -366,7 +363,7 @@ export function BenefitCard({
                             height: 26,
                             borderRadius: 999,
                             background: 'var(--rose-soft)',
-                            color: 'var(--rose)',
+                            color: 'var(--moss-2)',
                             alignItems: 'center',
                             justifyContent: 'center',
                             flexShrink: 0,
@@ -376,7 +373,10 @@ export function BenefitCard({
                         >
                           {i + 1}
                         </span>
-                        <span style={{ paddingTop: 3 }}>{step}</span>
+                        {/* Steps can hold long URLs, which must wrap inside the card. */}
+                        <span style={{ paddingTop: 3, minWidth: 0, overflowWrap: 'anywhere' }}>
+                          {step}
+                        </span>
                       </li>
                     ))}
                   </ol>
@@ -420,7 +420,12 @@ export function BenefitCard({
               >
                 {program.contact_org && <MetaRow label="Run by" value={program.contact_org} />}
                 {program.contact_phone && (
-                  <MetaRow label="Call" value={program.contact_phone} icon="phone" />
+                  <MetaRow
+                    label="Call"
+                    value={program.contact_phone}
+                    href={telHref(program.contact_phone)}
+                    icon="phone"
+                  />
                 )}
                 {program.processing_time && (
                   <MetaRow label="Decision" value={program.processing_time} icon="clock" />
@@ -442,6 +447,8 @@ export function BenefitCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rc-btn rc-btn-rose"
+                // Every card has this link, so its name says which program it is for.
+                aria-label={`${chrome.applyNow}: ${program.name}`}
                 style={{
                   width: '100%',
                   justifyContent: 'center',
@@ -460,10 +467,13 @@ export function BenefitCard({
 function MetaRow({
   label,
   value,
+  href,
   icon,
 }: {
   label: string;
   value: string;
+  /** Makes the value a link, such as a `tel:` link for a phone number. */
+  href?: string | null;
   icon?: 'phone' | 'clock' | 'calendar';
 }) {
   return (
@@ -480,9 +490,17 @@ function MetaRow({
           fontSize: '0.88rem',
           color: 'var(--ink-2)',
           fontWeight: 500,
+          minWidth: 0,
+          overflowWrap: 'anywhere',
         }}
       >
-        {value}
+        {href ? (
+          <a href={href} style={{ color: 'inherit', textDecoration: 'underline' }}>
+            {value}
+          </a>
+        ) : (
+          value
+        )}
       </div>
     </div>
   );

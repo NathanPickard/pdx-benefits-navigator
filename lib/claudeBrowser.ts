@@ -320,6 +320,40 @@ function toErrorEvent(e: unknown): AnalyzeErrorEvent {
   };
 }
 
+/** Where to paste a new key, for the translation messages that ask for one. */
+const TRANSLATION_NEW_KEY_HINT =
+  'Paste a working key with the key button at the top of the page, then choose the language again.';
+
+/**
+ * The message for a translation that failed with `e`. Every message says how
+ * to try again, and none shows the raw API response. The results stay on
+ * screen in English, so there is no recovery screen to pick.
+ */
+export function describeTranslationError(e: unknown): string {
+  if (e instanceof Anthropic.AuthenticationError) {
+    return `Your API key was rejected, so the translation did not run. ${TRANSLATION_NEW_KEY_HINT}`;
+  }
+  if (e instanceof Anthropic.PermissionDeniedError) {
+    return `Anthropic did not allow this API key to translate (error 403). ${TRANSLATION_NEW_KEY_HINT}`;
+  }
+  if (e instanceof Anthropic.RateLimitError) {
+    return 'Anthropic is rate-limiting this key. Wait a moment, then choose the language again.';
+  }
+  if (e instanceof Anthropic.BadRequestError && /credit balance/i.test(e.message)) {
+    return 'Your Anthropic account is out of credits. Add credits at console.anthropic.com, then choose the language again.';
+  }
+  if (e instanceof Anthropic.APIConnectionError) {
+    return 'We could not reach Anthropic. Check your connection, then choose the language again.';
+  }
+  if (e instanceof Anthropic.APIError) {
+    return `Anthropic could not translate your results (error ${e.status ?? 'unknown'}). Wait a moment, then choose the language again.`;
+  }
+  if (e instanceof RefusalError || (e instanceof Error && e.message === TRANSLATION_TRUNCATED_MESSAGE)) {
+    return e.message;
+  }
+  return 'The translation came back unreadable. Choose the language again to retry.';
+}
+
 export async function translatePayload<T>(
   apiKey: string,
   payload: T,

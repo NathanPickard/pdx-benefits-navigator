@@ -2,6 +2,8 @@ import { Sparkles } from "lucide-react";
 
 import { JurisdictionPill } from "@/components/brand/JurisdictionPill";
 import { SectionHeading } from "@/components/brand/SectionHeading";
+import { LOCAL_LAYER_MAX, LOCAL_LAYER_MIN } from "@/components/landing/content";
+import { formatUsd } from "@/lib/estimate";
 import { HIDDEN_GEM_HIGHLIGHTS } from "@/lib/hiddenGemHighlights";
 import { HIDDEN_GEM_COUNT } from "@/lib/programs";
 
@@ -21,10 +23,10 @@ export function HiddenGems() {
           }}
         >
           Portland&rsquo;s {HIDDEN_GEM_COUNT} hidden-gem programs alone add{" "}
-          <strong style={{ color: "var(--rose)" }}>
-            $10–25K a year
+          <strong style={{ color: "var(--moss-2)" }}>
+            {formatUsd(LOCAL_LAYER_MIN)}–{formatUsd(LOCAL_LAYER_MAX)} a year
           </strong>{" "}
-          for the average family.
+          for our three example households.
         </p>
       </SectionHeading>
 
@@ -71,7 +73,7 @@ export function HiddenGems() {
                 className="tabular"
                 style={{
                   fontSize: "1.1rem",
-                  color: "var(--rose)",
+                  color: "var(--moss-2)",
                   fontWeight: 600,
                 }}
               >

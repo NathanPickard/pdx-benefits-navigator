@@ -11,11 +11,12 @@ import { StatReveal } from "@/components/landing/StatReveal";
 import {
   MARIA_ELIGIBLE,
   MARIA_FEDERAL,
+  MARIA_GEMS,
   MARIA_TOTAL,
 } from "@/components/landing/content";
+import { ProgramMarquee } from "@/components/landing/ProgramMarquee";
 import { formatUsd } from "@/lib/estimate";
 import { HIDDEN_GEM_COUNT, PROGRAM_COUNT } from "@/lib/programs";
-import { MARQUEE_ITEMS } from "@/lib/hiddenGemHighlights";
 
 const STEP_TONES = {
   rose: { bg: "var(--rose-soft)", text: "oklch(0.40 0.10 150)" },
@@ -193,7 +194,7 @@ export default function HomePage() {
                         <Sparkles size={11} /> {MARIA_ELIGIBLE} programs
                       </span>
                       <span style={{ color: "var(--ink-3)" }}>·</span>
-                      <span>5 only Portland tools find</span>
+                      <span>{MARIA_GEMS} only Portland tools find</span>
                     </div>
                   </div>
 
@@ -214,60 +215,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Marquee */}
-          <div
-            style={{
-              borderTop: "1px solid var(--rule)",
-              borderBottom: "1px solid var(--rule)",
-              background: "var(--paper-2)",
-              overflow: "hidden",
-              padding: "16px 0",
-            }}
-          >
-            <div className="rc-marquee-track">
-              {[0, 1].map((i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-12"
-                  style={{ flexShrink: 0 }}
-                >
-                  {MARQUEE_ITEMS.map(({ name: n, value: v }) => (
-                    <span
-                      key={n}
-                      className="flex items-center gap-3"
-                      style={{ whiteSpace: "nowrap" }}
-                    >
-                      <span
-                        style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: 999,
-                          background: "var(--rose)",
-                          flexShrink: 0,
-                        }}
-                      />
-                      <span
-                        className="font-display"
-                        style={{ fontSize: "1.25rem", fontWeight: 500 }}
-                      >
-                        {n}
-                      </span>
-                      <span
-                        className="tabular"
-                        style={{
-                          color: "var(--moss-2)",
-                          fontWeight: 600,
-                          fontSize: "0.95rem",
-                        }}
-                      >
-                        {v}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
+          <ProgramMarquee />
         </section>
 
         {/* ─────────────────────── How it works ─────────────────────── */}
