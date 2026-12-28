@@ -153,7 +153,7 @@ function BarRow({
         </span>
         <span
           className="font-display tabular"
-          style={{ fontSize: '1.45rem', color, fontWeight: 500 }}
+          style={{ fontSize: '1.45rem', color: highlight ? 'var(--moss-2)' : color, fontWeight: 500 }}
         >
           {formatUsd(value)}
         </span>

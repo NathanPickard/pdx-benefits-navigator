@@ -8,11 +8,14 @@ export function LanguageToggle({
   current,
   pendingLanguage,
   translatedByAILabel,
+  translatingLabel,
   onChange,
 }: {
   current: LanguageCode;
   pendingLanguage: LanguageCode | null;
   translatedByAILabel: string;
+  /** Read out while a translation is running, since the spinner is silent. */
+  translatingLabel: string;
   onChange: (lang: LanguageCode) => void;
 }) {
   const busy = pendingLanguage !== null;
@@ -23,7 +26,7 @@ export function LanguageToggle({
         aria-label="Choose language"
         className="flex items-center"
         style={{
-          border: '1px solid var(--rule-2)',
+          border: '1px solid var(--rule-3)',
           borderRadius: 999,
           padding: 3,
           background: 'var(--paper-2)',
@@ -51,7 +54,7 @@ export function LanguageToggle({
                 border: 0,
                 cursor: busy ? 'wait' : isActive ? 'default' : 'pointer',
                 boxShadow: isActive
-                  ? '0 1px 2px oklch(0.5 0.06 50 / 0.15)'
+                  ? 'inset 0 0 0 1.5px currentColor, 0 1px 2px oklch(0.5 0.06 50 / 0.15)'
                   : 'none',
                 opacity: busy && !isPending && !isActive ? 0.5 : 1,
                 display: 'inline-flex',
@@ -66,6 +69,10 @@ export function LanguageToggle({
           );
         })}
       </div>
+      {/* Always mounted, so screen readers pick up each change to its text. */}
+      <span role="status" className="sr-only">
+        {busy ? translatingLabel : ''}
+      </span>
       {current !== 'en' && (
         <span
           className="inline-flex items-center"

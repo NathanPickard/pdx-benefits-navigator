@@ -42,8 +42,9 @@ export function SiteFooter({ thirdColumn }: SiteFooterProps) {
             }}
           >
             Estimates only — not legal advice. Confirm eligibility with each
-            program before applying. We never store your data; everything runs
-            in your browser session.
+            program before applying. We never store your answers. They go to
+            Anthropic for the analysis, and to our server only when you
+            download the PDF.
           </p>
         </div>
         <FooterColumn title="Built with">

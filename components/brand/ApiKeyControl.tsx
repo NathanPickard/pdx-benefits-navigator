@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Check, ExternalLink, KeyRound, X } from 'lucide-react';
 
@@ -8,11 +8,12 @@ import { looksLikeAnthropicKey, useApiKey } from '@/lib/userKey';
 
 /**
  * Combined AppBar key indicator + modal. The indicator is a small pill that
- * shows "Key set" (green) or "No key" (gray). Clicking it opens the modal.
+ * shows "Key set" (filled green dot) or "No key" (hollow gray ring). Clicking
+ * it opens the modal. The open state lives in the key context so other parts
+ * of the page, such as the results key prompt, can open the same modal.
  */
 export function ApiKeyControl() {
-  const { apiKey, setKey, clearKey } = useApiKey();
-  const [open, setOpen] = useState(false);
+  const { apiKey, setKey, clearKey, keyDialogOpen: open, setKeyDialogOpen: setOpen } = useApiKey();
   const hasKey = Boolean(apiKey);
 
   return (
@@ -25,7 +26,7 @@ export function ApiKeyControl() {
           gap: 6,
           padding: '5px 10px',
           borderRadius: 999,
-          border: '1px solid var(--rule-2)',
+          border: '1px solid var(--rule-3)',
           background: 'var(--paper-2)',
           color: 'var(--ink-2)',
           fontSize: '0.74rem',
@@ -33,15 +34,20 @@ export function ApiKeyControl() {
           cursor: 'pointer',
           whiteSpace: 'nowrap',
         }}
-        aria-label="API key settings"
-        title={hasKey ? 'API key is set' : 'No API key set'}
+        // The label text is hidden on phones, so the name carries the state.
+        aria-label={hasKey ? 'API key settings, key set' : 'API key settings, no key'}
       >
+        {/* Filled when a key is set and hollow when not, so the state does
+            not rest on color alone. */}
         <span
+          aria-hidden="true"
           style={{
             width: 8,
             height: 8,
             borderRadius: 999,
-            background: hasKey ? 'var(--moss)' : 'var(--ink-4)',
+            boxSizing: 'border-box',
+            border: `1.5px solid ${hasKey ? 'var(--moss)' : 'var(--ink-3)'}`,
+            background: hasKey ? 'var(--moss)' : 'transparent',
             flexShrink: 0,
           }}
         />
@@ -96,15 +102,22 @@ function ApiKeyPopup({
   const [value, setValue] = useState(currentKey ?? '');
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const errorId = useId();
+
+  // Focus goes back to the field, which reads out the error that describes it.
+  const reject = (message: string) => {
+    setError(message);
+    inputRef.current?.focus();
+  };
 
   const submit = () => {
     const trimmed = value.trim();
     if (!trimmed) {
-      setError('Paste your Anthropic API key.');
+      reject('Paste your Anthropic API key.');
       return;
     }
     if (!looksLikeAnthropicKey(trimmed)) {
-      setError("That doesn't look like an Anthropic key — should start with sk-ant-…");
+      reject("That doesn't look like an Anthropic key — should start with sk-ant-…");
       return;
     }
     setError(null);
@@ -201,13 +214,16 @@ function ApiKeyPopup({
         onKeyDown={(e) => {
           if (e.key === 'Enter') submit();
         }}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
         style={{ fontFamily: 'var(--font-sans)' }}
       />
       {error && (
         <p
+          id={errorId}
           style={{
             marginTop: 6,
-            color: 'oklch(0.55 0.18 25)',
+            color: 'var(--danger)',
             fontSize: '0.82rem',
           }}
         >
@@ -222,7 +238,7 @@ function ApiKeyPopup({
           target="_blank"
           rel="noopener noreferrer"
           style={{
-            color: 'var(--rose)',
+            color: 'var(--moss-2)',
             fontWeight: 600,
             textDecoration: 'none',
             display: 'inline-flex',

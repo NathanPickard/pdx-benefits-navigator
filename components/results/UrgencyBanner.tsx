@@ -1,9 +1,12 @@
 'use client';
 
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Phone } from 'lucide-react';
 
 import type { Chrome } from '@/lib/i18n';
 import type { IntakeData } from '@/types/program';
+
+/** 211info, the referral line the eviction copy tells people to call. */
+const EVICTION_HELP_TEL = 'tel:211';
 
 type Severity = 'critical' | 'high';
 
@@ -52,8 +55,8 @@ export function UrgencyBanner({
       className="rc-card"
       style={{
         padding: 'clamp(18px, 4vw, 22px) clamp(18px, 4vw, 24px)',
-        borderColor: isCritical ? 'var(--rose)' : 'oklch(0.86 0.07 75)',
-        background: isCritical ? 'var(--rose-soft)' : 'var(--sun-soft)',
+        borderColor: isCritical ? 'var(--danger)' : 'oklch(0.86 0.07 75)',
+        background: isCritical ? 'var(--danger-soft)' : 'var(--sun-soft)',
         borderWidth: 2,
         borderRadius: 18,
         marginBottom: 40,
@@ -65,7 +68,7 @@ export function UrgencyBanner({
             width: 40,
             height: 40,
             borderRadius: 12,
-            background: isCritical ? 'var(--rose)' : 'var(--sun)',
+            background: isCritical ? 'var(--danger)' : 'var(--sun)',
             color: isCritical ? 'oklch(0.98 0.01 30)' : 'oklch(0.32 0.06 70)',
             display: 'inline-flex',
             alignItems: 'center',
@@ -79,7 +82,7 @@ export function UrgencyBanner({
           <div
             className="eyebrow mb-1"
             style={{
-              color: isCritical ? 'var(--rose)' : 'oklch(0.42 0.12 70)',
+              color: isCritical ? 'var(--danger)' : 'oklch(0.42 0.12 70)',
             }}
           >
             {isCritical ? 'Time-critical · today' : 'Time-sensitive · this week'}
@@ -106,6 +109,15 @@ export function UrgencyBanner({
           >
             {event.body}
           </p>
+          {isCritical && (
+            <a
+              href={EVICTION_HELP_TEL}
+              className="rc-btn rc-btn-outline rc-btn-sm"
+              style={{ marginTop: 12 }}
+            >
+              <Phone size={13} /> {chrome.urgencyEvictionCall}
+            </a>
+          )}
         </div>
       </div>
     </section>

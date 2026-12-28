@@ -6,9 +6,13 @@ import { ArrowLeft, KeyRound, RotateCw } from 'lucide-react';
 
 import { RoseStamp } from '@/components/brand/RoseStamp';
 import { PROGRAMS, PROGRAM_BY_ID } from '@/lib/programs';
+import { useApiKey } from '@/lib/userKey';
 import type { ErrorRecovery, LoadingProgress } from '@/app/results/useAnalysisLoader';
 
 /* ─────────────────────── Loading ─────────────────────── */
+
+/** Progress is read out once per this many programs, not once per program. */
+const ANNOUNCE_EVERY = 5;
 
 export function LoadingView({ progress }: { progress: LoadingProgress }) {
   const total = PROGRAMS.length;
@@ -16,6 +20,7 @@ export function LoadingView({ progress }: { progress: LoadingProgress }) {
   const latestId = progress.evaluated[count - 1];
   const latestProgram = latestId ? PROGRAM_BY_ID.get(latestId) : undefined;
   const pct = (count / total) * 100;
+  const announcedCount = Math.floor(count / ANNOUNCE_EVERY) * ANNOUNCE_EVERY;
 
   return (
     <main
@@ -52,7 +57,7 @@ export function LoadingView({ progress }: { progress: LoadingProgress }) {
           >
             <div style={{ fontSize: '0.94rem' }}>
               <span style={{ color: 'var(--ink-3)' }}>Currently checking — </span>
-              <strong style={{ color: 'var(--rose)' }}>
+              <strong style={{ color: 'var(--moss-2)' }}>
                 {latestProgram?.name ?? 'Loading…'}
               </strong>
             </div>
@@ -62,6 +67,11 @@ export function LoadingView({ progress }: { progress: LoadingProgress }) {
           </div>
 
           <div
+            role="progressbar"
+            aria-label="Programs checked"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={count}
             style={{
               height: 8,
               borderRadius: 999,
@@ -80,6 +90,10 @@ export function LoadingView({ progress }: { progress: LoadingProgress }) {
               }}
             />
           </div>
+          {/* Always mounted, so screen readers pick up each change to its text. */}
+          <p role="status" className="sr-only">
+            {announcedCount > 0 ? `Checked ${announcedCount} of ${total} programs` : ''}
+          </p>
 
           <div
             className="flex flex-wrap gap-1.5 mt-5"
@@ -107,6 +121,7 @@ export function LoadingView({ progress }: { progress: LoadingProgress }) {
 /* ─────────────────────── Needs-key view ─────────────────────── */
 
 export function NeedsKeyView() {
+  const { setKeyDialogOpen } = useApiKey();
   return (
     <main
       className="rc-container"
@@ -157,19 +172,25 @@ export function NeedsKeyView() {
         }}
       >
         Personalized results call Claude directly from your browser using your
-        own key — it&rsquo;s never sent to our server. Tap the{' '}
-        <strong style={{ color: 'var(--ink)' }}>key indicator</strong> in the
-        top right to paste yours, then your results will appear here.
+        own key — it&rsquo;s never sent to our server. Add your key and your
+        results will appear here.
       </p>
       <div
         className="flex items-center justify-center flex-wrap"
         style={{ gap: 10 }}
       >
-        <Link href="/" className="rc-btn rc-btn-outline">
-          <ArrowLeft size={14} /> Back to landing
+        <button
+          type="button"
+          className="rc-btn rc-btn-rose"
+          onClick={() => setKeyDialogOpen(true)}
+        >
+          <KeyRound size={14} /> Add your API key
+        </button>
+        <Link href="/demo/maria" className="rc-btn rc-btn-outline">
+          Try a demo with no key
         </Link>
-        <Link href="/demo/maria" className="rc-btn rc-btn-rose">
-          Or try a demo with no key
+        <Link href="/" className="rc-btn rc-btn-ghost">
+          <ArrowLeft size={14} /> Back to home
         </Link>
       </div>
     </main>

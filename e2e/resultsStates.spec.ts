@@ -1,83 +1,19 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { DEMO_FIXTURES } from '../lib/demoFixtures';
 import { scenarios } from '../lib/scenarios';
 import { SESSION_KEYS } from '../lib/sessionState';
-
-/** Matches the key name in lib/userKey.tsx, which is not exported. */
-const API_KEY_STORAGE_KEY = 'pdx_anthropic_key';
-/** Shaped like a key so the app accepts it; every request is mocked. */
-const FAKE_API_KEY = 'sk-ant-api03-not-a-real-key-for-tests';
-
-const CORS_HEADERS = {
-  'access-control-allow-origin': '*',
-  'access-control-allow-headers': '*',
-  'access-control-allow-methods': 'POST, OPTIONS',
-};
-
-/** Narrow phone widths: a common one, and the WCAG reflow minimum. */
-const NARROW_WIDTHS = [390, 320];
-const PHONE_HEIGHT = 800;
-
-/** Seeds browser storage before the page's own scripts run. */
-async function seedStorage(
-  page: Page,
-  session: Record<string, string>,
-  local: Record<string, string> = {},
-): Promise<void> {
-  await page.addInitScript(
-    ([sessionEntries, localEntries]) => {
-      for (const [key, value] of Object.entries(sessionEntries)) sessionStorage.setItem(key, value);
-      for (const [key, value] of Object.entries(localEntries)) localStorage.setItem(key, value);
-    },
-    [session, local] as const,
-  );
-}
-
-/** Shaped like a key and different from FAKE_API_KEY. */
-const REPLACEMENT_API_KEY = 'sk-ant-api03-a-replacement-key-for-tests';
-
-/** Status and error type of a mocked Anthropic failure. */
-interface MockedFailure {
-  status: number;
-  errorType: string;
-}
-
-const SERVER_ERROR: MockedFailure = { status: 500, errorType: 'api_error' };
-const REJECTED_KEY: MockedFailure = { status: 401, errorType: 'authentication_error' };
-
-/**
- * Answers Anthropic requests with the failure `pick` returns for the request's
- * key, and returns a call counter. `pick` may wait before answering. Responses
- * carry `x-should-retry: false` so the SDK's own backoff retries stay out of
- * the count: only the app's retries show.
- */
-async function mockAnthropic(
-  page: Page,
-  pick: (apiKey: string) => MockedFailure | Promise<MockedFailure>,
-): Promise<{ posts: number }> {
-  const calls = { posts: 0 };
-  await page.route('https://api.anthropic.com/**', async (route) => {
-    if (route.request().method() === 'OPTIONS') {
-      await route.fulfill({ status: 204, headers: CORS_HEADERS });
-      return;
-    }
-    calls.posts += 1;
-    const { status, errorType } = await pick(route.request().headers()['x-api-key'] ?? '');
-    await route.fulfill({
-      status,
-      // The browser hides response headers from the SDK unless CORS exposes them.
-      headers: {
-        ...CORS_HEADERS,
-        'access-control-expose-headers': 'x-should-retry',
-        'x-should-retry': 'false',
-      },
-      contentType: 'application/json',
-      body: JSON.stringify({ type: 'error', error: { type: errorType, message: 'mocked failure' } }),
-    });
-  });
-  return calls;
-}
+import {
+  NARROW_WIDTHS,
+  PHONE_HEIGHT,
+  REJECTED_KEY,
+  REPLACEMENT_API_KEY,
+  SERVER_ERROR,
+  mockAnthropic,
+  saveKeyInHeader,
+  seedDemoResults,
+  seedLiveAnalysis,
+  seedStorage,
+} from './helpers';
 
 /** A promise that settles only when the test calls `open`. */
 function gate(): { opened: Promise<void>; open: () => void } {
@@ -86,22 +22,6 @@ function gate(): { opened: Promise<void>; open: () => void } {
     open = resolve;
   });
   return { opened, open };
-}
-
-/** Saves `apiKey` through the API key dialog in the header. */
-async function saveKeyInHeader(page: Page, apiKey: string): Promise<void> {
-  await page.getByRole('banner').getByRole('button', { name: 'API key settings' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('API key', { exact: true }).fill(apiKey);
-  await dialog.getByRole('button', { name: 'Save key' }).click();
-}
-
-function seedLiveAnalysis(page: Page): Promise<void> {
-  return seedStorage(
-    page,
-    { [SESSION_KEYS.intake]: JSON.stringify(scenarios.maria) },
-    { [API_KEY_STORAGE_KEY]: FAKE_API_KEY },
-  );
 }
 
 test('a failed analysis offers Try again and a way back to the answers', async ({ page }) => {
@@ -191,10 +111,7 @@ for (const width of NARROW_WIDTHS) {
   test(`the results header keeps every control on screen at ${width}px`, async ({ page }) => {
     // Arrange
     await page.setViewportSize({ width, height: PHONE_HEIGHT });
-    await seedStorage(page, {
-      [SESSION_KEYS.intake]: JSON.stringify(scenarios.maria),
-      [SESSION_KEYS.prebaked]: JSON.stringify(DEMO_FIXTURES.maria),
-    });
+    await seedDemoResults(page, 'maria');
 
     // Act
     await page.goto('/results');

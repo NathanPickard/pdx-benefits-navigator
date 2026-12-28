@@ -5,6 +5,7 @@ import { Calendar, Download } from 'lucide-react';
 import { buildIcsCalendar, downloadIcsFile, nextRenewalDate } from '@/lib/calendar';
 import { formatEstimate } from '@/lib/estimate';
 import type { Chrome, LanguageCode } from '@/lib/i18n';
+import { countLabel } from '@/lib/plural';
 import type { MatchResult, Program } from '@/types/program';
 
 interface Entry {
@@ -175,8 +176,7 @@ function CalendarBucket({
                 {formatShortMonth(group.date, locale)}
               </div>
               <div className="tag" style={{ marginTop: 4 }}>
-                {formatYear(group.date)} · {group.items.length}{' '}
-                {group.items.length === 1 ? 'renewal' : 'renewals'}
+                {formatYear(group.date)} · {countLabel(group.items.length, 'renewal', 'renewals')}
               </div>
             </div>
             <ul

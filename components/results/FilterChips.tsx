@@ -124,7 +124,7 @@ function Chip({
         borderRadius: 999,
         fontSize: '0.76rem',
         fontWeight: 600,
-        border: active ? '1.5px solid var(--rose)' : '1.5px solid var(--rule-2)',
+        border: active ? '1.5px solid var(--ink)' : '1.5px solid var(--rule-3)',
         background: active ? 'var(--card-rose)' : 'var(--paper-2)',
         color: active ? 'var(--ink)' : 'var(--ink-3)',
         cursor: 'pointer',

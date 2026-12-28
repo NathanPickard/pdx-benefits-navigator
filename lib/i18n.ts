@@ -36,6 +36,7 @@ export interface Chrome {
   disclaimer: string;
   downloadPacket: string;
   buildingPacket: string;
+  packetFailed: string;
   exportCalendar: string;
   renewalCalendarTitle: string;
   renewalCalendarSubtitle: string;
@@ -43,6 +44,7 @@ export interface Chrome {
   renewalNoneLabel: string;
   urgencyEvictionTitle: string;
   urgencyEvictionBody: string;
+  urgencyEvictionCall: string; // label of the link that dials 211
   urgencyRentIncreaseTitle: string;
   urgencyRentIncreaseBodyTemplate: string; // contains "{pct}"
   // Status control (BenefitCard)
@@ -59,6 +61,8 @@ export interface Chrome {
   // Application-status metadata row
   savedOnDevice: string;
   clearProgress: string;
+  progressCleared: string; // toast shown after clearProgress
+  undo: string;
   // Filter chips
   filterCategory: string;
   filterJurisdiction: string;
@@ -83,7 +87,9 @@ export interface Chrome {
   // Zero-eligible empty state (results/page.tsx)
   emptyStateHeading: string;
   emptyStateBody: string;
-  emptyStateCta: string;
+  emptyStateCall: string; // label of the link that dials 211
+  emptyStateWebsite: string; // label of the link to 211info.org
+  emptyStateReferralNote: string;
 }
 
 export const CHROME_EN: Chrome = {
@@ -114,21 +120,25 @@ export const CHROME_EN: Chrome = {
   translatedByAI: 'Translated by AI',
   translating: 'Translating…',
   disclaimer:
-    'Estimates only — not legal advice. Confirm eligibility with each program. We never store your answers; everything runs in this browser session.',
+    'Estimates only — not legal advice. Confirm eligibility with each program. We never store your answers. They go to Anthropic for the analysis, and to our server only when you download the PDF.',
   downloadPacket: 'Download packet (PDF)',
   buildingPacket: 'Building packet…',
+  packetFailed: "We couldn't build your PDF. Try again, or use Print instead.",
   exportCalendar: 'Export to calendar (.ics)',
   renewalCalendarTitle: 'Renewal calendar',
   renewalCalendarSubtitle:
     'When each benefit needs to be renewed so you never lose coverage.',
-  renewalUpcoming: 'Next 6 months',
+  renewalUpcoming: 'Upcoming renewals',
   renewalNoneLabel: 'No renewals required',
-  urgencyEvictionTitle: 'Apply today — your eviction can likely be stopped',
+  // Urgency copy points to help and never promises an outcome: results are
+  // estimates, not legal advice.
+  urgencyEvictionTitle: 'Call 211 today about emergency rent help',
   urgencyEvictionBody:
-    'Multnomah Eviction Prevention funds emergency rent help, and many Oregon eviction notices have procedural defects that void them. Call 211 today — earlier calls have better odds. Start with the program below.',
-  urgencyRentIncreaseTitle: 'Apply within 45 days',
+    'Multnomah Eviction Prevention funds emergency rent help, and a tenant lawyer or caseworker can check your notice for errors. Call 211 today — the earlier you call, the more options you have. Start with the program below.',
+  urgencyEvictionCall: 'Call 211',
+  urgencyRentIncreaseTitle: 'Ask within 45 days',
   urgencyRentIncreaseBodyTemplate:
-    'Your rent went up {pct}% in the past year. Under Portland City Code 30.01.085, your landlord owes you $2,900–$4,500 in Renter Relocation Assistance — but you have only 45 days from the rent-increase notice to send a written demand.',
+    'Your rent went up {pct}% in the past year. Under Portland City Code 30.01.085, you may be owed $2,900–$4,500 in Renter Relocation Assistance from your landlord. You have 45 days from the rent-increase notice to ask for it in writing, so check the program below now.',
   // Status control (BenefitCard)
   statusNotStarted: 'Not started',
   statusInProgress: 'In progress',
@@ -143,6 +153,8 @@ export const CHROME_EN: Chrome = {
   // Application-status metadata row
   savedOnDevice: 'Saved only on this device',
   clearProgress: 'Clear my saved progress',
+  progressCleared: 'Saved progress cleared',
+  undo: 'Undo',
   // Filter chips
   filterCategory: 'Category',
   filterJurisdiction: 'Jurisdiction',
@@ -172,6 +184,7 @@ export const CHROME_EN: Chrome = {
   emptyStateHeading: 'No programs matched this time',
   emptyStateBody:
     'That can change — income, household size, and life events all affect eligibility. A local caseworker often finds options the tool misses, especially for locally-funded programs.',
-  emptyStateCta:
-    'Call 211 or visit 211info.org — free, confidential, available in your language',
+  emptyStateCall: 'Call 211',
+  emptyStateWebsite: 'Visit 211info.org',
+  emptyStateReferralNote: 'Free, confidential, available in your language',
 };

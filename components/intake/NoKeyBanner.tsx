@@ -1,10 +1,18 @@
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { KeyRound } from 'lucide-react';
 
 import { useApiKey } from '@/lib/userKey';
 
+/** Shared by the banner's two inline actions, so the button reads as a link too. */
+const INLINE_ACTION_STYLE: CSSProperties = {
+  color: 'oklch(0.40 0.10 150)',
+  fontWeight: 600,
+  textDecoration: 'underline',
+};
+
 export function NoKeyBanner() {
-  const { apiKey, hydrated } = useApiKey();
+  const { apiKey, hydrated, setKeyDialogOpen } = useApiKey();
   // Don't flash the banner on SSR / before hydration, or when key is already set
   if (!hydrated || apiKey) return null;
 
@@ -54,16 +62,24 @@ export function NoKeyBanner() {
             lineHeight: 1.5,
           }}
         >
-          Click the key indicator in the top right to paste yours. It&rsquo;s
-          stored only in your browser — never sent to us. Or{' '}
-          <Link
-            href="/demo/maria"
+          <button
+            type="button"
+            onClick={() => setKeyDialogOpen(true)}
+            // `font` comes first: the shorthand would reset the weight set after it.
             style={{
-              color: 'oklch(0.40 0.10 150)',
-              fontWeight: 600,
-              textDecoration: 'underline',
+              font: 'inherit',
+              background: 'none',
+              border: 0,
+              padding: 0,
+              cursor: 'pointer',
+              ...INLINE_ACTION_STYLE,
             }}
           >
+            Add your key
+          </button>{' '}
+          to get started. It&rsquo;s stored only in your browser — never sent
+          to us. Or{' '}
+          <Link href="/demo/maria" style={INLINE_ACTION_STYLE}>
             try a demo first
           </Link>
           .

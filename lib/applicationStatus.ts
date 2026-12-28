@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 export type AppStatus = 'not_started' | 'in_progress' | 'applied';
 const KEY = 'pdx_app_status';
-type StatusMap = Record<string, AppStatus>;
+export type StatusMap = Record<string, AppStatus>;
 
 function read(): StatusMap {
   try { return JSON.parse(localStorage.getItem(KEY) || '{}') as StatusMap; } catch { return {}; }
@@ -18,21 +18,29 @@ export function useApplicationStatus() {
   useEffect(() => { setMap(read()); }, []); // hydrate after mount (avoids SSR mismatch)
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  const persist = useCallback((next: StatusMap) => {
+  const write = useCallback((next: StatusMap) => {
     setMap(next);
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* non-fatal */ }
   }, []);
 
   const setStatus = useCallback((id: string, s: AppStatus) => {
-    persist({ ...read(), [id]: s });
-  }, [persist]);
+    write({ ...read(), [id]: s });
+  }, [write]);
 
-  const clearAll = useCallback(() => {
+  /** Clears every saved status and returns what was cleared, so it can be undone. */
+  const clearAll = useCallback((): StatusMap => {
+    const cleared = read();
     try { localStorage.removeItem(KEY); } catch { /* non-fatal */ }
     setMap({});
+    return cleared;
   }, []);
+
+  /** Puts back what `clearAll` returned. A status set since the clear is kept. */
+  const restore = useCallback((cleared: StatusMap) => {
+    write({ ...cleared, ...read() });
+  }, [write]);
 
   const statusFor = (id: string): AppStatus => map[id] ?? 'not_started';
   const hasAny = Object.keys(map).length > 0;
-  return { statusFor, setStatus, clearAll, hasAny };
+  return { statusFor, setStatus, clearAll, restore, hasAny };
 }

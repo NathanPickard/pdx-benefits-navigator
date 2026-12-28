@@ -103,7 +103,7 @@ test('Enter in the ZIP field advances one step instead of submitting', async ({ 
 test('a child age over 17 shows an error instead of a dead Next button', async ({ page }) => {
   // Arrange
   await page.goto('/intake');
-  await page.getByRole('button', { name: '+' }).nth(1).click();
+  await page.getByRole('button', { name: 'Add a child' }).click();
   const age = page.getByPlaceholder('Child 1');
 
   // Act
@@ -125,7 +125,7 @@ test('a new child age starts blank and must be filled in', async ({ page }) => {
   await page.goto('/intake');
 
   // Act
-  await page.getByRole('button', { name: '+' }).nth(1).click();
+  await page.getByRole('button', { name: 'Add a child' }).click();
 
   // Assert
   await expect(page.getByPlaceholder('Child 1')).toHaveValue('');
@@ -137,7 +137,7 @@ test('a new child age starts blank and must be filled in', async ({ page }) => {
 test('reloading with one blank child age keeps the other ages', async ({ page }) => {
   // Arrange: two children, only the first age filled in.
   await page.goto('/intake');
-  const addChild = page.getByRole('button', { name: '+' }).nth(1);
+  const addChild = page.getByRole('button', { name: 'Add a child' });
   await addChild.click();
   await addChild.click();
   await page.getByPlaceholder('Child 1').fill('5');
@@ -157,8 +157,8 @@ test('reloading with one blank child age keeps the other ages', async ({ page })
 test('removing the child with a blank age clears the age error', async ({ page }) => {
   // Arrange: two children, the second age blank, and the error showing.
   await page.goto('/intake');
-  const addChild = page.getByRole('button', { name: '+' }).nth(1);
-  const removeChild = page.getByRole('button', { name: '−' }).nth(1);
+  const addChild = page.getByRole('button', { name: 'Add a child' });
+  const removeChild = page.getByRole('button', { name: 'Remove a child' });
   const error = page.getByText('Enter an age from 0 to 17 for each child');
   await addChild.click();
   await addChild.click();
@@ -177,8 +177,8 @@ test('removing the child with a blank age clears the age error', async ({ page }
 test('a child added after the age error is cleared does not start as invalid', async ({ page }) => {
   // Arrange: one child with a blank age, and the error showing.
   await page.goto('/intake');
-  const addChild = page.getByRole('button', { name: '+' }).nth(1);
-  const removeChild = page.getByRole('button', { name: '−' }).nth(1);
+  const addChild = page.getByRole('button', { name: 'Add a child' });
+  const removeChild = page.getByRole('button', { name: 'Remove a child' });
   const age = page.getByPlaceholder('Child 1');
   await addChild.click();
   await page.getByRole('button', { name: 'Next' }).click();
