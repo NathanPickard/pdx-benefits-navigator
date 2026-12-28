@@ -496,11 +496,14 @@ test('the renewal list is labeled for every upcoming renewal', async ({ page }) 
 
 /* ─────────────────────── Landing and demo hub ─────────────────────── */
 
-test('the landing headline is correct before any script runs', async ({ request }) => {
-  const html = await (await request.get('/')).text();
+test('the landing headline is correct before any script runs', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
 
-  const text = html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
-  expect(text).toContain(`skip ${HIDDEN_GEM_COUNT} benefits`);
+  await page.goto('/');
+
+  await expect(page.locator('body')).toContainText(`skip ${HIDDEN_GEM_COUNT} benefits`);
+  await context.close();
 });
 
 test("the landing card counts María's hidden gems from the demo data", async ({ page }) => {
