@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { IntakeData } from '@/types/program';
 
+const HOUSEHOLD_SIZE_ERROR = 'Include yourself and every child in this count';
 const CHILD_AGE_ERROR = 'Enter an age from 0 to 17 for each child';
 const INCOME_ERROR = 'Enter a yearly income from $0 to $500,000';
 const RENT_INCREASE_ERROR = 'Enter a percentage from 0 to 100';
@@ -12,7 +13,7 @@ const ChildAge = z
   .min(0, CHILD_AGE_ERROR)
   .max(17, CHILD_AGE_ERROR);
 
-export const IntakeSchema = z.object({
+const IntakeFields = z.object({
   household_size: z.number().int().min(1).max(12),
   num_children: z.number().int().min(0).max(10),
   children_ages: z.array(ChildAge),
@@ -36,6 +37,23 @@ export const IntakeSchema = z.object({
   ]),
   citizenship: z.enum(['citizen', 'lpr', 'other', 'prefer_not_say']),
 });
+
+const HouseholdCounts = IntakeFields.pick({ household_size: true, num_children: true });
+
+/**
+ * The household count includes the person answering and every child. Income
+ * limits depend on it, so a count that leaves the children out is rejected.
+ */
+export const IntakeSchema = IntakeFields.refine(
+  ({ household_size, num_children }) => household_size > num_children,
+  {
+    path: ['household_size'],
+    error: HOUSEHOLD_SIZE_ERROR,
+    // By default a blank child age would skip this check. Both counts being
+    // valid is all it needs.
+    when: ({ value }) => HouseholdCounts.safeParse(value).success,
+  }
+);
 
 // Compile-time guard: the schema and the IntakeData interface must describe
 // the same shape. If either side changes alone, this assignment fails to typecheck.

@@ -168,6 +168,8 @@ export function NumStepper({
   incrementLabel,
   min = 0,
   max = 12,
+  invalid = false,
+  errorId,
 }: {
   value: number;
   onChange: (n: number) => void;
@@ -177,6 +179,10 @@ export function NumStepper({
   incrementLabel: string;
   min?: number;
   max?: number;
+  /** Marks the plus button as the control that fixes the error, so a failed Next focuses it. */
+  invalid?: boolean;
+  /** Id of the field's error text, read out as the plus button's description. */
+  errorId?: string;
 }) {
   const btn: CSSProperties = {
     width: 44,
@@ -218,6 +224,9 @@ export function NumStepper({
         className="rc-btn rc-btn-outline rc-btn-sm"
         onClick={() => onChange(Math.min(max, value + 1))}
         aria-label={incrementLabel}
+        // Buttons do not support aria-invalid, so the state is a data attribute.
+        data-invalid={invalid ? 'true' : undefined}
+        aria-describedby={invalid ? errorId : undefined}
         style={btn}
       >
         <span aria-hidden="true">+</span>
