@@ -1,0 +1,246 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { evaluateCoverage } from '../evaluate.js';
+import { QUESTION_IDS, listQuestions, questionPath } from '../questions.js';
+import { COVERAGE_STRINGS_EN } from '../strings.js';
+import type { CoverageAnswers } from '../types.js';
+import { facts } from './helpers.js';
+
+/** The questions a person is asked, given a persona that has an answer for each of them. */
+function walk(person: CoverageAnswers) {
+  const path = questionPath(person);
+  assert.equal(path.next, null, `persona has no answer for ${path.next?.id}`);
+  return { asked: path.answered.map((question) => question.id), answers: path.answers };
+}
+
+const NO_GROUNDS: CoverageAnswers = {
+  county: 'Jackson',
+  pregnancy: 'no',
+  medicare: 'no',
+  tribal: 'no',
+  caresForChild: false,
+  health: [],
+  situations: [],
+  school: 'none',
+  otherActivities: [],
+  otherFacts: [],
+};
+
+test('questions: the list has every answer field once, in asking order, with wording', () => {
+  const all = listQuestions();
+
+  assert.deepEqual(all.map((question) => question.id), [...QUESTION_IDS]);
+  assert.deepEqual([...QUESTION_IDS].sort(), Object.keys(COVERAGE_STRINGS_EN.questions).sort());
+  assert.equal(QUESTION_IDS.length, 18);
+  for (const question of all) {
+    assert.ok(question.text.endsWith('?') || question.text.endsWith('.'), question.id);
+    if (question.type === 'single' || question.type === 'multi' || question.type === 'yes_no') {
+      assert.ok((question.options?.length ?? 0) >= 2, question.id);
+      for (const option of question.options ?? []) assert.ok(option.label.length > 0, `${question.id}/${option.value}`);
+    }
+    if (question.type === 'multi') assert.equal(question.noneLabel, 'None of these');
+    if (question.type === 'number') assert.ok(question.unit, question.id);
+  }
+});
+
+test('questions: the county question is statewide', () => {
+  const county = listQuestions().find((question) => question.id === 'county');
+
+  assert.equal(county?.options?.length, 37);
+  assert.deepEqual(county?.options?.at(-1), { value: 'not_sure', label: 'I am not sure' });
+  assert.ok(county?.options?.some((option) => option.value === 'Umatilla'));
+});
+
+test('questions: nobody is asked for a program group or an acronym they would not know', () => {
+  const text = listQuestions()
+    .flatMap((question) => [question.text, question.help ?? '', ...(question.options ?? []).map((o) => o.label)])
+    .join(' ');
+
+  assert.doesNotMatch(text, /ABAWD|eligibility group|expansion|MAGI|category/i);
+});
+
+test('questions: the first question is which benefits, then age', () => {
+  assert.equal(questionPath({}).next?.id, 'benefits');
+  assert.equal(questionPath({ benefits: 'ohp' }).next?.id, 'age');
+});
+
+test('questions: a person outside both rules by age is done after two questions', () => {
+  const path = questionPath({ benefits: 'both', age: 70 });
+
+  assert.equal(path.next, null);
+  assert.deepEqual(path.answered.map((question) => question.id), ['benefits', 'age']);
+});
+
+test('questions: county is asked only for SNAP, Medicare only for OHP', () => {
+  const ohpOnly = walk({ ...NO_GROUNDS, benefits: 'ohp', age: 30, workHours: 100 }).asked;
+  assert.ok(!ohpOnly.includes('county'));
+  assert.ok(ohpOnly.includes('medicare'));
+
+  const snapOnly = walk({ ...NO_GROUNDS, benefits: 'snap', age: 30, workHours: 100 }).asked;
+  assert.ok(snapOnly.includes('county'));
+  assert.ok(!snapOnly.includes('medicare'));
+});
+
+test('questions: a working adult on both programs answers 11 questions', () => {
+  const { asked } = walk({ ...NO_GROUNDS, benefits: 'both', age: 30, workHours: 100 });
+
+  assert.deepEqual(asked, [
+    'benefits',
+    'age',
+    'county',
+    'pregnancy',
+    'medicare',
+    'tribal',
+    'caresForChild',
+    'health',
+    'situations',
+    'school',
+    'workHours',
+  ]);
+});
+
+test('questions: a parent of a young child stops as soon as both programs are settled', () => {
+  const { asked } = walk({ ...NO_GROUNDS, benefits: 'both', age: 30, caresForChild: true, youngestChildAge: 4 });
+
+  assert.equal(asked.at(-1), 'youngestChildAge');
+  assert.equal(asked.length, 8);
+});
+
+test('questions: a pregnant person is done after the pregnancy question', () => {
+  const { asked } = walk({ benefits: 'both', age: 28, county: 'Marion', pregnancy: 'pregnant' });
+
+  assert.deepEqual(asked, ['benefits', 'age', 'county', 'pregnancy']);
+});
+
+test('questions: a person on both programs with no work answers 13 questions', () => {
+  const { asked } = walk({ ...NO_GROUNDS, benefits: 'both', age: 45, workHours: 0 });
+
+  assert.equal(asked.length, 13);
+  assert.ok(!asked.includes('monthlyEarnings'));
+  assert.deepEqual(asked.slice(-3), ['workHours', 'otherActivities', 'otherFacts']);
+});
+
+test('questions: typical people answer between 8 and 14 questions', () => {
+  const people: CoverageAnswers[] = [
+    { ...NO_GROUNDS, benefits: 'ohp', age: 30, workHours: 100 },
+    { ...NO_GROUNDS, benefits: 'snap', age: 30, workHours: 100 },
+    { ...NO_GROUNDS, benefits: 'both', age: 30, workHours: 100 },
+    { ...NO_GROUNDS, benefits: 'both', age: 30, caresForChild: true, youngestChildAge: 4 },
+    { ...NO_GROUNDS, benefits: 'both', age: 45, workHours: 0 },
+    { ...NO_GROUNDS, benefits: 'snap', age: 52, workHours: 0 },
+    { ...NO_GROUNDS, benefits: 'ohp', age: 23, workHours: 30, monthlyEarnings: 600 },
+    { ...NO_GROUNDS, benefits: 'both', age: 23, school: 'half_time_or_more' },
+    { ...NO_GROUNDS, benefits: 'both', age: 38, health: ['ssi_ssdi'], workHours: 0 },
+    { ...NO_GROUNDS, benefits: 'snap', age: 41, situations: ['unemployment_benefits'] },
+    { ...NO_GROUNDS, benefits: 'ohp', age: 60, workHours: 50, monthlyEarnings: 400 },
+  ];
+
+  for (const person of people) {
+    const { asked } = walk(person);
+    assert.ok(asked.length >= 8 && asked.length <= 14, `${asked.length}: ${asked.join(', ')}`);
+  }
+});
+
+test('questions: the longest path stays under the full list', () => {
+  const { asked } = walk({
+    ...NO_GROUNDS,
+    benefits: 'both',
+    age: 30,
+    caresForChild: true,
+    youngestChildAge: 15,
+    workHours: 10,
+    monthlyEarnings: 100,
+    otherActivities: ['work_program', 'volunteer'],
+    workProgramHours: 5,
+    volunteerHours: 5,
+    otherFacts: ['seasonal'],
+    earningsLast6Months: 900,
+  });
+
+  assert.equal(asked.length, 18);
+});
+
+test('questions: pay is asked only when there is work and the hours alone fall short', () => {
+  const base = { ...NO_GROUNDS, benefits: 'ohp', age: 30 } satisfies CoverageAnswers;
+
+  assert.equal(questionPath({ ...base, workHours: 40 }).next?.id, 'monthlyEarnings');
+  assert.equal(questionPath({ ...base, workHours: 0, otherActivities: undefined }).next?.id, 'otherActivities');
+  assert.equal(questionPath({ ...base, workHours: 80 }).next, null);
+});
+
+test('questions: once pay settles OHP, only the open program keeps being asked about', () => {
+  const person = { ...NO_GROUNDS, benefits: 'both', age: 30, workHours: 40, monthlyEarnings: 600 } satisfies CoverageAnswers;
+  const { asked } = walk(person);
+
+  assert.ok(asked.includes('otherActivities'));
+  assert.ok(!asked.includes('otherFacts'));
+});
+
+test('questions: the situations list offers only choices that matter for the open programs', () => {
+  const options = (answers: CoverageAnswers) =>
+    questionPath({ ...NO_GROUNDS, ...answers, situations: undefined }).next?.options?.map((option) => option.value);
+
+  assert.deepEqual(options({ benefits: 'snap', age: 30 }), ['tanf_jobs', 'unemployment_benefits']);
+  assert.deepEqual(options({ benefits: 'ohp', age: 30 }), ['veteran_total', 'tanf_jobs', 'recent_release']);
+  assert.deepEqual(options({ benefits: 'both', age: 22 }), [
+    'veteran_total',
+    'foster_care_at_18',
+    'tanf_jobs',
+    'unemployment_benefits',
+    'recent_release',
+  ]);
+});
+
+test('questions: hard-month choices disappear if Oregon declines them', () => {
+  const person = { ...NO_GROUNDS, benefits: 'ohp', age: 30, workHours: 0, otherFacts: undefined } satisfies CoverageAnswers;
+
+  assert.equal(questionPath(person).next?.options?.length, 4);
+  const declined = questionPath(person, { facts: facts({ ohpAdoptsHardshipMonths: false }) });
+  assert.deepEqual(declined.next?.options?.map((option) => option.value), ['seasonal']);
+});
+
+test('questions: changing an early answer drops later answers that are no longer asked', () => {
+  const before: CoverageAnswers = {
+    ...NO_GROUNDS,
+    benefits: 'both',
+    age: 30,
+    caresForChild: true,
+    youngestChildAge: 15,
+    workHours: 0,
+    otherActivities: ['volunteer'],
+    volunteerHours: 90,
+  };
+  assert.equal(walk(before).answers.volunteerHours, 90);
+
+  const after = questionPath({ ...before, otherActivities: [], caresForChild: false });
+  assert.equal(after.answers.volunteerHours, undefined);
+  assert.equal(after.answers.youngestChildAge, undefined);
+
+  const nowOutside = questionPath({ ...before, age: 70 });
+  assert.deepEqual(nowOutside.answers, { benefits: 'both', age: 70 });
+});
+
+test('questions: a choice that is not offered is not carried into the answers', () => {
+  const path = questionPath({
+    ...NO_GROUNDS,
+    benefits: 'snap',
+    age: 30,
+    situations: ['veteran_total', 'tanf_jobs'],
+    workHours: 0,
+  });
+
+  assert.deepEqual(path.answers.situations, ['tanf_jobs']);
+});
+
+test('questions: an answer that is not valid is asked again', () => {
+  assert.equal(questionPath({ benefits: 'ohp', age: Number.NaN }).next?.id, 'age');
+  assert.equal(questionPath({ benefits: 'ohp', age: -1 }).next?.id, 'age');
+  assert.equal(questionPath({ benefits: 'medicaid' as never }).next?.id, 'benefits');
+});
+
+test('questions: a finished path gives answers the engine can settle or explain', () => {
+  const { answers } = walk({ ...NO_GROUNDS, benefits: 'both', age: 45, workHours: 0 });
+  const kinds = evaluateCoverage(answers).programs.map((outcome) => outcome.kind);
+
+  assert.deepEqual(kinds, ['short', 'short']);
+});
