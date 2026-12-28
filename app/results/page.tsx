@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Clipboard, Download, ExternalLink, Loader2, Phone, Printer } from 'lucide-react';
 import { toast } from 'sonner';
@@ -28,7 +28,7 @@ import {
 } from '@/lib/results/derive';
 import { CHROME_EN, type Chrome, type LanguageCode } from '@/lib/i18n';
 import { useApiKey } from '@/lib/userKey';
-import { countLabel } from '@/lib/plural';
+import { countText, fillTemplate, templateSegments } from '@/lib/chromeText';
 import { PROGRAM_BY_ID } from '@/lib/programs';
 import type { AnalysisOutput, IntakeData, Program } from '@/types/program';
 import { useAnalysisLoader } from './useAnalysisLoader';
@@ -84,6 +84,7 @@ export default function ResultsPage() {
         <LanguageToggle
           current={lang}
           pendingLanguage={pendingLang}
+          groupLabel={bundle.chrome.chooseLanguage}
           translatedByAILabel={bundle.chrome.translatedByAI}
           translatingLabel={bundle.chrome.translating}
           onChange={handleLanguageChange}
@@ -225,9 +226,15 @@ function Dashboard({
   // Use allEligible for hero/progress so counts are stable under filtering
   const gemCount = allEligible.filter((e) => e.program.hidden_gem).length;
   const appliedCount = allEligible.filter((r) => statusFor(r.match.program_id) === 'applied').length;
-  const programsHeading = chrome.programsCountTemplate.replace(
-    '{count}',
-    String(allEligible.length)
+  const programsHeading = countText(
+    allEligible.length,
+    chrome.programsCountSingular,
+    chrome.programsCountTemplate
+  );
+  const programCount = countText(
+    allEligible.length,
+    chrome.countProgramsSingular,
+    chrome.countProgramsTemplate
   );
   const isFiltered = filterCategory !== null || filterJurisdiction !== null;
 
@@ -239,7 +246,7 @@ function Dashboard({
         className="rc-btn rc-btn-ghost rc-btn-sm mb-6"
         style={{ marginBottom: 24 }}
       >
-        <ArrowLeft size={14} /> Back to navigator
+        <ArrowLeft size={14} /> {chrome.backToNavigator}
       </Link>
 
       {/* Top action strip */}
@@ -249,7 +256,7 @@ function Dashboard({
         style={{ gap: 12 }}
       >
         <div className="eyebrow" style={{ color: 'var(--moss-2)' }}>
-          Personal benefits brief
+          {chrome.briefKicker}
         </div>
         <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
           <button
@@ -313,33 +320,12 @@ function Dashboard({
               value={data.total_estimated_annual_value}
               low={bandLow}
               high={bandHigh}
+              rangeTemplate={chrome.likelyRangeTemplate}
             />
-            <p
-              style={{
-                marginTop: 16,
-                fontSize: '1.05rem',
-                color: 'var(--ink-2)',
-                lineHeight: 1.55,
-              }}
-            >
-              across{' '}
-              <strong style={{ color: 'var(--ink)' }}>
-                {countLabel(allEligible.length, 'program', 'programs')}
-              </strong>
-              {gemCount > 0 && (
-                <>
-                  , including{' '}
-                  <strong style={{ color: 'var(--moss-2)' }}>
-                    {countLabel(gemCount, 'hyperlocal Portland gem', 'hyperlocal Portland gems')}
-                  </strong>{' '}
-                  that national tools would miss
-                </>
-              )}
-              .
-            </p>
+            <HeroSummary programCount={programCount} gemCount={gemCount} chrome={chrome} />
           </div>
 
-          {intake && <HouseholdSummary intake={intake} />}
+          {intake && <HouseholdSummary intake={intake} chrome={chrome} />}
         </section>
       )}
 
@@ -353,11 +339,7 @@ function Dashboard({
         <ComparisonChart
           federal={data.federal_only_value}
           total={data.total_estimated_annual_value}
-          title={chrome.howWeCompare}
-          subtitle={chrome.mostToolsOnly}
-          federalLabel={chrome.federalStateBarLabel}
-          pdxLabel={chrome.pdxNavigatorBarLabel}
-          missLabel={chrome.youdMiss}
+          chrome={chrome}
         />
       )}
 
@@ -408,7 +390,7 @@ function Dashboard({
                 }}
               >
                 {data.warnings.map((w, i) => (
-                  <li key={i} style={{ marginBottom: 6 }}>
+                  <li key={i} className="rc-measure" style={{ marginBottom: 6 }}>
                     {w}
                   </li>
                 ))}
@@ -485,8 +467,8 @@ function Dashboard({
             <header className="flex items-end justify-between gap-6 flex-wrap mb-8">
               <div>
                 <div className="eyebrow mb-2">
-                  {countLabel(allEligible.length, 'program', 'programs')} ·{' '}
-                  {sortMode === 'gems' ? 'hidden gems first' : 'largest amount first'}
+                  {programCount} ·{' '}
+                  {sortMode === 'gems' ? chrome.sortedGemsFirst : chrome.sortedLargestAmount}
                 </div>
                 <h2
                   className="font-display"
@@ -501,7 +483,7 @@ function Dashboard({
                   {programsHeading}
                 </h2>
               </div>
-              <SortToggle value={sortMode} onChange={setSortMode} />
+              <SortToggle value={sortMode} onChange={setSortMode} chrome={chrome} />
             </header>
 
             {/* ProgressBar denominator = all eligible (stable under filtering) */}
@@ -555,9 +537,10 @@ function Dashboard({
                   marginBottom: 12,
                 }}
               >
-                {chrome.showingNofMTemplate
-                  .replace('{shown}', String(eligible.length))
-                  .replace('{total}', String(allEligible.length))}
+                {fillTemplate(chrome.showingNofMTemplate, {
+                  shown: eligible.length,
+                  total: allEligible.length,
+                })}
               </div>
             )}
 
@@ -634,23 +617,65 @@ function Dashboard({
           marginTop: 48,
         }}
       >
-        {chrome.disclaimer}
+        <p className="rc-measure" style={{ margin: 0 }}>
+          {chrome.disclaimer}
+        </p>
       </footer>
     </main>
+  );
+}
+
+/**
+ * The sentence under the headline total. It is one translatable template, and
+ * its two counts are set in bold wherever the translation puts them.
+ */
+function HeroSummary({
+  programCount,
+  gemCount,
+  chrome,
+}: {
+  /** The eligible programs, already counted in words: "21 programs". */
+  programCount: string;
+  gemCount: number;
+  chrome: Chrome;
+}) {
+  const slots: Record<string, ReactNode> = {
+    programs: <strong style={{ color: 'var(--ink)' }}>{programCount}</strong>,
+    gems: (
+      <strong style={{ color: 'var(--moss-2)' }}>
+        {countText(gemCount, chrome.countGemsSingular, chrome.countGemsTemplate)}
+      </strong>
+    ),
+  };
+  const template = gemCount > 0 ? chrome.heroSummaryTemplate : chrome.heroSummaryNoGemsTemplate;
+
+  return (
+    <p
+      className="rc-measure"
+      style={{ marginTop: 16, fontSize: '1.05rem', color: 'var(--ink-2)', lineHeight: 1.55 }}
+    >
+      {templateSegments(template).map((segment, index) => (
+        <Fragment key={index}>
+          {segment.kind === 'slot' ? slots[segment.value] : segment.value}
+        </Fragment>
+      ))}
+    </p>
   );
 }
 
 function SortToggle({
   value,
   onChange,
+  chrome,
 }: {
   value: 'gems' | 'amount';
   onChange: (v: 'gems' | 'amount') => void;
+  chrome: Chrome;
 }) {
   return (
     <div
       role="group"
-      aria-label="Sort benefits"
+      aria-label={chrome.sortGroupLabel}
       className="flex items-center"
       style={{
         border: '1px solid var(--rule-3)',
@@ -661,8 +686,8 @@ function SortToggle({
     >
       {(
         [
-          { v: 'gems', label: 'Hidden gems first' },
-          { v: 'amount', label: 'Largest amount' },
+          { v: 'gems', label: chrome.sortGemsFirst },
+          { v: 'amount', label: chrome.sortLargestAmount },
         ] as const
       ).map((opt) => {
         const active = value === opt.v;

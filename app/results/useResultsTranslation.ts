@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { mergeTranslatedChrome } from '@/lib/chromeText';
 import { mergeTranslatedStrings } from '@/lib/results/translation';
 import { CHROME_EN, LANGUAGES, type Chrome, type LanguageCode } from '@/lib/i18n';
 import type { AnalysisOutput, IntakeData } from '@/types/program';
@@ -11,7 +12,7 @@ import type { AnalysisOutput, IntakeData } from '@/types/program';
 const TRANSLATION_ERROR_TOAST_ID = 'translation-error';
 
 const TRANSLATION_NEEDS_KEY_MESSAGE =
-  'Translation needs an Anthropic API key. Add one with the key button at the top of the page, then choose the language again.';
+  'Translation needs an Anthropic API key. Add one with the API key button at the top of the page, then choose the language again.';
 
 const TRANSLATOR_LOAD_FAILED_MESSAGE =
   'We could not load the translator. Check your connection, then choose the language again.';
@@ -109,11 +110,11 @@ export function useResultsTranslation(
           throw new Error('Translation response missing fields');
         }
         // Keep numbers, eligibility and ids from the English analysis; take
-        // only translated strings. The model may drop a Chrome key; fall back
-        // to English rather than render blank.
+        // only translated strings. The model may drop a Chrome key or rename a
+        // `{placeholder}`; fall back to English rather than render blank.
         const bundle: TranslatedBundle = {
           output: mergeTranslatedStrings(originalData, translated.output),
-          chrome: { ...CHROME_EN, ...translated.chrome },
+          chrome: mergeTranslatedChrome(CHROME_EN, translated.chrome),
         };
         setTranslations((prev) => ({ ...prev, [target]: bundle }));
         setLang(target);

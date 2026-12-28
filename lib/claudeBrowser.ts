@@ -261,7 +261,7 @@ const TRANSIENT_CLIENT_STATUSES: ReadonlySet<number> = new Set([408, 409]);
 
 /** Where to paste a new key, for the messages that ask for one. */
 const NEW_KEY_HINT =
-  'Paste a working key with the key button at the top of the page, and your analysis will start again.';
+  'Paste a working key with the API key button at the top of the page, and your analysis will start again.';
 
 /**
  * The message and recovery for an analysis that failed with `e`. Client errors
@@ -322,7 +322,7 @@ function toErrorEvent(e: unknown): AnalyzeErrorEvent {
 
 /** Where to paste a new key, for the translation messages that ask for one. */
 const TRANSLATION_NEW_KEY_HINT =
-  'Paste a working key with the key button at the top of the page, then choose the language again.';
+  'Paste a working key with the API key button at the top of the page, then choose the language again.';
 
 /**
  * The message for a translation that failed with `e`. Every message says how
@@ -369,7 +369,7 @@ export async function translatePayload<T>(
     messages: [
       {
         role: 'user',
-        content: `Translate the human-readable STRING VALUES in this JSON to ${targetLanguage}. Keep all JSON keys, numbers, IDs (e.g. snake_case program_ids like "snap", "pdx-renter-relocation"), URLs, dates, and the object structure exactly as given. Do not translate proper-noun program names (SNAP, WIC, OHP, ERDC, LIHEAP, PCEF, ADVSD, SUN, PGE), but DO translate descriptive phrases. Return ONLY the translated JSON object — no markdown, no preamble, no trailing prose.\n\n${JSON.stringify(payload)}`,
+        content: `Translate the human-readable STRING VALUES in this JSON to ${targetLanguage}. Keep all JSON keys, numbers, IDs (e.g. snake_case program_ids like "snap", "pdx-renter-relocation"), URLs, dates, placeholders in curly braces (e.g. {count}), and the object structure exactly as given. Do not translate proper-noun program names (SNAP, WIC, OHP, ERDC, LIHEAP, PCEF, ADVSD, SUN, PGE), but DO translate descriptive phrases. Return ONLY the translated JSON object — no markdown, no preamble, no trailing prose.\n\n${JSON.stringify(payload)}`,
       },
     ],
   }).finalMessage();

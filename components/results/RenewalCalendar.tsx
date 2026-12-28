@@ -5,7 +5,7 @@ import { Calendar, Download } from 'lucide-react';
 import { buildIcsCalendar, downloadIcsFile, nextRenewalDate } from '@/lib/calendar';
 import { formatEstimate } from '@/lib/estimate';
 import type { Chrome, LanguageCode } from '@/lib/i18n';
-import { countLabel } from '@/lib/plural';
+import { countText } from '@/lib/chromeText';
 import type { MatchResult, Program } from '@/types/program';
 
 interface Entry {
@@ -122,26 +122,19 @@ export function RenewalCalendar({
         </button>
       </header>
 
-      <CalendarBucket
-        label={chrome.renewalUpcoming}
-        entries={upcoming}
-        locale={locale}
-        askLabel={chrome.askTheProgram}
-      />
+      <CalendarBucket entries={upcoming} locale={locale} chrome={chrome} />
     </section>
   );
 }
 
 function CalendarBucket({
-  label,
   entries,
   locale,
-  askLabel,
+  chrome,
 }: {
-  label: string;
   entries: RenderableEntry[];
   locale: string;
-  askLabel: string;
+  chrome: Chrome;
 }) {
   const groups = new Map<string, { date: Date; items: RenderableEntry[] }>();
   for (const e of entries) {
@@ -159,7 +152,7 @@ function CalendarBucket({
 
   return (
     <div style={{ marginBottom: 20 }}>
-      <div className="eyebrow mb-3">{label}</div>
+      <div className="eyebrow mb-3">{chrome.renewalUpcoming}</div>
       <div className="rc-renewal-row">
         {ordered.map((group) => (
           <div key={monthKey(group.date)} style={{ display: 'contents' }}>
@@ -176,7 +169,12 @@ function CalendarBucket({
                 {formatShortMonth(group.date, locale)}
               </div>
               <div className="tag" style={{ marginTop: 4 }}>
-                {formatYear(group.date)} · {countLabel(group.items.length, 'renewal', 'renewals')}
+                {formatYear(group.date)} ·{' '}
+                {countText(
+                  group.items.length,
+                  chrome.countRenewalsSingular,
+                  chrome.countRenewalsTemplate
+                )}
               </div>
             </div>
             <ul
@@ -198,13 +196,14 @@ function CalendarBucket({
                   <div>
                     <div style={{ fontWeight: 600 }}>{program.name}</div>
                     <div
+                      className="rc-measure"
                       style={{
                         color: 'var(--ink-3)',
                         fontSize: '0.78rem',
                         marginTop: 2,
                       }}
                     >
-                      {program.renewal_cycle ?? 'Annual'} ·{' '}
+                      {program.renewal_cycle ?? chrome.renewalAnnual} ·{' '}
                       {formatShortDate(renewalDate, locale)}
                     </div>
                   </div>
@@ -212,7 +211,7 @@ function CalendarBucket({
                     className="tabular"
                     style={{ color: 'var(--moss-2)', fontWeight: 600 }}
                   >
-                    {formatEstimate(match.estimated_annual_value, askLabel)}
+                    {formatEstimate(match.estimated_annual_value, chrome.askTheProgram)}
                   </div>
                 </li>
               ))}

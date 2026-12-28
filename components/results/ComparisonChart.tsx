@@ -4,23 +4,16 @@ import { useEffect, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { formatUsd } from '@/lib/estimate';
+import type { Chrome } from '@/lib/i18n';
 
 export function ComparisonChart({
   federal,
   total,
-  title,
-  subtitle,
-  federalLabel,
-  pdxLabel,
-  missLabel,
+  chrome,
 }: {
   federal: number;
   total: number;
-  title: string;
-  subtitle: string;
-  federalLabel: string;
-  pdxLabel: string;
-  missLabel: string;
+  chrome: Chrome;
 }) {
   const shouldReduceMotion = useReducedMotion();
   // animatedState flips true after the 180ms paint delay for the bar growth animation.
@@ -52,7 +45,7 @@ export function ComparisonChart({
       <div className="flex items-end justify-between mb-6 flex-wrap" style={{ gap: 12 }}>
         <div>
           <div className="eyebrow mb-2" style={{ color: 'var(--moss-2)' }}>
-            {title}
+            {chrome.howWeCompare}
           </div>
           <h3
             className="font-display"
@@ -64,7 +57,7 @@ export function ComparisonChart({
               letterSpacing: '-0.018em',
             }}
           >
-            {subtitle}
+            {chrome.mostToolsOnly}
           </h3>
         </div>
         <div className="pill pill-rose" style={{ fontSize: '0.86rem', padding: '8px 14px' }}>
@@ -72,13 +65,13 @@ export function ComparisonChart({
           <span className="tabular" style={{ fontWeight: 700 }}>
             +{formatUsd(delta)}
           </span>
-          <span>{missLabel}</span>
+          <span>{chrome.youdMiss}</span>
         </div>
       </div>
 
       <div className="flex flex-col" style={{ gap: 20 }}>
         <BarRow
-          label={federalLabel}
+          label={chrome.federalStateBarLabel}
           value={federal}
           widthPct={federalPct}
           color="var(--ink-3)"
@@ -87,7 +80,7 @@ export function ComparisonChart({
           reduceMotion={!!shouldReduceMotion}
         />
         <BarRow
-          label={pdxLabel}
+          label={chrome.pdxNavigatorBarLabel}
           value={total}
           widthPct={100}
           color="var(--rose)"
@@ -99,17 +92,21 @@ export function ComparisonChart({
       </div>
 
       <div className="rc-mini-row">
-        <Mini label="Federal-only finds" value={formatUsd(federal)} sub="the national tools" />
         <Mini
-          label="Hyperlocal delta"
+          label={chrome.compareFederalLabel}
+          value={formatUsd(federal)}
+          sub={chrome.compareFederalNote}
+        />
+        <Mini
+          label={chrome.compareDeltaLabel}
           value={`+${formatUsd(delta)}`}
-          sub="what we add on top"
+          sub={chrome.compareDeltaNote}
           tone="rose"
         />
         <Mini
-          label="Total uplift"
+          label={chrome.compareUpliftLabel}
           value={federal > 0 ? `+${upliftPct}%` : '—'}
-          sub="more for your household"
+          sub={chrome.compareUpliftNote}
           tone="moss"
         />
       </div>

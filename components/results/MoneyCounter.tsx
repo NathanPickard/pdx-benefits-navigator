@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { fillTemplate } from '@/lib/chromeText';
 import { formatNumber, formatUsd } from '@/lib/estimate';
 
 export function MoneyCounter({
@@ -10,12 +11,15 @@ export function MoneyCounter({
   className,
   low,
   high,
+  rangeTemplate,
 }: {
   value: number;
   duration?: number;
   className?: string;
   low?: number;
   high?: number;
+  /** The likely range's wording, with `{low}` and `{high}` for the two bounds. */
+  rangeTemplate: string;
 }) {
   const shouldReduceMotion = useReducedMotion();
   const count = useMotionValue(0);
@@ -58,7 +62,10 @@ export function MoneyCounter({
             letterSpacing: '0.01em',
           }}
         >
-          Estimated range {formatUsd(low as number)} – {formatUsd(high as number)} / year
+          {fillTemplate(rangeTemplate, {
+            low: formatUsd(low as number),
+            high: formatUsd(high as number),
+          })}
         </p>
       )}
     </div>

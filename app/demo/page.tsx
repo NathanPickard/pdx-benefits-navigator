@@ -62,7 +62,7 @@ const SCENARIOS: ScenarioCard[] = [
       { label: 'Household', value: '4 people · 2 kids (5 & 8)' },
       { label: 'Income', value: '$48,000 / year, part-time' },
       { label: 'Where', value: 'Cully (97218) · renting' },
-      { label: 'Language', value: 'Spanish · LPR status' },
+      { label: 'Language', value: 'Spanish · green card holder' },
     ],
     topPrograms: topPrograms(DEMO_FIXTURES.maria),
     estimate: estimateFromFixture(DEMO_FIXTURES.maria),

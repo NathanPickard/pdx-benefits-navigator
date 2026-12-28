@@ -11,9 +11,12 @@ import {
   API_KEY_STORAGE_KEY,
   DENIED_KEY,
   FAKE_API_KEY,
+  HOUSING_STEP,
+  INTAKE_STEP_COUNT,
   NARROW_WIDTHS,
   PHONE_HEIGHT,
   REJECTED_KEY,
+  goToIntakeStep,
   mockAnthropic,
   saveKeyInHeader,
   seedDemoResults,
@@ -23,25 +26,12 @@ import {
 
 /** The WCAG reflow minimum. */
 const REFLOW_WIDTH = 320;
-const INTAKE_STEP_COUNT = 5;
-/** The Housing step, whose ZIP code must be filled in before Next works. */
-const HOUSING_STEP = 3;
 /** Far enough down the results page that the top of the page is off screen. */
 const SCROLLED_DOWN_PX = 2000;
 /** Programs the demo replay ticks off before the test restarts it. */
 const REPLAY_HEAD_START = 4;
 /** Long enough for a toast that is about to be removed to go. */
 const SETTLE_MS = 800;
-
-/** Opens the intake form and clicks Next until `step` (1-based) is showing. */
-async function goToIntakeStep(page: Page, step: number): Promise<void> {
-  await page.goto('/intake');
-  for (let current = 1; current < step; current++) {
-    if (current === HOUSING_STEP) await page.getByPlaceholder('97218').fill('97218');
-    await page.getByRole('button', { name: 'Next' }).click();
-    await expect(page.getByText(`Step ${current + 1} of ${INTAKE_STEP_COUNT}`)).toBeVisible();
-  }
-}
 
 /** Fails when the page is wider than the viewport, which forces sideways scrolling. */
 async function expectNoSidewaysScroll(page: Page): Promise<void> {
@@ -436,7 +426,7 @@ test('the sort control marks the active order without disabling it', async ({ pa
   // Arrange
   await seedDemoResults(page, 'maria');
   await page.goto('/results');
-  const sort = page.getByRole('group', { name: 'Sort benefits' });
+  const sort = page.getByRole('group', { name: 'Sort programs' });
   const gemsFirst = sort.getByRole('button', { name: 'Hidden gems first' });
   const largest = sort.getByRole('button', { name: 'Largest amount' });
   await expect(gemsFirst).toHaveAttribute('aria-pressed', 'true');

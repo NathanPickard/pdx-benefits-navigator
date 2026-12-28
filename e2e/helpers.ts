@@ -117,3 +117,83 @@ export function seedDemoResults(
     local,
   );
 }
+
+export const INTAKE_STEP_COUNT = 5;
+/** The Housing step, whose ZIP code must be filled in before Next works. */
+export const HOUSING_STEP = 3;
+
+/** Opens the intake form and clicks Next until `step` (1-based) is showing. */
+export async function goToIntakeStep(page: Page, step: number): Promise<void> {
+  await page.goto('/intake');
+  for (let current = 1; current < step; current++) {
+    if (current === HOUSING_STEP) await page.getByPlaceholder('97218').fill('97218');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByText(`Step ${current + 1} of ${INTAKE_STEP_COUNT}`).waitFor();
+  }
+}
+
+/** One server-sent event, as Anthropic's streaming API frames it. */
+function sseEvent(type: string, data: Record<string, unknown>): string {
+  return `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+}
+
+/** A complete streamed reply whose only content is `text`. */
+function streamedReply(text: string): string {
+  return [
+    sseEvent('message_start', {
+      message: {
+        id: 'msg_mocked',
+        type: 'message',
+        role: 'assistant',
+        model: 'mocked',
+        content: [],
+        stop_reason: null,
+        stop_sequence: null,
+        usage: { input_tokens: 1, output_tokens: 1 },
+      },
+    }),
+    sseEvent('content_block_start', { index: 0, content_block: { type: 'text', text: '' } }),
+    sseEvent('content_block_delta', { index: 0, delta: { type: 'text_delta', text } }),
+    sseEvent('content_block_stop', { index: 0 }),
+    sseEvent('message_delta', {
+      delta: { stop_reason: 'end_turn', stop_sequence: null },
+      usage: { output_tokens: 1 },
+    }),
+    sseEvent('message_stop', {}),
+  ].join('');
+}
+
+/** The interface strings sent for translation: the `chrome` half of the payload. */
+type ChromeStrings = Record<string, string>;
+
+/**
+ * Answers translation requests. The analysis comes back unchanged, and each
+ * interface string comes back as `translate` returns it, so a test can tell a
+ * translated label from one written into a component.
+ */
+export async function mockTranslation(
+  page: Page,
+  translate: (english: string) => string,
+): Promise<void> {
+  await page.route('https://api.anthropic.com/**', async (route) => {
+    if (route.request().method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: CORS_HEADERS });
+      return;
+    }
+    const prompt: string = route.request().postDataJSON().messages[0].content;
+    // The payload follows the instructions, after the first blank line.
+    const payload = JSON.parse(prompt.slice(prompt.indexOf('\n\n') + 2)) as {
+      output: unknown;
+      chrome: ChromeStrings;
+    };
+    const chrome = Object.fromEntries(
+      Object.entries(payload.chrome).map(([key, english]) => [key, translate(english)]),
+    );
+    await route.fulfill({
+      status: 200,
+      headers: CORS_HEADERS,
+      contentType: 'text/event-stream',
+      body: streamedReply(JSON.stringify({ output: payload.output, chrome })),
+    });
+  });
+}

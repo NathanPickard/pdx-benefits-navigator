@@ -15,8 +15,8 @@ export interface Chrome {
   pdxNavigatorBarLabel: string;
   youdMiss: string;
   readFirst: string;
+  programsCountSingular: string; // exactly "1 program you qualify for"
   programsCountTemplate: string; // "{count} programs you qualify for"
-  sortNote: string;
   hiddenGem: string;
   confidenceHigh: string;
   confidenceMedium: string;
@@ -41,7 +41,11 @@ export interface Chrome {
   renewalCalendarTitle: string;
   renewalCalendarSubtitle: string;
   renewalUpcoming: string;
-  renewalNoneLabel: string;
+  renewalAnnual: string; // shown when a program lists no renewal cycle
+  countRenewalsSingular: string; // exactly "1 renewal"
+  countRenewalsTemplate: string; // contains "{count}"
+  urgencyCriticalKicker: string;
+  urgencyHighKicker: string;
   urgencyEvictionTitle: string;
   urgencyEvictionBody: string;
   urgencyEvictionCall: string; // label of the link that dials 211
@@ -90,6 +94,76 @@ export interface Chrome {
   emptyStateCall: string; // label of the link that dials 211
   emptyStateWebsite: string; // label of the link to 211info.org
   emptyStateReferralNote: string;
+  // Page header and hero (results/page.tsx, MoneyCounter)
+  backToNavigator: string;
+  briefKicker: string;
+  likelyRangeTemplate: string; // contains "{low}" and "{high}"
+  heroSummaryTemplate: string; // contains "{programs}" and "{gems}"
+  heroSummaryNoGemsTemplate: string; // contains "{programs}"
+  countProgramsSingular: string; // exactly "1 program"
+  countProgramsTemplate: string; // contains "{count}"
+  countGemsSingular: string; // exactly "1 hyperlocal Portland gem"
+  countGemsTemplate: string; // contains "{count}"
+  chooseLanguage: string;
+  // Sort control and the note above the card list
+  sortGroupLabel: string;
+  sortGemsFirst: string;
+  sortLargestAmount: string;
+  sortedGemsFirst: string;
+  sortedLargestAmount: string;
+  filterGroupLabel: string;
+  // Household summary (HouseholdSummary)
+  householdTitle: string;
+  householdSize: string;
+  householdChildren: string;
+  householdIncome: string;
+  householdHousing: string;
+  householdLanguage: string;
+  householdEmployment: string;
+  countPeopleSingular: string; // exactly "1 person"
+  countPeopleTemplate: string; // contains "{count}"
+  housingRent: string;
+  housingOwn: string;
+  housingWithOthers: string;
+  housingUnhoused: string;
+  employmentFullTime: string;
+  employmentPartTime: string;
+  employmentSelfEmployed: string;
+  employmentUnemployed: string;
+  employmentRetired: string;
+  employmentDisabled: string;
+  // Comparison chart figures (ComparisonChart)
+  compareFederalLabel: string;
+  compareFederalNote: string;
+  compareDeltaLabel: string;
+  compareDeltaNote: string;
+  compareUpliftLabel: string;
+  compareUpliftNote: string;
+  // Card details (BenefitCard)
+  timeSensitive: string;
+  expandTemplate: string; // contains "{name}"
+  collapseTemplate: string; // contains "{name}"
+  requirementMet: string;
+  requirementUnknown: string;
+  aboutProgram: string;
+  programRunBy: string;
+  programCall: string;
+  programDecision: string;
+  programRenews: string;
+  programLegalBasis: string;
+  verifiedSource: string;
+  // Program categories (lib/programLabels.ts)
+  categoryFood: string;
+  categoryHealthcare: string;
+  categoryHousing: string;
+  categoryUtility: string;
+  categoryChildcare: string;
+  categoryEducation: string;
+  categoryTax: string;
+  categoryTransportation: string;
+  categoryCash: string;
+  categoryConnectivity: string;
+  categoryRecreation: string;
 }
 
 export const CHROME_EN: Chrome = {
@@ -101,8 +175,8 @@ export const CHROME_EN: Chrome = {
   pdxNavigatorBarLabel: 'PDX Benefits Navigator',
   youdMiss: "you'd otherwise miss",
   readFirst: 'Read these first',
+  programsCountSingular: '1 program you qualify for',
   programsCountTemplate: '{count} programs you qualify for',
-  sortNote: 'Sorted by hidden gems, then value',
   hiddenGem: 'Hidden gem',
   confidenceHigh: 'High confidence',
   confidenceMedium: 'Worth checking',
@@ -113,10 +187,11 @@ export const CHROME_EN: Chrome = {
   nextSteps: 'Next steps',
   whatToBring: 'What to bring',
   applyNow: 'Apply now',
+  // One name per jurisdiction, on the card pill and the filter chip alike.
   jurisdictionFederal: 'Federal',
-  jurisdictionOregon: 'State of Oregon',
+  jurisdictionOregon: 'Oregon',
   jurisdictionMultnomah: 'Multnomah County',
-  jurisdictionPortland: 'City of Portland',
+  jurisdictionPortland: 'Portland',
   translatedByAI: 'Translated by AI',
   translating: 'Translating…',
   disclaimer:
@@ -129,7 +204,11 @@ export const CHROME_EN: Chrome = {
   renewalCalendarSubtitle:
     'When each benefit needs to be renewed so you never lose coverage.',
   renewalUpcoming: 'Upcoming renewals',
-  renewalNoneLabel: 'No renewals required',
+  renewalAnnual: 'Annual',
+  countRenewalsSingular: '1 renewal',
+  countRenewalsTemplate: '{count} renewals',
+  urgencyCriticalKicker: 'Time-critical · today',
+  urgencyHighKicker: 'Time-sensitive · this week',
   // Urgency copy points to help and never promises an outcome: results are
   // estimates, not legal advice.
   urgencyEvictionTitle: 'Call 211 today about emergency rent help',
@@ -187,4 +266,74 @@ export const CHROME_EN: Chrome = {
   emptyStateCall: 'Call 211',
   emptyStateWebsite: 'Visit 211info.org',
   emptyStateReferralNote: 'Free, confidential, available in your language',
+  // Page header and hero (results/page.tsx, MoneyCounter)
+  backToNavigator: 'Back to navigator',
+  briefKicker: 'Personal benefits brief',
+  likelyRangeTemplate: 'Likely range {low} – {high} / year',
+  heroSummaryTemplate: 'across {programs}, including {gems} that national tools would miss.',
+  heroSummaryNoGemsTemplate: 'across {programs}.',
+  countProgramsSingular: '1 program',
+  countProgramsTemplate: '{count} programs',
+  countGemsSingular: '1 hyperlocal Portland gem',
+  countGemsTemplate: '{count} hyperlocal Portland gems',
+  chooseLanguage: 'Choose language',
+  // Sort control and the note above the card list
+  sortGroupLabel: 'Sort programs',
+  sortGemsFirst: 'Hidden gems first',
+  sortLargestAmount: 'Largest amount',
+  sortedGemsFirst: 'hidden gems first',
+  sortedLargestAmount: 'largest amount first',
+  filterGroupLabel: 'Filter programs',
+  // Household summary (HouseholdSummary)
+  householdTitle: 'Your household',
+  householdSize: 'Household',
+  householdChildren: 'Children',
+  householdIncome: 'Income',
+  householdHousing: 'Housing',
+  householdLanguage: 'Language',
+  householdEmployment: 'Employment',
+  countPeopleSingular: '1 person',
+  countPeopleTemplate: '{count} people',
+  housingRent: 'Renting',
+  housingOwn: 'Own home',
+  housingWithOthers: 'With others',
+  housingUnhoused: 'Unhoused',
+  employmentFullTime: 'Full-time',
+  employmentPartTime: 'Part-time',
+  employmentSelfEmployed: 'Self-employed',
+  employmentUnemployed: 'Unemployed',
+  employmentRetired: 'Retired',
+  employmentDisabled: 'On disability',
+  // Comparison chart figures (ComparisonChart)
+  compareFederalLabel: 'Federal-only finds',
+  compareFederalNote: 'the national tools',
+  compareDeltaLabel: 'Hyperlocal delta',
+  compareDeltaNote: 'what we add on top',
+  compareUpliftLabel: 'Total uplift',
+  compareUpliftNote: 'more for your household',
+  // Card details (BenefitCard)
+  timeSensitive: 'Time-sensitive',
+  expandTemplate: 'Expand {name}',
+  collapseTemplate: 'Collapse {name}',
+  requirementMet: 'Met',
+  requirementUnknown: 'Unknown',
+  aboutProgram: 'About this program',
+  programRunBy: 'Run by',
+  programCall: 'Call',
+  programDecision: 'Decision',
+  programRenews: 'Renews',
+  programLegalBasis: 'Legal basis',
+  verifiedSource: 'Verified per official source',
+  // Program categories (lib/programLabels.ts)
+  categoryFood: 'Food',
+  categoryHealthcare: 'Healthcare',
+  categoryHousing: 'Housing',
+  categoryUtility: 'Utility',
+  categoryChildcare: 'Childcare',
+  categoryEducation: 'Education',
+  categoryTax: 'Tax',
+  categoryTransportation: 'Transportation',
+  categoryCash: 'Cash',
+  categoryConnectivity: 'Connectivity',
+  categoryRecreation: 'Recreation',
 };
