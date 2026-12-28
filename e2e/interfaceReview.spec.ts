@@ -478,6 +478,33 @@ test('the eviction banner offers a link that calls 211', async ({ page }) => {
   );
 });
 
+test('with no matches, 211 has a link that dials and a link to its website', async ({ page }) => {
+  // Arrange: María's demo analysis with every program turned down.
+  await page.setViewportSize({ width: REFLOW_WIDTH, height: PHONE_HEIGHT });
+  await seedStorage(page, {
+    [SESSION_KEYS.intake]: JSON.stringify(scenarios.maria),
+    [SESSION_KEYS.prebaked]: JSON.stringify({
+      ...DEMO_FIXTURES.maria,
+      matches: DEMO_FIXTURES.maria.matches.map((match) => ({ ...match, eligible: false })),
+    }),
+  });
+
+  // Act
+  await page.goto('/results');
+  await expect(page.getByRole('heading', { name: 'No programs matched this time' })).toBeVisible();
+
+  // Assert
+  await expect(page.getByRole('link', { name: 'Call 211', exact: true })).toHaveAttribute(
+    'href',
+    'tel:211',
+  );
+  await expect(page.getByRole('link', { name: 'Visit 211info.org', exact: true })).toHaveAttribute(
+    'href',
+    'https://www.211info.org/',
+  );
+  await expectNoSidewaysScroll(page);
+});
+
 test('the household summary uses the singular for one person', async ({ page }) => {
   await seedDemoResults(page, 'james');
 

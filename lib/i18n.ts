@@ -87,7 +87,9 @@ export interface Chrome {
   // Zero-eligible empty state (results/page.tsx)
   emptyStateHeading: string;
   emptyStateBody: string;
-  emptyStateCta: string;
+  emptyStateCall: string; // label of the link that dials 211
+  emptyStateWebsite: string; // label of the link to 211info.org
+  emptyStateReferralNote: string;
 }
 
 export const CHROME_EN: Chrome = {
@@ -182,6 +184,7 @@ export const CHROME_EN: Chrome = {
   emptyStateHeading: 'No programs matched this time',
   emptyStateBody:
     'That can change — income, household size, and life events all affect eligibility. A local caseworker often finds options the tool misses, especially for locally-funded programs.',
-  emptyStateCta:
-    'Call 211 or visit 211info.org — free, confidential, available in your language',
+  emptyStateCall: 'Call 211',
+  emptyStateWebsite: 'Visit 211info.org',
+  emptyStateReferralNote: 'Free, confidential, available in your language',
 };

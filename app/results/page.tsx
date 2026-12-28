@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Clipboard, Download, Loader2, Phone, Printer } from 'lucide-react';
+import { ArrowLeft, Clipboard, Download, ExternalLink, Loader2, Phone, Printer } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { AppBar } from '@/components/brand/AppBar';
@@ -37,8 +37,9 @@ import { useResultsTranslation, type TranslatedBundle } from './useResultsTransl
 /** One id, so clearing twice shows one toast. */
 const PROGRESS_CLEARED_TOAST_ID = 'progress-cleared';
 
-/** The 211info referral line named in the empty-state copy. */
+/** 211info, the referral service the empty state points to: its phone line and website. */
 const REFERRAL_LINE_TEL = 'tel:211';
+const REFERRAL_WEBSITE_URL = 'https://www.211info.org/';
 
 export default function ResultsPage() {
   const { apiKey, hydrated, keySaveCount } = useApiKey();
@@ -455,24 +456,22 @@ function Dashboard({
             >
               {chrome.emptyStateBody}
             </p>
-            <a
-              href={REFERRAL_LINE_TEL}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                background: 'var(--moss-soft)',
-                borderRadius: 10,
-                padding: '10px 18px',
-                fontSize: '0.9rem',
-                color: 'var(--moss-2)',
-                fontWeight: 500,
-                textDecoration: 'underline',
-              }}
-            >
-              <Phone size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
-              <span>{chrome.emptyStateCta}</span>
-            </a>
+            <div className="flex items-center justify-center flex-wrap" style={{ gap: 10 }}>
+              <a href={REFERRAL_LINE_TEL} className="rc-btn rc-btn-outline rc-btn-sm">
+                <Phone size={13} aria-hidden="true" /> {chrome.emptyStateCall}
+              </a>
+              <a
+                href={REFERRAL_WEBSITE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rc-btn rc-btn-outline rc-btn-sm"
+              >
+                <ExternalLink size={13} aria-hidden="true" /> {chrome.emptyStateWebsite}
+              </a>
+            </div>
+            <p style={{ margin: '12px 0 0', color: 'var(--ink-2)', fontSize: '0.86rem' }}>
+              {chrome.emptyStateReferralNote}
+            </p>
           </div>
 
           {nearMissRows.length > 0 && (

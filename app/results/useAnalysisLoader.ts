@@ -61,10 +61,11 @@ export function useAnalysisLoader(
 
   // Saving a key from the error screen is a retry, even when the key is the
   // same one (its permissions or credits may have been fixed at Anthropic).
-  // In any other state a save changes nothing here: restarting a running
-  // analysis would bill the user twice. Adjusting state during render keeps
-  // this in the same pass as a changed `apiKey`, so a new key still starts
-  // exactly one analysis.
+  // In any other state, saving the same key again does nothing: restarting a
+  // running analysis would bill the user twice. Saving a different key does
+  // restart it, because the effect below depends on `apiKey`. Adjusting state
+  // during render keeps this in the same pass as a changed `apiKey`, so a new
+  // key starts one analysis, not two.
   const [seenKeySaveCount, setSeenKeySaveCount] = useState(keySaveCount);
   if (seenKeySaveCount !== keySaveCount) {
     setSeenKeySaveCount(keySaveCount);
