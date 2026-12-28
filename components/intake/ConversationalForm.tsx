@@ -32,6 +32,9 @@ const stepFields: Record<number, (keyof FormValues)[]> = {
 
 const AUTOSAVE_DEBOUNCE_MS = 500;
 
+/** Invalid inputs, and the stepper button that fixes an invalid count. */
+const INVALID_CONTROL_SELECTOR = '[aria-invalid="true"], [data-invalid="true"]';
+
 const DEFAULT_VALUES: FormValues = {
   household_size: 1,
   num_children: 0,
@@ -118,7 +121,7 @@ export function ConversationalForm({ programCount }: ConversationalFormProps) {
 
   useEffect(() => {
     if (failedNextCount === 0) return;
-    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    formRef.current?.querySelector<HTMLElement>(INVALID_CONTROL_SELECTOR)?.focus();
   }, [failedNextCount]);
 
   const next = async () => {

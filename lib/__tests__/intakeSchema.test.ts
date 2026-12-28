@@ -81,6 +81,33 @@ test('IntakeSchema: a malformed ZIP code says what to enter', () => {
   assert.equal(firstMessage({ zip_code: '9720' }), 'Enter a 5-digit ZIP code');
 });
 
+const HOUSEHOLD_ERROR = 'Include yourself and every child in this count';
+
+test('IntakeSchema: a household with no room for its children says who to count', () => {
+  const result = IntakeSchema.safeParse({ ...FALLBACK, household_size: 2, num_children: 2 });
+  assert.ok(!result.success);
+  assert.deepEqual(
+    result.error.issues.map(({ path, message }) => ({ path, message })),
+    [{ path: ['household_size'], message: HOUSEHOLD_ERROR }],
+  );
+});
+
+test('IntakeSchema: one adult and their children is a valid household', () => {
+  const result = IntakeSchema.safeParse({ ...FALLBACK, household_size: 3, num_children: 2 });
+  assert.ok(result.success);
+});
+
+test('IntakeSchema: a blank child age does not hide the household error', () => {
+  const result = IntakeSchema.safeParse({
+    ...FALLBACK,
+    household_size: 1,
+    num_children: 1,
+    children_ages: [Number.NaN],
+  });
+  assert.ok(!result.success);
+  assert.ok(result.error.issues.some(({ message }) => message === HOUSEHOLD_ERROR));
+});
+
 test('alignChildrenAges: new children start blank, not at age 0', () => {
   const ages = alignChildrenAges([5], 3);
   assert.equal(ages.length, 3);

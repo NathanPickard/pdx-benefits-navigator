@@ -103,6 +103,7 @@ test('Enter in the ZIP field advances one step instead of submitting', async ({ 
 test('a child age over 17 shows an error instead of a dead Next button', async ({ page }) => {
   // Arrange
   await page.goto('/intake');
+  await page.getByRole('button', { name: 'Add a person' }).click();
   await page.getByRole('button', { name: 'Add a child' }).click();
   const age = page.getByPlaceholder('Child 1');
 
@@ -118,6 +119,44 @@ test('a child age over 17 shows an error instead of a dead Next button', async (
   await age.fill('5');
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Step 2 of 5')).toBeVisible();
+});
+
+test('a household too small for its children shows an error until it is fixed', async ({ page }) => {
+  // Arrange: one person and one child, so the parent or the child is not counted.
+  await page.goto('/intake');
+  await page.getByRole('button', { name: 'Add a child' }).click();
+  await page.getByPlaceholder('Child 1').fill('7');
+  const addPerson = page.getByRole('button', { name: 'Add a person' });
+  const error = page.getByText('Include yourself and every child in this count');
+  await expect(error).toHaveCount(0);
+
+  // Act
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  // Assert: the error describes the button that fixes it, which takes focus.
+  await expect(error).toBeVisible();
+  await expect(page.getByText('Step 1 of 5')).toBeVisible();
+  await expect(addPerson).toBeFocused();
+  await expect(addPerson).toHaveAccessibleDescription(/Include yourself and every child/);
+  await addPerson.click();
+  await expect(error).toHaveCount(0);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('for a household of 2')).toBeVisible();
+});
+
+test('removing the child clears the household error', async ({ page }) => {
+  // Arrange
+  await page.goto('/intake');
+  await page.getByRole('button', { name: 'Add a child' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  const error = page.getByText('Include yourself and every child in this count');
+  await expect(error).toBeVisible();
+
+  // Act
+  await page.getByRole('button', { name: 'Remove a child' }).click();
+
+  // Assert
+  await expect(error).toHaveCount(0);
 });
 
 test('a new child age starts blank and must be filled in', async ({ page }) => {

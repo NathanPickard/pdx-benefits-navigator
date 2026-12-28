@@ -23,6 +23,8 @@ export function Household({ form }: { form: Form }) {
     ? ageErrors.find(Boolean)?.message
     : ageErrors?.message;
   const agesErrorId = useId();
+  const householdError = form.formState.errors.household_size?.message;
+  const householdErrorId = useId();
 
   return (
     <>
@@ -31,7 +33,12 @@ export function Household({ form }: { form: Form }) {
         sub="We use this for programs that depend on household size."
       />
       <div className="rc-cols-2">
-        <Field label="People in your household">
+        <Field
+          label="People in your household"
+          hint="Count yourself and every child."
+          error={householdError}
+          errorId={householdErrorId}
+        >
           <Controller
             control={form.control}
             name="household_size"
@@ -43,6 +50,8 @@ export function Household({ form }: { form: Form }) {
                 incrementLabel="Add a person"
                 min={1}
                 max={12}
+                invalid={Boolean(householdError)}
+                errorId={householdErrorId}
               />
             )}
           />
@@ -59,6 +68,8 @@ export function Household({ form }: { form: Form }) {
                   form.setValue('children_ages', alignChildrenAges(children_ages, n), {
                     shouldValidate: Boolean(ageErrors),
                   });
+                  // Fewer children can fix the household count, so check it again.
+                  if (householdError) void form.trigger('household_size');
                 }}
                 decrementLabel="Remove a child"
                 incrementLabel="Add a child"
