@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { officialRange } from '../benefitSchedule.js';
 import { ELIGIBILITY_SYSTEM_PROMPT } from '../eligibility.js';
+import { INCOME_TABLES } from '../incomeTables.js';
 import { PROGRAM_BY_ID } from '../programs.js';
 import type { Program } from '../../types/program';
 
@@ -20,6 +21,30 @@ const requirementsOf = (id: string): string =>
 
 const scheduleValues = (id: string): number[] =>
   (programOf(id).benefit_schedule?.amounts ?? []).map((row) => row.value);
+
+/** The top percent of each utility discount band, checked for one shared wording and no gaps. */
+function bandEdges(id: string): number[] {
+  const conditions = (programOf(id).benefit_schedule?.amounts ?? []).map((row) => row.condition);
+  const edges = conditions.map((condition) => Number(/up to (\d+)%/.exec(condition)?.[1]));
+  conditions.forEach((condition, i) => {
+    const range = i === 0 ? `Income up to ${edges[0]}%` : `Income above ${edges[i - 1]}% and up to ${edges[i]}%`;
+    assert.equal(condition, `${range} of Oregon state median income for your household size`);
+    assert.ok(INCOME_TABLES['smi-ffy2027'].columns[edges[i]], `no ${edges[i]}% column to compare with`);
+  });
+  return edges;
+}
+
+/** Smallest and largest discount applied to a year of typical bills, and the same figures in the text. */
+function assertDiscountRange(id: string, monthlyBill: number): void {
+  const yearly = scheduleValues(id).map((pct) => Math.round((monthlyBill * 12 * pct) / 100));
+  const { min, max, median } = programOf(id).estimated_annual_value;
+  assert.deepEqual([min, max], [Math.min(...yearly), Math.max(...yearly)]);
+  assert.ok(yearly.includes(median), `median ${median} is not one of the bands' yearly amounts`);
+  for (const value of yearly) {
+    const usd = `$${value.toLocaleString('en-US')}`;
+    assert.ok(programOf(id).benefit_schedule?.description.includes(usd), `missing ${usd}`);
+  }
+}
 
 // ──── SNAP ────
 
@@ -1026,6 +1051,27 @@ test('Oregon Kids Credit gives the reduction so a partial credit can be worked o
   assert.match(requirementsOf('oregon-kids-credit'), /\$5,000/);
   const partial = Math.round(1050 * (1 - (30_000 - 26_550) / 5000));
   assert.ok(requirementsOf('oregon-kids-credit').includes(`$${partial} per child`));
+});
+
+// ──── PGE bill discount ────
+
+test('PGE gives the larger discount to the lower income, in five bands', () => {
+  // PGE Schedule 18 (linked in data/sources.json): "A 0-5% 80%, B 6-15% 50%,
+  // C 16-30% 25%, D 31-45% 20%, E 46-60% 15%"
+  assert.deepEqual(scheduleValues('pge-iqbd'), [80, 50, 25, 20, 15]);
+  assert.deepEqual(bandEdges('pge-iqbd'), [5, 15, 30, 45, 60]);
+});
+
+test('the PGE range is each discount applied to a typical bill', () => {
+  // PR-202605: "$7.97 or 5%" from April 1, 2026; PR-202615: then "$1.91" less a month
+  assertDiscountRange('pge-iqbd', 7.97 / 0.05 + 7.97 - 1.91);
+});
+
+test('PGE asks for no proof of income to apply', () => {
+  // https://portlandgeneral.com/income-qualified-bill-discount: "No financial documents are required."
+  const documents = programOf('pge-iqbd').documents_required.join(' | ');
+  assert.doesNotMatch(documents, /^Proof of income|\| Proof of income/);
+  assert.match(documents, /No proof of income is needed to apply/);
 });
 
 // ──── Prompt rule for programs with several routes ────

@@ -1021,5 +1021,43 @@
     "changes_on": null,
     "expect": ["is computed by dividing, by 5,000", "under the age of six years at the close of the tax"],
     "check": "auto"
+  },
+  {
+    "id": "pge-schedule-18",
+    "covers": ["pge-iqbd.eligibility", "pge-iqbd.benefit_schedule"],
+    "url": "https://assets.ctfassets.net/416ywc1laqmd/5cSAVJJ07TuAGjpOimbpj3/54374717f7000f3b42f0377ab6c17f47/Sched_018.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["0-5% 80%", "6-15% 50%", "16-30% 25%", "31-45% 20%", "46-60% 15%", "Emergency Medical Certificate"],
+    "check": "auto",
+    "method": "Each band includes its top percent: \"at or below 60%\"."
+  },
+  {
+    "id": "pge-discount-page",
+    "covers": ["pge-iqbd.eligibility", "pge-iqbd.documents_required", "pge-iqbd.processing_time", "pge-iqbd.renewal_cycle"],
+    "url": "https://portlandgeneral.com/income-qualified-bill-discount",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["No financial documents are required", "it may take up to two billing cycles", "The discount will last for two years"],
+    "check": "auto"
+  },
+  {
+    "id": "pge-typical-bill-april",
+    "covers": ["pge-iqbd.estimated_annual_value", "pge-iqbd.benefit_schedule"],
+    "url": "https://www.oregon.gov/puc/news-events/Documents/PR-202605.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-04-01",
+    "expect": ["about $7.97 or 5%"],
+    "check": "auto",
+    "method": "$7.97 is 5% of $159.40, so a typical bill became $167.37 a month on April 1, 2026, then $165.46 after the $1.91 cut in pge-typical-bill-july: $1,985 a year. Minimum: 15% = $298. Median: 25% = $496, the band for income at half the limit. Maximum: 80% = $1,588."
+  },
+  {
+    "id": "pge-typical-bill-july",
+    "covers": ["pge-iqbd.estimated_annual_value", "pge-iqbd.benefit_schedule"],
+    "url": "https://www.oregon.gov/puc/news-events/Documents/PR-202615.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-04-01",
+    "expect": ["780 kilowatt-hours will save about $1.91 each"],
+    "check": "auto"
   }
 ]
