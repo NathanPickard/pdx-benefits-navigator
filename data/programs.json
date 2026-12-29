@@ -750,36 +750,53 @@
   },
   {
     "id": "school-meals",
-    "name": "Child Nutrition Programs Income Eligibility Guidelines",
+    "name": "School Meals (Free and Reduced-Price)",
     "short_name": "School Meals",
     "category": "food",
     "jurisdiction": "federal",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Annual adjustments to income eligibility guidelines used to determine eligibility for free and reduced price meals or free milk in school nutrition programs",
-    "legal_basis": "Section 9 of the National School Lunch Act",
+    "description": "Breakfast and lunch at school at no charge or a reduced price. Oregon public schools also serve no-charge meals to families with incomes up to three times the federal poverty level.",
+    "legal_basis": "Richard B. Russell National School Lunch Act (42 U.S.C. § 1751 et seq.)",
     "estimated_annual_value": {
-      "min": 1000,
-      "max": 2500,
-      "median": 1500
+      "min": 785,
+      "max": 3614,
+      "median": 1205
     },
     "eligibility": {
-      "income_max_pct_fpl": 185,
+      "income_max_pct_fpl": 300,
       "must_have_children_under": 18,
       "must_reside_in": [
         "oregon"
+      ],
+      "citizenship_status": "any",
+      "other_requirements": [
+        "A child in the household must attend a school that takes part in the National School Lunch or School Breakfast Program. The intake does not ask which school a child attends. With a child age 5 through 17, this is unknown, but still estimate a dollar value and tell the family to confirm with the school. With only children ages 3 or 4, it is unknown, because some schools serve preschool or Head Start classes. When every child is under age 3, it is no",
+        "Qualifies by EITHER income (free at or below 130% of the federal poverty level, reduced price at or below 185%, and no charge at or below 300% at Oregon public and public charter schools) OR a free-meal route at any income: the household gets SNAP, TANF or FDPIR, or the child is in foster care, homeless, migrant, a runaway, or in the school's Head Start program, or the school serves free meals to all of its students. The intake does not show these routes, so above 300% this requirement is unknown, not no; tell the family to ask the school",
+        "Private schools use only the federal limits, so at a private school the income limit is 185%, not 300%",
+        "Children can get school meals regardless of immigration status",
+        "Children in SNAP or TANF households are usually approved without an application. Other families send one application for all of their children to the school or district, or use the state's online form, at any time in the school year, and apply again each school year",
+        "The value is per child who attends school: use the median of estimated_annual_value for each one"
       ]
     },
-    "application_url": "https://www.fns.usda.gov/school-meals/income-eligibility-guidelines",
+    "application_url": "https://www.ode.state.or.us/apps/frlapp",
+    "info_urls": [
+      "https://content.govdelivery.com/accounts/ORED/bulletins/4340891",
+      "https://www.oregon.gov/ode/students-and-family/childnutrition/SNP/Documents/Oregon%20EIG%20Application%20FAQ%20for%20Parents%20and%20Guardians%20%28English%29.docx"
+    ],
     "application_method": "online",
     "documents_required": [
-      "Household income information",
-      "Child's school enrollment"
+      "Names of everyone in the household",
+      "Income of each household member for the last month, or a SNAP or TANF case number",
+      "Last four digits of the signing adult's Social Security number, or a statement that they have none",
+      "Name of the school each child attends"
     ],
-    "processing_time": "1-2 weeks",
-    "renewal_cycle": "Annual, effective July 1 through June 30",
-    "contact_org": "Food and Nutrition Service (FNS), USDA",
-    "source_url": "https://www.fns.usda.gov/school-meals/income-eligibility-guidelines"
+    "processing_time": "Within 10 school days of applying (federal limit)",
+    "renewal_cycle": "Every school year (July 1 through June 30)",
+    "contact_phone": "503-947-5600",
+    "contact_org": "Your child's school or school district; Oregon Department of Education, Child Nutrition Programs",
+    "last_verified": "2026-12-29",
+    "source_url": "https://www.oregon.gov/ode/students-and-family/childnutrition/snp/pages/meal-access-and-reimbursement-.aspx"
   },
   {
     "id": "multco-eviction-prev",

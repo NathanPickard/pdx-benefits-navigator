@@ -88,3 +88,36 @@ test('WIC counts an expected baby in the household size', () => {
   // household counted with each expected baby would be under it
   assert.match(requirementsOf('wic'), /pregnant.*one more.*expected baby/i);
 });
+
+// ──── School meals ────
+
+test('school meals use Oregon’s expanded income limit', () => {
+  // https://content.govdelivery.com/accounts/ORED/bulletins/4340891, 2026-27:
+  // $99,000 for a household of 4, which is 300% of $33,000
+  assert.equal(programOf('school-meals').eligibility.income_max_pct_fpl, 300);
+  assert.match(requirementsOf('school-meals'), /130%.*185%.*300%/);
+});
+
+test('school meals are free by enrollment, whatever the income', () => {
+  // Same release, "Direct Certification of Benefits"
+  const text = requirementsOf('school-meals');
+  assert.match(text, /EITHER.*OR.*SNAP.*TANF.*FDPIR/);
+  for (const route of [/foster/, /homeless/, /migrant/, /runaway/, /Head Start/]) {
+    assert.match(text, route);
+  }
+});
+
+test('school meals need a child who attends a participating school', () => {
+  // ODE family FAQ, effective July 1, 2026: "families with students attending a
+  // school in Oregon offering federal Child Nutrition Programs"
+  assert.match(requirementsOf('school-meals'), /attend a (school that takes part|participating school)/);
+  assert.match(requirementsOf('school-meals'), /under age 3/);
+});
+
+test('school meals ignore immigration status and point to the Oregon application', () => {
+  // Same release: "regardless of immigration status"
+  const program = programOf('school-meals');
+  assert.equal(program.eligibility.citizenship_status, 'any');
+  assert.equal(program.application_url, 'https://www.ode.state.or.us/apps/frlapp');
+  assert.match(program.contact_org, /Oregon Department of Education/);
+});
