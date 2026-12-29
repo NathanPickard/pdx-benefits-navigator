@@ -48,9 +48,9 @@ export const HIDDEN_GEM_HIGHLIGHTS: readonly HiddenGemHighlight[] = [
   {
     programId: 'multco-eviction-prev',
     name: 'Multnomah Eviction Prevention',
-    value: 'up to $5,000',
+    value: '$4,500 on average',
     jurisdiction: 'multnomah',
-    blurb: 'Emergency rent paid directly to landlords — within days.',
+    blurb: 'Emergency rent help for renters with an eviction notice. Call 211 to apply.',
   },
   {
     programId: 'pdx-water-fa',
@@ -75,7 +75,7 @@ export const MARQUEE_ITEMS: readonly MarqueeItem[] = [
   { programId: 'pdx-renter-relocation', name: 'Portland Renter Relocation', value: '$4,500' },
   { programId: 'cep-weatherization', name: 'CEP Home Weatherization', value: 'up to $15,000' },
   { programId: 'sun-service-system', name: 'SUN Community Schools', value: '$741 / child' },
-  { programId: 'multco-eviction-prev', name: 'Multnomah Eviction Prevention', value: '$2,000' },
+  { programId: 'multco-eviction-prev', name: 'Multnomah Eviction Prevention', value: '$4,500' },
   { programId: 'pdx-water-fa', name: 'Water Bureau Discount', value: '80% off' },
   { programId: 'transportation-wallet', name: 'Transportation Wallet', value: '$308 / yr' },
   { programId: 'inclusionary-housing', name: 'Inclusionary Housing', value: '$9,000 / yr' },

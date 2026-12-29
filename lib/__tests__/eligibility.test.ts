@@ -450,3 +450,11 @@ test('the prompt says a household with no table row is unknown', () => {
   assert.match(ELIGIBILITY_SYSTEM_PROMPT, /1\.5 to 4\.5 times FPL, depending on household size/);
   assert.doesNotMatch(ELIGIBILITY_SYSTEM_PROMPT, /3-5x/);
 });
+
+test('the prompt lets a program say that an unreported event is unknown', () => {
+  // Eviction prevention: a household with no notice can still be homeless or at risk.
+  assert.match(
+    ELIGIBILITY_SYSTEM_PROMPT,
+    /mark the event requirement "no" .*When the program's own rules say an unreported event is "unknown", follow the program\./,
+  );
+});

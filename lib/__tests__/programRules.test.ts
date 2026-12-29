@@ -544,3 +544,51 @@ test('the ADRC Helpline answers everyone, day and night', () => {
   assert.match(requirementsOf('advsd'), /all ages, incomes and abilities/);
   assert.match(programOf('advsd').processing_time, /24 hours a day/);
 });
+
+// ──── Multnomah County eviction prevention ────
+
+test('eviction prevention keeps both programs open to the people they serve', () => {
+  // https://multco.us/info/eviction-prevention: STRA covers mortgages and hotel vouchers
+  const { eligibility } = programOf('multco-eviction-prev');
+  assert.equal(eligibility.must_be_renter, undefined);
+  assert.equal(eligibility.triggered_by_event, undefined);
+  const text = requirementsOf('multco-eviction-prev');
+  assert.match(text, /renters who have an eviction notice/);
+  assert.match(text, /homeless or at risk of homelessness, whether they rent, own or have no home/);
+  assert.match(text, /unknown, never no.*estimate \$0/);
+});
+
+test('eviction prevention names the notices and sends a 10-day notice to 211', () => {
+  // https://multco.us/info/eviction-prevention and
+  // https://multco.us/info/get-help-rent-or-eviction-notice
+  const text = requirementsOf('multco-eviction-prev');
+  assert.match(text, /written notice to vacate/);
+  assert.match(text, /within the next 21 days/);
+  assert.match(text, /10-day termination notice.*call 211 right away/);
+  assert.match(text, /888-585-9638/);
+});
+
+test('eviction prevention gives both ways to measure income and the weekly limit', () => {
+  // https://multco.us/info/how-access-emergency-rent-assistance
+  const text = requirementsOf('multco-eviction-prev');
+  assert.match(text, /current gross income.*full calendar year before intake/);
+  assert.match(text, /help is not guaranteed/);
+  assert.match(text, /call again the next week/);
+});
+
+test('eviction prevention uses the current page and leaves energy bills to LIHEAP', () => {
+  // https://multco.us/info/eviction-prevention
+  const program = programOf('multco-eviction-prev');
+  assert.equal(program.application_url, 'https://multco.us/info/eviction-prevention');
+  assert.doesNotMatch(JSON.stringify(program), /energy/i);
+});
+
+test('eviction prevention is valued at the published average payment', () => {
+  // https://www.portland.gov/phb/news/2026/6/2/city-and-county-bolster-emergency-rent-assistance-efforts-5m
+  const average = 4_500_000 / 1000;
+  assert.deepEqual(programOf('multco-eviction-prev').estimated_annual_value, {
+    min: average,
+    max: average,
+    median: average,
+  });
+});

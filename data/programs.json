@@ -837,18 +837,18 @@
   },
   {
     "id": "multco-eviction-prev",
-    "name": "Multnomah County Eviction Prevention and Energy Bill Assistance",
+    "name": "Multnomah County Eviction Prevention and Rent Assistance",
     "short_name": "Eviction Prevention",
     "category": "housing",
     "jurisdiction": "multnomah",
     "hidden_gem": true,
     "urgency": "time_sensitive",
-    "description": "Short Term Rent Assistance (STRA) is a unified countywide program that provides limited housing assistance to households in Multnomah County that are experiencing homelessness or at risk of homelessness. Also provides energy assistance to households with low incomes to supplement home heating and electric costs.",
+    "description": "Help to keep or get housing, reached through 211info. Emergency rent assistance is a one-time payment for renters facing eviction. Short-Term Rent Assistance (STRA) helps households that are homeless or at risk of homelessness with rent, mortgage payments or emergency hotel vouchers for up to 24 months.",
     "legal_basis": "Multnomah County DCHS programs",
     "estimated_annual_value": {
-      "min": 500,
-      "max": 5000,
-      "median": 2000
+      "min": 4500,
+      "max": 4500,
+      "median": 4500
     },
     "eligibility": {
       "income_basis": "ami",
@@ -856,31 +856,33 @@
       "must_reside_in": [
         "multnomah"
       ],
-      "must_be_renter": true,
-      "triggered_by_event": "eviction_notice",
+      "citizenship_status": "any",
       "other_requirements": [
-        "Household income at or below 65% of Area Median Income (Multnomah County emergency rent assistance, July 2026 through June 2027) — NOT the federal poverty level. Income is a snapshot of current gross income of all household members",
-        "Must have an eviction notice",
-        "Available regardless of citizenship status. Apply by referral through 211info",
-        "The energy-assistance component uses 60% of Oregon State Median Income"
+        "Household income must be at or below 65% of Area Median Income, NOT the federal poverty level. The county accepts either the current gross income of all household members or the household's total income for the full calendar year before intake, so a household can use the lower one",
+        "Write ONE event requirement for the either/or of two programs. (1) Emergency rent assistance is for renters who have an eviction notice; the county also lists a written notice to vacate and a high risk of losing housing within the next 21 days. (2) Short-Term Rent Assistance (STRA) is for households that are homeless or at risk of homelessness, whether they rent, own or have no home, and it states no notice rule. The requirement is yes when a renter reports an eviction notice. Otherwise it is unknown, never no, because the intake does not ask about missed rent or mortgage payments, a notice to vacate or the risk of losing housing: estimate $0",
+        "When the household is unhoused or staying with others, say in reasoning that STRA can pay for emergency hotel vouchers and rent, and to call 211. When it rents or owns and reports no eviction notice, say in reasoning, 'If you are behind on rent or your mortgage, or could lose your housing within 21 days, call 211 now'",
+        "A 10-day termination notice for unpaid rent is not an eviction order, and the county does not say that it counts as an eviction notice, but it tells renters who have one to call 211 right away. Anyone with a court date must go to court and should call the Eviction Defense Project, 888-585-9638. Put both in next_steps",
+        "Money is limited and help is not guaranteed. 211info pauses referrals when the weekly limit is reached: a household told that referrals are closed should call again the next week. 211 can call people back in turn. Say this in urgency_note. Emergency rent assistance is funded from July 2026 through June 2027",
+        "Citizenship and immigration status do not matter for emergency rent assistance"
       ]
     },
-    "application_url": "https://multco.us/info/eviction-prevention-and-energy-bill-assistance",
+    "application_url": "https://multco.us/info/eviction-prevention",
     "info_urls": [
-      "https://multco.us/info/how-access-emergency-rent-assistance"
+      "https://multco.us/info/how-access-emergency-rent-assistance",
+      "https://multco.us/info/get-help-rent-or-eviction-notice"
     ],
     "application_method": "phone",
     "documents_required": [
-      "Eviction notice OR notice of non-payment",
-      "Lease agreement",
-      "Proof of income",
-      "Photo ID"
+      "Your eviction notice, termination notice or court papers",
+      "Proof of income for everyone in the household",
+      "Your lease or rental agreement",
+      "Ask 211info what else the agency needs: the county does not publish a list"
     ],
-    "processing_time": "3-14 days",
+    "processing_time": "Not published. 211info pauses referrals when the weekly limit is reached; call again the next week",
     "contact_phone": "211",
-    "contact_org": "211info",
-    "last_verified": "2026-12-02",
-    "source_url": "https://multco.us/info/eviction-prevention-and-energy-bill-assistance"
+    "contact_org": "211info (dial 211, or text your ZIP code to 898211)",
+    "last_verified": "2026-12-29",
+    "source_url": "https://multco.us/info/eviction-prevention"
   },
   {
     "id": "cep-weatherization",

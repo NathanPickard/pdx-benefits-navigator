@@ -648,5 +648,68 @@
     "changes_on": null,
     "expect": ["people of all ages, incomes and abilities", "24/7 support", "855-673-2372", "503-988-3646"],
     "check": "auto"
+  },
+  {
+    "id": "eviction-programs",
+    "covers": [
+      "multco-eviction-prev.eligibility",
+      "multco-eviction-prev.application_url",
+      "multco-eviction-prev.contact_phone"
+    ],
+    "url": "https://multco.us/info/eviction-prevention",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "a written notice to vacate, or are at high risk of losing your housing within the next 21 days",
+      "rent and mortgage payments or emergency hotel vouchers",
+      "898211"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "eviction-emergency-rent-rules",
+    "covers": ["multco-eviction-prev.eligibility", "multco-eviction-prev.processing_time"],
+    "url": "https://multco.us/info/how-access-emergency-rent-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": [
+      "at or below 65% of the Area Median Income",
+      "full calendar year before intake",
+      "Have an eviction notice",
+      "referrals are paused until the following business week"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "eviction-notice-types",
+    "covers": ["multco-eviction-prev.eligibility"],
+    "url": "https://multco.us/info/get-help-rent-or-eviction-notice",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "If you have a 10-day termination notice from your landlord",
+      "This notice is not an actual eviction order",
+      "585-9638"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "eviction-income-both-programs",
+    "covers": ["multco-eviction-prev.eligibility"],
+    "url": "https://multco.us/programs/get-help-rent-food-and-energy-bills",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["65% or less of the Area Median Income", "Funds for rent or mortgages lasting between 6 and 24 months"],
+    "check": "auto"
+  },
+  {
+    "id": "eviction-average-payment",
+    "covers": ["multco-eviction-prev.estimated_annual_value"],
+    "url": "https://www.portland.gov/phb/news/2026/6/2/city-and-county-bolster-emergency-rent-assistance-efforts-5m",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["$4.5 million in emergency rental assistance", "1,000 households"],
+    "check": "auto",
+    "method": "$4.5 million in rent assistance divided by the 1,000 households it is expected to support = $4,500. No official page gives a smallest or largest payment, so minimum, median and maximum are all this average. STRA amounts are not published, so STRA alone is $0."
   }
 ]
