@@ -1211,5 +1211,15 @@
     "changes_on": "2027-07-01",
     "expect": ["The tier I discount is 50% of the typical usage of 5 ccf", "The tier II discount is 80% of the typical usage of 5 ccf"],
     "check": "auto"
+  },
+  {
+    "id": "garbage-bill-discount",
+    "covers": ["pdx-garbage-discount.eligibility", "pdx-garbage-discount.benefit_schedule", "pdx-garbage-discount.estimated_annual_value", "pdx-garbage-discount.processing_time", "pdx-garbage-discount.contact_phone"],
+    "url": "https://www.portland.gov/bps/garbage-recycling/garbage-bill-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["$22.55 monthly garbage bill discount", "Tier 2", "one to two billing cycles", "503-823-7202"],
+    "check": "auto",
+    "method": "$22.55 x 12 = $270.60 a year. The amount may change each July."
   }
 ]
