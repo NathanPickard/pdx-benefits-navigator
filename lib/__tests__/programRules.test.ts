@@ -1164,7 +1164,7 @@ test('income above the bill help limit leaves home energy upgrades open', () => 
   const text = requirementsOf('liheap-energy-trust');
   assert.match(text, /EITHER for bill help.*60% of Oregon state median.*OR for free home energy upgrades.*80% of area median/);
   assert.match(text, /Above 60% of state median income there is no bill help: report no estimate \(0\)/);
-  assert.match(text, /Up to 80% of area median income, mark income unknown/);
+  assert.match(text, /From there up to 80% of area median income, mark income unknown/);
   assert.match(text, /Also possible: Energy Trust discounts.*81% to 150% of area median/);
   assert.doesNotMatch(text, /mark it no/);
 });

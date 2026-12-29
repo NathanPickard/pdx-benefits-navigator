@@ -713,7 +713,7 @@
       ],
       "other_requirements": [
         "Qualify EITHER for bill help, with gross household income at or below 60% of Oregon state median income for the household's size (NOT the federal poverty level), OR for free home energy upgrades, with income up to 80% of area median income from Energy Trust (1-866-368-7878) or up to 200% of the federal poverty level from Multnomah County, for owners and for renters whose landlord agrees (503-988-7423)",
-        "Above 60% of state median income there is no bill help: report no estimate (0), and never count LIHEAP as a possible enrollment for another program. Up to 80% of area median income, mark income unknown and name Energy Trust",
+        "Above 60% of state median income there is no bill help: report no estimate (0), and never count LIHEAP as a possible enrollment for another program. From there up to 80% of area median income, mark income unknown and name Energy Trust",
         "Also possible: Energy Trust discounts on heat pumps and insulation for income from 81% to 150% of area median income",
         "The household must have home energy costs: mark this unknown for someone unhoused or staying with others. Subsidized housing with energy included in the rent does not usually qualify",
         "LIHEAP asks for a Social Security number for each member: an adult without one is left out of the household size, but their income still counts. OEAP, for PGE and Pacific Power customers, does not require one, so this is never a no",
