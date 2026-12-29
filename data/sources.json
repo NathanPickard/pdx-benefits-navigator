@@ -808,11 +808,11 @@
   },
   {
     "id": "inclusionary-housing-page",
-    "covers": ["inclusionary-housing.eligibility"],
+    "covers": ["inclusionary-housing.eligibility", "inclusionary-housing.contact_phone"],
     "url": "https://www.portland.gov/phb/inclusionary-housing",
     "checked_on": "2026-12-29",
     "changes_on": null,
-    "expect": ["Lists of projects with restricted units at 80% median family income or below", "residential buildings proposing 20 or more new units"],
+    "expect": ["Lists of projects with restricted units at 80% median family income or below", "residential buildings proposing 20 or more new units", "503-823-9042"],
     "check": "auto"
   },
   {
