@@ -91,9 +91,11 @@ test('eviction prevention uses the county’s 65% AMI limit', () => {
   assert.equal(eligibility?.income_max_pct, 65);
 });
 
-test('LIHEAP cites the FFY 2027 income table', () => {
-  assert.match(requirementsOf('liheap-energy-trust'), /\$40,326/);
-  assert.doesNotMatch(requirementsOf('liheap-energy-trust'), /38,384/);
+test('LIHEAP uses the current 60% SMI column and copies no figures from it', () => {
+  const eligibility = PROGRAM_BY_ID.get('liheap-energy-trust')?.eligibility;
+  assert.equal(eligibility?.income_basis, 'smi');
+  assert.equal(eligibility?.income_max_pct, 60);
+  assert.doesNotMatch(requirementsOf('liheap-energy-trust'), /38,384|40,326/);
 });
 
 test('Community Energy Project lists homeowners insurance', () => {

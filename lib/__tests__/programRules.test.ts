@@ -1117,6 +1117,42 @@ test('NW Natural asks for no photo ID or proof of income to apply', () => {
   assert.doesNotMatch(documents, /Photo ID|\| Proof of income/i);
 });
 
+// ──── Energy bill assistance ────
+
+test('LIHEAP pays the published electric heat amounts for Multnomah County', () => {
+  // OHCS PY2027 Energy Assistance manual, "Benefit Matrix - Region 1", Electricity column
+  assert.deepEqual(scheduleValues('liheap-energy-trust'), [
+    475, 370, 310, 250, // 1 person: income to 15, 30, 45 and 60% of state median
+    600, 465, 390, 280,
+    655, 510, 425, 305,
+    695, 540, 450, 320,
+    725, 565, 470, 340,
+    750, 590, 490, 350, // 6 or more people
+  ]);
+  assert.deepEqual(officialRange(programOf('liheap-energy-trust')), [250, 750]);
+  assert.match(requirementsOf('liheap-energy-trust'), /Crisis payments.*never part of the estimate/);
+});
+
+test('energy help in Multnomah County starts with 211, not the state office', () => {
+  // https://multco.us/info/energy-bill-assistance: "contact 211info"; OHCS "does not provide direct assistance"
+  const program = programOf('liheap-energy-trust');
+  assert.equal(program.contact_phone, '211');
+  assert.match(program.contact_org ?? '', /211info/);
+  assert.equal(program.application_url, 'https://multco.us/info/energy-bill-assistance');
+});
+
+test('income above the bill help limit leaves home energy upgrades open', () => {
+  // Energy Trust, June 1, 2026: no-cost offers "≤80% AMI"
+  const text = requirementsOf('liheap-energy-trust');
+  assert.match(text, /covers bill help only/);
+  assert.match(text, /Between 60% of state median and 80% of area median.*unknown.*estimate \$0/);
+});
+
+test('a missing Social Security number does not end energy help', () => {
+  // The same manual: "SSNs can be requested but are not required for OEAP"
+  assert.match(requirementsOf('liheap-energy-trust'), /OEAP.*does not require one/);
+});
+
 // ──── Prompt rule for programs with several routes ────
 
 test('the prompt lets one listed route satisfy the income requirement above the structured ceiling', () => {

@@ -1117,5 +1117,42 @@
     "expect": ["approximately $6.30 a month, or about 7.3 percent"],
     "check": "auto",
     "method": "$6.30 is 7.3% of $86.30, so a typical bill became $92.60 a month on October 31, 2026, $1,111 a year. Minimum: 15% = $167. Median: 50% = $556, the band for income at half the limit. Maximum: 85% = $945."
+  },
+  {
+    "id": "energy-assistance-manual",
+    "covers": ["liheap-energy-trust.eligibility", "liheap-energy-trust.benefit_schedule", "liheap-energy-trust.estimated_annual_value", "liheap-energy-trust.documents_required", "liheap-energy-trust.renewal_cycle"],
+    "url": "https://www.oregon.gov/ohcs/energy-weatherization/Documents/manuals/09-23-2027-PY-2027-EA-Operations-Policy-Manual.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["2027 Benefit Matrix - Region 1", "$30,246 $40,326 $250", "$58,164 $77,550 $320", "SSNs can be requested but are not required for OEAP", "Year-Round Crisis LIHEAP $1,000", "Year-Round Crisis OEAP $2,500"],
+    "check": "auto",
+    "method": "Region 1 includes Multnomah. The schedule is the Electricity column, the lowest-paying fuel; sizes 6 to 12 are the same. Minimum $250, maximum $750 (the most for any fuel). Median: the middle of the 24 amounts, ($465 + $470) / 2 = $468."
+  },
+  {
+    "id": "energy-assistance-county",
+    "covers": ["liheap-energy-trust.application_url", "liheap-energy-trust.contact_phone", "liheap-energy-trust.eligibility"],
+    "url": "https://multco.us/info/energy-bill-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["first-come, first-served basis", "contact 211info", "Text your zip code to 898211"],
+    "check": "auto"
+  },
+  {
+    "id": "county-weatherization",
+    "covers": ["liheap-energy-trust.eligibility"],
+    "url": "https://multco.us/info/weatherization-free-home-energy-upgrades",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["at or below 200% of the Federal Poverty Level", "503-988-7423"],
+    "check": "auto"
+  },
+  {
+    "id": "energy-trust-income-limits",
+    "covers": ["liheap-energy-trust.eligibility"],
+    "url": "https://insider.energytrust.org/june-1-transition-to-area-median-income-ami-for-income-qualified-programs/",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["≤80% AMI", "≤150% AMI"],
+    "check": "auto"
   }
 ]

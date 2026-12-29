@@ -685,18 +685,18 @@
   },
   {
     "id": "liheap-energy-trust",
-    "name": "LIHEAP + Energy Trust Weatherization",
+    "name": "Energy Bill Assistance (LIHEAP) and Home Energy Upgrades",
     "short_name": "Energy Assistance",
     "category": "utility",
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "OHCS provides funding to local community agencies that provide bill payment assistance programs. These programs assist low-income households to make their energy costs more affordable. They also help prevent the loss and the restoration of home energy service. Payments are made to the utility company on the customer's behalf.",
+    "description": "A payment toward heating and electric bills from two programs, LIHEAP (federal) and OEAP (Oregon). Local agencies run both in Multnomah County and send the money to the utility company. Separate programs offer free home energy upgrades.",
     "legal_basis": "42 U.S.C. § 8621",
     "estimated_annual_value": {
-      "min": 300,
-      "max": 2000,
-      "median": 700
+      "min": 250,
+      "max": 750,
+      "median": 468
     },
     "eligibility": {
       "income_basis": "smi",
@@ -705,26 +705,134 @@
         "oregon"
       ],
       "other_requirements": [
-        "Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size (FFY2027: $40,326/yr for 1 person up to $77,550/yr for 4) — NOT the federal poverty level"
+        "Gross household income at or below 60% of Oregon state median income for the household's size — NOT the federal poverty level. This limit covers bill help only",
+        "Home energy upgrades have their own limits: Energy Trust's no-cost offers, 80% of area median income (1-866-368-7878); Multnomah County's free upgrades, 200% of the federal poverty level, for owners and for renters whose landlord agrees (503-988-7423). Between 60% of state median and 80% of area median, mark income unknown, estimate $0, and name Energy Trust; above both, mark it no",
+        "The household must have home energy costs: mark this unknown for someone unhoused or staying with others. Subsidized housing with energy included in the rent does not usually qualify",
+        "LIHEAP asks for a Social Security number for each member: an adult without one is left out of the household size, but their income still counts. OEAP, for PGE and Pacific Power customers, does not require one, so this is never a no",
+        "Crisis payments (up to $1,000 from LIHEAP or $2,500 from OEAP) are separate, need an emergency such as a shutoff notice, and are never part of the estimate",
+        "First come, first served. No official page says whether money is left, so call 211"
       ]
     },
-    "application_url": "https://www.oregon.gov/ohcs/energy-weatherization/pages/utility-bill-payment-assistance.aspx",
+    "application_url": "https://multco.us/info/energy-bill-assistance",
     "info_urls": [
-      "https://www.oregon.gov/ohcs/energy-weatherization/Documents/manuals/09-23-2027-PY-2027-EA-Operations-Policy-Manual.pdf"
+      "https://www.oregon.gov/ohcs/energy-weatherization/Documents/manuals/09-23-2027-PY-2027-EA-Operations-Policy-Manual.pdf",
+      "https://multco.us/info/weatherization-free-home-energy-upgrades"
     ],
     "application_method": "phone",
     "documents_required": [
-      "Proof of income (last 30 days)",
-      "Utility bill",
-      "Social Security numbers",
-      "Photo ID"
+      "Photo ID for each adult",
+      "Proof of income for the last 30 days",
+      "Heating and electric bills",
+      "Social Security numbers for LIHEAP (not required for OEAP)"
     ],
-    "processing_time": "4-8 weeks",
-    "renewal_cycle": "Annual",
-    "contact_phone": "1-800-453-5511, option 1",
-    "contact_org": "Oregon Housing and Community Services (OHCS)",
-    "last_verified": "2026-12-02",
-    "source_url": "https://www.oregon.gov/ohcs/energy-weatherization/pages/utility-bill-payment-assistance.aspx"
+    "processing_time": "Not published; ask when you call 211",
+    "renewal_cycle": "Each program year, October through September",
+    "contact_phone": "211",
+    "contact_org": "211info (or text your ZIP code to 898211)",
+    "last_verified": "2026-12-29",
+    "source_url": "https://multco.us/info/energy-bill-assistance",
+    "benefit_schedule": {
+      "description": "Standard payment for the program year (October through September) for a home with electric heat, by household size and percent of Oregon state median income. Other heating fuels pay more, up to $750",
+      "unit": "usd_annual",
+      "amounts": [
+        {
+          "condition": "1 person, income up to 15%",
+          "value": 475
+        },
+        {
+          "condition": "1 person, above 15% and up to 30%",
+          "value": 370
+        },
+        {
+          "condition": "1 person, above 30% and up to 45%",
+          "value": 310
+        },
+        {
+          "condition": "1 person, above 45% and up to 60%",
+          "value": 250
+        },
+        {
+          "condition": "2 people, income up to 15%",
+          "value": 600
+        },
+        {
+          "condition": "2 people, above 15% and up to 30%",
+          "value": 465
+        },
+        {
+          "condition": "2 people, above 30% and up to 45%",
+          "value": 390
+        },
+        {
+          "condition": "2 people, above 45% and up to 60%",
+          "value": 280
+        },
+        {
+          "condition": "3 people, income up to 15%",
+          "value": 655
+        },
+        {
+          "condition": "3 people, above 15% and up to 30%",
+          "value": 510
+        },
+        {
+          "condition": "3 people, above 30% and up to 45%",
+          "value": 425
+        },
+        {
+          "condition": "3 people, above 45% and up to 60%",
+          "value": 305
+        },
+        {
+          "condition": "4 people, income up to 15%",
+          "value": 695
+        },
+        {
+          "condition": "4 people, above 15% and up to 30%",
+          "value": 540
+        },
+        {
+          "condition": "4 people, above 30% and up to 45%",
+          "value": 450
+        },
+        {
+          "condition": "4 people, above 45% and up to 60%",
+          "value": 320
+        },
+        {
+          "condition": "5 people, income up to 15%",
+          "value": 725
+        },
+        {
+          "condition": "5 people, above 15% and up to 30%",
+          "value": 565
+        },
+        {
+          "condition": "5 people, above 30% and up to 45%",
+          "value": 470
+        },
+        {
+          "condition": "5 people, above 45% and up to 60%",
+          "value": 340
+        },
+        {
+          "condition": "6 or more people, income up to 15%",
+          "value": 750
+        },
+        {
+          "condition": "6 or more people, above 15% and up to 30%",
+          "value": 590
+        },
+        {
+          "condition": "6 or more people, above 30% and up to 45%",
+          "value": 490
+        },
+        {
+          "condition": "6 or more people, above 45% and up to 60%",
+          "value": 350
+        }
+      ]
+    }
   },
   {
     "id": "wic",
