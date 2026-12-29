@@ -2026,26 +2026,28 @@
         "portland"
       ],
       "other_requirements": [
-        "Standard and cargo rebates are awarded by automated random drawing, not first come, first served. Being selected is a requirement the intake cannot confirm: mark it unknown and report no estimate (0) until the resident is selected",
-        "Applications are open year-round. The final 2026 rebate release was August 17, 2026; applications already on file are entered automatically in the 2027 releases",
-        "Must complete the online safety training module before applying and agree not to sell the e-bike for at least one year",
-        "Adaptive e-bike rebates (up to $8,500, or up to $2,800 for an adaptive conversion) are for residents with a chronic or permanent disability who cannot safely ride a standard or cargo e-bike. Their income limit is 80% of area median income and they are approved on a rolling basis, not by drawing. All 2026 adaptive rebates have been distributed; applications reopen in early 2027"
+        "Standard and cargo rebates go by random drawing three times a year, not first come, first served. The intake cannot confirm being selected: mark it unknown and report no estimate (0). Applications stay open, and those already on file carry over into the 2027 drawings",
+        "The program's own 60% limits, through December 31, 2026: 1 person $52,140; 2 $59,580; 3 $67,020; 4 $74,460; 5 $80,460. They are lower than the 60% column, and the 2027 limits were not published on December 29, 2026, so income over these figures but within the 60% column is unknown. For 6 or more people, use the 60% column",
+        "When someone has a disability, income up to 80% of area median income is unknown, not no: adaptive e-bike rebates (up to $8,500, or $2,800 to convert a bike or wheelchair) use that limit. They are for people whose lasting disability keeps them from safely riding a standard or cargo e-bike. All 2026 adaptive rebates are taken; applications reopen in early 2027",
+        "After being selected: upload proof within 8 calendar days, then use both the e-bike and accessories rebates within 60 days (120 for adaptive) or lose them",
+        "Must finish the online safety training before applying, and agree not to resell the e-bike for a year. One rebate per person for the life of the program"
       ]
     },
     "application_url": "https://portlandebikerebate.com/",
     "info_urls": [
-      "https://www.portland.gov/bps/cleanenergy/news/2026/4/6/city-portland-announces-launch-portland-rides-e-bike-rebate-program"
+      "https://portlandebikerebate.com/standard-cargo-applicants/",
+      "https://portlandebikerebate.com/adaptive-applicants/"
     ],
     "application_method": "online",
     "documents_required": [
-      "Proof of Portland address",
-      "Proof of income",
-      "Safety training completion certificate"
+      "Safety training completion certificate",
+      "If selected, proof of a Portland address",
+      "If selected, page 1 of a Form 1040, an SSI or SSDI letter, or proof of a benefit such as SNAP, OHP, TANF, WIC, LIHEAP, ERDC, or a housing voucher (pay stubs and W-2s are not accepted)"
     ],
-    "processing_time": "Selected applicants are notified by email after each rebate release",
+    "processing_time": "Selected applicants hear by email after each drawing; rebates arrive within 14 days of approved documents",
     "contact_phone": "503-563-0624",
     "contact_org": "Portland Clean Energy Community Benefits Fund",
-    "last_verified": "2026-12-04"
+    "last_verified": "2026-12-29"
   },
   {
     "id": "pdx-parks-access-discount",

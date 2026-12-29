@@ -1331,5 +1331,34 @@
     "changes_on": null,
     "expect": ["503-962-2455"],
     "check": "auto"
+  },
+  {
+    "id": "ebike-standard-cargo",
+    "covers": ["portland-rides-ebike.eligibility", "portland-rides-ebike.estimated_annual_value", "portland-rides-ebike.benefit_schedule"],
+    "url": "https://portlandebikerebate.com/standard-cargo-applicants/",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["$52,140", "$80,460", "within 8 calendar days"],
+    "check": "manual",
+    "method": "The site refuses scripts, so a person opens it. Minimum: a standard e-bike, $1,600. Median: that plus $300 for accessories, $1,900. Maximum: a cargo e-bike plus accessories, $2,350 + $300 = $2,650."
+  },
+  {
+    "id": "ebike-guide",
+    "covers": ["portland-rides-ebike.eligibility", "portland-rides-ebike.documents_required", "portland-rides-ebike.processing_time"],
+    "url": "https://portlandebikerebate.com/wp-content/uploads/2026/06/PCEF_E-Bike_Standard_Cargo_Guide.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["2025 AMI: 60%", "For use through 12/31/2026", "W2 and recent paystubs are not acceptable", "three times per year"],
+    "check": "manual"
+  },
+  {
+    "id": "ebike-adaptive",
+    "covers": ["portland-rides-ebike.eligibility", "portland-rides-ebike.contact_phone"],
+    "url": "https://portlandebikerebate.com/adaptive-applicants/",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-02-01",
+    "expect": [],
+    "check": "manual",
+    "method": "Read on December 29, 2026: income at or below 80% of area median income, up to $8,500 or $2,800, 120 days to redeem, all 2026 rebates distributed, 503-563-0624."
   }
 ]

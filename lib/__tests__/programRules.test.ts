@@ -1278,6 +1278,27 @@ test('no TriMet renewal period is claimed, because no current page gives one', (
   assert.equal(programOf('trimet-low-income-fare').renewal_cycle, undefined);
 });
 
+// ──── Portland Rides e-bike rebate ────
+
+test('the e-bike rebate gives its own 2026 limits and leaves income between them and the 2026 table open', () => {
+  // https://portlandebikerebate.com/standard-cargo-applicants/: "2025 AMI: 60%, For use through 12/31/2026"
+  const text = requirementsOf('portland-rides-ebike');
+  assert.match(text, /through December 31, 2026.*\$52,140; 2 \$59,580; 3 \$67,020; 4 \$74,460; 5 \$80,460/);
+  assert.match(text, /2027 limits were not published.*unknown/);
+});
+
+test('a disability keeps the adaptive e-bike rebate open up to 80% of area median income', () => {
+  // https://portlandebikerebate.com/adaptive-applicants/
+  assert.match(requirementsOf('portland-rides-ebike'), /has a disability, income up to 80%.*unknown, not no/);
+});
+
+test('the e-bike rebate names the income proof it takes and the deadlines after selection', () => {
+  // Standard and Cargo Program Guide: "W2 and recent paystubs are not acceptable";
+  // "within 8 calendar days"; "60 days to redeem"
+  assert.match(programOf('portland-rides-ebike').documents_required.join(' | '), /pay stubs and W-2s are not accepted/);
+  assert.match(requirementsOf('portland-rides-ebike'), /8 calendar days.*60 days/);
+});
+
 // ──── Prompt rule for programs with several routes ────
 
 test('the prompt lets one listed route satisfy the income requirement above the structured ceiling', () => {
