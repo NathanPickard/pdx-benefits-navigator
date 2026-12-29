@@ -11,5 +11,5 @@ A program's official range is its published minimum and maximum, widened to incl
 ## Consequences
 
 - The upper bound is loose for household-size schedules. SNAP's range reaches the 8-person allotment ($21,468) for every household, which raises María's likely range high end from $77,583 to $90,051. This was accepted as an honest upper bound.
-- Update, December 29, 2026: published maximums now cover the largest households too (ERDC's $49,600 is for four children, when one child is at most $12,400), so the results page no longer shows the likely range. Bring it back only with bounds that fit the household's size.
+- Update, December 29, 2026: published maximums now cover the largest households too (ERDC's $49,600 is for four children, while the usual figure for one child is $12,400), so the results page no longer shows the likely range. Bring it back only with bounds that fit the household's size.
 - Eval runs scored before commit `cf3b12c` used the published range only, so their dollar in-range numbers are not directly comparable to later runs.
