@@ -121,3 +121,20 @@ test('school meals ignore immigration status and point to the Oregon application
   assert.equal(program.application_url, 'https://www.ode.state.or.us/apps/frlapp');
   assert.match(program.contact_org, /Oregon Department of Education/);
 });
+
+// ──── Summer EBT ────
+
+test('Summer EBT lists every route the state publishes', () => {
+  // https://www.oregon.gov/odhs/food/pages/sebt.aspx, "Who is eligible for Summer EBT?"
+  const text = requirementsOf('summer-ebt');
+  for (const route of [/SNAP/, /TANF/, /foster care/, /migrant/, /houseless/, /FDPIR/, /Head Start/]) {
+    assert.match(text, route);
+  }
+  assert.match(text, /July 1, 2025/);
+});
+
+test('Summer EBT pays $120 for each child, up to the 10 children the intake accepts', () => {
+  // Same page: "$120" for each eligible child
+  const [min, max] = officialRange(programOf('summer-ebt'));
+  assert.deepEqual([min, max], [120, 1200]);
+});

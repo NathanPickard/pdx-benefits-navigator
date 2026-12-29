@@ -1535,6 +1535,26 @@
         {
           "condition": "5 school-aged children",
           "value": 600
+        },
+        {
+          "condition": "6 school-aged children",
+          "value": 720
+        },
+        {
+          "condition": "7 school-aged children",
+          "value": 840
+        },
+        {
+          "condition": "8 school-aged children",
+          "value": 960
+        },
+        {
+          "condition": "9 school-aged children",
+          "value": 1080
+        },
+        {
+          "condition": "10 school-aged children",
+          "value": 1200
         }
       ]
     },
@@ -1545,9 +1565,10 @@
         "oregon"
       ],
       "other_requirements": [
-        "Qualify EITHER automatically (the household received SNAP or TANF, a member received Oregon Health Plan with income under 185% of the federal poverty level, or the child was in foster care) OR by application (the child attended a school in the National School Lunch or School Breakfast Program and the household meets the free or reduced-price meal income guidelines, 185% of the federal poverty level) — you do not need both",
+        "Each school-aged child qualifies by EITHER an automatic route (the household received more than $0 in SNAP, or received TANF; a member received Oregon Health Plan with income under 185% of the federal poverty level; or the child was in foster care) OR a school route (the child attended a National School Lunch or School Breakfast Program school in the previous school year, and the household meets the free or reduced-price meal limit of 185% of the federal poverty level, or the child was in a migrant program, experiencing houselessness, in FDPIR, or in a Head Start that takes part in those meal programs) OR approval on an application received on or after July 1, 2025, if the income still qualifies and the child still attends a participating school. One route is enough",
+        "The intake shows income, housing and children's ages, but not foster care, migrant or FDPIR status, Head Start, or program enrollment. Above 185% of the federal poverty level the requirement is therefore unknown, not no: estimate $0 until the family confirms one of the other routes. An unhoused household with a school-aged child meets the houselessness route at any income if the child attended a participating school",
         "Only school-aged children count: multiply $120 by the number of school-aged children. A household whose children are all younger than school age does not qualify",
-        "The 2026 application period closed September 1, 2026. Paper applications for 2027 are accepted now; the online application is open June through September each year. Benefits return in spring 2027",
+        "The 2026 application period closed September 1, 2026. Paper applications for 2027 are accepted now by email to summerebtinfo@odhs.oregon.gov; the online application is open June through September each year. Benefits return in spring 2027",
         "Benefits expire 122 days after they are added to the Oregon EBT card",
         "As of September 18, 2026, Summer EBT can be counted in an immigrant's public charge test, though many immigrants are exempt. Oregon Legal Aid's Public Benefits Hotline: 800-520-5292"
       ]
@@ -1562,7 +1583,7 @@
     "processing_time": "Paid once each summer",
     "renewal_cycle": "Each summer",
     "contact_org": "Oregon Department of Human Services",
-    "last_verified": "2026-12-04"
+    "last_verified": "2026-12-29"
   },
   {
     "id": "pacific-power-lid",
