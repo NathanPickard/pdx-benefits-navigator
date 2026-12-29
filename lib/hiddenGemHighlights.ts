@@ -78,6 +78,6 @@ export const MARQUEE_ITEMS: readonly MarqueeItem[] = [
   { programId: 'sun-service-system', name: 'SUN Community Schools', value: '$741 / child' },
   { programId: 'multco-eviction-prev', name: 'Multnomah Eviction Prevention', value: '$4,500' },
   { programId: 'pdx-water-fa', name: 'Water Bureau Discount', value: 'Up to 80% off' },
-  { programId: 'transportation-wallet', name: 'Transportation Wallet', value: '$308 / yr' },
+  { programId: 'transportation-wallet', name: 'Transportation Wallet', value: '$275+ / yr' },
   { programId: 'inclusionary-housing', name: 'Inclusionary Housing', value: '$2,268 / yr' },
 ];

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { officialRange } from '../benefitSchedule.js';
 import { ELIGIBILITY_SYSTEM_PROMPT } from '../eligibility.js';
-import { HIDDEN_GEM_HIGHLIGHTS } from '../hiddenGemHighlights.js';
+import { HIDDEN_GEM_HIGHLIGHTS, MARQUEE_ITEMS } from '../hiddenGemHighlights.js';
 import { INCOME_TABLES } from '../incomeTables.js';
 import { PROGRAM_BY_ID } from '../programs.js';
 import type { Program } from '../../types/program';
@@ -1288,6 +1288,15 @@ test('the Transportation Wallet uses a list of programs, not a poverty level', (
   assert.equal(eligibility.income_max_pct_fpl, undefined);
   assert.equal(eligibility.age_min, 18);
   assert.match(requirementsOf('transportation-wallet'), /Water Bureau.*unemployment/i);
+  assert.match(requirementsOf('transportation-wallet'), /yes when, on these answers, the household qualifies for one of them, otherwise unknown/);
+});
+
+test('the Transportation Wallet keeps its name and one price on the landing page', () => {
+  assert.equal(programOf('transportation-wallet').short_name, 'Transportation Wallet');
+  const valueIn = (items: readonly { programId: string; value: string }[]) =>
+    items.find((item) => item.programId === 'transportation-wallet')?.value;
+  assert.equal(valueIn(HIDDEN_GEM_HIGHLIGHTS), '$275+ / yr');
+  assert.equal(valueIn(MARQUEE_ITEMS), valueIn(HIDDEN_GEM_HIGHLIGHTS));
 });
 
 test('the Transportation Wallet range covers its 2026 options and pays for no parking', () => {
