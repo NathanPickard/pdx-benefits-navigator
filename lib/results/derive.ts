@@ -76,7 +76,8 @@ export function buildPlainTextSummary(
 /**
  * The likely range: the sum of the official ranges of every match that
  * carries an estimate. Unestimated matches are skipped so they cannot widen
- * the band beyond the headline total, which also excludes them.
+ * the band beyond the headline total, which also excludes them. Not shown for
+ * now: it uses the largest household's maximums for everyone (adr/0001).
  */
 export function likelyRange(rows: readonly EligibleRow[]): LikelyRange {
   return rows

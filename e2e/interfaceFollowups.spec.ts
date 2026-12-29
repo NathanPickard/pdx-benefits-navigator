@@ -154,12 +154,18 @@ test('running text on the results page stays a readable width on a wide screen',
 
 /* ─────────────────────── One word for one thing ─────────────────────── */
 
-test('the range beside the headline total is called the likely range', async ({ page }) => {
-  await seedDemoResults(page, 'maria');
+test('a parent with one child is not shown a range that counts larger households', async ({ page }) => {
+  // Arrange: an analysis with an ERDC estimate, whose published maximum is for four children.
+  const estimate = DEMO_FIXTURES.maria.matches.find((m) => m.program_id === 'erdc');
+  expect(estimate?.eligible && estimate.estimated_annual_value).toBeGreaterThan(0);
+  await seedDemoResults(page, 'maria', { household_size: 2, num_children: 1, children_ages: [3] });
 
+  // Act
   await page.goto('/results');
 
-  await expect(page.getByText(/^Likely range \$/)).toBeVisible();
+  // Assert
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('$');
+  await expect(page.getByText(/likely range/i)).toHaveCount(0);
 });
 
 test('the citizenship question spells out permanent residency', async ({ page }) => {

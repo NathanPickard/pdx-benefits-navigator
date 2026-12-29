@@ -47,5 +47,5 @@ _Avoid_: $0 match, not estimated
 The sum of the estimates of all eligible matches, with the count of unestimated matches shown beside it.
 
 **Likely range**:
-The low and high bounds shown beside the headline total, summed from the official ranges of exactly the matches the headline total counts.
+The low and high bounds for the headline total, summed from the official ranges of exactly the matches the headline total counts. Hidden from the results page until the bounds fit the household's size.
 _Avoid_: Confidence band
