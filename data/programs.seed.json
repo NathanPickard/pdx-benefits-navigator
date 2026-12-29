@@ -353,7 +353,7 @@
       "other_requirements": [
         "Tax year 2026 (returns filed in 2027): the credit is 14% of the federal Earned Income Tax Credit, or 17% with a dependent under 3 on December 31, 2026. A 2025 return still pays 9% or 12%. Must file an Oregon return",
         "Income limit by number of children, not a percent of the federal poverty level: no children $19,540; one child $51,593; two children $58,629; three or more children $62,974. Married couples filing jointly: $26,820, $58,863, $65,899, $70,244. The intake does not ask marital status: use the first set, and only if a household with two or more adults falls between the two limits treat the filing status as unknown",
-        "Requires earned income (wages or self-employment) during the tax year. If $0 income or retired, mark it \"no\" (retired with income: unless part of it was earned from work this year); if employed or self-employed with income above $0, mark it \"yes\"; if unemployed or disabled with income above $0, mark it \"unknown\", and say the credit applies only if part of that income was earned from work this year",
+        "Requires earned income (wages or self-employment) during the tax year. If $0 income or retired, mark it \"no\" (retired with income within the limit: unless part of it was earned from work this year; over the limit, just no); if employed or self-employed with income above $0, mark it \"yes\"; if unemployed or disabled with income above $0, mark it \"unknown\", and say the credit applies only if part of that income was earned from work this year",
         "With no children, the worker must be age 25 to 64: name it as something to confirm, and do not rule the credit out or withhold the estimate. This applies to the age check only",
         "Someone who misses the federal credit only for lack of a Social Security number valid for work can still claim this one with an ITIN (Schedule OR-EIC-ITIN)",
         "Largest Oregon credit: $93 with no children, $620 with one child ($753 with a dependent under 3), $1,024 with two ($1,244), $1,152 with three or more ($1,399)",
@@ -1260,7 +1260,7 @@
     "jurisdiction": "multnomah",
     "hidden_gem": true,
     "urgency": "time_sensitive",
-    "description": "Tuition-free preschool for 3- and 4-year-olds whose parent or legal guardian lives in Multnomah County. There is no income test. Funded by a county personal income tax on high earners.",
+    "description": "Tuition-free preschool for 3- and 4-year-olds whose parent or legal guardian lives in Multnomah County. There is no income test.",
     "legal_basis": "Multnomah County Measure 26-214 (Nov 2020)",
     "estimated_annual_value": {
       "min": 18228,
@@ -1294,7 +1294,7 @@
         "multnomah"
       ],
       "other_requirements": [
-        "The child must be 3 or 4 years old on September 1 of the preschool year (September 1, 2026, for 2026-27). The intake gives ages now, not birthdays. A child who is 4 now is yes. A child who is 3 now is yes, but the estimate applies to 2026-27 only if the child was 3 by September 1, 2026: say so in reasoning, and in next_steps that a child who turned 3 later applies for 2027-28. When the only child in range is 5 now, this is unknown, estimate $0: a child who turned 5 after September 1, 2026, still qualifies for 2026-27. When the only child in range is 2 now, it is unknown, estimate $0: a child who turns 3 by September 1, 2027, can apply for 2027-28. With no child age 2 through 5, it is no",
+        "The child must be 3 or 4 years old on September 1 of the preschool year (September 1, 2026, for 2026-27). The intake gives ages now, not birthdays. A child who is 4 now is yes. A child who is 3 now is yes, but the estimate applies to 2026-27 only if the child was 3 by September 1, 2026: say so in reasoning, and in next_steps that a child who turned 3 later applies for 2027-28. With no child who is 3 or 4 now, a child who is 2 or 5 makes this unknown, estimate $0: a child who turned 5 after September 1, 2026, still qualifies for 2026-27, and one who turns 3 by September 1, 2027, can apply for 2027-28. With no child age 2 through 5, it is no",
         "Applications for 2026-27 are open through January 25, 2027; after that, families apply in the next period (multco.us/programs/preschool-all). Seats were still available as of December 29, 2026. Families have one week to accept an offer. Placements are not first come, first served, and a child who is not placed goes on a waitlist",
         "Next step: choose up to eight preschools. Portland Public Schools and KairosPDX have their own applications, and some school district sites require living in that district",
         "The value is what the county pays for one free seat: use the median of estimated_annual_value for each child who qualifies now, and count at most two children"
@@ -1470,7 +1470,7 @@
         "oregon"
       ],
       "other_requirements": [
-        "The household must have EITHER a dependent child (under 18, or under 19 and in school full time) living with a parent or other relative who cares for them OR a pregnant member OR a person 18 or younger who heads the household. A child under 18 is yes. A pregnant person with no other children is unknown, because that counts only from the calendar month before the due month. With no child under 18 and no pregnancy it is no, unless an 18-year-old at home is in school full time (for one person under 60: unless they are 18 or younger)",
+        "The household must have EITHER a dependent child (under 18, or under 19 and in school full time) living with a parent or other relative who cares for them OR a pregnant member OR a person 18 or younger who heads the household. A child under 18 is yes. A pregnant person with no other children is unknown, because that counts only from the calendar month before the due month. With no child under 18 and no pregnancy it is no, unless an 18-year-old at home is in school full time (for one person: unless they are 18 or younger, or just no at age 60 or older)",
         "Income must pass two monthly tests; divide annual_income by 12. First, countable income before deductions must be below: $345 for 1, $499 for 2, $616 for 3, $795 for 4, $932 for 5, $1,060 for 6, $1,206 for 7, $1,346 for 8, $1,450 for 9, $1,622 for 10, plus $172 for each additional person. Second, income after subtracting 50% of gross earnings (wages and self-employment) must be below: $326 for 1, $416 for 2, $485 for 3, $595 for 4, $695 for 5, $796 for 6, $886 for 7, $976 for 8, $1,039 for 9, $1,150 for 10, plus $110 for each additional person. When employment_status shows the income is from work, halve it for the second test. When the source is not clear and only the full amount would fail the second test, this is unknown",
         "When income fails a test, it is unknown, estimate $0, at any income when has_disability is true and employment_status shows no work, because SSI does not count when the person who gets it is left out of the TANF group; and unknown, estimate $0, below 185% of the federal poverty level when a child is listed and someone is 60 or older, because a relative who is not the parent can apply for the child alone up to that income. Otherwise it is no, unless, with a child listed and income below 185%, they are raising a relative's child and are not the parent, or the family already gets TANF and its earnings are below twice its benefit_schedule amount",
         "The payment is the benefit_schedule amount minus income after the 50% earnings deduction; under $10 a month nothing is paid. When only the child is in the TANF group (a relative applying for the child alone, or a parent on SSI), benefit_schedule does not apply: 1 child gets $228 a month in a household of 2, $180 in a household of 3 or $167 in a household of 4; 2 children get $348 in a household of 3 or $322 in a household of 4; for other sizes ODHS confirms the amount",
@@ -1544,9 +1544,9 @@
       ],
       "other_requirements": [
         "Tax year 2025 figures: the full credit is $1,050 per child at modified adjusted gross income of $26,550 or less, and $0 at $31,550, for every filing status and household size. In between, it shrinks by the share of $5,000 that the income is over $26,550 (at $30,000: $326 per child)",
-        "Oregon raises these amounts for inflation, and 2026 figures were not published as of December 29, 2026: use the 2025 ones and say so. Income a little over $31,550 is unknown, estimate $0",
+        "Oregon raises these amounts for inflation, and 2026 figures were not published as of December 29, 2026: use the 2025 ones and say so. Income above $31,550 and up to $33,100 (5% over) is unknown, estimate $0; above that it is no",
         "Count only children age 5 or younger on December 31 of the tax year who lived with the filer for more than half the year, up to five. A child who turned 6 after December 31, 2026 still counts on a 2026 return, so in 2027 a child who is 6 is unknown",
-        "No earned income is required: a household with no income still qualifies",
+        "No earned income is required",
         "Must file an Oregon personal income tax return; married filing separately does not qualify. Filers and children with an ITIN qualify"
       ]
     },

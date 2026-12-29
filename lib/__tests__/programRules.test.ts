@@ -337,7 +337,7 @@ test('TANF names an 18-year-old in school, or a young head of household, when no
   // https://www.oregon.gov/odhs/cash/pages/tanf.aspx: "18 or younger and head of their household"
   const text = requirementsOf('oregon-tanf');
   assert.match(text, /under 19 and in school full time/);
-  assert.match(text, /it is no, unless an 18-year-old at home is in school full time \(for one person under 60: unless they are 18 or younger\)/);
+  assert.match(text, /it is no, unless an 18-year-old at home is in school full time \(for one person: unless they are 18 or younger, or just no at age 60 or older\)/);
   assert.match(text, /18 or younger who heads/);
 });
 
@@ -570,7 +570,9 @@ test('Preschool for All goes by age on September 1, not age now', () => {
   assert.equal(programOf('multco-preschool-for-all').eligibility.must_have_children_under, undefined);
   const text = requirementsOf('multco-preschool-for-all');
   assert.match(text, /3 or 4 years old on September 1 of the preschool year/);
+  assert.match(text, /With no child who is 3 or 4 now, a child who is 2 or 5 makes this unknown, estimate \$0/);
   assert.match(text, /turned 5 after September 1, 2026, still qualifies/);
+  assert.match(text, /turns 3 by September 1, 2027, can apply for 2027-28/);
   assert.match(text, /no child age 2 through 5, it is no/);
   assert.match(text, /3 now is yes, but the estimate applies to 2026-27 only if the child was 3 by September 1, 2026: say so in reasoning/);
 });
@@ -1012,6 +1014,13 @@ test('the Oregon EITC worked example matches its own formula', () => {
   assert.ok(requirementsOf('oregon-eitc').includes(`about $${Math.round(federal * 0.14)} Oregon`));
 });
 
+test('Oregon EITC names part-year earnings to a retired person only when income is within the limit', () => {
+  assert.match(
+    requirementsOf('oregon-eitc'),
+    /retired with income within the limit: unless part of it was earned from work this year; over the limit, just no/,
+  );
+});
+
 test('Oregon EITC is open to people who file with an ITIN', () => {
   // https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx, "Oregon EIC for ITIN filers"
   assert.match(requirementsOf('oregon-eitc'), /ITIN.*OR-EIC-ITIN/);
@@ -1025,7 +1034,8 @@ test('Oregon Kids Credit labels its amounts 2025 and leaves income just over the
   // ORS 315.273(5) raises them each year; no official 2026 page existed on December 29, 2026.
   const text = requirementsOf('oregon-kids-credit');
   assert.match(text, /2025 figures.*\$26,550.*\$31,550/);
-  assert.match(text, /2026 figures were not published.*a little over \$31,550 is unknown, estimate \$0/);
+  assert.match(text, /2026 figures were not published.*Income above \$31,550 and up to \$33,100 \(5% over\) is unknown, estimate \$0; above that it is no/);
+  // The 5% margin is ours, to cover the yearly inflation increase.
   assert.match(programOf('oregon-kids-credit').description, /2025/);
   assert.match(programOf('oregon-kids-credit').benefit_schedule?.description ?? '', /2025/);
 });
