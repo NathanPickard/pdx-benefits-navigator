@@ -1779,11 +1779,11 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Pacific Power residential customers at or below 60% of Oregon State Median Income get a monthly discount of up to 40% on their electric bill. Pacific Power serves parts of Portland; most of the city is served by PGE.",
+    "description": "A monthly discount of 20% to 80% on the electric bill for Pacific Power customers with lower incomes. Pacific Power serves parts of Portland; PGE serves most of the city.",
     "estimated_annual_value": {
-      "min": 200,
-      "max": 900,
-      "median": 400
+      "min": 365,
+      "max": 1461,
+      "median": 365
     },
     "eligibility": {
       "income_basis": "smi",
@@ -1792,23 +1792,42 @@
         "oregon"
       ],
       "other_requirements": [
-        "Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size — NOT the federal poverty level ($40,326 for 1 person, $77,550 for 4, effective October 1, 2026)",
-        "Must be a Pacific Power residential customer; the discount applies only to the primary residence",
-        "A home has one electric utility, so a household can get this discount or the PGE Income Qualified Bill Discount, never both. The intake does not say which utility serves the home: unless Pacific Power service is confirmed, mark this requirement unknown, report no estimate (0), and tell the resident to check which company sends their electric bill",
-        "Enrolled customers who are behind on their bill may also get arrearage forgiveness or a longer payment plan"
+        "Household income at or below 60% of Oregon state median income for the household's size — NOT the federal poverty level",
+        "Must be a Pacific Power residential customer. The discount applies only to the main home",
+        "A home has one electric company, so a household gets this discount or the PGE one, never both. The intake does not say which company serves the home: unless Pacific Power is confirmed, mark this requirement unknown, report no estimate (0), and tell the resident to check which company sends their electric bill",
+        "Past-due balance: enrolled customers can get up to $500 forgiven at the 80% discount or $250 at the 40% discount, and up to 24 months to pay the rest"
       ]
     },
     "application_url": "https://www.pacificpower.net/my-account/payments/bill-payment-assistance/oregon-low-income-discount-program.html",
     "application_method": "online",
     "documents_required": [
       "Pacific Power account number",
-      "Household size and gross annual household income"
+      "Household size and gross yearly household income"
     ],
-    "processing_time": "Discount appears on future bills after enrollment",
+    "processing_time": "Within one billing cycle",
     "renewal_cycle": "Every two years",
     "contact_phone": "1-888-221-7070",
     "contact_org": "Pacific Power",
-    "last_verified": "2026-12-04"
+    "last_verified": "2026-12-29",
+    "legal_basis": "Pacific Power Schedule 7",
+    "benefit_schedule": {
+      "description": "Percent off the bill by income. A typical Pacific Power home pays about $1,827 a year, so the discounts are worth about: 80% $1,461; 40% $731; 20% $365 a year",
+      "unit": "percent_discount",
+      "amounts": [
+        {
+          "condition": "Income up to 10% of Oregon state median income for your household size",
+          "value": 80
+        },
+        {
+          "condition": "Income above 10% and up to 20% of Oregon state median income for your household size",
+          "value": 40
+        },
+        {
+          "condition": "Income above 20% and up to 60% of Oregon state median income for your household size",
+          "value": 20
+        }
+      ]
+    }
   },
   {
     "id": "pdx-garbage-discount",

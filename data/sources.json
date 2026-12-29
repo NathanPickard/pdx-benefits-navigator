@@ -1059,5 +1059,34 @@
     "changes_on": "2027-04-01",
     "expect": ["780 kilowatt-hours will save about $1.91 each"],
     "check": "auto"
+  },
+  {
+    "id": "pacific-power-schedule-7",
+    "covers": ["pacific-power-lid.eligibility", "pacific-power-lid.benefit_schedule", "pacific-power-lid.processing_time"],
+    "url": "https://www.pacificpower.net/content/dam/pcorp/documents/en/pacificpower/rates-regulation/oregon/tariffs/rates/007_Level-Based_Income-Qualified_Discount.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["0-10% 80%", "11-20% 40%", "21-60% 20%"],
+    "check": "auto",
+    "method": "Each band includes its top percent: \"at or below 60%\"."
+  },
+  {
+    "id": "pacific-power-arrearage",
+    "covers": ["pacific-power-lid.eligibility"],
+    "url": "https://www.pacificpower.net/my-account/payments/bill-payment-assistance/oregon-arrearage-management.html",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["up to $500 or $250 in arrearage forgiveness"],
+    "check": "auto"
+  },
+  {
+    "id": "pacific-power-typical-bill",
+    "covers": ["pacific-power-lid.estimated_annual_value", "pacific-power-lid.benefit_schedule"],
+    "url": "https://www.oregon.gov/puc/news-events/Documents/PR-202606.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-04-01",
+    "expect": ["about $4.29, or 2.9%"],
+    "check": "auto",
+    "method": "$4.29 is 2.9% of $147.93, so a typical bill became $152.22 a month, $1,827 a year. Minimum and median: 20% = $365, the band for income from 21% to 60% of state median. Maximum: 80% = $1,461."
   }
 ]

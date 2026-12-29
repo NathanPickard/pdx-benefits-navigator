@@ -1074,6 +1074,25 @@ test('PGE asks for no proof of income to apply', () => {
   assert.match(documents, /No proof of income is needed to apply/);
 });
 
+// ──── Pacific Power bill discount ────
+
+test('Pacific Power gives 80, 40 or 20 percent off by income band', () => {
+  // Pacific Power Schedule 7 (linked in data/sources.json): "0-10% 80%, 11-20% 40%, 21-60% 20%"
+  assert.deepEqual(scheduleValues('pacific-power-lid'), [80, 40, 20]);
+  assert.deepEqual(bandEdges('pacific-power-lid'), [10, 20, 60]);
+  assert.match(programOf('pacific-power-lid').description, /20% to 80%/);
+});
+
+test('the Pacific Power range is each discount applied to a typical bill', () => {
+  // PR-202606: "$4.29, or 2.9%"
+  assertDiscountRange('pacific-power-lid', 4.29 / 0.029 + 4.29);
+});
+
+test('Pacific Power states its past-due help by discount level', () => {
+  // https://www.pacificpower.net/my-account/payments/bill-payment-assistance/oregon-arrearage-management.html
+  assert.match(requirementsOf('pacific-power-lid'), /up to \$500 forgiven at the 80% discount or \$250 at the 40% discount/);
+});
+
 // ──── Prompt rule for programs with several routes ────
 
 test('the prompt lets one listed route satisfy the income requirement above the structured ceiling', () => {
