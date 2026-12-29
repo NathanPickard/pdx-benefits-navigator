@@ -919,5 +919,42 @@
     "expect": ["A median homeowner would pay about $310 per year", "$1.40 per $1,000"],
     "check": "auto",
     "method": "$310 a year at $1.40 for each $1,000 means a median assessed value of about $221,429. Median tax bill: $221,429 x $27.5984 / 1,000 = $6,111."
+  },
+  {
+    "id": "veterans-exemption-publication",
+    "covers": ["veterans-prop-tax-exempt.eligibility", "veterans-prop-tax-exempt.benefit_schedule", "veterans-prop-tax-exempt.estimated_annual_value", "veterans-prop-tax-exempt.contact_phone", "veterans-prop-tax-exempt.documents_required", "veterans-prop-tax-exempt.renewal_cycle"],
+    "url": "https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["$27,092", "$32,512", "increases by 3 percent each year", "on or before April 1 preceding the tax year", "503-378-4988 or 800-356-4222"],
+    "check": "auto"
+  },
+  {
+    "id": "veterans-exemption-county",
+    "covers": ["veterans-prop-tax-exempt.eligibility"],
+    "url": "https://multco.us/info/veterans-surviving-spouse-exemption",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["The veteran did not have to be disabled for a surviving spouse or partner to be eligible", "503-988-3278"],
+    "check": "auto"
+  },
+  {
+    "id": "veterans-exemption-tax-rates",
+    "covers": ["veterans-prop-tax-exempt.estimated_annual_value"],
+    "url": "https://multco.us/file/2026-2027-levy-code-rates/download",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["27.5984", "23.6845"],
+    "check": "auto",
+    "method": "Saving = exempt value x tax rate / 1,000. Minimum: $27,092 at the lowest Portland rate (levy code 006, $23.6845) = $642. Median: $27,092 at the main Portland rate (code 001, $27.5984) = $748. Maximum: $32,512 at the main rate = $897. One small Portland area (code 151) has a slightly higher rate."
+  },
+  {
+    "id": "guard-reserve-exemption",
+    "covers": ["veterans-prop-tax-exempt.eligibility"],
+    "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors307.html",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["307.286", "178 consecutive days"],
+    "check": "auto"
   }
 ]

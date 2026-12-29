@@ -848,3 +848,42 @@ test('property tax deferral is valued at a Portland tax bill', () => {
     median: Math.round((310 / 1.4) * PORTLAND_TAX_RATE),
   });
 });
+
+// ──── Disabled veteran and surviving spouse property tax exemption ────
+
+test('the veterans exemption stays open to a surviving spouse or partner', () => {
+  // https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf:
+  // "even though your spouse/partner wasn't disabled or never filed a claim"
+  assert.equal(programOf('veterans-prop-tax-exempt').eligibility.must_be_veteran, undefined);
+  const text = requirementsOf('veterans-prop-tax-exempt');
+  assert.match(text, /EITHER.*40% or more.*OR.*surviving spouse or registered domestic partner/);
+  assert.match(text, /even if the veteran was not disabled/);
+  assert.match(text, /no veteran.*unknown, never no/);
+  assert.match(text, /own the home and live in it/);
+});
+
+test('the veterans exemption amounts name who gets each one and the tax year', () => {
+  // Same publication, January 2026: $27,092 or $32,512, up 3 percent each year
+  const schedule = programOf('veterans-prop-tax-exempt').benefit_schedule;
+  assert.deepEqual(scheduleValues('veterans-prop-tax-exempt'), [27092, 32512]);
+  assert.match(schedule?.description ?? '', /2026-27.*3% each year/);
+  assert.match(schedule?.amounts[0].condition ?? '', /surviving spouse/);
+  assert.doesNotMatch(JSON.stringify(schedule), /active duty|National Guard/);
+});
+
+test('the veterans exemption is valued at the exempt amount times Portland tax rates', () => {
+  // https://multco.us/file/2026-2027-levy-code-rates/download: lowest Portland rate is code 006
+  const LOWEST_PORTLAND_TAX_RATE = 23.6845;
+  assert.deepEqual(programOf('veterans-prop-tax-exempt').estimated_annual_value, {
+    min: Math.round((27092 * LOWEST_PORTLAND_TAX_RATE) / 1000),
+    max: Math.round((32512 * PORTLAND_TAX_RATE) / 1000),
+    median: Math.round((27092 * PORTLAND_TAX_RATE) / 1000),
+  });
+});
+
+test('the veterans exemption pairs the Department of Revenue with its own phone number', () => {
+  // Same publication, "Do you have questions or need help?"
+  const program = programOf('veterans-prop-tax-exempt');
+  assert.equal(program.contact_org, 'Oregon Department of Revenue');
+  assert.equal(program.contact_phone, '503-378-4988 or 800-356-4222');
+});

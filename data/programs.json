@@ -1219,33 +1219,37 @@
   },
   {
     "id": "veterans-prop-tax-exempt",
-    "name": "Oregon Property Tax Exemption for Disabled Veterans",
-    "short_name": "Oregon Veterans Property Tax Exemption",
+    "name": "Oregon Property Tax Exemption for Disabled Veterans and Surviving Spouses",
+    "short_name": "Veterans Property Tax Exemption",
     "category": "tax",
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "A property tax exemption program for disabled veterans and surviving spouses of veterans that exempts a portion of homestead property's assessed value from property taxes.",
+    "description": "Lowers the property tax on a home owned by a disabled veteran, or by a veteran's surviving spouse or registered domestic partner.",
     "legal_basis": "Oregon Revised Statute (ORS) 307.250–307.283",
     "estimated_annual_value": {
-      "min": 200,
-      "max": 600,
-      "median": 300
+      "min": 642,
+      "max": 897,
+      "median": 748
     },
     "eligibility": {
-      "must_be_veteran": true,
       "must_be_homeowner": true,
       "must_reside_in": [
         "oregon"
       ],
       "other_requirements": [
-        "Veteran certified by the VA or a branch of the Armed Forces as 40% or more disabled (or certified each year by a licensed physician), OR the qualifying surviving spouse of a veteran",
-        "File the claim with your county assessor on or before April 1 preceding the tax year. Property acquired after March 1 and before July 1: file within 30 days of acquisition"
+        "Qualify by EITHER being a veteran certified as 40% or more disabled OR being a veteran's surviving spouse or registered domestic partner who has not remarried or entered a new partnership, even if the veteran was not disabled or never filed",
+        "The intake asks about veterans and disability but not the rating or a deceased spouse. A veteran in a household with a disability: mark this unknown, name the rating to confirm, and still give the estimate. Every other homeowner, including one with no veteran in the household: mark it unknown, never no, estimate $0, and say it applies only to a surviving spouse or partner or a certified veteran",
+        "The certification comes from the VA or a branch of the Armed Forces, with no income limit, or every year from a licensed physician, with the veteran's total gross income for the year before at or below 185% of the federal poverty level",
+        "The person must own the home and live in it. The veteran must be a U.S. citizen discharged under honorable conditions who meets a length or type of service rule, such as 179 days in a row or one day in a combat zone",
+        "File the claim with your county assessor on or before April 1 for the tax year that starts July 1 (Multnomah County: 503-988-3278). For a home acquired after March 1 and before July 1, file within 30 days",
+        "Also possible: a separate, larger exemption for Oregon National Guard and reserve members deployed for more than 178 days in a row"
       ]
     },
-    "application_url": "https://www.oregon.gov/odva/benefits/pages/taxes.aspx",
+    "application_url": "https://multco.us/info/veterans-surviving-spouse-exemption",
     "info_urls": [
-      "https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf"
+      "https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf",
+      "https://www.oregon.gov/odva/benefits/pages/taxes.aspx"
     ],
     "application_method": "mail",
     "documents_required": [
@@ -1254,23 +1258,23 @@
       "For surviving spouse/partner: marriage certificate or certificate of registered domestic partnership",
       "For surviving spouse/partner: veteran's death certificate"
     ],
-    "processing_time": "60-90 days",
-    "renewal_cycle": "Annual for physicians' certifications; not required for VA/Armed Forces certifications dated within three years or after age 65 with permanent disability certification",
-    "contact_phone": "800-692-9666",
+    "processing_time": "Applies to the tax year that starts July 1 after you file",
+    "renewal_cycle": "File once; every year if a licensed physician certifies the disability. File again if the ownership or use of the home changes",
+    "contact_phone": "503-378-4988 or 800-356-4222",
     "contact_org": "Oregon Department of Revenue",
-    "last_verified": "2026-12-01",
+    "last_verified": "2026-12-29",
     "source_url": "https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf",
     "benefit_schedule": {
-      "description": "Property tax exemption amounts by disability/service status",
+      "description": "Part of the home's assessed value that is not taxed, 2026-27 tax year (rises 3% each year)",
       "unit": "usd_annual",
       "kind": "assessed_value_exemption",
       "amounts": [
         {
-          "condition": "Disabled veteran certified by VA/Armed Forces with 40% or more disabilities, or veteran certified by licensed physician as 40% or more disabled (with income limit of 185% FPL), or active duty service members including National Guard and Reserve members",
+          "condition": "Veteran certified as 40% or more disabled by the VA, a branch of the Armed Forces or (with income at or below 185% of the poverty level) a licensed physician; or any surviving spouse or partner of a qualifying veteran",
           "value": 27092
         },
         {
-          "condition": "Veteran certified by VA/Armed Forces with service-connected disabilities of 40% or more, or surviving spouse/partner of veteran who died from service-connected injury/illness or received at least one year of maximum exemption",
+          "condition": "Veteran certified by the VA or a branch of the Armed Forces with service-connected disabilities of 40% or more; or a surviving spouse or partner when the veteran died from a service-connected injury or illness, or received the larger exemption for at least one year",
           "value": 32512
         }
       ]
