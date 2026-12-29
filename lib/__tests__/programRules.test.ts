@@ -695,7 +695,25 @@ test('renter relocation names all five events and leaves an eviction notice open
   assert.match(text, /not renewing a fixed-term lease/);
   assert.match(text, /qualified landlord reason/);
   assert.match(text, /substantial change of lease terms/);
-  assert.match(text, /eviction notice is unknown.*for cause/);
+});
+
+test('renter relocation never rules a renter out when no qualifying event is reported', () => {
+  // The intake asks only about a rent increase and an eviction notice, two of the five events.
+  const text = requirementsOf('pdx-renter-relocation');
+  assert.match(text, /rent increase of 10% or more is yes/);
+  assert.match(text, /In every other case the event is unknown, never no, and the estimate is \$0/);
+  assert.match(text, /eviction notice may be for cause.*does not count/);
+  assert.match(text, /does not ask about a lease that was not renewed.*changed lease terms/);
+  assert.doesNotMatch(text, /mark the event no\b/);
+});
+
+test('renter relocation names who is exempt, including regulated affordable housing', () => {
+  // https://www.portland.gov/code/30/01/085, subsections I.1, I.2, I.3 and I.8
+  const text = requirementsOf('pdx-renter-relocation');
+  assert.match(text, /must not live with the landlord or rent week to week/);
+  assert.match(text, /most exemptions need a city acknowledgment letter/);
+  assert.match(text, /Regulated affordable housing needs no letter.*own share rises less than 10%.*income or program rules/);
+  assert.match(text, /does not cover terminations, or voucher holders in market-rate homes/);
 });
 
 test('renter relocation gives the request and payment deadlines for each kind of event', () => {
@@ -704,7 +722,7 @@ test('renter relocation gives the request and payment deadlines for each kind of
   assert.match(text, /within 45 days of receiving the notice/);
   assert.match(text, /within 31 days of the request/);
   assert.match(text, /at least 45 days before the tenancy ends/);
-  assert.match(text, /six months.*pay it back.*or give notice/);
+  assert.match(text, /for a rent increase or lease change: within six months.*pay it back.*or give notice/);
   assert.match(text, /not certified mail/);
   assert.match(programOf('pdx-renter-relocation').processing_time, /31 days/);
 });

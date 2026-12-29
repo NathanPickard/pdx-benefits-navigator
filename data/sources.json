@@ -793,7 +793,7 @@
     "url": "https://www.portland.gov/phb/rental-services/renter-relocation-assistance",
     "checked_on": "2026-12-29",
     "changes_on": null,
-    "expect": ["Rent increase of 10% or more over a 12-month period", "Qualified landlord reason for termination", "Renter does not live with their landlord", "not by certified or registered mail", "503-823-1303"],
+    "expect": ["Rent increase of 10% or more over a 12-month period", "Qualified landlord reason for termination", "Renter does not live with their landlord", "Accepting Relocation Assistance requires Tenant to move out or return the funds", "Dwelling Unit is a regulated affordable unit and issuing a rent increase", "not by certified or registered mail", "503-823-1303"],
     "check": "auto"
   },
   {
@@ -802,7 +802,7 @@
     "url": "https://www.portland.gov/code/30/01/085",
     "checked_on": "2026-12-29",
     "changes_on": null,
-    "expect": ["within 31 calendar days of receiving the tenant", "Not less than 45 days prior to the termination date", "$2,900 for a studio", "$4,200 for a two-bedroom dwelling unit", "six months from the effective date of the rent increase"],
+    "expect": ["within 31 calendar days of receiving the tenant", "Not less than 45 days prior to the termination date", "$2,900 for a studio", "$4,200 for a two-bedroom dwelling unit", "six months from the effective date of the rent increase", "does not increase a tenant’s portion of the rent payment by 10 percent or more", "does not apply to termination notices"],
     "check": "auto",
     "method": "The code sets one amount per home size: $2,900, $3,300, $4,200 and $4,500. The intake does not ask for bedrooms, so the median is the middle of the four, ($3,300 + $4,200) / 2 = $3,750."
   },
