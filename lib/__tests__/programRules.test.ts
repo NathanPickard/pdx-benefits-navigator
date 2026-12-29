@@ -25,11 +25,13 @@ const scheduleValues = (id: string): number[] =>
 
 /** The top percent of each utility discount band, checked for one shared wording and no gaps. */
 function bandEdges(id: string): number[] {
-  const conditions = (programOf(id).benefit_schedule?.amounts ?? []).map((row) => row.condition);
+  const schedule = programOf(id).benefit_schedule;
+  assert.match(schedule?.description ?? '', /as a percent of Oregon state median income for the household size/);
+  const conditions = (schedule?.amounts ?? []).map((row) => row.condition);
   const edges = conditions.map((condition) => Number(/up to (\d+)%/.exec(condition)?.[1]));
   conditions.forEach((condition, i) => {
     const range = i === 0 ? `Income up to ${edges[0]}%` : `Income above ${edges[i - 1]}% and up to ${edges[i]}%`;
-    assert.equal(condition, `${range} of Oregon state median income for your household size`);
+    assert.equal(condition, range);
     assert.ok(INCOME_TABLES['smi-ffy2027'].columns[edges[i]], `no ${edges[i]}% column to compare with`);
   });
   return edges;
@@ -1153,10 +1155,9 @@ test('income above the bill help limit leaves home energy upgrades open', () => 
   // Energy Trust, June 1, 2026: no-cost offers "≤80% AMI", moderate income "≤150% AMI"
   const text = requirementsOf('liheap-energy-trust');
   assert.match(text, /EITHER for bill help.*60% of Oregon state median.*OR for free home energy upgrades.*80% of area median/);
-  assert.match(text, /Above 60% of state median income there is no bill help: report no estimate \(0\)/);
-  assert.match(text, /From there up to 80% of area median income, mark income unknown/);
-  assert.match(text, /Also possible: Energy Trust discounts.*81% to 150% of area median/);
-  assert.doesNotMatch(text, /mark it no/);
+  assert.match(text, /Above 60% of state median income there is no bill help: estimate \$0/);
+  assert.match(text, /From there up to 80% of area median income only the upgrade route is left.*mark income unknown/);
+  assert.match(text, /Energy Trust discounts.*up to 150% of area median/);
 });
 
 test('income above the bill help limit opens no other program through LIHEAP', () => {
@@ -1418,11 +1419,16 @@ const UNASKED_FACTS: readonly UnaskedFact[] = [
   ['oregon-tanf', 'fails an income test, a disability and no work', /unknown, estimate \$0, at any income when has_disability is true and employment_status shows no work/],
   ['summer-ebt', 'above 185%, not unhoused', /Above 185% .*otherwise it is no, unless the child gets SNAP, TANF or FDPIR, or is in foster care/],
   ['double-up-food-bucks', 'neither SNAP nor Summer EBT', /unknown when you found either one eligible, and no when both are no/],
+  ['lifeline', 'above 135%', /Above 135% it is unknown, estimate \$0, only when you found SNAP or OHP eligible; otherwise it is no, unless/],
   ['pdx-renter-relocation', 'no 10% increase and no notice', /With neither it is no, unless the landlord did not renew the lease, ended it for a landlord reason, or changed its terms: call 503-823-1303/],
   ['pdx-renter-relocation', 'a notice or a 10% increase', /rent increase of 10% or more is yes\. A reported eviction notice is unknown, estimate \$0/],
   ['cep-weatherization', 'above 80% of area median', /Above 80% it is no, unless the free retrofit program accepts them: call 971-544-8710/],
   ['veterans-prop-tax-exempt', 'no veteran reported', /Any other homeowner is no, unless they are the surviving spouse or partner of a veteran/],
   ['veterans-prop-tax-exempt', 'no veteran, someone 60 or older', /no veteran but someone 60 or older: unknown, estimate \$0/],
+  ['liheap-energy-trust', 'above 80% of area median', /Above 80% it is no, unless they want Energy Trust discounts .*150% of area median/],
+  ['pge-iqbd', 'electric company not known', /does not say which company.*unknown/],
+  ['pacific-power-lid', 'electric company not known', /does not say which company.*unknown/],
+  ['nw-natural-bill-discount', 'gas service not known', /does not say whether the home uses gas.*unknown/],
   // The same three steps, for programs outside the owner's table
   ['snap', 'over the gross limit', /Otherwise it is no, unless the household gets TA-DVS/],
   ['erdc', 'only teenagers, no disability', /Only children 13 through 17: unknown, estimate \$0, when has_disability is true; otherwise no, unless/],

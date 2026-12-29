@@ -393,10 +393,9 @@
       "income_basis": "smi",
       "income_max_pct": 60,
       "other_requirements": [
-        "Household income at or below 60% of Oregon state median income for the household's size — NOT the federal poverty level. The lower the income, the larger the discount",
-        "Must be a PGE residential customer with the account in the applicant's name; the discount applies only to the main home. The intake does not say which company serves the home: mark this unknown but still estimate, since PGE serves most of Portland. For someone unhoused or staying with others, estimate $0",
-        "Past-due balance: customers at the 50% or 80% discount can get Arrearage Relief of up to $500 each program year (October through September), with nothing to repay. Call 503-228-6322",
-        "Also possible: a verified Emergency Medical Certificate on the account moves the discount up one level"
+        "Must be a PGE residential customer with the account in the applicant's name, for the main home. The intake does not say which company serves the home: mark this unknown but still estimate, since PGE serves most of Portland. For someone unhoused or staying with others, estimate $0",
+        "Next step for a past-due balance: customers at the 50% or 80% discount can get Arrearage Relief of up to $500 each program year (October through September), with nothing to repay. Call 503-228-6322",
+        "A verified Emergency Medical Certificate on the account moves the discount up one level"
       ]
     },
     "application_url": "https://portlandgeneral.com/income-qualified-bill-discount",
@@ -412,27 +411,27 @@
     "contact_org": "Portland General Electric (PGE)",
     "source_url": "https://portlandgeneral.com/income-qualified-bill-discount",
     "benefit_schedule": {
-      "description": "Percent off the bill by income. A typical PGE home pays about $1,954 a year at January 2027 rates, so the discounts are worth about: 80% $1,563; 50% $977; 25% $488; 20% $391; 15% $293 a year",
+      "description": "Percent off the bill by income, as a percent of Oregon state median income for the household size. A typical PGE home pays about $1,954 a year at January 2027 rates, so the discounts are worth about: 80% $1,563; 50% $977; 25% $488; 20% $391; 15% $293 a year",
       "unit": "percent_discount",
       "amounts": [
         {
-          "condition": "Income up to 5% of Oregon state median income for your household size",
+          "condition": "Income up to 5%",
           "value": 80
         },
         {
-          "condition": "Income above 5% and up to 15% of Oregon state median income for your household size",
+          "condition": "Income above 5% and up to 15%",
           "value": 50
         },
         {
-          "condition": "Income above 15% and up to 30% of Oregon state median income for your household size",
+          "condition": "Income above 15% and up to 30%",
           "value": 25
         },
         {
-          "condition": "Income above 30% and up to 45% of Oregon state median income for your household size",
+          "condition": "Income above 30% and up to 45%",
           "value": 20
         },
         {
-          "condition": "Income above 45% and up to 60% of Oregon state median income for your household size",
+          "condition": "Income above 45% and up to 60%",
           "value": 15
         }
       ]
@@ -447,7 +446,7 @@
     "jurisdiction": "portland",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "A credit on the City of Portland sewer, stormwater, and water bill for single-family homes with lower incomes, worth about half of a typical bill's charges, or 80% at the lowest incomes. It also opens crisis vouchers and free leak repair.",
+    "description": "A credit on the City of Portland sewer, stormwater, and water bill for single-family homes with lower incomes, worth about half of a typical bill's charges, or 80% at the lowest incomes.",
     "legal_basis": "City of Portland Ordinance 192183 (2026-27 water rates)",
     "estimated_annual_value": {
       "min": 1033,
@@ -462,12 +461,10 @@
         "portland"
       ],
       "other_requirements": [
-        "Tier 1: income up to the 60% column of the Water Bureau's own table. Tier 2: income up to its 30% column. NOT the federal poverty level. Count the gross income of everyone over 18 in the home, including roommates",
+        "Tier 1: income up to the 60% column of the Water Bureau's own table. Tier 2: income up to its 30% column. Count the gross income of everyone over 18 in the home, including roommates",
         "Only for single-family residential customers who live at the service address. The intake does not ask about the building: count homeowners as met and tell them to confirm, mark renters and people staying with others unknown and estimate $0, and mark someone unhoused no",
         "The discount is a fixed credit worth 50% (Tier 1) or 80% (Tier 2) of the charges for typical water use, not a percent of the actual bill",
-        "Crisis assistance: enrolled customers who had a personal crisis (loss of job or income, medical emergency, domestic violence, natural disaster) can ask for a voucher of up to $500 once every 12 months. They must pay part of the bill. Call 503-823-7770",
-        "Enrolled homeowners can also apply for free home water leak repair; funds are limited",
-        "Homeowners at Tier 2 can also get the Portland garbage bill discount"
+        "Next step for enrolled customers: a crisis (loss of job or income, medical emergency, domestic violence, natural disaster) can bring a voucher of up to $500 once every 12 months, after they pay part of the bill; homeowners can apply for free water leak repair (971-544-8702, limited funds); homeowners at Tier 2 can also get the Portland garbage bill discount"
       ]
     },
     "application_url": "https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance",
@@ -475,11 +472,10 @@
     "documents_required": [
       "Service address",
       "Names of everyone in the home, and birthdates for anyone 60 or older",
-      "Gross monthly income by source for everyone over 18",
-      "Proof of each income covering at least 30 days before you apply: pay stubs, benefit letters, or court orders",
+      "Proof of each income of everyone over 18, covering at least 30 days before you apply: pay stubs, benefit letters, or court orders",
       "Self-employment: a profit and loss statement or income record (tax forms are not accepted)",
       "Social Security: a benefit verification letter (bank statements and tax forms are not accepted)",
-      "An approval letter from another electric, gas, or water utility may be used as proof of income"
+      "Or an approval letter from another electric, gas, or water utility"
     ],
     "processing_time": "Not published; call 503-823-7770 to ask",
     "renewal_cycle": "Every two years",
@@ -521,9 +517,8 @@
       "income_basis": "smi",
       "income_max_pct": 60,
       "other_requirements": [
-        "Household income at or below 60% of Oregon state median income for the household's size — NOT the federal poverty level. The lower the income, the larger the discount",
-        "Must be an NW Natural customer; the discount applies only to the main home. The intake does not say whether the home uses gas: mark this unknown but still estimate, and say it counts only for a home with gas. For someone unhoused or staying with others, estimate $0",
-        "Past-due balance: grants totaling up to $1,500 over two years for Oregon customers with income at or below 15% of state median income, on top of the discount. Call 800-422-4012"
+        "Must be an NW Natural customer, for the main home. The intake does not say whether the home uses gas: mark this unknown but still estimate, and say it counts only for a home with gas. For someone unhoused or staying with others, estimate $0",
+        "Next step for a past-due balance: at or below 15% of state median income, grants totaling up to $1,500 over two years, on top of the discount. Call 800-422-4012"
       ]
     },
     "application_url": "https://www.nwnatural.com/account/bill-discount-program",
@@ -539,23 +534,23 @@
     "contact_org": "NW Natural",
     "source_url": "https://www.nwnatural.com/account/bill-discount-program",
     "benefit_schedule": {
-      "description": "Percent off the gas bill by income. A typical NW Natural home pays about $1,111 a year, so the discounts are worth about: 85% $945; 50% $556; 30% $333; 15% $167 a year",
+      "description": "Percent off the bill by income, as a percent of Oregon state median income for the household size. A typical NW Natural home pays about $1,111 a year, so the discounts are worth about: 85% $945; 50% $556; 30% $333; 15% $167 a year",
       "unit": "percent_discount",
       "amounts": [
         {
-          "condition": "Income up to 15% of Oregon state median income for your household size",
+          "condition": "Income up to 15%",
           "value": 85
         },
         {
-          "condition": "Income above 15% and up to 30% of Oregon state median income for your household size",
+          "condition": "Income above 15% and up to 30%",
           "value": 50
         },
         {
-          "condition": "Income above 30% and up to 45% of Oregon state median income for your household size",
+          "condition": "Income above 30% and up to 45%",
           "value": 30
         },
         {
-          "condition": "Income above 45% and up to 60% of Oregon state median income for your household size",
+          "condition": "Income above 45% and up to 60%",
           "value": 15
         }
       ]
@@ -570,7 +565,7 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "A payment toward heating and electric bills from two programs, LIHEAP (federal) and OEAP (Oregon). Local agencies run both in Multnomah County and send the money to the utility company. Separate programs offer free home energy upgrades.",
+    "description": "A payment toward heating and electric bills from two programs, LIHEAP (federal) and OEAP (Oregon), run by local agencies and paid to the utility company. Separate programs offer free home energy upgrades.",
     "legal_basis": "42 U.S.C. § 8621",
     "estimated_annual_value": {
       "min": 250,
@@ -584,20 +579,15 @@
         "oregon"
       ],
       "other_requirements": [
-        "Qualify EITHER for bill help, with gross household income at or below 60% of Oregon state median income for the household's size (NOT the federal poverty level), OR for free home energy upgrades, with income up to 80% of area median income from Energy Trust (1-866-368-7878) or up to 200% of the federal poverty level from Multnomah County, for owners and for renters whose landlord agrees (503-988-7423)",
-        "Above 60% of state median income there is no bill help: report no estimate (0), and never count LIHEAP as a possible enrollment for another program. From there up to 80% of area median income, mark income unknown and name Energy Trust",
-        "Also possible: Energy Trust discounts on heat pumps and insulation for income from 81% to 150% of area median income",
-        "The household must have home energy costs: mark this unknown for someone unhoused or staying with others. Subsidized housing with energy included in the rent does not usually qualify",
-        "LIHEAP asks for a Social Security number for each member: an adult without one is left out of the household size, but their income still counts. OEAP, for PGE and Pacific Power customers, does not require one, so this is never a no",
-        "Crisis payments (up to $1,000 from LIHEAP or $2,500 from OEAP) are separate, need an emergency such as a shutoff notice, and are never part of the estimate",
+        "Qualify EITHER for bill help, with gross household income at or below 60% of Oregon state median income, OR for free home energy upgrades, with income up to 80% of area median income from Energy Trust (1-866-368-7878) or up to 200% of the federal poverty level from Multnomah County, for owners and for renters whose landlord agrees (503-988-7423)",
+        "Above 60% of state median income there is no bill help: estimate $0, and never count LIHEAP as a possible enrollment for another program. From there up to 80% of area median income only the upgrade route is left, and it depends on the home, which the intake does not ask about: mark income unknown and name Energy Trust. Above 80% it is no, unless they want Energy Trust discounts on heat pumps or insulation, for income up to 150% of area median income",
+        "The household must have home energy costs: unknown for someone unhoused or staying with others. Subsidized housing with energy included in the rent does not usually qualify",
+        "LIHEAP leaves an adult without a Social Security number out of the household size but counts their income. OEAP, for PGE and Pacific Power customers, does not require one, so a missing number is not a reason for no",
+        "Crisis payments (up to $1,000 from LIHEAP or $2,500 from OEAP) need an emergency such as a shutoff notice and are never part of the estimate",
         "First come, first served. No official page says whether money is left, so call 211"
       ]
     },
     "application_url": "https://multco.us/info/energy-bill-assistance",
-    "info_urls": [
-      "https://www.oregon.gov/ohcs/energy-weatherization/Documents/manuals/09-23-2027-PY-2027-EA-Operations-Policy-Manual.pdf",
-      "https://multco.us/info/weatherization-free-home-energy-upgrades"
-    ],
     "application_method": "phone",
     "documents_required": [
       "Photo ID for each adult",
@@ -612,103 +602,103 @@
     "last_verified": "2026-12-29",
     "source_url": "https://multco.us/info/energy-bill-assistance",
     "benefit_schedule": {
-      "description": "Standard payment for the program year (October through September) for a home with electric heat, by household size and percent of Oregon state median income. Other heating fuels pay more, up to $750",
+      "description": "Standard payment for the program year (October through September) for a home with electric heat, by household size and percent of Oregon state median income: use the first row the income fits. Other heating fuels pay more, up to $750",
       "unit": "usd_annual",
       "amounts": [
         {
-          "condition": "1 person, income up to 15%",
+          "condition": "1 person, up to 15%",
           "value": 475
         },
         {
-          "condition": "1 person, above 15% and up to 30%",
+          "condition": "1 person, up to 30%",
           "value": 370
         },
         {
-          "condition": "1 person, above 30% and up to 45%",
+          "condition": "1 person, up to 45%",
           "value": 310
         },
         {
-          "condition": "1 person, above 45% and up to 60%",
+          "condition": "1 person, up to 60%",
           "value": 250
         },
         {
-          "condition": "2 people, income up to 15%",
+          "condition": "2 people, up to 15%",
           "value": 600
         },
         {
-          "condition": "2 people, above 15% and up to 30%",
+          "condition": "2 people, up to 30%",
           "value": 465
         },
         {
-          "condition": "2 people, above 30% and up to 45%",
+          "condition": "2 people, up to 45%",
           "value": 390
         },
         {
-          "condition": "2 people, above 45% and up to 60%",
+          "condition": "2 people, up to 60%",
           "value": 280
         },
         {
-          "condition": "3 people, income up to 15%",
+          "condition": "3 people, up to 15%",
           "value": 655
         },
         {
-          "condition": "3 people, above 15% and up to 30%",
+          "condition": "3 people, up to 30%",
           "value": 510
         },
         {
-          "condition": "3 people, above 30% and up to 45%",
+          "condition": "3 people, up to 45%",
           "value": 425
         },
         {
-          "condition": "3 people, above 45% and up to 60%",
+          "condition": "3 people, up to 60%",
           "value": 305
         },
         {
-          "condition": "4 people, income up to 15%",
+          "condition": "4 people, up to 15%",
           "value": 695
         },
         {
-          "condition": "4 people, above 15% and up to 30%",
+          "condition": "4 people, up to 30%",
           "value": 540
         },
         {
-          "condition": "4 people, above 30% and up to 45%",
+          "condition": "4 people, up to 45%",
           "value": 450
         },
         {
-          "condition": "4 people, above 45% and up to 60%",
+          "condition": "4 people, up to 60%",
           "value": 320
         },
         {
-          "condition": "5 people, income up to 15%",
+          "condition": "5 people, up to 15%",
           "value": 725
         },
         {
-          "condition": "5 people, above 15% and up to 30%",
+          "condition": "5 people, up to 30%",
           "value": 565
         },
         {
-          "condition": "5 people, above 30% and up to 45%",
+          "condition": "5 people, up to 45%",
           "value": 470
         },
         {
-          "condition": "5 people, above 45% and up to 60%",
+          "condition": "5 people, up to 60%",
           "value": 340
         },
         {
-          "condition": "6 or more people, income up to 15%",
+          "condition": "6 or more people, up to 15%",
           "value": 750
         },
         {
-          "condition": "6 or more people, above 15% and up to 30%",
+          "condition": "6 or more people, up to 30%",
           "value": 590
         },
         {
-          "condition": "6 or more people, above 30% and up to 45%",
+          "condition": "6 or more people, up to 45%",
           "value": 490
         },
         {
-          "condition": "6 or more people, above 45% and up to 60%",
+          "condition": "6 or more people, up to 60%",
           "value": 350
         }
       ]
@@ -1228,16 +1218,12 @@
     "eligibility": {
       "income_max_pct_fpl": 135,
       "other_requirements": [
-        "Qualify EITHER by household income at or below 135% of the federal poverty level OR by someone in the household being enrolled in SNAP, OHP (Medicaid), SSI, federal public housing assistance (including Section 8), a Veterans or Survivors Pension, or a Tribal program — you do not need both",
-        "In Oregon, apply through Oregon Lifeline at the Public Utility Commission (800-848-4442), not through the federal site. One benefit per household: up to $24.25 a month off high-speed internet, up to $20.25 off phone service, or up to $15 off slower internet, with a participating company; or free wireless service instead of a discount",
-        "The intake does not ask which service the home has: estimate the phone discount, and say high-speed internet gets more",
-        "Also possible: up to $25 more a month on federally recognized Tribal lands"
+        "Qualify EITHER by household income at or below 135% of the federal poverty level OR by someone in the household being enrolled in SNAP, OHP (Medicaid), SSI, federal public housing assistance (including Section 8), a Veterans or Survivors Pension, or a Tribal program. Above 135% it is unknown, estimate $0, only when you found SNAP or OHP eligible; otherwise it is no, unless someone gets SSI or federal housing assistance",
+        "Apply through Oregon Lifeline at the Public Utility Commission (800-848-4442), not the federal site. One benefit per household: up to $24.25 a month off high-speed internet, up to $20.25 off phone service, or up to $15 off slower internet, with a participating company; or free wireless service instead. On federally recognized Tribal lands, up to $25 more a month",
+        "The intake does not ask which service the home has: estimate the phone discount, and say high-speed internet gets more"
       ]
     },
     "application_url": "https://www.oregon.gov/puc/Pages/Oregon-Lifeline.aspx",
-    "info_urls": [
-      "https://www.oregon.gov/puc/Pages/Discounted-Service.aspx"
-    ],
     "application_method": "online",
     "documents_required": [
       "None with SNAP or OHP (Medicaid)",
@@ -1655,10 +1641,8 @@
         "oregon"
       ],
       "other_requirements": [
-        "Household income at or below 60% of Oregon state median income for the household's size — NOT the federal poverty level",
-        "Must be a Pacific Power residential customer. The discount applies only to the main home",
-        "A home has one electric company, so a household gets this discount or the PGE one, never both. The intake does not say which company serves the home: unless Pacific Power is confirmed, mark this requirement unknown, report no estimate (0), and tell the resident to check which company sends their electric bill",
-        "Past-due balance: enrolled customers can get up to $500 forgiven at the 80% discount or $250 at the 40% discount, and up to 24 months to pay the rest"
+        "Must be a Pacific Power residential customer, for the main home. A home has one electric company, so a household gets this discount or the PGE one, never both. The intake does not say which company serves the home: unless Pacific Power is confirmed, mark this unknown, estimate $0, and tell the resident to check which company sends their electric bill",
+        "Next step for a past-due balance: enrolled customers can get up to $500 forgiven at the 80% discount or $250 at the 40% discount, and up to 24 months to pay the rest"
       ]
     },
     "application_url": "https://www.pacificpower.net/my-account/payments/bill-payment-assistance/oregon-low-income-discount-program.html",
@@ -1674,19 +1658,19 @@
     "last_verified": "2026-12-29",
     "legal_basis": "Pacific Power Schedule 7",
     "benefit_schedule": {
-      "description": "Percent off the bill by income. A typical Pacific Power home pays about $1,707 a year at January 2027 rates, so the discounts are worth about: 80% $1,365; 40% $683; 20% $341 a year",
+      "description": "Percent off the bill by income, as a percent of Oregon state median income for the household size. A typical Pacific Power home pays about $1,707 a year at January 2027 rates, so the discounts are worth about: 80% $1,365; 40% $683; 20% $341 a year",
       "unit": "percent_discount",
       "amounts": [
         {
-          "condition": "Income up to 10% of Oregon state median income for your household size",
+          "condition": "Income up to 10%",
           "value": 80
         },
         {
-          "condition": "Income above 10% and up to 20% of Oregon state median income for your household size",
+          "condition": "Income above 10% and up to 20%",
           "value": 40
         },
         {
-          "condition": "Income above 20% and up to 60% of Oregon state median income for your household size",
+          "condition": "Income above 20% and up to 60%",
           "value": 20
         }
       ]
@@ -1717,23 +1701,21 @@
       ]
     },
     "eligibility": {
+      "income_basis": "ami",
+      "income_max_pct": 30,
+      "income_table": "water-2026",
       "must_be_homeowner": true,
       "must_reside_in": [
         "portland"
       ],
       "other_requirements": [
-        "Income must be at or below the Water Bureau Tier 2 limit (30% of state median family income). Gross MONTHLY limits, valid until July 2027: 1 person $2,242; 2 people $2,564; 3 $2,886; 4 $3,208; 5 $3,530; 6 $3,852; 7 $4,174; 8 $4,496; add $322 for each additional person. Compare annual income divided by 12 — NOT the federal poverty level",
-        "Must be enrolled in Portland Water Bureau financial assistance at Tier 2; households receiving Tier 1 assistance do not qualify",
-        "Must own and live in a single-family house and be the account holder for both the garbage bill and the sewer, stormwater, and water bill",
-        "Not available to renters or to homes with more than one unit (duplexes, triplexes, accessory dwelling units)",
+        "Must be enrolled in Portland Water Bureau financial assistance at Tier 2: income at or below the 30% column of the Water Bureau's own table. Tier 1 households do not qualify",
+        "Must own and live in a single-family house and be the account holder for both the garbage bill and the sewer, stormwater, and water bill. Not available to renters or to homes with more than one unit (duplexes, triplexes, accessory dwelling units)",
         "Enrollment is automatic when the Water Bureau application authorizes sharing contact information; otherwise submit the short garbage bill assistance form",
         "Households that use adult incontinence supplies, with income within the program's limits, can also apply for extra garbage service at no cost"
       ]
     },
     "application_url": "https://www.portland.gov/bps/garbage-recycling/garbage-bill-assistance",
-    "info_urls": [
-      "https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance"
-    ],
     "application_method": "online",
     "documents_required": [
       "Portland Water Bureau financial assistance enrollment at Tier 2",
