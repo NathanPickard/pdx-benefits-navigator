@@ -50,7 +50,8 @@ export const HIDDEN_GEM_HIGHLIGHTS: readonly HiddenGemHighlight[] = [
     name: 'Multnomah Eviction Prevention',
     value: '$4,500 on average',
     jurisdiction: 'multnomah',
-    blurb: 'Emergency rent help for renters with an eviction notice. Call 211 to apply.',
+    blurb:
+      'Emergency rent help for people facing eviction or at risk of losing housing. Call 211.',
   },
   {
     programId: 'pdx-water-fa',

@@ -434,6 +434,78 @@
     "check": "auto"
   },
   {
+    "id": "public-charge-rule",
+    "covers": ["ohp.eligibility", "erdc.eligibility"],
+    "url": "https://www.oregon.gov/oha/ERD/Pages/public-charge.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "medical, food, housing, cash, or childcare assistance",
+      "Many immigrants are exempt"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "public-charge-hotline",
+    "covers": ["ohp.eligibility", "erdc.eligibility"],
+    "url": "https://www.oregon.gov/odhs/news/Documents/public-charge-factsheet-sept-2026-en.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "childcare assistance",
+      "1-800-520-5292"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-family-size-and-foster-youth",
+    "covers": ["ohp.eligibility"],
+    "url": "https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1742",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "each unborn child of any pregnant members of the EDG",
+      "There is no income test for the FFCYM Program",
+      "Is at least age 18 and under age 26"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-children-in-foster-care",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/odhs/rules-policy/cwrules/413-100-en.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "All income and resources will be disregarded"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-cancer-treatment",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/oha/hsd/ohp/pages/bcctp.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "under 250 percent of the Federal Poverty Level",
+      "People under age 65"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-veteran-dental",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/OHA/HSD/OHP/Pages/Dental-Programs.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "at or below 400% of the Federal Poverty Level",
+      "you need to apply for OHP"
+    ],
+    "check": "auto"
+  },
+  {
     "id": "ohp-65-income-2027",
     "covers": ["ohp.eligibility"],
     "url": "https://ch461rules.odhs.oregon.gov/rules/461-155-0250.pdf",
@@ -486,7 +558,7 @@
     "changes_on": "2028-01-01",
     "expect": ["$627.68"],
     "check": "auto",
-    "method": "Adult row and median: the 2027 statewide average rate for all members, $627.68 a month x 12 = $7,532. It is an average because the intake does not ask adults' ages; the published adult rates run from $499.98 to $1,078.96 a month. Maximum: a family of two adults and two children, 2 x $7,532 + 2 x $3,197 = $21,458; the schedule carries larger households to 12 x $7,532 = $90,384."
+    "method": "Adult row and median: the 2027 statewide average rate for all members, $627.68 a month x 12 = $7,532. It is an average because the intake does not ask adults' ages; the published adult rates run from $499.98 to $1,078.96 a month. Maximum: a family of two adults and two children age 6 or older, 2 x $7,532 + 2 x $3,800 = $22,664; the schedule carries larger households to 12 x $7,532 = $90,384."
   },
   {
     "id": "ohp-child-rate",
@@ -494,9 +566,9 @@
     "url": "https://www.oregon.gov/oha/FOD/FODOHPRates/CY27%20OR%20CCO%20Rate%20Certification_Final.pdf",
     "checked_on": "2026-12-29",
     "changes_on": "2028-01-01",
-    "expect": ["CHILD 01–05", "$266.45", "$1,078.96"],
+    "expect": ["CHILD 01–05", "$266.45", "CHILD 06–18", "$316.67", "$1,078.96"],
     "check": "auto",
-    "method": "Child row and minimum: the 2027 statewide rate for ages 1 through 5, $266.45 a month x 12 = $3,197. It is the lowest child rate (ages 6-18: $316.67; under age 1: $1,143.35), so the estimate for a child is a low one."
+    "method": "Row for age 5 or younger, and minimum: the 2027 statewide rate for ages 1 through 5, $266.45 a month x 12 = $3,197. A baby under age 1 is paid more ($1,143.35), so the estimate for one is low. Row for ages 6 through 18: $316.67 x 12 = $3,800."
   },
   {
     "id": "erdc-program-page",
@@ -542,7 +614,8 @@
       "applies to any need group larger than eight",
       "$9,287",
       "$8,715",
-      "incapable of self-care"
+      "incapable of self-care",
+      "except for filing groups categorically eligible under Expanded Child Welfare (EXP CW)"
     ],
     "check": "auto",
     "method": "OAR chapter 414, division 175: rules 0022 (children 13 through 17), 0023 (activities), 0025 (TANF and Child Welfare) and 0050 (income limits and copays). DELC also shows the charts on its copay page. All 41 copay rows were compared with DELC's own chart list on December 29, 2026."
@@ -689,6 +762,8 @@
     "expect": [
       "If you have a 10-day termination notice from your landlord",
       "This notice is not an actual eviction order",
+      "Tenants have 10 days to pay rent before their landlord can take them to court",
+      "rapid response rent assistance, although funds are limited and are not guaranteed",
       "585-9638"
     ],
     "check": "auto"

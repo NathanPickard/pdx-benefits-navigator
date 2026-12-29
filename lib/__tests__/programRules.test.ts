@@ -353,6 +353,48 @@ test('OHP gives each group of people its own income limit', () => {
   assert.match(text, /limit for children only: never apply it to an adult/);
 });
 
+test('OHP counts an expected baby in the household size on every route', () => {
+  // https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1742, OAR 410-200-0015(42)
+  const text = requirementsOf('ohp');
+  const rule = /when is_pregnant is true, compare every route with the limits for the household size plus one/;
+  assert.match(text, rule);
+  assert.ok(text.search(rule) < text.indexOf('When no route above is met'), 'the rule comes before the fallback');
+  assert.match(text, /Do not add a row for an expected baby/);
+});
+
+test('OHP is never no because of income, and names the routes the intake cannot show', () => {
+  // https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1742 (former foster youth, 410-200-0407)
+  // https://www.oregon.gov/odhs/rules-policy/cwrules/413-100-en.pdf (children in foster care, 413-100-0430)
+  // https://www.oregon.gov/oha/hsd/ohp/pages/bcctp.aspx
+  // https://www.oregon.gov/OHA/HSD/OHP/Pages/Dental-Programs.aspx
+  const text = requirementsOf('ohp');
+  assert.match(text, /When no route above is met, the requirement is unknown, never no, at any income/);
+  assert.doesNotMatch(text, /Otherwise it is no/);
+  assert.match(text, /age 18 through 25 who was in foster care at 18/);
+  assert.match(text, /a child in foster care/);
+  assert.match(text, /Under 250%:.*under 65 who needs treatment for breast or cervical cancer/);
+  assert.match(text, /Up to 305%: someone who is 18/);
+  assert.match(text, /Up to 400%, when is_veteran is true: a dental-only program/);
+});
+
+test('OHP carries the public charge notice and the legal help line', () => {
+  // https://www.oregon.gov/oha/ERD/Pages/public-charge.aspx
+  // https://www.oregon.gov/odhs/news/Documents/public-charge-factsheet-sept-2026-en.pdf
+  assert.match(
+    requirementsOf('ohp'),
+    /As of September 18, 2026, OHP may count in an immigrant's public charge test, though many immigrants are exempt.*800-520-5292.*next_steps/,
+  );
+});
+
+test('OHP counts a person 60 or older under the 65+ limit wherever it says whom to value', () => {
+  const rule = /a person age 60 or older whose income is at or below the limit for 65 and older/;
+  const { benefit_schedule: schedule, eligibility } = programOf('ohp');
+  const valueRule = eligibility.other_requirements?.find((r) => r.startsWith('The value is')) ?? '';
+  assert.match(valueRule, rule);
+  assert.match(schedule?.description ?? '', rule);
+  assert.match(requirementsOf('ohp'), /at or below the limit for 65 and older, estimate a value for that person/);
+});
+
 test('OHP Bridge lists its three conditions and stays unknown', () => {
   // https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx
   // https://www.oregon.gov/oha/HSD/OHP/Tools/Bridge-FAQ-EN.pdf (immigration status)
@@ -402,12 +444,14 @@ test('OHP sends people to the application line, not the member line', () => {
 test('OHP is valued per covered person at the 2027 rates', () => {
   // https://www.oregon.gov/oha/ERD/Pages/Oregon-Health-Plan-rates-for-2027-released-10.19.2026.aspx
   // https://www.oregon.gov/oha/FOD/FODOHPRates/CY27%20OR%20CCO%20Rate%20Certification_Final.pdf, table 1
-  const child = Math.round(266.45 * 12);
+  const youngChild = Math.round(266.45 * 12);
+  const olderChild = Math.round(316.67 * 12);
   const adult = Math.round(627.68 * 12);
-  assert.deepEqual(scheduleValues('ohp'), [child, adult, 12 * adult]);
+  assert.deepEqual(scheduleValues('ohp'), [youngChild, olderChild, adult, 12 * adult]);
+  assert.match(programOf('ohp').benefit_schedule?.description ?? '', /average for all members, children included/);
   assert.deepEqual(programOf('ohp').estimated_annual_value, {
-    min: child,
-    max: 2 * adult + 2 * child,
+    min: youngChild,
+    max: 2 * adult + 2 * olderChild,
     median: adult,
   });
 });
@@ -424,6 +468,22 @@ test('ERDC does not require a job', () => {
   }
   assert.match(text, /A job is not required/);
   assert.match(text, /Any other answer is unknown, never no/);
+});
+
+test('ERDC leaves a second adult’s activity open but still estimates a value', () => {
+  // OAR 414-175-0023, https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=7871
+  const text = requirementsOf('erdc');
+  assert.match(text, /With one adult in the home .*an employed or self-employed answer is yes/);
+  assert.match(text, /With two or more adults, an employed or self-employed answer is unknown.*still estimate a value/);
+});
+
+test('ERDC has no income limit for families in certain Child Welfare programs', () => {
+  // OAR 414-175-0025(3)(c), https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=7871
+  const text = requirementsOf('erdc');
+  assert.match(text, /certain Child Welfare programs have no ERDC income limit.*foster care.*guardianship/);
+  assert.match(text, /at or above the starting limit the income requirement is unknown, never no.*estimate \$0/);
+  assert.doesNotMatch(text, /Above the higher limit it is no|only a family already on ERDC/);
+  assert.match(text, /skip the waitlist when income is at or below 200%/);
 });
 
 test('ERDC takes a teenager only in special circumstances', () => {
@@ -447,7 +507,18 @@ test('ERDC gives the starting and the ongoing income limits', () => {
 test('ERDC is open at any immigration status', () => {
   // https://www.oregon.gov/delc/programs/pages/erdc.aspx
   assert.equal(programOf('erdc').eligibility.citizenship_status, 'any');
-  assert.match(requirementsOf('erdc'), /not counted in a public charge test/);
+  assert.match(requirementsOf('erdc'), /Children qualify regardless of immigration status/);
+});
+
+test('ERDC carries the public charge notice that replaced the 2022 rule', () => {
+  // https://www.oregon.gov/oha/ERD/Pages/public-charge.aspx: "medical, food, housing, cash, or childcare assistance"
+  // DELC's ERDC page still says child care is not counted; it predates September 18, 2026.
+  const text = requirementsOf('erdc');
+  assert.match(
+    text,
+    /As of September 18, 2026, child care assistance may count in an immigrant's public charge test, though many immigrants are exempt.*800-520-5292.*next_steps/,
+  );
+  assert.doesNotMatch(text, /not counted in a public charge test/);
 });
 
 test('ERDC says the waitlist is active and what changes on January 1, 2027', () => {
@@ -480,6 +551,7 @@ test('Preschool for All goes by age on September 1, not age now', () => {
   assert.match(text, /3 or 4 years old on September 1 of the preschool year/);
   assert.match(text, /turned 5 after September 1, 2026, still qualifies/);
   assert.match(text, /no child age 2 through 5, it is no/);
+  assert.match(text, /3 now is yes, but the estimate applies to 2026-27 only if the child was 3 by September 1, 2026: say so in reasoning/);
 });
 
 test('Preschool for All pays the FY 2027 seat rates', () => {
@@ -565,7 +637,17 @@ test('eviction prevention names the notices and sends a 10-day notice to 211', (
   assert.match(text, /written notice to vacate/);
   assert.match(text, /within the next 21 days/);
   assert.match(text, /10-day termination notice.*call 211 right away/);
+  assert.match(text, /rapid response rent assistance, though funds are limited and not guaranteed/);
+  assert.match(text, /10 days to pay the rent before the landlord can go to court/);
   assert.match(text, /888-585-9638/);
+});
+
+test('eviction prevention gives an unhoused household its own reason for unknown', () => {
+  // https://multco.us/info/eviction-prevention: STRA is for households "experiencing homelessness"
+  assert.match(
+    requirementsOf('multco-eviction-prev'),
+    /unhoused household fits the STRA description, but help is limited and the county publishes no STRA amount: report unknown and estimate \$0/,
+  );
 });
 
 test('eviction prevention gives both ways to measure income and the weekly limit', () => {

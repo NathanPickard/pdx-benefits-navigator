@@ -220,7 +220,7 @@ The screener covers four levels of government:
 |---|---|
 | **Federal** | WIC · School Meals · Lifeline (phone and internet) |
 | **Oregon** | SNAP · Oregon Health Plan (Medicaid) · ERDC childcare · Oregon EITC · Oregon Kids Credit · Summer EBT · PGE Income-Qualified Bill Discount · Pacific Power Low-Income Discount · NW Natural Bill Discount · LIHEAP + Energy Trust · Senior/Disabled Property Tax Deferral · Veterans Property Tax Exemption · TANF · 💎 Double Up Food Bucks |
-| **Multnomah County** | 💎 Eviction Prevention · 💎 SUN Service System · 💎 Aging and Disability helpline (ADVSD) · 💎 Preschool for All · 💎 TriMet Low-Income Fare |
+| **Multnomah County** | 💎 Eviction Prevention · 💎 SUN Community Schools · 💎 ADRC Helpline (aging and disability) · 💎 Preschool for All · 💎 TriMet Low-Income Fare |
 | **City of Portland** | 💎 Renter Relocation Assistance · 💎 Water Bureau Financial Assistance · 💎 CEP Home Weatherization (PCEF-funded) · 💎 Transportation Wallet · 💎 Inclusionary Housing · 💎 Garbage Bill Discount · 💎 Portland Rides E-Bike Rebate · 💎 Parks Access Discount |
 
 💎 marks a **hidden gem**: one of the 14 locally funded programs that national screeners don't cover. SNAP and the Oregon Health Plan are federally funded but run by Oregon, so the app counts them as Oregon programs.
