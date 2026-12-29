@@ -1367,14 +1367,22 @@ test('the e-bike rebate gives its own 2026 limits and leaves income between them
 
 test('a disability keeps the adaptive e-bike rebate open up to 80% of area median income', () => {
   // https://portlandebikerebate.com/adaptive-applicants/
-  assert.match(requirementsOf('portland-rides-ebike'), /has a disability, income up to 80%.*unknown, not no/);
+  const text = requirementsOf('portland-rides-ebike');
+  assert.match(text, /EITHER for a standard or cargo rebate.*60% of area median income, OR.*adaptive e-bike rebate.*80%/);
+  assert.match(text, /has a disability, income between the two is unknown, not no/);
 });
 
 test('the e-bike rebate names the income proof it takes and the deadlines after selection', () => {
   // Standard and Cargo Program Guide: "W2 and recent paystubs are not acceptable";
   // "within 8 calendar days"; "60 days to redeem"
   assert.match(programOf('portland-rides-ebike').documents_required.join(' | '), /pay stubs and W-2s are not accepted/);
-  assert.match(requirementsOf('portland-rides-ebike'), /8 calendar days.*60 days/);
+  assert.match(requirementsOf('portland-rides-ebike'), /selected for a standard or cargo rebate: upload proof within 8 calendar days.*within 60 days or lose them/);
+});
+
+test('adaptive e-bike applicants have their own, longer deadlines', () => {
+  // https://portlandebikerebate.com/adaptive-applicants/: documents "within 60 days of
+  // beginning their application"; both rebates "within 120 days of receiving your rebate code"
+  assert.match(requirementsOf('portland-rides-ebike'), /Adaptive applicants have 60 days from starting the application to upload proof, and 120 days to use the rebates/);
 });
 
 // ──── Parks Access Discount ────
