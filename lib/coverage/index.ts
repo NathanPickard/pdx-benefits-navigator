@@ -1,4 +1,4 @@
-export { evaluateCoverage, citedRuleIds, PROOF_ORDER, type EvaluateOptions } from './evaluate';
+export { evaluateCoverage, citedRuleIds, todayInOregon, PROOF_ORDER, type EvaluateOptions } from './evaluate';
 export {
   listQuestions,
   questionPath,
@@ -15,9 +15,12 @@ export {
   ALL_THRESHOLDS,
   OHP_LIMITS,
   OREGON_COUNTIES,
+  OREGON_DETAILS,
+  OREGON_WORDING,
   SNAP_LIMITS,
   UNCONFIRMED_FACTS,
   type CountyTimeLimit,
+  type FactSource,
   type OregonCounty,
   type Threshold,
   type UnconfirmedFact,

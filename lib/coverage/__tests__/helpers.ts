@@ -18,20 +18,27 @@ export const ADULT: CoverageAnswers = {
   otherFacts: [],
 };
 
+/** The last day of the year Oregon's county list was published for, and the day after. */
+export const LIST_YEAR = '2026-12-29';
+export const NEXT_YEAR = '2027-01-02';
+
+/** Every test runs for a fixed day, so a result never depends on when the tests run. */
+const ON: EvaluateOptions = { today: LIST_YEAR };
+
 export function ohp(overrides: CoverageAnswers = {}, options?: EvaluateOptions): ProgramOutcome {
-  return evaluateCoverage({ ...ADULT, benefits: 'ohp', ...overrides }, options).programs[0];
+  return evaluateCoverage({ ...ADULT, benefits: 'ohp', ...overrides }, { ...ON, ...options }).programs[0];
 }
 
 export function snap(overrides: CoverageAnswers = {}, options?: EvaluateOptions): ProgramOutcome {
-  return evaluateCoverage({ ...ADULT, benefits: 'snap', ...overrides }, options).programs[0];
+  return evaluateCoverage({ ...ADULT, benefits: 'snap', ...overrides }, { ...ON, ...options }).programs[0];
 }
 
 export function both(overrides: CoverageAnswers = {}, options?: EvaluateOptions) {
-  const result = evaluateCoverage({ ...ADULT, benefits: 'both', ...overrides }, options);
+  const result = evaluateCoverage({ ...ADULT, benefits: 'both', ...overrides }, { ...ON, ...options });
   return { result, ohp: result.programs[0], snap: result.programs[1] };
 }
 
-export function facts(overrides: { [K in keyof UnconfirmedFacts]?: UnconfirmedFacts[K]['value'] }): UnconfirmedFacts {
+export function facts(overrides: { [K in keyof UnconfirmedFacts]?: NonNullable<UnconfirmedFacts[K]>['value'] }): UnconfirmedFacts {
   const merged = { ...UNCONFIRMED_FACTS } as Record<string, unknown>;
   for (const [key, value] of Object.entries(overrides)) {
     merged[key] = { ...UNCONFIRMED_FACTS[key as keyof UnconfirmedFacts], value };

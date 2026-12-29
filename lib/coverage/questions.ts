@@ -1,5 +1,5 @@
 import { evaluateCoverage } from './evaluate';
-import { OHP_LIMITS, OREGON_COUNTIES, UNCONFIRMED_FACTS, type UnconfirmedFacts } from './facts';
+import { OREGON_COUNTIES, OREGON_DETAILS, UNCONFIRMED_FACTS, type UnconfirmedFacts } from './facts';
 import type { ProgramId } from './rules';
 import { COVERAGE_STRINGS_EN, type CoverageStrings } from './strings';
 import type { CoverageAnswers, QuestionId } from './types';
@@ -42,6 +42,8 @@ export interface QuestionPath {
 export interface QuestionOptions {
   facts?: UnconfirmedFacts;
   strings?: CoverageStrings;
+  /** The day the check is for, as an ISO date. Defaults to today's date in Oregon. See `EvaluateOptions.today`. */
+  today?: string;
 }
 
 /** Where the answers so far leave each program, for deciding what to ask next. */
@@ -49,21 +51,38 @@ interface Standing {
   facts: UnconfirmedFacts;
   /** On the program, and its rule has not been ruled out by age, Medicare or pregnancy. */
   applies(program: ProgramId): boolean;
-  /** On the program, and neither exempt nor meeting the rule yet. */
+  /**
+   * On the program, and neither exempt nor meeting the rule yet. An OHP
+   * exemption that lasts only while SNAP does leaves OHP open, so the person
+   * is still asked what would count for OHP on its own.
+   */
   open(program: ProgramId): boolean;
   anyOpen(): boolean;
 }
 
-function standingFor(prior: CoverageAnswers, facts: UnconfirmedFacts): Standing {
-  const { programs } = evaluateCoverage(prior, { facts });
-  const kindOf = (program: ProgramId) => programs.find((outcome) => outcome.program === program)?.kind;
+function dayAfter(iso: string): string {
+  return new Date(Date.parse(`${iso}T00:00:00Z`) + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+function standingFor(prior: CoverageAnswers, facts: UnconfirmedFacts, today: string | undefined): Standing {
+  const { programs } = evaluateCoverage(prior, { facts, today });
+  const outcomeOf = (program: ProgramId) => programs.find((outcome) => outcome.program === program);
   const applies = (program: ProgramId) => {
-    const kind = kindOf(program);
-    return kind !== undefined && kind !== 'not_applicable';
+    const outcome = outcomeOf(program);
+    // A county that is outside the SNAP rule only through a date is still asked about.
+    return outcome !== undefined && (outcome.kind !== 'not_applicable' || outcome.through !== undefined);
   };
   const open = (program: ProgramId) => {
-    const kind = kindOf(program);
-    return kind === 'short' || kind === 'cannot_tell';
+    let outcome = outcomeOf(program);
+    if (outcome?.kind === 'not_applicable' && outcome.through !== undefined) {
+      // Outside the rule only through a date: ask on, so the result can show
+      // where the person would stand once that date has passed.
+      const after = evaluateCoverage(prior, { facts, today: dayAfter(outcome.through) });
+      outcome = after.programs.find((later) => later.program === program);
+    }
+    if (outcome === undefined) return false;
+    if (outcome.kind === 'exempt') return outcome.lastsWhile !== undefined;
+    return outcome.kind === 'short' || outcome.kind === 'cannot_tell';
   };
   return { facts, applies, open, anyOpen: () => open('ohp') || open('snap') };
 }
@@ -90,7 +109,8 @@ function situationOptions(prior: CoverageAnswers, standing: Standing): string[] 
   const options: string[] = [];
   if (standing.open('ohp')) {
     options.push('veteran_total');
-    if (prior.age !== undefined && prior.age <= OHP_LIMITS.fosterYouthMaxAge.value) {
+    // Offered through the top age on Oregon's OHP page; the law itself stops a year earlier.
+    if (prior.age !== undefined && prior.age <= OREGON_DETAILS.ohpFosterYouthPageMaxAge) {
       options.push('foster_care_at_18');
     }
   }
@@ -151,6 +171,14 @@ const DEFS: readonly QuestionDef[] = [
     unit: 'dollars',
     min: 0,
     showIf: (prior, standing) => (prior.workHours ?? 0) > 0 && standing.anyOpen(),
+  },
+  {
+    // OHP counts the income of the household, so a person whose own pay falls short is asked for it.
+    id: 'householdMonthlyIncome',
+    type: 'number',
+    unit: 'dollars',
+    min: 0,
+    showIf: (_, standing) => standing.open('ohp'),
   },
   { id: 'otherActivities', type: 'multi', showIf: (_, standing) => standing.anyOpen() },
   {
@@ -248,7 +276,7 @@ export function questionPath(answers: CoverageAnswers, options: QuestionOptions 
 
   for (const def of DEFS) {
     const soFar = prior as CoverageAnswers;
-    const standing = standingFor(soFar, facts);
+    const standing = standingFor(soFar, facts, options.today);
     if (!def.showIf(soFar, standing)) continue;
 
     const optionValues = def.options?.(soFar, standing) ?? Object.keys(optionLabels(strings, def.id));

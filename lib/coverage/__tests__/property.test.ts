@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PROOF_ORDER, citedRuleIds, evaluateCoverage } from '../evaluate.js';
-import { OREGON_COUNTIES, type UnconfirmedFacts } from '../facts.js';
+import { OREGON_COUNTIES, UNCONFIRMED_FACTS, type UnconfirmedFacts } from '../facts.js';
 import { QUESTION_IDS, questionPath } from '../questions.js';
 import { RULES, isRuleId } from '../rules.js';
 import type { CoverageAnswers, HealthFact, OtherFact, ProgramOutcome, SituationFact } from '../types.js';
-import { facts } from './helpers.js';
+import { LIST_YEAR, NEXT_YEAR, facts } from './helpers.js';
 
 const RUNS = 4000;
 
@@ -29,7 +29,7 @@ function arbitrary(random: () => number) {
   const number = (max: number) => (random() < 0.03 ? pick(oddNumbers) : Math.floor(random() * (max + 1)));
   const hours = () => pick([0, 0, 20, 40, 60, 79, 80, 81, 129, 130, number(200)]);
 
-  const answers = (): CoverageAnswers => ({
+  const anyAnswers = (): CoverageAnswers => ({
     benefits: maybe(() => pick(['ohp', 'snap', 'both', 'both'] as const), 0.97),
     age: maybe(() => pick([17, 18, 19, 25, 26, 40, 64, 65, number(90)]), 0.95),
     county: maybe(() => pick([...OREGON_COUNTIES, 'not_sure'] as const)),
@@ -42,7 +42,8 @@ function arbitrary(random: () => number) {
     situations: maybe(() => subset<SituationFact>(['veteran_total', 'foster_care_at_18', 'tanf_jobs', 'unemployment_benefits', 'recent_release'])),
     school: maybe(() => pick(['half_time_or_more', 'less_than_half_time', 'none', 'none', 'none'] as const)),
     workHours: maybe(hours),
-    monthlyEarnings: maybe(() => pick([0, 300, 579.99, 580, 942.49, 942.5, number(3000)]), 0.7),
+    monthlyEarnings: maybe(() => pick([0, 300, 579.99, 580, 935.24, 935.25, 942.49, 942.5, number(3000)]), 0.7),
+    householdMonthlyIncome: maybe(() => pick([0, 300, 579.99, 580, number(3000)]), 0.4),
     otherActivities: maybe(() => subset(['work_program', 'volunteer'] as const)),
     workProgramHours: maybe(hours, 0.5),
     volunteerHours: maybe(hours, 0.5),
@@ -50,18 +51,57 @@ function arbitrary(random: () => number) {
     earningsLast6Months: maybe(() => pick([0, 3479, 3480, number(20000)]), 0.5),
   });
 
+  /**
+   * Fully random answers are mostly exempt or unfinished. A third of the draws
+   * are a working-age adult with every question answered and no exemption that
+   * settles the result, so the hours and pay lines get real coverage.
+   */
+  const answers = (): CoverageAnswers => {
+    const drawn = anyAnswers();
+    if (random() >= 0.35) return drawn;
+    const workHours = pick([0, 0, 20, 40, 60, 79, 80, 100]);
+    return {
+      ...drawn,
+      benefits: pick(['ohp', 'snap', 'both', 'both'] as const),
+      age: pick([19, 25, 26, 40, 60, 64]),
+      county: pick([...OREGON_COUNTIES, 'not_sure'] as const),
+      pregnancy: 'no',
+      medicare: 'no',
+      tribal: 'no',
+      caresForChild: false,
+      health: random() < 0.15 ? [pick(['health_condition', 'cares_for_disabled'] as const)] : [],
+      situations: random() < 0.1 ? ['recent_release'] : [],
+      school: pick(['none', 'none', 'less_than_half_time'] as const),
+      workHours,
+      monthlyEarnings: workHours > 0 ? pick([100, 300, 579.99, 580, 935.25, 942.5]) : undefined,
+      householdMonthlyIncome: pick([undefined, 0, 300, 580]),
+      otherActivities: [],
+      otherFacts: random() < 0.1 ? ['hospital_stay'] : [],
+    };
+  };
+
   const tri = () => pick([null, null, true, false]);
   const someFacts = (): UnconfirmedFacts =>
     facts({
-      ohpStartDate: pick([null, null, '2027-07-01']),
+      ohpStartDate: pick([null, '2027-01-01', '2027-07-01']),
+      ohpNoClosureThrough: pick([null, '2027-06-30']),
       ohpAdoptsHardshipMonths: tri(),
       ohpLookbackMonths: pick([null, null, 1, 3]),
-      snapCountyTimeLimit: pick([{}, {}, { Multnomah: 'applies', Harney: 'waived', Lane: 'applies' }] as const),
+      snapCountyTimeLimit: pick([
+        {},
+        UNCONFIRMED_FACTS.snapCountyTimeLimit.value,
+        { Multnomah: 'applies', Harney: 'waived', Lane: 'applies' },
+      ] as const),
       snapAddsWorkAndProgramHours: tri(),
       snapCountsVolunteerHours: tri(),
+      snapOregonMonthlyEarnings: pick([null, 580]),
+      snapOregonThirtyHourMonthlyPay: pick([null, 935.25, 935.25]),
     });
 
-  return { answers, facts: someFacts };
+  /** Facts and a day: inside the year the county list was published for, or after it. */
+  const options = () => ({ facts: someFacts(), today: pick([LIST_YEAR, '2026-12-31', '2027-01-01', NEXT_YEAR]) });
+
+  return { answers, options };
 }
 
 function everySentence(outcome: ProgramOutcome): string[] {
@@ -74,6 +114,7 @@ function everySentence(outcome: ProgramOutcome): string[] {
     ...outcome.timing.map((note) => note.text),
     ...outcome.caveats.map((caveat) => caveat.text),
     ...(outcome.kind === 'exempt' ? outcome.grounds.flatMap((ground) => [ground.text, ground.claim, ground.proof]) : []),
+    ...(outcome.kind === 'exempt' ? (outcome.options ?? []).map((note) => note.text) : []),
     ...(outcome.kind === 'short' ? outcome.options.map((note) => note.text) : []),
     ...(outcome.kind === 'cannot_tell' ? outcome.deciders.map((decider) => decider.text) : []),
   ];
@@ -117,6 +158,10 @@ function checkOutcome(outcome: ProgramOutcome, label: string) {
     case 'not_applicable':
       assert.ok(metReasons.length > 0, `${label}: not applicable with no met reason`);
       assert.deepEqual(outcome.possibleGrounds, [], label);
+      if (outcome.through !== undefined) {
+        assert.equal(outcome.program, 'snap', `${label}: only the SNAP county list is dated`);
+        assert.match(outcome.headline, /through .*We cannot tell yet about/, label);
+      }
       break;
     case 'exempt':
       assert.ok(outcome.grounds.length > 0, `${label}: exempt with no ground`);
@@ -125,6 +170,19 @@ function checkOutcome(outcome: ProgramOutcome, label: string) {
         assert.equal(ground.certainty, 'direct', `${label}: exempt on ${ground.key}, which is not direct`);
         assert.equal(ground.state, 'met', label);
         assert.ok(metReasons.some((reason) => reason.key === ground.key), `${label}: ${ground.key} has no met reason`);
+      }
+      if (outcome.lastsWhile !== undefined) {
+        // An exemption that rests on SNAP alone says so, and keeps the OHP hours in view.
+        assert.equal(outcome.program, 'ohp', label);
+        assert.deepEqual(outcome.grounds.map((ground) => ground.key), ['ohp_snap_work_rule'], label);
+        assert.match(outcome.headline, /lasts only while you get SNAP/, label);
+        assert.ok(outcome.activity !== undefined && outcome.activity.metBy.length === 0, `${label}: no hours picture`);
+        assert.ok(outcome.activity.hoursShort > 0, label);
+        assert.ok((outcome.options ?? []).length > 0, `${label}: no ways to meet the OHP rule`);
+        assert.ok(outcome.reasons.some((reason) => reason.key === 'ohp_if_snap_stops'), label);
+      } else {
+        assert.equal(outcome.options, undefined, label);
+        assert.ok(outcome.grounds.some((ground) => ground.key !== 'ohp_snap_work_rule'), `${label}: SNAP ground alone, unmarked`);
       }
       break;
     case 'meeting':
@@ -144,26 +202,43 @@ function checkOutcome(outcome: ProgramOutcome, label: string) {
   }
 }
 
-/** The same answers with everything that only "may" apply to `program` taken out. */
-function withoutPossibleGrounds(answers: CoverageAnswers, program: 'ohp' | 'snap'): CoverageAnswers {
-  const drop = <T>(list: T[] | undefined, items: T[]) => list?.filter((item) => !items.includes(item));
+const JUDGED_HEALTH: HealthFact[] = ['health_condition', 'cares_for_disabled'];
+const HARD_MONTHS: OtherFact[] = ['hospital_stay', 'medical_travel', 'disaster'];
+
+/** Grounds that turn on one fact the questions do not capture. Each comes with a decider. */
+const FACT_GROUNDS = ['ohp_disability_benefits', 'ohp_postpartum', 'snap_tribal_ihs'];
+
+function drop<T>(list: T[] | undefined, items: T[]): T[] | undefined {
+  return list?.filter((item) => !items.includes(item));
+}
+
+/**
+ * The same answers, on one program only, with everything taken out that
+ * someone else decides on judgment or that lasts a short time.
+ */
+function withoutJudgedGrounds(answers: CoverageAnswers, program: 'ohp' | 'snap'): CoverageAnswers {
   if (program === 'ohp') {
+    const pastFosterAge = typeof answers.age === 'number' && Math.floor(answers.age) > 25;
     return {
       ...answers,
       benefits: 'ohp',
-      pregnancy: answers.pregnancy === 'recent' ? 'no' : answers.pregnancy,
-      health: drop(answers.health, ['ssi_ssdi', 'other_disability_pay', 'health_condition', 'cares_for_disabled']),
-      situations: drop(answers.situations, ['tanf_jobs', 'foster_care_at_18', 'recent_release']),
-      otherFacts: drop(answers.otherFacts, ['hospital_stay', 'medical_travel', 'disaster']),
+      health: drop(answers.health, [...JUDGED_HEALTH, 'other_disability_pay']),
+      situations: drop(answers.situations, pastFosterAge ? ['recent_release', 'foster_care_at_18'] : ['recent_release']),
+      otherFacts: drop(answers.otherFacts, HARD_MONTHS),
     };
   }
   return {
     ...answers,
     benefits: 'snap',
-    tribal: answers.tribal === 'ihs_eligible' ? 'no' : answers.tribal,
-    health: drop(answers.health, ['health_condition', 'cares_for_disabled']),
-    situations: drop(answers.situations, ['tanf_jobs']),
+    health: drop(answers.health, JUDGED_HEALTH),
+    situations: drop(answers.situations, ['veteran_total']),
   };
+}
+
+/** How good a result is for the person. An exemption that lasts only while SNAP does ranks with meeting the rule. */
+function rankOf(outcome: ProgramOutcome): number {
+  if (outcome.kind === 'exempt') return outcome.lastsWhile === undefined ? 2 : 1;
+  return { cannot_tell: 0, short: 0, meeting: 1, not_applicable: 2 }[outcome.kind];
 }
 
 test('property: random answer sets never break the engine or its promises', () => {
@@ -172,8 +247,8 @@ test('property: random answer sets never break the engine or its promises', () =
 
   for (let run = 0; run < RUNS; run += 1) {
     const answers = draw.answers();
-    const options = { facts: draw.facts() };
-    const label = `run ${run} ${JSON.stringify(answers)}`;
+    const options = draw.options();
+    const label = `run ${run} ${options.today} ${JSON.stringify(answers)}`;
 
     const result = evaluateCoverage(answers, options);
     assert.deepEqual(evaluateCoverage(structuredClone(answers), options), result, `${label}: not deterministic`);
@@ -187,6 +262,22 @@ test('property: random answer sets never break the engine or its promises', () =
     for (const outcome of result.programs) {
       checkOutcome(outcome, label);
       kinds.set(`${outcome.program}:${outcome.kind}`, (kinds.get(`${outcome.program}:${outcome.kind}`) ?? 0) + 1);
+      if (outcome.kind === 'exempt' && outcome.lastsWhile) kinds.set('ohp:through_snap', (kinds.get('ohp:through_snap') ?? 0) + 1);
+      if (outcome.kind === 'not_applicable' && outcome.through) kinds.set('snap:dated', (kinds.get('snap:dated') ?? 0) + 1);
+    }
+
+    const ohp = result.programs.find((outcome) => outcome.program === 'ohp');
+    const snap = result.programs.find((outcome) => outcome.program === 'snap');
+    const onSnapGround = ohp?.kind === 'exempt' && ohp.grounds.some((ground) => ground.key === 'ohp_snap_work_rule');
+    if (onSnapGround) {
+      // The SNAP ground is for a person the SNAP rule covers: never one the SNAP side exempts or leaves out.
+      assert.ok(snap !== undefined, `${label}: SNAP ground without SNAP`);
+      assert.notEqual(snap.kind, 'exempt', `${label}: OHP exempt on the SNAP ground, SNAP exempt`);
+      assert.notEqual(snap.kind, 'not_applicable', `${label}: OHP exempt on the SNAP ground, SNAP not applicable`);
+      assert.deepEqual(snap.possibleGrounds, [], `${label}: OHP exempt on the SNAP ground while a SNAP exemption may apply`);
+    }
+    if (ohp && snap && (snap.kind === 'exempt' || snap.kind === 'not_applicable')) {
+      assert.ok(!ohp.reasons.some((reason) => reason.key === 'ohp_snap_work_rule' && reason.state === 'met'), label);
     }
   }
 
@@ -195,39 +286,73 @@ test('property: random answer sets never break the engine or its promises', () =
       assert.ok((kinds.get(`${program}:${kind}`) ?? 0) >= 20, `too few ${program}:${kind} cases to mean anything`);
     }
   }
+  for (const kind of ['ohp:through_snap', 'snap:dated']) {
+    assert.ok((kinds.get(kind) ?? 0) >= 20, `too few ${kind} cases to mean anything`);
+  }
 });
 
-test('property: a ground that only may apply never changes the outcome kind', () => {
+test('property: a ground that someone else decides never changes the outcome kind', () => {
   const draw = arbitrary(generator(71119));
 
   for (let run = 0; run < RUNS; run += 1) {
     const answers = draw.answers();
-    const options = { facts: draw.facts() };
+    const options = draw.options();
     for (const program of ['ohp', 'snap'] as const) {
       if (answers.benefits !== program && answers.benefits !== 'both') continue;
-      const full = evaluateCoverage(answers, options).programs.find((outcome) => outcome.program === program);
-      const bare = evaluateCoverage(withoutPossibleGrounds(answers, program), options).programs[0];
-      assert.equal(full?.kind, bare.kind, `run ${run} ${program} ${JSON.stringify(answers)}`);
-      assert.deepEqual(bare.possibleGrounds, [], `run ${run} ${program}`);
+      const label = `run ${run} ${program} ${options.today} ${JSON.stringify(answers)}`;
+      const full = evaluateCoverage({ ...answers, benefits: program }, options).programs[0];
+      const bare = evaluateCoverage(withoutJudgedGrounds(answers, program), options).programs[0];
+      assert.equal(full.kind, bare.kind, label);
+      // What is left only "may" apply because one fact is missing, and that fact is named.
+      for (const ground of bare.possibleGrounds) {
+        assert.ok(FACT_GROUNDS.includes(ground.key), `${label}: ${ground.key} left`);
+        if (bare.kind !== 'cannot_tell') assert.ok(bare.kind === 'exempt' || bare.kind === 'meeting', label);
+      }
+    }
+  }
+});
+
+test('property: on both programs, a ground that someone else decides never makes the OHP result better', () => {
+  const draw = arbitrary(generator(554));
+
+  for (let run = 0; run < RUNS; run += 1) {
+    const answers: CoverageAnswers = { ...draw.answers(), benefits: 'both' };
+    const options = draw.options();
+    const bareAnswers: CoverageAnswers = {
+      ...answers,
+      health: drop(answers.health, JUDGED_HEALTH),
+      situations: drop(answers.situations, ['recent_release']),
+      otherFacts: drop(answers.otherFacts, HARD_MONTHS),
+    };
+    const label = `run ${run} ${options.today} ${JSON.stringify(answers)}`;
+    const [ohp, snap] = evaluateCoverage(answers, options).programs;
+    const [bareOhp, bareSnap] = evaluateCoverage(bareAnswers, options).programs;
+    assert.equal(snap.kind, bareSnap.kind, label);
+    assert.ok(rankOf(ohp) <= rankOf(bareOhp), label);
+    // It can only move a result that rested on SNAP alone to "cannot tell", never to "short".
+    if (ohp.kind !== bareOhp.kind) {
+      assert.equal(bareOhp.kind === 'exempt' && bareOhp.lastsWhile, 'snap', label);
+      assert.equal(ohp.kind, 'cannot_tell', label);
     }
   }
 });
 
 test('property: more hours never make a result worse', () => {
   const draw = arbitrary(generator(10102));
-  const rank = { cannot_tell: 0, short: 0, meeting: 1, exempt: 2, not_applicable: 2 };
 
   for (let run = 0; run < RUNS; run += 1) {
     const answers = draw.answers();
-    const options = { facts: draw.facts() };
+    const options = draw.options();
     const more = { ...answers, workHours: (Number.isFinite(answers.workHours) ? Math.max(0, answers.workHours ?? 0) : 0) + 80 };
     const before = evaluateCoverage(answers, options).programs;
     const after = evaluateCoverage(more, options).programs;
     before.forEach((outcome, index) => {
-      assert.ok(rank[after[index].kind] >= rank[outcome.kind], `run ${run} ${JSON.stringify(answers)}`);
+      const label = `run ${run} ${options.today} ${JSON.stringify(answers)}`;
+      assert.ok(rankOf(after[index]) >= rankOf(outcome), label);
       const ageKnown = !(after[index].kind === 'cannot_tell' && after[index].deciders[0].questionId === 'age');
-      if (ageKnown && (outcome.kind === 'short' || outcome.kind === 'cannot_tell')) {
-        assert.equal(after[index].kind, 'meeting', `run ${run} ${JSON.stringify(answers)}: 80 more work hours did not meet the rule`);
+      const open = outcome.kind === 'short' || outcome.kind === 'cannot_tell' || (outcome.kind === 'exempt' && outcome.lastsWhile);
+      if (ageKnown && open) {
+        assert.equal(after[index].kind, 'meeting', `${label}: 80 more work hours did not meet the rule`);
       }
     });
   }
@@ -238,9 +363,9 @@ test('property: the question path always ends, and its answers evaluate cleanly'
 
   for (let run = 0; run < RUNS / 4; run += 1) {
     const answers = draw.answers();
-    const options = { facts: draw.facts() };
+    const options = draw.options();
     const path = questionPath(answers, options);
-    const label = `run ${run} ${JSON.stringify(answers)}`;
+    const label = `run ${run} ${options.today} ${JSON.stringify(answers)}`;
 
     assert.ok(path.answered.length <= QUESTION_IDS.length, label);
     const ids = path.answered.map((question) => question.id);

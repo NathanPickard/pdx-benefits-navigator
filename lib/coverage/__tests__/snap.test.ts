@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CoverageAnswers } from '../types.js';
-import { deciderKeys, directGrounds, directKeys, facts, noteKeys, possibleKeys, reasonState, snap } from './helpers.js';
+import { evaluateCoverage, todayInOregon } from '../evaluate.js';
+import { OREGON_DETAILS, UNCONFIRMED_FACTS } from '../facts.js';
+import { COVERAGE_STRINGS_EN } from '../strings.js';
+import { ADULT, NEXT_YEAR, deciderKeys, directGrounds, directKeys, facts, noteKeys, possibleKeys, reasonState, snap } from './helpers.js';
+
+const LISTED = ['Crook', 'Gilliam', 'Jefferson', 'Lake', 'Morrow', 'Sherman', 'Wheeler'] as const;
 
 test('snap: the baseline adult with no hours is subject and short', () => {
   const outcome = snap();
@@ -45,14 +50,109 @@ test('snap: a way out of the rule that can end still explains the time limit', (
   assert.deepEqual(noteKeys(snap({ age: 65 }).timing), []);
 });
 
-test('snap: with no confirmed county list, the limit is treated as possibly in force everywhere', () => {
-  for (const county of ['Multnomah', 'Harney', 'not_sure', undefined] as const) {
+test('snap: the limit is in force statewide, outside the counties ODHS lists as exempt', () => {
+  for (const county of ['Multnomah', 'Harney', 'Lane'] as const) {
     const outcome = snap({ county });
-    assert.equal(outcome.kind, 'short', String(county));
-    assert.equal(reasonState(outcome, 'snap_county_unknown'), 'unknown');
-    assert.match(outcome.reasons.find((reason) => reason.key === 'snap_county_unknown')?.text ?? '', /may apply where you live/);
-    assert.ok(outcome.caveats.some((caveat) => caveat.ruleId === 'snap.timing.area_waiver'));
+    assert.equal(outcome.kind, 'short', county);
+    assert.equal(reasonState(outcome, 'snap_county_unknown'), undefined, county);
+    assert.match(outcome.timing.find((note) => note.key === 'snap_county_applies')?.text ?? '', new RegExp(`in force in ${county} County`));
   }
+});
+
+test('snap: in a county on the exempt list, the rule does not apply through the last day the list covers', () => {
+  assert.equal(OREGON_DETAILS.snapExemptThrough, '2026-12-31');
+  for (const county of LISTED) {
+    for (const today of ['2026-01-01', '2026-12-29', '2026-12-31']) {
+      const outcome = snap({ county }, { today });
+      assert.equal(outcome.kind, 'not_applicable', `${county} ${today}`);
+      if (outcome.kind !== 'not_applicable') continue;
+      assert.equal(outcome.through, '2026-12-31');
+      assert.equal(
+        outcome.headline,
+        `The SNAP work rule does not appear to apply in ${county} County through December 31, 2026. We cannot tell yet about 2027.`
+      );
+      assert.equal(reasonState(outcome, 'snap_county_exempt_through'), 'met');
+      assert.equal(reasonState(outcome, 'snap_county_next_list'), 'unknown');
+      assert.ok(outcome.tell.some((line) => /Ask ODHS in January if your county is still on the exempt list/.test(line)));
+      assert.ok(outcome.caveats.some((caveat) => caveat.ruleId === 'snap.timing.area_waiver'), county);
+      assert.deepEqual(noteKeys(outcome.timing), ['snap_three_months']);
+    }
+  }
+});
+
+test('snap: a dated county result still shows where the person would stand if the rule returns', () => {
+  const outcome = snap({ county: 'Lake', workHours: 30, monthlyEarnings: 250 });
+
+  assert.equal(outcome.kind, 'not_applicable');
+  assert.deepEqual(
+    outcome.reasons.map((reason) => reason.key),
+    ['snap_county_exempt_through', 'snap_county_next_list', 'snap_if_rule_returns', 'snap_hours_short', 'snap_wages_short']
+  );
+  assert.match(outcome.reasons[2].text, /If the SNAP work rule applies in Lake County in 2027/);
+  assert.match(outcome.reasons[3].text, /50 hours short/);
+});
+
+test('snap: once the listed year is over, a listed county is a question for ODHS, never short and never exempt', () => {
+  for (const county of LISTED) {
+    for (const today of ['2027-01-01', NEXT_YEAR, '2027-06-30']) {
+      const outcome = snap({ county }, { today });
+      assert.equal(outcome.kind, 'cannot_tell', `${county} ${today}`);
+      assert.deepEqual(deciderKeys(outcome), ['snap_county_list']);
+      assert.equal(reasonState(outcome, 'snap_county_exempt_list'), 'unknown', county);
+      assert.match(
+        outcome.reasons.find((reason) => reason.key === 'snap_county_exempt_list')?.text ?? '',
+        new RegExp(`${county} County as exempt from the SNAP work rule through December 31, 2026\\. It has not published a list for 2027`)
+      );
+      if (outcome.kind === 'cannot_tell') assert.equal(outcome.activity?.hoursShort, 80);
+      assert.ok(outcome.caveats.some((caveat) => caveat.ruleId === 'snap.timing.area_waiver'), county);
+    }
+  }
+  // Hours and direct grounds still settle it.
+  assert.equal(snap({ county: 'Crook', workHours: 80, monthlyEarnings: 100 }, { today: NEXT_YEAR }).kind, 'meeting');
+  assert.equal(snap({ county: 'Crook', tribal: 'member' }, { today: NEXT_YEAR }).kind, 'exempt');
+});
+
+test('snap: the date only changes results in the listed counties', () => {
+  for (const today of ['2026-12-29', NEXT_YEAR]) {
+    assert.equal(snap({ county: 'Multnomah' }, { today }).kind, 'short');
+    assert.equal(snap({ county: 'Multnomah', workHours: 90, monthlyEarnings: 100 }, { today }).kind, 'meeting');
+  }
+});
+
+test('today: the result is the same for the same day, and the default is the date in Oregon', () => {
+  const answers: CoverageAnswers = { ...ADULT, benefits: 'both', county: 'Sherman' };
+  for (const today of ['2026-12-31', '2027-01-01']) {
+    assert.deepEqual(evaluateCoverage(answers, { today }), evaluateCoverage(structuredClone(answers), { today }));
+  }
+  assert.notDeepEqual(evaluateCoverage(answers, { today: '2026-12-31' }), evaluateCoverage(answers, { today: '2027-01-01' }));
+
+  // Pacific time: late evening on December 31 in Oregon is already January 1 in UTC.
+  assert.equal(todayInOregon(new Date('2027-01-01T07:59:00Z')), '2026-12-31');
+  assert.equal(todayInOregon(new Date('2027-01-01T08:00:00Z')), '2027-01-01');
+  assert.equal(todayInOregon(new Date('2026-07-01T06:59:00Z')), '2026-06-30');
+  assert.deepEqual(evaluateCoverage(answers), evaluateCoverage(answers, { today: todayInOregon() }));
+  // A value that is not a date falls back to the real date instead of failing.
+  assert.deepEqual(evaluateCoverage(answers, { today: 'soon' }), evaluateCoverage(answers));
+});
+
+test('snap: not knowing the county, or not answering, is the one fact that decides', () => {
+  const unsure = snap({ county: 'not_sure' });
+  assert.equal(unsure.kind, 'cannot_tell');
+  assert.deepEqual(deciderKeys(unsure), ['snap_county']);
+  if (unsure.kind === 'cannot_tell') {
+    assert.match(unsure.deciders[0].text, /through December 31, 2026: Crook, Gilliam, Jefferson, Lake, Morrow, Sherman, Wheeler\./);
+  }
+  assert.equal(reasonState(unsure, 'snap_county_unknown'), 'unknown');
+  assert.match(unsure.reasons.find((reason) => reason.key === 'snap_county_unknown')?.text ?? '', /may apply where you live/);
+  assert.ok(unsure.caveats.some((caveat) => caveat.ruleId === 'snap.timing.area_waiver'));
+
+  const unanswered = snap({ county: undefined });
+  assert.equal(unanswered.kind, 'cannot_tell');
+  assert.deepEqual(deciderKeys(unanswered), ['county']);
+
+  // It decides a short result only.
+  assert.equal(snap({ county: 'not_sure', workHours: 90, monthlyEarnings: 100 }).kind, 'meeting');
+  assert.equal(snap({ county: 'not_sure', tribal: 'member' }).kind, 'exempt');
 });
 
 test('snap: a confirmed county list changes the county wording, and only a waived county lifts the rule', () => {
@@ -105,6 +205,8 @@ const DIRECT: [string, CoverageAnswers, string, string][] = [
   ['other disability pay', { health: ['other_disability_pay'] }, 'snap_disability_benefits', 'snap.exempt.unfit_proof'],
   ['half-time school', { school: 'half_time_or_more' }, 'snap_student', 'snap.exempt.student'],
   ['a treatment program', { health: ['in_treatment'] }, 'snap_treatment', 'snap.exempt.treatment'],
+  // 7 CFR 273.7(b)(1)(iii): "subject to and complying with any work requirement under title IV".
+  ['TANF with its work rules met', { situations: ['tanf_jobs'] }, 'snap_tanf', 'snap.exempt.tanf_work_rules'],
 ];
 
 for (const [name, answers, key, ruleId] of DIRECT) {
@@ -133,8 +235,6 @@ test('snap: a college student is pointed to the separate student rules', () => {
 });
 
 const MAY_APPLY: [string, CoverageAnswers, string, string][] = [
-  ['Indian health service eligibility without enrollment', { tribal: 'ihs_eligible' }, 'snap_tribal_ihs', 'snap.exempt.tribal'],
-  ['TANF with a JOBS plan', { situations: ['tanf_jobs'] }, 'snap_tanf', 'snap.exempt.tanf_work_rules'],
   ['a health condition with no disability pay', { health: ['health_condition'] }, 'snap_health_condition', 'snap.exempt.unfit'],
   ['caring for a disabled person', { health: ['cares_for_disabled'] }, 'snap_care_disabled', 'snap.exempt.care_incapacitated'],
 ];
@@ -144,6 +244,7 @@ for (const [name, answers, key, ruleId] of MAY_APPLY) {
     const outcome = snap(answers);
 
     assert.equal(outcome.kind, 'short');
+    assert.match(outcome.headline, /you appear to be short\. A reason you gave may exempt you\. Ask ODHS\./);
     assert.deepEqual(possibleKeys(outcome), [key]);
     const ground = outcome.possibleGrounds[0];
     assert.equal(ground.certainty, 'may_apply');
@@ -158,15 +259,50 @@ for (const [name, answers, key, ruleId] of MAY_APPLY) {
   });
 }
 
-test('snap: veterans and former foster youth are no longer exempt', () => {
+// Oregon lists it; 7 U.S.C. 2015(o)(3)(F)-(G) names tribal members only.
+test('snap: care from Indian health services leaves the result open on what ODHS applies', () => {
+  const outcome = snap({ tribal: 'ihs_eligible' });
+
+  assert.equal(outcome.kind, 'cannot_tell');
+  assert.deepEqual(deciderKeys(outcome), ['snap_ihs']);
+  if (outcome.kind === 'cannot_tell') {
+    assert.match(outcome.deciders[0].text, /The Oregon SNAP page lists this as an exemption/);
+    assert.deepEqual(outcome.deciders[0].ruleIds, ['snap.exempt.tribal']);
+    assert.equal(outcome.activity?.hoursShort, 80);
+  }
+  assert.deepEqual(possibleKeys(outcome), ['snap_tribal_ihs']);
+  assert.equal(outcome.possibleGrounds[0].certainty, 'may_apply');
+  assert.ok(outcome.tell.includes(outcome.possibleGrounds[0].claim));
+  assert.equal(snap({ tribal: 'ihs_eligible', workHours: 80, monthlyEarnings: 100 }).kind, 'meeting');
+});
+
+test('snap: the TANF option says the work rules are being met', () => {
+  assert.match(COVERAGE_STRINGS_EN.questions.situations.options.tanf_jobs, /I am meeting its work rules/);
+  assert.match(directGrounds(snap({ situations: ['tanf_jobs'] }))[0].text, /are meeting its work rules/);
+});
+
+test('snap: veterans and former foster youth are no longer exempt as such', () => {
   const outcome = snap({ age: 22, situations: ['veteran_total', 'foster_care_at_18'] });
 
   assert.equal(outcome.kind, 'short');
-  assert.deepEqual(possibleKeys(outcome), []);
   assert.equal(reasonState(outcome, 'snap_veteran_not_exempt'), 'unmet');
   assert.equal(reasonState(outcome, 'snap_foster_not_exempt'), 'unmet');
   const cited = outcome.reasons.find((reason) => reason.key === 'snap_veteran_not_exempt')?.ruleIds;
   assert.deepEqual(cited, ['snap.exempt.removed_2023']);
+});
+
+test('snap: a total VA rating only may apply, as disability pay; an answer that says disability pay is direct', () => {
+  const rated = snap({ situations: ['veteran_total'] });
+  assert.equal(rated.kind, 'short');
+  assert.deepEqual(possibleKeys(rated), ['snap_disability_benefits']);
+  assert.equal(rated.possibleGrounds[0].certainty, 'may_apply');
+  assert.match(rated.possibleGrounds[0].text, /If you get VA disability pay, that may exempt you/);
+  assert.deepEqual(rated.possibleGrounds[0].ruleIds, ['snap.exempt.unfit', 'snap.exempt.unfit_proof']);
+
+  const paid = snap({ situations: ['veteran_total'], health: ['other_disability_pay'] });
+  assert.equal(paid.kind, 'exempt');
+  assert.deepEqual(directKeys(paid), ['snap_disability_benefits']);
+  assert.deepEqual(possibleKeys(paid), []);
 });
 
 test('snap: recent release from jail and hard months are OHP grounds only', () => {
@@ -198,7 +334,7 @@ test('snap: 80 hours in a work program meets the rule; 79 does not', () => {
   assert.equal(snap({ otherActivities: ['work_program'], workProgramHours: 79 }).kind, 'short');
 });
 
-test('snap: work plus work program hours are not added until that reading is confirmed', () => {
+test('snap: work and work program hours add together', () => {
   const split = {
     workHours: 40,
     monthlyEarnings: 300,
@@ -206,45 +342,48 @@ test('snap: work plus work program hours are not added until that reading is con
     workProgramHours: 40,
   } satisfies CoverageAnswers;
 
-  const open = snap(split);
+  const added = snap(split);
+  assert.equal(added.kind, 'meeting');
+  if (added.kind === 'meeting') assert.equal(added.activity.countedHours, 80);
+  assert.ok(added.reasons[0].ruleIds.includes('snap.activity.combination'));
+  assert.equal(snap({ ...split, workProgramHours: 39 }).kind, 'short');
+
+  const open = snap(split, { facts: facts({ snapAddsWorkAndProgramHours: null }) });
   assert.equal(open.kind, 'cannot_tell');
   assert.deepEqual(deciderKeys(open), ['snap_combination']);
-  assert.equal(reasonState(open, 'snap_hours_maybe'), 'unknown');
-  if (open.kind === 'cannot_tell') {
-    assert.equal(open.activity?.countedHours, 40);
-    assert.equal(open.activity?.possibleHours, 80);
-  }
-  assert.ok(open.caveats.some((caveat) => caveat.ruleId === 'snap.activity.combination'));
-
-  assert.equal(snap(split, { facts: facts({ snapAddsWorkAndProgramHours: true }) }).kind, 'meeting');
   assert.equal(snap(split, { facts: facts({ snapAddsWorkAndProgramHours: false }) }).kind, 'short');
 });
 
-test('snap: volunteer hours are not counted until Oregon confirms they count', () => {
+test('snap: volunteer hours count as work', () => {
   const volunteer = { otherActivities: ['volunteer'], volunteerHours: 80 } satisfies CoverageAnswers;
 
-  const open = snap(volunteer);
+  const counted = snap(volunteer);
+  assert.equal(counted.kind, 'meeting');
+  assert.ok(counted.reasons[0].ruleIds.includes('snap.activity.unpaid_work'));
+  assert.ok(counted.keep.some((line) => /signed note/.test(line)));
+  assert.equal(snap({ ...volunteer, volunteerHours: 79 }).kind, 'short');
+
+  const open = snap(volunteer, { facts: facts({ snapCountsVolunteerHours: null }) });
   assert.equal(open.kind, 'cannot_tell');
   assert.deepEqual(deciderKeys(open), ['snap_volunteer']);
-  if (open.kind === 'cannot_tell') assert.equal(open.activity?.countedHours, 0);
-
-  assert.equal(snap(volunteer, { facts: facts({ snapCountsVolunteerHours: true }) }).kind, 'meeting');
   assert.equal(snap(volunteer, { facts: facts({ snapCountsVolunteerHours: false }) }).kind, 'short');
 });
 
-test('snap: when both readings are open and both are needed, both are named', () => {
-  const outcome = snap({
+test('snap: a mix of work, work program and volunteer hours reaches 80', () => {
+  const mix = {
     workHours: 30,
     monthlyEarnings: 200,
     otherActivities: ['work_program', 'volunteer'],
     workProgramHours: 30,
     volunteerHours: 30,
-  });
+  } satisfies CoverageAnswers;
 
-  assert.deepEqual(deciderKeys(outcome), ['snap_volunteer', 'snap_combination']);
+  assert.equal(snap(mix).kind, 'meeting');
+  const unsettled = facts({ snapAddsWorkAndProgramHours: null, snapCountsVolunteerHours: null });
+  assert.deepEqual(deciderKeys(snap(mix, { facts: unsettled })), ['snap_volunteer', 'snap_combination']);
 });
 
-test('snap: an open reading that could not change the result is not raised', () => {
+test('snap: a mix that stays under 80 is short by the difference', () => {
   const outcome = snap({
     workHours: 10,
     monthlyEarnings: 100,
@@ -255,9 +394,9 @@ test('snap: an open reading that could not change the result is not raised', () 
 
   assert.equal(outcome.kind, 'short');
   if (outcome.kind === 'short') {
-    assert.equal(outcome.activity.countedHours, 10);
+    assert.equal(outcome.activity.countedHours, 30);
     assert.equal(outcome.activity.possibleHours, 30);
-    assert.equal(outcome.activity.hoursShort, 70);
+    assert.equal(outcome.activity.hoursShort, 50);
   }
 });
 
@@ -283,14 +422,40 @@ test('snap: pay of $217.50 a week meets the rule whatever the hours; a cent less
   assert.ok(meeting.reasons[0].ruleIds.includes('snap.exempt.thirty_hours_or_wages'));
   assert.match(meeting.reasons[0].text, /\$217\.50 a week/);
 
-  const short = snap({ workHours: 10, monthlyEarnings: 942.49 });
+  const short = snap({ workHours: 10, monthlyEarnings: 935.24 });
   assert.equal(short.kind, 'short');
-  if (short.kind === 'short') assert.equal(short.activity.income.shortBy, 0.01);
+  if (short.kind === 'short') assert.equal(short.activity.income.shortBy, 7.26);
   assert.equal(reasonState(short, 'snap_wages_short'), 'unmet');
 });
 
-test('snap: the $580 a month that meets the OHP rule does not meet the SNAP rule', () => {
-  assert.equal(snap({ workHours: 40, monthlyEarnings: 580 }).kind, 'short');
+// The statute is weekly ($217.50, about $942.50 a month); ODHS publishes $935.25 a month.
+test('snap: pay between the Oregon monthly figure and the weekly figure is left to ODHS, never short', () => {
+  assert.equal(UNCONFIRMED_FACTS.snapOregonThirtyHourMonthlyPay?.value, 935.25);
+  for (const monthlyEarnings of [935.25, 940, 942.49]) {
+    const outcome = snap({ workHours: 10, monthlyEarnings });
+    assert.equal(outcome.kind, 'cannot_tell', String(monthlyEarnings));
+    assert.deepEqual(deciderKeys(outcome), ['snap_wage_band']);
+    assert.equal(reasonState(outcome, 'snap_wages_band'), 'unknown');
+    assert.equal(reasonState(outcome, 'snap_wages_short'), undefined);
+    if (outcome.kind === 'cannot_tell') {
+      assert.match(outcome.deciders[0].text, /ODHS says \$935\.25 a month is enough/);
+      assert.match(outcome.deciders[0].text, /about \$942\.50 a month/);
+      assert.ok(outcome.deciders[0].ruleIds.includes('snap.exempt.thirty_hours_or_wages'));
+    }
+  }
+  // Hours still settle it, and without the Oregon figure the weekly line is the only one.
+  assert.equal(snap({ workHours: 80, monthlyEarnings: 940 }).kind, 'meeting');
+  const weeklyOnly = facts({ snapOregonThirtyHourMonthlyPay: null });
+  assert.equal(snap({ workHours: 10, monthlyEarnings: 940 }, { facts: weeklyOnly }).kind, 'short');
+});
+
+test('snap: the $580 a month on the ODHS website is pointed out and never settles the outcome', () => {
+  const outcome = snap({ workHours: 40, monthlyEarnings: 580 });
+
+  assert.equal(outcome.kind, 'short');
+  assert.equal(reasonState(outcome, 'snap_oregon_pay_maybe'), 'unknown');
+  assert.ok(outcome.caveats.some((caveat) => caveat.ruleId === 'snap.activity.oregon_earnings'));
+  assert.equal(reasonState(snap({ workHours: 40, monthlyEarnings: 579 }), 'snap_oregon_pay_maybe'), undefined);
 });
 
 test('snap: a missing fact that decides the outcome is named', () => {
@@ -301,14 +466,23 @@ test('snap: a missing fact that decides the outcome is named', () => {
   assert.deepEqual(deciderKeys(snap({ otherActivities: ['work_program'] })), ['workProgramHours']);
 });
 
-test('snap: timing covers 3 months in 36 and how to get SNAP back', () => {
+test('snap: timing covers 3 months in 36, getting SNAP back, missed hours and when to report a drop', () => {
   const outcome = snap();
   const text = outcome.timing.map((note) => note.text).join(' ');
 
-  assert.deepEqual(noteKeys(outcome.timing), ['snap_three_months', 'snap_regain', 'snap_good_cause']);
+  assert.deepEqual(noteKeys(outcome.timing), [
+    'snap_three_months',
+    'snap_regain',
+    'snap_good_cause',
+    'snap_report_by',
+    'snap_county_applies',
+  ]);
   assert.match(text, /only 3 months in a 36-month period/);
-  assert.match(text, /80 hours in a 30-day period/);
+  assert.match(text, /from January 1, 2025 to December 31, 2027/);
+  assert.match(text, /80 hours in 30 days in a row/);
+  assert.match(text, /below 80 in a month, tell ODHS by day 10 of the next month/);
   assert.deepEqual(outcome.timing[1].ruleIds, ['snap.timing.regain']);
+  assert.deepEqual(outcome.timing[3].ruleIds, ['snap.reporting.hours_drop']);
 });
 
 test('snap: a short result lists the other ways to meet the rule', () => {
@@ -318,14 +492,20 @@ test('snap: a short result lists the other ways to meet the rule', () => {
   if (outcome.kind !== 'short') return;
   assert.deepEqual(noteKeys(outcome.options), [
     'snap_more_hours',
+    'snap_mix_route',
     'snap_program_route',
     'snap_workfare_route',
-    'snap_income_route',
+    'snap_income_route_oregon',
     'snap_work_types',
+    'snap_oregon_pay_route',
     'snap_school_route',
     'snap_discretionary',
     'snap_ask_exemption',
   ]);
-  assert.match(outcome.options[3].text, /\$217\.50 a week/);
-  assert.match(outcome.options[3].text, /\$942\.50 a month/);
+  assert.match(outcome.options[4].text, /\$217\.50 a week/);
+  assert.match(outcome.options[4].text, /\$942\.50 a month/);
+  assert.match(outcome.options[4].text, /ODHS says \$935\.25 a month is enough/);
+
+  const weeklyOnly = snap({}, { facts: facts({ snapOregonThirtyHourMonthlyPay: null }) });
+  if (weeklyOnly.kind === 'short') assert.equal(weeklyOnly.options[4].key, 'snap_income_route');
 });

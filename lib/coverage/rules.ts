@@ -16,325 +16,372 @@ export type RuleStatus = 'final' | 'not_final';
 interface RuleSource {
   program: ProgramId;
   kind: RuleKind;
-  /** Working-draft wording. Not checked against the official text while `verified` is false. */
+  /**
+   * Words copied from the official text at `url`. "…" marks words left out.
+   * Checked by `scripts/coverage/check-quotes.ts` once the rule is in `CHECKED`.
+   */
   quote: string;
+  /** The exact paragraph, statute first, then the regulation that defines its terms. */
   citation: string;
+  /** The official page the quote is copied from. */
   url: string;
   status: RuleStatus;
 }
 
-const USC_1396A =
-  'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1396a&num=0&edition=prelim';
-const USC_2015 =
-  'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title7-section2015&num=0&edition=prelim';
+/** 42 U.S.C. 1396a, with the 2025 amendments (subsections (e)(14)(L) and (xx)). */
+const USC_1396A = 'https://uscode.house.gov/us/usc/t42/s1396a/';
+/** 7 U.S.C. 2015, with the 2025 amendment to subsection (o)(3). */
+const USC_2015 = 'https://uscode.house.gov/us/usc/t7/s2015/';
+const PUBLIC_LAW_119_21 = 'https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm';
 const CFR_273_24 = 'https://www.ecfr.gov/current/title-7/section-273.24';
-const USC_36B =
-  'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section36B&num=0&edition=prelim';
+const CFR_273_7 = 'https://www.ecfr.gov/current/title-7/section-273.7';
+const OREGON_SNAP_WORK_RULES = 'https://www.oregon.gov/odhs/food/Pages/snap-time-limits.aspx';
+/** The interim final rule as printed, 91 FR 33348 (June 3, 2026). Its preamble says how the agency reads the text. */
+const FR_2026_11094 = 'https://www.govinfo.gov/content/pkg/FR-2026-06-03/pdf/2026-11094.pdf';
 
-function ohp(kind: RuleKind, citation: string, quote: string, status: RuleStatus = 'final'): RuleSource {
-  return { program: 'ohp', kind, quote, citation, url: USC_1396A, status };
+/** 42 CFR 435.550 to 435.563, added by the interim final rule at 91 FR 33348 (June 3, 2026). */
+function cfr435(section: number): string {
+  return `https://www.ecfr.gov/current/title-42/section-435.${section}`;
 }
 
-function snap(kind: RuleKind, citation: string, quote: string, status: RuleStatus = 'final'): RuleSource {
-  return { program: 'snap', kind, quote, citation, url: USC_2015, status };
+function rule(
+  program: ProgramId,
+  url: string,
+  kind: RuleKind,
+  citation: string,
+  quote: string,
+  status: RuleStatus = 'final'
+): RuleSource {
+  return { program, kind, quote, citation, url, status };
 }
 
-function snapReg(kind: RuleKind, citation: string, quote: string, status: RuleStatus = 'final'): RuleSource {
-  return { program: 'snap', kind, quote, citation, url: CFR_273_24, status };
-}
+type Build = (kind: RuleKind, citation: string, quote: string, status?: RuleStatus) => RuleSource;
+
+const ohp: Build = (...rest) => rule('ohp', USC_1396A, ...rest);
+const ohpReg =
+  (section: number): Build =>
+  (...rest) =>
+    rule('ohp', cfr435(section), ...rest);
+const snap: Build = (...rest) => rule('snap', USC_2015, ...rest);
+const snapReg: Build = (...rest) => rule('snap', CFR_273_24, ...rest);
+const snapWorkReg: Build = (...rest) => rule('snap', CFR_273_7, ...rest);
+
+const DEEMED =
+  'The State shall deem an applicable individual to have demonstrated community engagement under paragraph (2) for a month';
+const SNAP_EXCEPT = 'Paragraph (2) shall not apply to an individual if the individual is\u2014';
 
 const RULE_SOURCES = {
-  // Oregon Health Plan: community engagement, 42 U.S.C. 1396a(xx)
+  // Oregon Health Plan: community engagement, 42 U.S.C. 1396a(xx); 42 CFR 435.550 to 435.563
   'ohp.covered.adult_group': ohp(
     'who_is_covered',
-    '42 U.S.C. 1396a(xx)(9)(A)(i)',
-    'An applicable individual is an individual who is eligible to enroll, or is enrolled, under subsection (a)(10)(A)(i)(VIII) (adults 19 through 64 who are not pregnant and not entitled to Medicare), or under a waiver that provides minimum essential coverage, and who is not a specified excluded individual.'
+    '42 U.S.C. 1396a(xx)(9)(A)(i); 42 CFR 435.551',
+    'The term \u201Capplicable individual\u201D means an individual (other than a specified excluded individual (as defined in clause (ii)))\u2014 \u2026 who is eligible to enroll (or is enrolled) under the State plan under subsection (a)(10)(A)(i)(VIII); or'
   ),
   'ohp.auto.under_19': ohp(
     'counts_automatically',
-    '42 U.S.C. 1396a(xx)(3)(A)',
-    'The State shall deem an applicable individual to have met the requirement for a month if, for part or all of the month, the individual was under 19 years of age.'
+    '42 U.S.C. 1396a(xx)(3)(A)(i)(II)(aa); 42 CFR 435.553(a)',
+    `${DEEMED} \u2026 for part or all of such month, the individual\u2014 \u2026 was\u2014 \u2026 under the age of 19;`
   ),
   'ohp.auto.medicare': ohp(
     'counts_automatically',
-    '42 U.S.C. 1396a(xx)(3)(A)',
-    'The State shall deem an applicable individual to have met the requirement for a month if, for part or all of the month, the individual was entitled to, or enrolled for, benefits under part A of Medicare, or enrolled for benefits under part B.'
+    '42 U.S.C. 1396a(xx)(3)(A)(i)(II)(bb); 42 CFR 435.553(a)',
+    `${DEEMED} \u2026 for part or all of such month, the individual\u2014 \u2026 was\u2014 \u2026 entitled to, or enrolled for, benefits under part A of subchapter XVIII, or enrolled for benefits under part B of subchapter XVIII; or`
   ),
   'ohp.auto.other_group': ohp(
     'counts_automatically',
-    '42 U.S.C. 1396a(xx)(3)(A)',
-    'The State shall deem an applicable individual to have met the requirement for a month if, for part or all of the month, the individual was described in any of subclauses (I) through (VII) of subsection (a)(10)(A)(i).'
+    '42 U.S.C. 1396a(xx)(3)(A)(i)(II)(cc); 42 CFR 435.553(a)',
+    `${DEEMED} \u2026 for part or all of such month, the individual\u2014 \u2026 was\u2014 \u2026 described in any of subclauses (I) through (VII) of subsection (a)(10)(A)(i); or`
   ),
   'ohp.auto.recent_release': ohp(
     'counts_automatically',
-    '42 U.S.C. 1396a(xx)(3)(A)',
-    'The State shall deem an applicable individual to have met the requirement for a month if, at any point during the 3-month period ending on the first day of the month, the individual was an inmate of a public institution.'
+    '42 U.S.C. 1396a(xx)(3)(A)(ii); 42 CFR 435.553(b)',
+    `${DEEMED} \u2026 at any point during the 3-month period ending on the first day of such month, the individual was an inmate of a public institution.`
   ),
-  'ohp.exempt.former_foster_youth': ohp(
+  'ohp.exempt.former_foster_youth': ohpReg(554)(
     'exemption',
-    '42 U.S.C. 1396a(xx)(9)(A)(ii)(I)',
-    'A specified excluded individual includes an individual described in subsection (a)(10)(A)(i)(IX) (former foster youth: under 26 years of age and in foster care on attaining 18 years of age).'
+    '42 U.S.C. 1396a(xx)(9)(A)(ii)(I) and 1396a(a)(10)(A)(i)(IX); 42 CFR 435.554(c)(1)',
+    'The individual meets the definition of the eligibility group serving former foster care children, described at section 1902(a)(10)(A)(i)(IX) of the Act as amended by Public Law 115-271, regardless of whether the individual turned age 18 on or after January 1, 2023.'
+  ),
+  'ohp.exempt.former_foster_youth_group': ohp(
+    'exemption',
+    '42 U.S.C. 1396a(a)(10)(A)(i)(IX); 42 CFR 435.554(c)(1)',
+    'are under 26 years of age; \u2026 were in foster care under the responsibility of a State on the date of attaining 18 years of age or such higher age as the State has elected under section 675(8)(B)(iii) of this title; and \u2026 were enrolled in a State plan under this subchapter or under a waiver of such a plan while in such foster care;'
   ),
   'ohp.exempt.tribal': ohp(
     'exemption',
-    '42 U.S.C. 1396a(xx)(9)(A)(ii)(II)',
-    'A specified excluded individual includes an individual who is an Indian or an Urban Indian, a California Indian, or who has otherwise been determined eligible as an Indian for the Indian Health Service.'
+    '42 U.S.C. 1396a(xx)(9)(A)(ii)(II); 42 CFR 435.554(c)(2)',
+    'is an Indian or an Urban Indian (as such terms are defined in paragraphs (13) and (28) of section 1603 of title 25); \u2026 is a California Indian described in section 1679(a) of such title; or \u2026 has otherwise been determined eligible as an Indian for the Indian Health Service under regulations promulgated by the Secretary;'
   ),
   'ohp.exempt.caregiver_child': ohp(
     'exemption',
-    '42 U.S.C. 1396a(xx)(9)(A)(ii)(III)',
-    'A specified excluded individual includes the parent, guardian, caretaker relative, or family caregiver of a dependent child 13 years of age and under.'
+    '42 U.S.C. 1396a(xx)(9)(A)(ii)(III); 42 CFR 435.554(a), (c)(3)',
+    'who is the parent, guardian, caretaker relative, or family caregiver (as defined in section 2 of the RAISE Family Caregivers Act) of a dependent child 13 years of age and under or a disabled individual;'
   ),
-  'ohp.exempt.caregiver_disabled': ohp(
+  'ohp.exempt.caregiver_disabled': ohpReg(554)(
     'exemption',
-    '42 U.S.C. 1396a(xx)(9)(A)(ii)(III)',
-    'A specified excluded individual includes the parent, guardian, caretaker relative, or family caregiver (as defined in section 2 of the RAISE Family Caregivers Act) of a disabled individual.'
+    '42 U.S.C. 1396a(xx)(9)(A)(ii)(III); 42 CFR 435.554(a), (c)(3)',
+    'The individual primarily resides with a dependent child or disabled individual, as these terms are defined in this section, for whom he or she provides assistance that occurs on a regular basis and is not solely incidental in nature.'
   ),
-  'ohp.exempt.veteran_total': ohp(
+  'ohp.exempt.veteran_total': ohpReg(554)(
     'exemption',
-    '42 U.S.C. 1396a(xx)(9)(A)(ii)(IV)',
-    'A specified excluded individual includes a veteran with a disability rated as total under section 1155 of title 38.'
+    '42 U.S.C. 1396a(xx)(9)(A)(ii)(IV); 42 CFR 435.554(c)(4)',
+    'The individual is a veteran with a temporary or permanent disability from the Department of Veterans Affairs, rated as 100 percent (total) under 38 U.S.C. 1155.'
   ),
-  'ohp.exempt.medically_frail': ohp(
+  'ohp.exempt.medically_frail': ohpReg(554)(
     'exemption',
-    '42 U.S.C. 1396a(xx)(9)(A)(ii)(V)',
-    'A specified excluded individual includes an individual who is medically frail or otherwise has special medical needs (as defined by the Secretary), including an individual who is blind or disabled (as defined in section 1614), who has a substance use disorder, a disabling mental disorder, a physical, intellectual or developmental disability that significantly impairs the ability to perform 1 or more activities of daily living, or a serious or complex medical condition.'
+    '42 U.S.C. 1396a(xx)(9)(A)(ii)(V); 42 CFR 435.554(c)(5)',
+    'An individual who is medically frail or otherwise has special medical needs is defined as an individual whose physical, mental, or other behavioral health condition significantly impairs the individual\u2019s ability to comply with the community engagement requirement in this subpart and is an individual: \u2026 Who is blind or disabled (as defined in section 1614 of the Social Security Act);'
   ),
   'ohp.exempt.tanf': ohp(
     'exemption',
-    '42 U.S.C. 1396a(xx)(9)(A)(ii)(VI)',
-    'A specified excluded individual includes an individual who is in compliance with any requirements imposed by the State pursuant to section 407.'
+    '42 U.S.C. 1396a(xx)(9)(A)(ii)(VI)(aa); 42 CFR 435.554(c)(6)',
+    'is in compliance with any requirements imposed by the State pursuant to section 607 of this title; or'
   ),
   'ohp.exempt.snap_work_rule': ohp(
     'exemption',
-    '42 U.S.C. 1396a(xx)(9)(A)(ii)(VI)',
-    'A specified excluded individual includes an individual who is a member of a household that receives supplemental nutrition assistance program benefits and is not exempt from a work requirement under the Food and Nutrition Act of 2008.'
+    '42 U.S.C. 1396a(xx)(9)(A)(ii)(VI)(bb); 42 CFR 435.554(c)(7)',
+    'is a member of a household that receives supplemental nutrition assistance program benefits under the Food and Nutrition Act of 2008 and is not exempt from a work requirement under such Act;'
   ),
-  'ohp.exempt.treatment': ohp(
+  'ohp.exempt.snap_work_rule_reading': rule(
+    'ohp',
+    FR_2026_11094,
     'exemption',
-    '42 U.S.C. 1396a(xx)(9)(A)(ii)(VII)',
-    'A specified excluded individual includes an individual who is participating in a drug addiction or alcoholic treatment and rehabilitation program (as defined in section 3(h) of the Food and Nutrition Act of 2008).'
+    '91 FR 33348, 33377 (June 3, 2026), preamble on 42 CFR 435.554(c)(7)',
+    'for the SNAP exclusion, States only need to determine that the individual is not exempt from SNAP work requirements and is in a household that receives SNAP benefits; the State does not need to confirm that the individual is in fact compliant with SNAP work requirements.'
+  ),
+  'ohp.exempt.treatment': ohpReg(554)(
+    'exemption',
+    '42 U.S.C. 1396a(xx)(9)(A)(ii)(VII); 42 CFR 435.554(c)(8)',
+    'The individual is participating in a drug addiction or alcoholic treatment and rehabilitation program, as defined in section 3(h) of the Food and Nutrition Act of 2008 (7 U.S.C. 2012(h)). States may establish a minimum time commitment, consistent with appropriate clinical guidelines, for participation in such a program.'
   ),
   'ohp.exempt.pregnant': ohp(
     'exemption',
-    '42 U.S.C. 1396a(xx)(9)(A)(ii)(IX)',
-    'A specified excluded individual includes an individual who is pregnant or entitled to postpartum medical assistance.'
+    '42 U.S.C. 1396a(xx)(9)(A)(ii)(IX); 42 CFR 435.554(c)(10)',
+    'who is pregnant or entitled to postpartum medical assistance under paragraph (5) or (16) of subsection (e).'
+  ),
+  'ohp.exempt.postpartum': ohp(
+    'exemption',
+    '42 U.S.C. 1396a(e)(16)(A) and (e)(5); 42 CFR 435.554(c)(10)',
+    'an individual who, while pregnant, is eligible for and has received medical assistance under the State plan \u2026 remain eligible under the State plan (or waiver) for medical assistance for the period \u2026 ending on the last day of the month in which the 12-month period (beginning on the last day of her pregnancy) ends.'
   ),
   'ohp.activity.work': ohp(
     'activity',
-    '42 U.S.C. 1396a(xx)(2)(A)',
-    'The individual works not less than 80 hours in a month.'
+    '42 U.S.C. 1396a(xx)(2)(A); 42 CFR 435.552(a)(1), (b)',
+    'an applicable individual demonstrates community engagement under this paragraph for a month if such individual meets 1 or more of the following conditions \u2026 The individual works not less than 80 hours.'
   ),
-  'ohp.activity.community_service': ohp(
+  'ohp.activity.community_service': ohpReg(552)(
     'activity',
-    '42 U.S.C. 1396a(xx)(2)(B)',
-    'The individual completes not less than 80 hours of community service in a month.'
+    '42 U.S.C. 1396a(xx)(2)(B); 42 CFR 435.552(a)(2), (b)',
+    'Community service means unpaid work, completed voluntarily or because of a mandate by court order, with a structured program that is completed for the direct benefit of the community under the auspices of public or nonprofit organizations'
   ),
   'ohp.activity.work_program': ohp(
     'activity',
-    '42 U.S.C. 1396a(xx)(2)(C)',
-    'The individual participates in a work program for not less than 80 hours in a month.'
+    '42 U.S.C. 1396a(xx)(2)(C) and (9)(D); 7 U.S.C. 2015(o)(1); 42 CFR 435.552(a)(3), (b)',
+    'The individual participates in a work program for not less than 80 hours.'
   ),
-  'ohp.activity.school': ohp(
+  'ohp.activity.school': ohpReg(552)(
     'activity',
-    '42 U.S.C. 1396a(xx)(2)(D)',
-    'The individual is enrolled in an educational program at least half-time.'
+    '42 U.S.C. 1396a(xx)(2)(D) and (9)(B); 42 CFR 435.552(a)(4), (b), (c)',
+    'Educational program means a program that is one of the following: \u2026 An institution of higher education \u2026 A program of career and technical education \u2026 A high school \u2026 A State-approved program of study leading to a certificate of high school equivalence'
   ),
-  'ohp.activity.combination': ohp(
+  'ohp.activity.combination': ohpReg(552)(
     'activity',
-    '42 U.S.C. 1396a(xx)(2)(E)',
-    'The individual engages in any combination of the activities described in subparagraphs (A) through (D) for a total of not less than 80 hours in a month.'
+    '42 U.S.C. 1396a(xx)(2)(E); 42 CFR 435.552(a)(5), (e)',
+    'The individual engages in any combination of the activities described in paragraphs (a)(1) through (4) of this section, for a total of not less than 80 hours; however, States are not permitted to combine educational program hours with another activity if the individual is enrolled in an educational program at least half-time.'
   ),
-  'ohp.activity.income': ohp(
+  'ohp.activity.income': ohpReg(552)(
     'activity',
-    '42 U.S.C. 1396a(xx)(2)(F)',
-    'The individual has a monthly income that is not less than the applicable minimum wage requirement under section 6 of the Fair Labor Standards Act of 1938, multiplied by 80 hours.'
+    '42 U.S.C. 1396a(xx)(2)(F); 42 CFR 435.552(f)',
+    'the individual has a monthly income that is not less than the applicable Federal minimum wage requirement under 29 U.S.C. 206(a)(1)(C) multiplied by 80 hours. \u2026 The agency must determine the monthly income based on the individual\u2019s MAGI-based income, for their MAGI-based household, as defined at \u00A7 435.603'
   ),
-  'ohp.activity.seasonal': ohp(
+  'ohp.activity.seasonal': ohpReg(552)(
     'activity',
-    '42 U.S.C. 1396a(xx)(2)(G)',
-    'The individual is a seasonal worker (as described in section 45R(d)(5)(B) of the Internal Revenue Code) and had an average monthly income over the preceding 6 months that is not less than that amount.'
+    '42 U.S.C. 1396a(xx)(2)(G); 42 CFR 435.552(g)',
+    'the individual is a seasonal worker as described in 26 U.S.C. 45R(d)(5)(B) and had an average monthly income over the preceding six months that is not less than the applicable Federal minimum wage requirement under 29 U.S.C. 206(a)(1)(C) multiplied by 80 hours.'
   ),
-  'ohp.hardship.optional': ohp(
+  'ohp.hardship.optional': ohpReg(555)(
     'exemption',
-    '42 U.S.C. 1396a(xx)(3)(B)',
-    'The State may deem an individual to have met the requirement for a month if the individual experiences a short-term hardship event: receiving inpatient hospital, nursing facility, intermediate care facility or inpatient psychiatric hospital services or services of similar acuity; residing in a county with a federally declared emergency or disaster; residing in a county with an unemployment rate at or above the lesser of 8 percent or 1.5 times the national rate; or traveling outside the community for an extended period to receive medical services for a serious or complex medical condition.',
-    'not_final'
+    '42 U.S.C. 1396a(xx)(3)(B); 42 CFR 435.555',
+    'At State option, the agency may provide that an applicable individual, as defined at \u00A7 435.551, is deemed to have demonstrated community engagement, as defined at \u00A7 435.552, for a month in which, for all or part of such month, the individual experiences any one of the short-term hardship events described in paragraph (d) of this section.'
   ),
   'ohp.timing.lookback': ohp(
     'timing',
-    '42 U.S.C. 1396a(xx)(1)',
-    'An applicant must show community engagement for 1 or more (as specified by the State, not more than 3) consecutive months immediately preceding the month of application; an enrolled individual must show it for 1 or more months (as specified by the State), whether or not consecutive, between the most recent eligibility determination and the next regularly scheduled redetermination.',
-    'not_final'
+    '42 U.S.C. 1396a(xx)(1)(A)-(B); 42 CFR 435.556(a)',
+    'for 1 or more but not more than 3 (as specified by the State) consecutive months immediately preceding the month during which such individual applies for such medical assistance; and \u2026 for 1 or more (as specified by the State) months, whether or not consecutive\u2014'
   ),
   'ohp.timing.six_month_renewal': ohp(
     'timing',
-    'Pub. L. 119-21, sec. 71107 (amending 42 U.S.C. 1396a)',
-    'For renewals scheduled on or after December 31, 2026, the State shall redetermine the eligibility of individuals enrolled under subsection (a)(10)(A)(i)(VIII) once every 6 months.'
+    '42 U.S.C. 1396a(e)(14)(L) (added by Pub. L. 119-21, sec. 71107)',
+    'scheduled on or after the first day of the first quarter that begins after December 31, 2026, a State shall make such a redetermination once every 6 months for the following individuals: \u2026 Individuals enrolled under subsection (a)(10)(A)(i)(VIII). \u2026 shall not apply to any individual described in subsection (xx)(9)(A)(ii)(II).',
+    'not_final'
   ),
   'ohp.reporting.data_first': ohp(
     'reporting_notice',
-    '42 U.S.C. 1396a(xx)(5)',
-    'The State shall use reliable information available to the State (such as payroll data) to verify compliance or an exception without requiring the individual to submit additional information, where possible.'
+    '42 U.S.C. 1396a(xx)(5); 42 CFR 435.557(b)',
+    'the State shall, in accordance with standards established by the Secretary, establish processes and use reliable information available to the State (such as payroll data \u2026 without requiring, where possible, the applicable individual to submit additional information.'
   ),
   'ohp.reporting.notice_30_days': ohp(
     'reporting_notice',
-    '42 U.S.C. 1396a(xx)(6)',
-    'If the State is unable to verify compliance, it shall provide a notice of noncompliance. The individual has 30 calendar days from the date of the notice to demonstrate compliance or that the requirement does not apply, and medical assistance continues during that period. If the individual has not done so, the State shall first determine whether there is any other basis for eligibility, provide notice and an opportunity for a fair hearing, and then deny or terminate not later than the end of the month following the month in which the 30-day period ends.'
+    '42 U.S.C. 1396a(xx)(6); 42 CFR 435.558(a), (c)(4), (d)',
+    'provide such individual with a period of 30 calendar days, beginning on the date on which such notice of noncompliance is received by the individual, to\u2014 \u2026 continue to provide such individual with medical assistance during such 30-calendar-day period; and'
   ),
   'ohp.timing.federal_start': ohp(
     'timing',
-    'Pub. L. 119-21, sec. 71119(b)-(d) (42 U.S.C. 1396a note)',
-    'States shall apply the requirement not later than the first day of the first quarter that begins after December 31, 2026, or earlier at State option. The Secretary may exempt a State that demonstrates a good faith effort until not later than December 31, 2028. The State shall notify applicable individuals of the requirement beginning not later than 3 months before it applies to them, and periodically after.'
+    '42 U.S.C. 1396a(xx)(1); 42 CFR 435.559(a)',
+    'beginning not later than the first day of the first quarter that begins after December 31, 2026, or, at the option of the State \u2026 such earlier date as the State may specify, \u2026 a State shall provide, as a condition of eligibility for medical assistance for an applicable individual, that such individual is required to demonstrate community engagement'
   ),
-  'ohp.timing.oregon_start': ohp(
+  'ohp.timing.oregon_start': ohpReg(560)(
     'timing',
-    'Pub. L. 119-21, sec. 71119(b)-(d) (42 U.S.C. 1396a note)',
-    'A State may apply the requirement earlier than the first quarter beginning after December 31, 2026, and may be exempted by the Secretary until not later than December 31, 2028.',
-    'not_final'
+    '42 U.S.C. 1396a(xx)(1) and (11); 42 CFR 435.559 and 435.560(c)',
+    'An exemption granted under paragraph (a) of this section shall expire no later than December 31, 2028, and may not be renewed beyond such date. \u2026 CMS will approve initial good faith effort exemptions for a period not to exceed 6 months.'
   ),
-  'ohp.consequence.marketplace': {
-    program: 'ohp',
-    kind: 'reporting_notice',
-    quote:
-      'An individual who is denied or disenrolled from medical assistance for failing to meet the community engagement requirement is not eligible for the premium tax credit for coverage through an Exchange.',
-    citation: 'Pub. L. 119-21, sec. 71119 (conforming amendment to 26 U.S.C. 36B)',
-    url: USC_36B,
-    status: 'final',
-  },
+  'ohp.consequence.marketplace': ohp(
+    'reporting_notice',
+    '42 U.S.C. 1396a(xx)(7)(B)',
+    'For purposes of section 36B(c)(2)(B) of the Internal Revenue Code of 1986, an individual shall be deemed to be eligible for minimum essential coverage \u2026 for a month if such individual would have been eligible for medical assistance \u2026 but for a failure to meet the requirement to demonstrate community engagement under paragraph (1).'
+  ),
 
-  // SNAP: time limit for adults without dependents, 7 U.S.C. 2015(o) and (d)(2); 7 CFR 273.24
+  // SNAP: time limit for adults without dependents, 7 U.S.C. 2015(o) and (d)(2); 7 CFR 273.24 and 273.7(b)
   'snap.covered.age': snap(
     'who_is_covered',
     '7 U.S.C. 2015(o)(3)(A)',
-    'Paragraph (2) shall not apply to an individual if the individual is under 18, or over 65, years of age.'
+    `${SNAP_EXCEPT} \u2026 under 18, or over 65, years of age;`
   ),
   'snap.limit.three_in_36': snap(
     'timing',
-    '7 U.S.C. 2015(o)(2)',
-    'No individual shall be eligible if, during the preceding 36-month period, the individual received benefits for not less than 3 months during which the individual did not work 20 hours or more per week, averaged monthly; participate in and comply with a work program for 20 hours or more per week; or participate in and comply with a workfare program.'
+    '7 U.S.C. 2015(o)(2); 7 CFR 273.24(b)',
+    'no individual shall be eligible to participate in the supplemental nutrition assistance program as a member of any household if, during the preceding 36-month period, the individual received supplemental nutrition assistance program benefits for not less than 3 months (consecutive or otherwise) during which the individual did not\u2014'
   ),
   'snap.exempt.unfit': snap(
     'exemption',
-    '7 U.S.C. 2015(o)(3)(B)',
-    'Paragraph (2) shall not apply to an individual if the individual is medically certified as physically or mentally unfit for employment.'
+    '7 U.S.C. 2015(o)(3)(B); 7 CFR 273.24(c)(2)',
+    `${SNAP_EXCEPT} \u2026 medically certified as physically or mentally unfit for employment;`
   ),
   'snap.exempt.unfit_proof': snapReg(
     'exemption',
-    '7 CFR 273.24(c)',
-    'An individual is medically certified as physically or mentally unfit for employment if he or she is receiving temporary or permanent disability benefits issued by governmental or private sources; is obviously mentally or physically unfit for employment as determined by the State agency; or provides a statement from a physician, physician\u2019s assistant, nurse, nurse practitioner, licensed or certified psychologist, social worker, or other medical personnel the State agency determines appropriate.'
+    '7 CFR 273.24(c)(2)(i)-(iii)',
+    'An individual is medically certified as physically or mentally unfit for employment if he or she: \u2026 Is receiving temporary or permanent disability benefits issued by governmental or private sources; \u2026 Is obviously mentally or physically unfit for employment as determined by the State agency; or \u2026 If the unfitness is not obvious, provides a statement from a physician'
   ),
   'snap.exempt.child_under_14': snap(
     'exemption',
     '7 U.S.C. 2015(o)(3)(C)',
-    'Paragraph (2) shall not apply to an individual if the individual is a parent or other member of a household with responsibility for a dependent child under 14 years of age.'
+    `${SNAP_EXCEPT} \u2026 a parent or other member of a household with responsibility for a dependent child under 14 years of age;`
   ),
   'snap.exempt.general_work_rules': snap(
     'exemption',
-    '7 U.S.C. 2015(o)(3)(D)',
-    'Paragraph (2) shall not apply to an individual if the individual is otherwise exempt under subsection (d)(2).'
+    '7 U.S.C. 2015(o)(3)(D); 7 CFR 273.24(c)(5) and 273.7(b)',
+    `${SNAP_EXCEPT} \u2026 otherwise exempt under subsection (d)(2);`
   ),
-  'snap.exempt.pregnant': snap(
-    'exemption',
-    '7 U.S.C. 2015(o)(3)(E)',
-    'Paragraph (2) shall not apply to an individual if the individual is a pregnant woman.'
-  ),
+  'snap.exempt.pregnant': snap('exemption', '7 U.S.C. 2015(o)(3)(E)', `${SNAP_EXCEPT} \u2026 a pregnant woman;`),
   'snap.exempt.tribal': snap(
     'exemption',
     '7 U.S.C. 2015(o)(3)(F)-(G)',
-    'Paragraph (2) shall not apply to an individual if the individual is an Indian or an Urban Indian (as defined in section 4 of the Indian Health Care Improvement Act) or a California Indian described in section 809(a) of that Act.'
+    `${SNAP_EXCEPT} \u2026 an Indian or an Urban Indian (as such terms are defined in paragraphs (13) and (28) of section 1603 of title 25); or \u2026 a California Indian described in section 1679(a) of title 25.`
   ),
-  'snap.exempt.removed_2023': snap(
+  'snap.exempt.removed_2023': rule(
+    'snap',
+    PUBLIC_LAW_119_21,
     'who_is_covered',
-    '7 U.S.C. 2015(o)(3), as amended by Pub. L. 119-21, sec. 10102',
-    'The exceptions added in 2023 for a homeless individual, a veteran, and an individual 24 years of age or younger who was in foster care at 18 were struck by the 2025 amendment.'
+    'Pub. L. 119-21, sec. 10102(a), replacing 7 U.S.C. 2015(o)(3)',
+    'Section 6(o) of the Food and Nutrition Act of 2008 (7 U.S.C. 2015(o)) is amended by striking paragraph (3) and inserting the following: \u2026 a California Indian described in section 809(a) of the Indian Health Care Improvement Act.'
   ),
-  'snap.exempt.unemployment_benefits': snap(
+  'snap.exempt.unemployment_benefits': snapWorkReg(
     'exemption',
-    '7 U.S.C. 2015(d)(2)(A)',
-    'A person is exempt if the person is currently subject to and complying with a work registration requirement under the unemployment compensation system.'
+    '7 U.S.C. 2015(d)(2)(A); 7 CFR 273.7(b)(1)(v)',
+    'A person receiving unemployment compensation. A person who has applied for, but is not yet receiving, unemployment compensation is also exempt if that person is complying with work requirements that are part of the Federal-State unemployment compensation application process.'
   ),
-  'snap.exempt.tanf_work_rules': snap(
+  'snap.exempt.tanf_work_rules': snapWorkReg(
     'exemption',
-    '7 U.S.C. 2015(d)(2)(A)',
-    'A person is exempt if the person is currently subject to and complying with a work registration requirement under title IV of the Social Security Act.'
+    '7 U.S.C. 2015(d)(2)(A); 7 CFR 273.7(b)(1)(iii)',
+    'A person subject to and complying with any work requirement under title IV of the Social Security Act.'
   ),
-  'snap.exempt.child_under_6': snap(
+  'snap.exempt.child_under_6': snapWorkReg(
     'exemption',
-    '7 U.S.C. 2015(d)(2)(B)',
-    'A person is exempt if the person is a parent or other member of a household with responsibility for the care of a dependent child under age 6.'
+    '7 U.S.C. 2015(d)(2)(B); 7 CFR 273.7(b)(1)(iv)',
+    'A parent or other household member responsible for the care of a dependent child under 6 or an incapacitated person.'
   ),
   'snap.exempt.care_incapacitated': snap(
     'exemption',
-    '7 U.S.C. 2015(d)(2)(B)',
-    'A person is exempt if the person is a parent or other member of a household with responsibility for the care of an incapacitated person.'
+    '7 U.S.C. 2015(d)(2)(B); 7 CFR 273.7(b)(1)(iv)',
+    'a parent or other member of a household with responsibility for the care of a dependent child under age six or of an incapacitated person;'
   ),
   'snap.exempt.student': snap(
     'exemption',
-    '7 U.S.C. 2015(d)(2)(C)',
-    'A person is exempt if the person is a bona fide student enrolled at least half time in any recognized school, training program, or institution of higher education (students in higher education must also meet subsection (e)).'
+    '7 U.S.C. 2015(d)(2)(C); 7 CFR 273.7(b)(1)(viii)',
+    'a bona fide student enrolled at least half time in any recognized school, training program, or institution of higher education (except that any such person enrolled in an institution of higher education shall be ineligible to participate in the supplemental nutrition assistance program unless he or she meets the requirements of subsection (e) of this section);'
   ),
   'snap.exempt.treatment': snap(
     'exemption',
-    '7 U.S.C. 2015(d)(2)(D)',
-    'A person is exempt if the person is a regular participant in a drug addiction or alcoholic treatment and rehabilitation program.'
+    '7 U.S.C. 2015(d)(2)(D); 7 CFR 273.7(b)(1)(vi)',
+    'a regular participant in a drug addiction or alcoholic treatment and rehabilitation program;'
   ),
   'snap.exempt.thirty_hours_or_wages': snap(
     'exemption',
-    '7 U.S.C. 2015(d)(2)(E)',
-    'A person is exempt if the person is employed a minimum of 30 hours per week or receiving weekly earnings which equal the minimum hourly rate under the Fair Labor Standards Act of 1938 multiplied by 30 hours.'
+    '7 U.S.C. 2015(d)(2)(E); 7 CFR 273.7(b)(1)(vii)',
+    'employed a minimum of thirty hours per week or receiving weekly earnings which equal the minimum hourly rate under the Fair Labor Standards Act of 1938, as amended (29 U.S.C. 206(a)(1)), multiplied by thirty hours;'
   ),
   'snap.exempt.discretionary': snap(
     'exemption',
-    '7 U.S.C. 2015(o)(6)',
-    'A State agency may provide an exemption from paragraph (2) for covered individuals, up to a limited number of exemptions each fiscal year.'
+    '7 U.S.C. 2015(o)(6)(B); 7 CFR 273.24(g)',
+    'Subject to subparagraphs (C) through (I), a State agency may provide an exemption from the requirements of paragraph (2) for covered individuals.'
   ),
-  'snap.activity.work': snap(
+  'snap.activity.work': snapReg(
     'activity',
-    '7 U.S.C. 2015(o)(2)(A)',
-    'Work 20 hours or more per week, averaged monthly.'
+    '7 U.S.C. 2015(o)(2)(A); 7 CFR 273.24(a)(1)(i)',
+    'Working 20 hours per week, averaged monthly; for purposes of this provision, 20 hours a week averaged monthly means 80 hours a month;'
   ),
   'snap.activity.work_types': snapReg(
     'activity',
-    '7 CFR 273.24(a)',
-    'Working means work in exchange for money; work in exchange for goods or services (\u201cin kind\u201d work); unpaid work, verified under standards established by the State agency; or any combination of these.'
+    '7 CFR 273.24(a)(2)',
+    'Working means: \u2026 Work in exchange for money; \u2026 Work in exchange for goods or services (\u201Cin kind\u201D work); or \u2026 Unpaid work, verified under standards established by the State agency.'
   ),
   'snap.activity.unpaid_work': snapReg(
     'activity',
-    '7 CFR 273.24(a)',
-    'Unpaid work, verified under standards established by the State agency.',
-    'not_final'
+    '7 CFR 273.24(a)(2)(iii)',
+    'Unpaid work, verified under standards established by the State agency.'
   ),
   'snap.activity.work_program': snap(
     'activity',
-    '7 U.S.C. 2015(o)(2)(B)',
-    'Participate in and comply with the requirements of a work program for 20 hours or more per week. A work program includes a program under the Workforce Innovation and Opportunity Act, a program under section 236 of the Trade Act of 1974, and an employment and training program other than job search alone.'
+    '7 U.S.C. 2015(o)(1) and (o)(2)(B); 7 CFR 273.24(a)(1)(ii), (a)(3)',
+    'participate in and comply with the requirements of a work program for 20 hours or more per week, as determined by the State agency;'
   ),
   'snap.activity.workfare': snap(
     'activity',
-    '7 U.S.C. 2015(o)(2)(C)',
-    'Participate in and comply with the requirements of a workfare program.'
+    '7 U.S.C. 2015(o)(2)(C); 7 CFR 273.24(a)(1)(iv), (a)(4)',
+    'participate in and comply with the requirements of a program under section 2029 of this title or a comparable program established by a State or political subdivision of a State; or'
   ),
-  'snap.activity.combination': snap(
+  'snap.activity.combination': snapReg(
     'activity',
-    '7 U.S.C. 2015(o)(2)(A)-(B)',
-    'Work 20 hours or more per week, averaged monthly; participate in and comply with the requirements of a work program for 20 hours or more per week.',
+    '7 CFR 273.24(a)(1)(iii)',
+    'Any combination of working and participating in a work program for a total of 20 hours per week, as determined by the State agency; or'
+  ),
+  'snap.activity.oregon_earnings': rule(
+    'snap',
+    OREGON_SNAP_WORK_RULES,
+    'activity',
+    'ODHS, \u201CSNAP Work Rules\u201D web page, read 2026-12-28 (an Oregon test; not in 7 U.S.C. 2015(o) or 7 CFR 273.24)',
+    'or earn at least $580 a month (before taxes/after costs)',
     'not_final'
   ),
   'snap.reporting.good_cause': snapReg(
     'reporting_notice',
-    '7 CFR 273.24(b)',
-    'If an individual would have worked an average of 20 hours per week but missed some work for good cause, the individual shall be considered to have met the work requirement if the absence from work is temporary and the individual retains his or her job.'
+    '7 CFR 273.24(b)(2)',
+    'As determined by the State agency, if an individual would have fulfilled the work requirement as defined in paragraph (a)(1) of this section, but missed some hours for good cause, the individual shall be considered to have fulfilled the work requirement if the absence from work, the work program, or the workfare program is temporary.'
+  ),
+  'snap.reporting.hours_drop': snapReg(
+    'reporting_notice',
+    '7 CFR 273.24(b)(7)',
+    'A change in work hours below 20 hours per week, averaged monthly, is a reportable change in accordance with \u00A7 273.12(a)(1)(viii).'
   ),
   'snap.timing.regain': snap(
     'timing',
-    '7 U.S.C. 2015(o)(5)',
-    'An individual denied eligibility under paragraph (2) shall regain eligibility if, during a 30-day period, the individual works 80 or more hours; participates in and complies with a work program for 80 or more hours; or participates in and complies with a workfare program. An individual who regains eligibility and then stops meeting the rule may receive benefits for one additional period of 3 consecutive months in the 36-month period.'
+    '7 U.S.C. 2015(o)(5); 7 CFR 273.24(d)-(e)',
+    'An individual denied eligibility under paragraph (2) shall regain eligibility to participate in the supplemental nutrition assistance program if, during a 30-day period, the individual\u2014 \u2026 works 80 or more hours;'
   ),
   'snap.timing.area_waiver': snap(
     'timing',
-    '7 U.S.C. 2015(o)(4)',
-    'On the request of a State agency, the Secretary may waive paragraph (2) for a group of individuals in the State if the area in which the individuals reside has an unemployment rate of over 10 percent.',
+    '7 U.S.C. 2015(o)(4); 7 CFR 273.24(f)',
+    'the Secretary may waive the applicability of paragraph (2) to any group of individuals in the State if the Secretary makes a determination that the area in which the individuals reside\u2014 \u2026 has an unemployment rate of over 10 percent; or',
     'not_final'
   ),
 } satisfies Record<string, RuleSource>;
@@ -345,7 +392,7 @@ export interface Rule extends RuleSource {
   id: RuleId;
   /** Plain-language name. English; translated copies live in `CoverageStrings.ruleLabels`. */
   label: string;
-  /** False until the quote and citation are checked against the official text. */
+  /** True once the quote and citation are checked against the official text. */
   verified: boolean;
   /** ISO date of the last check against the source, or null if never checked. */
   lastChecked: string | null;
@@ -355,11 +402,21 @@ export interface Rule extends RuleSource {
 
 export const RULE_IDS = Object.keys(RULE_SOURCES) as RuleId[];
 
+/** The day every quote and citation in the table was read against the official text. */
+const LAST_FULL_CHECK = '2026-12-28';
+
 /**
  * The ISO date each rule's quote and citation were last checked against the
- * official text. A rule counts as verified once it is listed here.
+ * official text. A rule counts as verified once it is listed here. After
+ * changing a quote, run `scripts/coverage/check-quotes.ts` before dating it.
  */
-const CHECKED: Partial<Record<RuleId, string>> = {};
+const CHECKED: Partial<Record<RuleId, string>> = {
+  ...Object.fromEntries((Object.keys(RULE_SOURCES) as RuleId[]).map((id) => [id, LAST_FULL_CHECK])),
+  // Added after the full check, and read against the official text on the day given.
+  'ohp.exempt.former_foster_youth_group': '2026-12-29',
+  'ohp.exempt.snap_work_rule_reading': '2026-12-29',
+  'ohp.exempt.postpartum': '2026-12-29',
+};
 
 const NOTES: Partial<Record<RuleId, string>> = COVERAGE_STRINGS_EN.ruleNotes;
 

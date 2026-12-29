@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CoverageAnswers, HealthFact, OtherFact, SituationFact } from '../types.js';
+import { COVERAGE_STRINGS_EN } from '../strings.js';
+import { listQuestions } from '../questions.js';
 import { deciderKeys, directGrounds, directKeys, facts, noteKeys, ohp, possibleKeys, reasonState } from './helpers.js';
 
 test('ohp: the baseline adult with no hours is subject and short', () => {
@@ -120,14 +122,11 @@ test('ohp: direct grounds are listed easiest to prove first', () => {
   assert.ok(outcome.keep.some((line) => /birth certificate/.test(line)));
 });
 
+// Grounds a doctor or the agency decides on judgment. They never change the result.
 const MAY_APPLY: [string, CoverageAnswers, string, string][] = [
-  ['SSI or SSDI', { health: ['ssi_ssdi'] }, 'ohp_disability_benefits', 'ohp.exempt.medically_frail'],
   ['other disability pay', { health: ['other_disability_pay'] }, 'ohp_disability_benefits', 'ohp.exempt.medically_frail'],
   ['a health condition', { health: ['health_condition'] }, 'ohp_health_condition', 'ohp.exempt.medically_frail'],
   ['caring for a disabled person', { health: ['cares_for_disabled'] }, 'ohp_care_disabled', 'ohp.exempt.caregiver_disabled'],
-  ['TANF with a JOBS plan', { situations: ['tanf_jobs'] }, 'ohp_tanf', 'ohp.exempt.tanf'],
-  ['a recent pregnancy', { pregnancy: 'recent' }, 'ohp_postpartum', 'ohp.exempt.pregnant'],
-  ['foster care at 18', { age: 22, situations: ['foster_care_at_18'] }, 'ohp_foster', 'ohp.exempt.former_foster_youth'],
 ];
 
 for (const [name, answers, key, ruleId] of MAY_APPLY) {
@@ -135,6 +134,7 @@ for (const [name, answers, key, ruleId] of MAY_APPLY) {
     const outcome = ohp(answers);
 
     assert.equal(outcome.kind, 'short');
+    assert.match(outcome.headline, /you appear to be short\. A reason you gave may exempt you\. Ask ODHS\./);
     assert.deepEqual(possibleKeys(outcome), [key]);
     const ground = outcome.possibleGrounds[0];
     assert.equal(ground.certainty, 'may_apply');
@@ -152,18 +152,100 @@ for (const [name, answers, key, ruleId] of MAY_APPLY) {
   });
 }
 
-test('ohp: the foster youth ground stops at 26', () => {
-  assert.deepEqual(possibleKeys(ohp({ age: 25, situations: ['foster_care_at_18'] })), ['ohp_foster']);
-  assert.deepEqual(possibleKeys(ohp({ age: 26, situations: ['foster_care_at_18'] })), []);
+test('ohp: other disability pay is worded apart from SSI and SSDI', () => {
+  const other = ohp({ health: ['other_disability_pay'] }).possibleGrounds[0];
+  assert.match(other.text, /You get disability pay\. You may count as .medically frail/);
+  assert.doesNotMatch(other.text, /SSI/);
 });
 
-test('ohp: release from jail in the last 3 months is a short-term ground only', () => {
+// 42 CFR 435.554(c)(6): "compliant with any requirements imposed by the State" under the TANF work rules.
+test('ohp: TANF with its work rules met appears exempt, and the option says exactly that', () => {
+  const outcome = ohp({ situations: ['tanf_jobs'] });
+
+  assert.equal(outcome.kind, 'exempt');
+  assert.deepEqual(directKeys(outcome), ['ohp_tanf']);
+  assert.deepEqual(directGrounds(outcome)[0].ruleIds, ['ohp.exempt.tanf']);
+  assert.match(directGrounds(outcome)[0].claim, /checks it in its TANF records/);
+  const label = COVERAGE_STRINGS_EN.questions.situations.options.tanf_jobs;
+  assert.match(label, /I get TANF cash help, and I am meeting its work rules/);
+});
+
+// 42 CFR 435.554(c)(1) and 42 U.S.C. 1396a(a)(10)(A)(i)(IX): under 26, in foster care at 18, on Medicaid then.
+test('ohp: a former foster youth under 26 appears exempt, and the option carries the facts the law asks for', () => {
+  for (const age of [19, 22, 25]) {
+    const outcome = ohp({ age, situations: ['foster_care_at_18'] });
+    assert.equal(outcome.kind, 'exempt', String(age));
+    assert.deepEqual(directKeys(outcome), ['ohp_foster']);
+    assert.deepEqual(directGrounds(outcome)[0].ruleIds, ['ohp.exempt.former_foster_youth', 'ohp.exempt.former_foster_youth_group']);
+    assert.match(directGrounds(outcome)[0].text, /you had OHP or Medicaid then, and you are under 26/);
+  }
+  const label = COVERAGE_STRINGS_EN.questions.situations.options.foster_care_at_18;
+  assert.match(label, /in foster care when I turned 18/);
+  assert.match(label, /had OHP or Medicaid while I was in foster care/);
+  const question = listQuestions().find((item) => item.id === 'situations');
+  assert.ok(question?.options?.some((option) => option.value === 'foster_care_at_18' && option.label === label));
+});
+
+test('ohp: the foster youth ground stops at 26; at 26 only the Oregon page still names it', () => {
+  const at26 = ohp({ age: 26, situations: ['foster_care_at_18'] });
+  assert.equal(at26.kind, 'short');
+  assert.deepEqual(possibleKeys(at26), ['ohp_foster']);
+  assert.equal(at26.possibleGrounds[0].certainty, 'may_apply');
+  assert.match(at26.possibleGrounds[0].text, /Federal law covers former foster youth under 26\. The Oregon OHP page says ages 19 to 26/);
+
+  const at27 = ohp({ age: 27, situations: ['foster_care_at_18'] });
+  assert.equal(at27.kind, 'short');
+  assert.deepEqual(possibleKeys(at27), []);
+  assert.equal(at27.headline, COVERAGE_STRINGS_EN.headlines.ohp.short);
+});
+
+// 42 CFR 435.554(c)(10): postpartum coverage under 1396a(e)(5) or (e)(16) asks for Medicaid "while pregnant".
+test('ohp: a recent pregnancy leaves the result open on one fact, never short and never exempt', () => {
+  const outcome = ohp({ pregnancy: 'recent' });
+
+  assert.equal(outcome.kind, 'cannot_tell');
+  assert.deepEqual(deciderKeys(outcome), ['ohp_postpartum']);
+  if (outcome.kind === 'cannot_tell') {
+    assert.match(outcome.deciders[0].text, /Whether you had OHP while you were pregnant/);
+    assert.deepEqual(outcome.deciders[0].ruleIds, ['ohp.exempt.pregnant', 'ohp.exempt.postpartum']);
+    assert.equal(outcome.activity?.hoursShort, 80);
+  }
+  assert.deepEqual(possibleKeys(outcome), ['ohp_postpartum']);
+  assert.equal(outcome.possibleGrounds[0].certainty, 'may_apply');
+  assert.ok(outcome.tell.includes(outcome.possibleGrounds[0].claim));
+  assert.equal(reasonState(outcome, 'ohp_hours_short'), 'unmet');
+  // Enough hours still settle it.
+  assert.equal(ohp({ pregnancy: 'recent', workHours: 80, monthlyEarnings: 100 }).kind, 'meeting');
+});
+
+// 42 CFR 435.554(c)(5), 435.553(a)(3) and Oregon's table ("Receiving ... SSDI or ... SSI").
+test('ohp: SSI or SSDI leaves the result open, and says to tell ODHS', () => {
+  const outcome = ohp({ health: ['ssi_ssdi'] });
+
+  assert.equal(outcome.kind, 'cannot_tell');
+  assert.deepEqual(deciderKeys(outcome), ['ohp_ssi_ssdi']);
+  if (outcome.kind === 'cannot_tell') {
+    assert.match(outcome.deciders[0].text, /With SSI, the OHP work rule does not appear to apply to you/);
+    assert.match(outcome.deciders[0].text, /Tell ODHS you get SSI or SSDI/);
+    assert.deepEqual(outcome.deciders[0].ruleIds, ['ohp.exempt.medically_frail', 'ohp.auto.other_group']);
+    assert.equal(outcome.activity?.hoursShort, 80);
+  }
+  assert.deepEqual(possibleKeys(outcome), ['ohp_disability_benefits']);
+  assert.ok(outcome.tell.some((line) => /Tell ODHS you get SSI or SSDI/.test(line)));
+  assert.ok(outcome.tell.some((line) => /plan as if the rule applies to you/.test(line)));
+  // With both kinds of disability pay ticked, SSI or SSDI still decides.
+  assert.equal(ohp({ health: ['ssi_ssdi', 'other_disability_pay'] }).kind, 'cannot_tell');
+});
+
+test('ohp: a recent release from jail is a short-term ground only', () => {
   const outcome = ohp({ situations: ['recent_release'] });
 
   assert.equal(outcome.kind, 'short');
   assert.equal(outcome.possibleGrounds[0].key, 'ohp_recent_release');
   assert.equal(outcome.possibleGrounds[0].certainty, 'short_term');
-  assert.deepEqual(outcome.possibleGrounds[0].ruleIds, ['ohp.auto.recent_release']);
+  assert.deepEqual(outcome.possibleGrounds[0].ruleIds, ['ohp.auto.recent_release', 'ohp.timing.lookback']);
+  assert.match(outcome.possibleGrounds[0].text, /Federal law covers 3 months/);
+  assert.match(outcome.possibleGrounds[0].text, /4 months when you apply and 9 months when you renew/);
   assert.match(outcome.possibleGrounds[0].text, /does not last/);
 });
 
@@ -174,17 +256,17 @@ const HARDSHIPS: [OtherFact, string][] = [
 ];
 
 for (const [fact, key] of HARDSHIPS) {
-  test(`ohp: ${fact} is a hard month Oregon may or may not excuse`, () => {
-    const pending = ohp({ otherFacts: [fact] });
-    assert.equal(pending.kind, 'short');
-    assert.deepEqual(possibleKeys(pending), [key]);
-    assert.equal(pending.possibleGrounds[0].certainty, 'short_term');
-    assert.match(pending.possibleGrounds[0].text, /Oregon has not said yet/);
-    assert.ok(pending.caveats.some((caveat) => caveat.ruleId === 'ohp.hardship.optional'));
-
-    const adopted = ohp({ otherFacts: [fact] }, { facts: facts({ ohpAdoptsHardshipMonths: true }) });
+  test(`ohp: ${fact} is a hard month Oregon excuses, for that month only`, () => {
+    const adopted = ohp({ otherFacts: [fact] });
     assert.equal(adopted.kind, 'short');
+    assert.deepEqual(possibleKeys(adopted), [key]);
+    assert.equal(adopted.possibleGrounds[0].certainty, 'short_term');
     assert.match(adopted.possibleGrounds[0].text, /Oregon allows this/);
+    assert.ok(!adopted.caveats.some((caveat) => caveat.ruleId === 'ohp.hardship.optional'));
+
+    const pending = ohp({ otherFacts: [fact] }, { facts: facts({ ohpAdoptsHardshipMonths: null }) });
+    assert.equal(pending.kind, 'short');
+    assert.match(pending.possibleGrounds[0].text, /Oregon has not said yet/);
 
     const declined = ohp({ otherFacts: [fact] }, { facts: facts({ ohpAdoptsHardshipMonths: false }) });
     assert.deepEqual(possibleKeys(declined), []);
@@ -329,32 +411,81 @@ test('ohp: every result inside the rule says the agency knows the OHP group', ()
   }
 });
 
-test('ohp: timing covers the 30-day notice, renewals and the unconfirmed start date', () => {
+test('ohp: timing covers the 30-day notice, the months checked, renewals, the start date and the pause on closures', () => {
   const meeting = ohp({ workHours: 90 });
   assert.deepEqual(noteKeys(meeting.timing), [
     'ohp_notice_window',
     'ohp_data_first',
-    'ohp_lookback_unknown',
+    'ohp_lookback_known',
     'ohp_renewal',
-    'ohp_start_unknown',
+    'ohp_start_known',
+    'ohp_no_closure',
   ]);
-  assert.match(meeting.timing[4].text, /January 1, 2027/);
-  assert.match(meeting.timing[4].text, /not confirmed/);
+  const text = meeting.timing.map((note) => note.text).join(' ');
+  assert.match(text, /30 days from the day you get it/);
+  assert.match(text, /counts as received 5 days after the date printed on it/);
+  assert.match(text, /When you apply, Oregon checks the month before/);
+  assert.match(text, /at least 1 of the 6 months before your renewal date/);
+  assert.match(text, /Oregon says this starts in late 2027/);
+  assert.match(text, /Oregon starts this rule on January 1, 2027/);
+  assert.match(text, /through June 30, 2027\. Oregon has not said what happens after that date/);
   assert.deepEqual(
     meeting.caveats.map((caveat) => caveat.ruleId),
-    ['ohp.timing.lookback', 'ohp.timing.oregon_start']
+    ['ohp.timing.six_month_renewal']
   );
 
   const short = ohp();
   assert.ok(noteKeys(short.timing).includes('ohp_marketplace'));
+  assert.match(short.timing.at(-1)?.text ?? '', /You can apply for OHP again at any time/);
 });
 
-test('ohp: confirmed Oregon facts replace the cautious wording', () => {
-  const outcome = ohp({}, { facts: facts({ ohpStartDate: '2027-07-01', ohpLookbackMonths: 1 }) });
-  const text = outcome.timing.map((note) => note.text).join(' ');
+test('ohp: unsettled Oregon facts fall back to the cautious wording', () => {
+  const unsettled = facts({ ohpStartDate: null, ohpLookbackMonths: null, ohpNoClosureThrough: null });
+  const outcome = ohp({}, { facts: unsettled });
+  const keys = noteKeys(outcome.timing);
 
-  assert.match(text, /Oregon starts this rule on July 1, 2027/);
-  assert.match(text, /Oregon checks 1 month/);
+  assert.ok(keys.includes('ohp_lookback_unknown'));
+  assert.ok(keys.includes('ohp_start_unknown'));
+  assert.ok(!keys.includes('ohp_no_closure'));
+  assert.match(outcome.timing.map((note) => note.text).join(' '), /not confirmed/);
+
+  const later = ohp({}, { facts: facts({ ohpStartDate: '2027-07-01' }) });
+  assert.match(later.timing.map((note) => note.text).join(' '), /Oregon starts this rule on July 1, 2027/);
+});
+
+test('ohp: the income route counts the household, not only the pay of the person', () => {
+  const own = ohp({ workHours: 40, monthlyEarnings: 580 });
+  assert.equal(own.kind, 'meeting');
+  assert.equal(reasonState(own, 'ohp_income_met'), 'met');
+
+  const household = ohp({ workHours: 0, householdMonthlyIncome: 580 });
+  assert.equal(household.kind, 'meeting');
+  assert.equal(reasonState(household, 'ohp_household_income_met'), 'met');
+  assert.deepEqual(household.reasons.find((reason) => reason.key === 'ohp_household_income_met')?.ruleIds, ['ohp.activity.income']);
+  if (household.kind === 'meeting') {
+    assert.deepEqual(household.activity.metBy, ['income']);
+    assert.equal(household.activity.income.monthlyEarnings, null);
+    assert.equal(household.activity.income.householdMonthlyIncome, 580);
+  }
+  assert.ok(household.tell.length > 0);
+
+  const short = ohp({ workHours: 40, monthlyEarnings: 300, householdMonthlyIncome: 579.99 });
+  assert.equal(short.kind, 'short');
+  if (short.kind === 'short') assert.equal(short.activity.income.shortBy, 0.01);
+  assert.match(short.reasons.find((reason) => reason.key === 'ohp_income_short')?.text ?? '', /\$579\.99 a month in income/);
+
+  for (const odd of [Number.NaN, -5, Number.POSITIVE_INFINITY]) {
+    assert.equal(ohp({ workHours: 0, householdMonthlyIncome: odd }).kind, 'short', String(odd));
+  }
+});
+
+test('ohp: school below half-time is pointed out as hours to claim, and never counted', () => {
+  const outcome = ohp({ school: 'less_than_half_time', workHours: 60, monthlyEarnings: 400 });
+
+  assert.equal(outcome.kind, 'short');
+  assert.equal(reasonState(outcome, 'ohp_school_part_time'), 'unknown');
+  assert.match(outcome.reasons.find((reason) => reason.key === 'ohp_school_part_time')?.text ?? '', /about 13 hours a month for each credit hour/);
+  if (outcome.kind === 'short') assert.equal(outcome.activity.countedHours, 60);
 });
 
 test('ohp: a short result lists the other ways to meet the rule', () => {
@@ -367,7 +498,7 @@ test('ohp: a short result lists the other ways to meet the rule', () => {
     'ohp_income_route',
     'ohp_school_route',
     'ohp_seasonal_route',
-    'ohp_hardship_route',
+    'ohp_hardship_adopted',
     'ohp_ask_exemption',
   ]);
   assert.match(outcome.options[1].text, /\$580/);
@@ -375,18 +506,17 @@ test('ohp: a short result lists the other ways to meet the rule', () => {
   assert.ok(outcome.keep.some((line) => /log of your hours/.test(line)));
 });
 
-test('ohp: every combination of may-apply facts still leaves a short person short', () => {
-  const health: HealthFact[] = ['ssi_ssdi', 'other_disability_pay', 'health_condition', 'cares_for_disabled'];
-  const situations: SituationFact[] = ['tanf_jobs', 'foster_care_at_18', 'recent_release', 'unemployment_benefits'];
+test('ohp: every combination of facts that someone else decides still leaves a short person short', () => {
+  const health: HealthFact[] = ['other_disability_pay', 'health_condition', 'cares_for_disabled'];
+  const situations: SituationFact[] = ['foster_care_at_18', 'recent_release', 'unemployment_benefits'];
   const outcome = ohp({
-    age: 24,
-    pregnancy: 'recent',
+    age: 26,
     health,
     situations,
     otherFacts: ['hospital_stay', 'medical_travel', 'disaster'],
   });
 
   assert.equal(outcome.kind, 'short');
-  assert.equal(outcome.possibleGrounds.length, 10);
+  assert.equal(outcome.possibleGrounds.length, 8);
   assert.ok(outcome.possibleGrounds.every((ground) => ground.certainty !== 'direct'));
 });

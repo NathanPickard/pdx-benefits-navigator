@@ -4,11 +4,11 @@ import { evaluateCoverage } from '../evaluate.js';
 import { QUESTION_IDS, listQuestions, questionPath } from '../questions.js';
 import { COVERAGE_STRINGS_EN } from '../strings.js';
 import type { CoverageAnswers } from '../types.js';
-import { facts } from './helpers.js';
+import { LIST_YEAR, NEXT_YEAR, facts } from './helpers.js';
 
 /** The questions a person is asked, given a persona that has an answer for each of them. */
-function walk(person: CoverageAnswers) {
-  const path = questionPath(person);
+function walk(person: CoverageAnswers, today: string = LIST_YEAR) {
+  const path = questionPath(person, { today });
   assert.equal(path.next, null, `persona has no answer for ${path.next?.id}`);
   return { asked: path.answered.map((question) => question.id), answers: path.answers };
 }
@@ -31,7 +31,7 @@ test('questions: the list has every answer field once, in asking order, with wor
 
   assert.deepEqual(all.map((question) => question.id), [...QUESTION_IDS]);
   assert.deepEqual([...QUESTION_IDS].sort(), Object.keys(COVERAGE_STRINGS_EN.questions).sort());
-  assert.equal(QUESTION_IDS.length, 18);
+  assert.equal(QUESTION_IDS.length, 19);
   for (const question of all) {
     assert.ok(question.text.endsWith('?') || question.text.endsWith('.'), question.id);
     if (question.type === 'single' || question.type === 'multi' || question.type === 'yes_no') {
@@ -112,12 +112,30 @@ test('questions: a pregnant person is done after the pregnancy question', () => 
   assert.deepEqual(asked, ['benefits', 'age', 'county', 'pregnancy']);
 });
 
-test('questions: a person on both programs with no work answers 13 questions', () => {
-  const { asked } = walk({ ...NO_GROUNDS, benefits: 'both', age: 45, workHours: 0 });
+test('questions: a person on both programs with no work answers 14 questions', () => {
+  const { asked } = walk({ ...NO_GROUNDS, benefits: 'both', age: 45, workHours: 0, householdMonthlyIncome: 0 });
 
-  assert.equal(asked.length, 13);
+  assert.equal(asked.length, 14);
   assert.ok(!asked.includes('monthlyEarnings'));
-  assert.deepEqual(asked.slice(-3), ['workHours', 'otherActivities', 'otherFacts']);
+  assert.deepEqual(asked.slice(-4), ['workHours', 'householdMonthlyIncome', 'otherActivities', 'otherFacts']);
+});
+
+test('questions: household income is asked only while the OHP rule is still open', () => {
+  const base = { ...NO_GROUNDS, age: 30, otherActivities: undefined } satisfies CoverageAnswers;
+  const next = (answers: CoverageAnswers) => questionPath({ ...base, ...answers }).next?.id;
+
+  assert.equal(next({ benefits: 'ohp', workHours: 0 }), 'householdMonthlyIncome');
+  assert.equal(next({ benefits: 'ohp', workHours: 40, monthlyEarnings: 300 }), 'householdMonthlyIncome');
+  assert.equal(next({ benefits: 'both', workHours: 40, monthlyEarnings: 579 }), 'householdMonthlyIncome');
+  // Own pay already meets the OHP rule, so the household is not asked about.
+  assert.equal(next({ benefits: 'both', workHours: 40, monthlyEarnings: 640 }), 'otherActivities');
+  assert.equal(next({ benefits: 'ohp', workHours: 40, monthlyEarnings: 640 }), undefined);
+  // SNAP has no household income route.
+  assert.equal(next({ benefits: 'snap', workHours: 0 }), 'otherActivities');
+
+  const settled = questionPath({ ...base, benefits: 'ohp', workHours: 0, householdMonthlyIncome: 900 });
+  assert.equal(settled.next, null);
+  assert.equal(evaluateCoverage(settled.answers).programs[0].kind, 'meeting');
 });
 
 test('questions: typical people answer between 8 and 14 questions', () => {
@@ -126,13 +144,13 @@ test('questions: typical people answer between 8 and 14 questions', () => {
     { ...NO_GROUNDS, benefits: 'snap', age: 30, workHours: 100 },
     { ...NO_GROUNDS, benefits: 'both', age: 30, workHours: 100 },
     { ...NO_GROUNDS, benefits: 'both', age: 30, caresForChild: true, youngestChildAge: 4 },
-    { ...NO_GROUNDS, benefits: 'both', age: 45, workHours: 0 },
+    { ...NO_GROUNDS, benefits: 'both', age: 45, workHours: 0, householdMonthlyIncome: 0 },
     { ...NO_GROUNDS, benefits: 'snap', age: 52, workHours: 0 },
     { ...NO_GROUNDS, benefits: 'ohp', age: 23, workHours: 30, monthlyEarnings: 600 },
     { ...NO_GROUNDS, benefits: 'both', age: 23, school: 'half_time_or_more' },
-    { ...NO_GROUNDS, benefits: 'both', age: 38, health: ['ssi_ssdi'], workHours: 0 },
+    { ...NO_GROUNDS, benefits: 'both', age: 38, health: ['ssi_ssdi'], workHours: 0, householdMonthlyIncome: 0 },
     { ...NO_GROUNDS, benefits: 'snap', age: 41, situations: ['unemployment_benefits'] },
-    { ...NO_GROUNDS, benefits: 'ohp', age: 60, workHours: 50, monthlyEarnings: 400 },
+    { ...NO_GROUNDS, benefits: 'ohp', age: 60, workHours: 50, monthlyEarnings: 400, householdMonthlyIncome: 400 },
   ];
 
   for (const person of people) {
@@ -150,6 +168,7 @@ test('questions: the longest path stays under the full list', () => {
     youngestChildAge: 15,
     workHours: 10,
     monthlyEarnings: 100,
+    householdMonthlyIncome: 100,
     otherActivities: ['work_program', 'volunteer'],
     workProgramHours: 5,
     volunteerHours: 5,
@@ -157,14 +176,14 @@ test('questions: the longest path stays under the full list', () => {
     earningsLast6Months: 900,
   });
 
-  assert.equal(asked.length, 18);
+  assert.equal(asked.length, 19);
 });
 
 test('questions: pay is asked only when there is work and the hours alone fall short', () => {
   const base = { ...NO_GROUNDS, benefits: 'ohp', age: 30 } satisfies CoverageAnswers;
 
   assert.equal(questionPath({ ...base, workHours: 40 }).next?.id, 'monthlyEarnings');
-  assert.equal(questionPath({ ...base, workHours: 0, otherActivities: undefined }).next?.id, 'otherActivities');
+  assert.equal(questionPath({ ...base, workHours: 0, otherActivities: undefined }).next?.id, 'householdMonthlyIncome');
   assert.equal(questionPath({ ...base, workHours: 80 }).next, null);
 });
 
@@ -192,7 +211,14 @@ test('questions: the situations list offers only choices that matter for the ope
 });
 
 test('questions: hard-month choices disappear if Oregon declines them', () => {
-  const person = { ...NO_GROUNDS, benefits: 'ohp', age: 30, workHours: 0, otherFacts: undefined } satisfies CoverageAnswers;
+  const person = {
+    ...NO_GROUNDS,
+    benefits: 'ohp',
+    age: 30,
+    workHours: 0,
+    householdMonthlyIncome: 0,
+    otherFacts: undefined,
+  } satisfies CoverageAnswers;
 
   assert.equal(questionPath(person).next?.options?.length, 4);
   const declined = questionPath(person, { facts: facts({ ohpAdoptsHardshipMonths: false }) });
@@ -207,6 +233,7 @@ test('questions: changing an early answer drops later answers that are no longer
     caresForChild: true,
     youngestChildAge: 15,
     workHours: 0,
+    householdMonthlyIncome: 0,
     otherActivities: ['volunteer'],
     volunteerHours: 90,
   };
@@ -239,8 +266,56 @@ test('questions: an answer that is not valid is asked again', () => {
 });
 
 test('questions: a finished path gives answers the engine can settle or explain', () => {
-  const { answers } = walk({ ...NO_GROUNDS, benefits: 'both', age: 45, workHours: 0 });
-  const kinds = evaluateCoverage(answers).programs.map((outcome) => outcome.kind);
+  const { answers } = walk({ ...NO_GROUNDS, benefits: 'both', age: 45, workHours: 0, householdMonthlyIncome: 0 });
+  const [ohp, snap] = evaluateCoverage(answers, { today: LIST_YEAR }).programs;
 
-  assert.deepEqual(kinds, ['short', 'short']);
+  assert.equal(snap.kind, 'short');
+  assert.equal(ohp.kind, 'exempt');
+  if (ohp.kind === 'exempt') assert.equal(ohp.lastsWhile, 'snap');
+
+  const alone = walk({ ...NO_GROUNDS, benefits: 'ohp', age: 45, workHours: 0, householdMonthlyIncome: 0 }).answers;
+  assert.deepEqual(evaluateCoverage(alone, { today: LIST_YEAR }).programs.map((outcome) => outcome.kind), ['short']);
+});
+
+test('questions: an OHP result that rests on SNAP alone still asks what would count for OHP itself', () => {
+  const person = { ...NO_GROUNDS, benefits: 'both', age: 45, workHours: 0 } satisfies CoverageAnswers;
+
+  assert.equal(questionPath({ ...person, otherActivities: undefined }, { today: LIST_YEAR }).next?.id, 'householdMonthlyIncome');
+  // Household income that meets the OHP rule turns the conditional result into a lasting one.
+  const { asked, answers } = walk({ ...person, householdMonthlyIncome: 700 });
+  assert.ok(asked.includes('householdMonthlyIncome'));
+  assert.ok(!asked.includes('otherFacts'));
+  assert.equal(evaluateCoverage(answers, { today: LIST_YEAR }).programs[0].kind, 'meeting');
+});
+
+test('questions: the foster care choice is offered through age 26, the top age on the Oregon OHP page', () => {
+  const offered = (age: number) =>
+    questionPath({ ...NO_GROUNDS, benefits: 'ohp', age, situations: undefined })
+      .next?.options?.some((option) => option.value === 'foster_care_at_18');
+
+  assert.equal(offered(19), true);
+  assert.equal(offered(25), true);
+  assert.equal(offered(26), true);
+  assert.equal(offered(27), false);
+});
+
+test('questions: a county that is exempt only through a date does not cut the questions short', () => {
+  const person = { ...NO_GROUNDS, benefits: 'snap', age: 30, county: 'Wheeler', workHours: 0 } satisfies CoverageAnswers;
+
+  for (const today of [LIST_YEAR, NEXT_YEAR]) {
+    const { asked, answers } = walk(person, today);
+    assert.deepEqual(asked.slice(0, 4), ['benefits', 'age', 'county', 'pregnancy'], today);
+    assert.equal(asked.at(-1), 'otherActivities', today);
+    const [outcome] = evaluateCoverage(answers, { today }).programs;
+    assert.equal(outcome.kind, today === LIST_YEAR ? 'not_applicable' : 'cannot_tell');
+    // The hours the person gave are in the result either way.
+    assert.ok(outcome.reasons.some((reason) => reason.key === 'snap_hours_short'), today);
+  }
+
+  // A ground that settles SNAP in its own right still ends the questions early.
+  const settled = walk({ ...person, situations: ['unemployment_benefits'] }).asked;
+  assert.equal(settled.at(-1), 'situations');
+  // In a county where the limit is in force the path is the same on any day.
+  const elsewhere = { ...person, county: 'Jackson' } satisfies CoverageAnswers;
+  assert.deepEqual(walk(elsewhere, LIST_YEAR), walk(elsewhere, NEXT_YEAR));
 });
