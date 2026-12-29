@@ -879,6 +879,30 @@ test('property tax deferral dates its 2026 limits and lists the real paperwork',
   assert.doesNotMatch(documents, /Online application/);
 });
 
+test('property tax deferral counts only the income of the applicants and their spouses', () => {
+  // https://www.oregon.gov/dor/programs/property/pages/senior-and-disabled-property-tax-deferral-program.aspx:
+  // "income of the applicant(s) and their spouse(s) that reside in the home"
+  const text = requirementsOf('senior-prop-tax-deferral');
+  assert.match(text, /Only the income of the owners who apply and their spouses counts/);
+  assert.match(text, /Over \$70,000 with another adult in the home is unknown, never no: estimate \$0/);
+  assert.match(text, /only adult.*well over it is no/);
+});
+
+test('property tax deferral covers co-owners, the deed, fire insurance and reverse mortgages', () => {
+  // Booklet: "If you own the property with someone else, all owners must apply jointly"
+  const text = requirementsOf('senior-prop-tax-deferral');
+  assert.match(text, /other than a spouse is also on the deed, every owner must apply and qualify/);
+  assert.match(text, /in the owner's own name/);
+  assert.match(text, /insured for fire/);
+  assert.match(text, /reverse mortgage usually rules the home out/);
+});
+
+test('property tax deferral gives the filing window without the late fee formula', () => {
+  const text = requirementsOf('senior-prop-tax-deferral');
+  assert.match(text, /January 1 and April 15.*through December 1 with a fee/);
+  assert.doesNotMatch(text, /\$180/);
+});
+
 test('property tax deferral is valued at a Portland tax bill', () => {
   // Assessed value is 49.9% of market value: https://multco.us/file/2026-2027_changed_property_ratios.pdf/download
   // Median homeowner pays $310 on a $1.40 levy: https://www.portland.gov/parks/parks-levy
