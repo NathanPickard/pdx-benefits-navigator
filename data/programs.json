@@ -970,11 +970,11 @@
         "portland"
       ],
       "other_requirements": [
-        "Not open to the public: partner community groups choose people from a fixed number of wallets and contact them, and the city does not publish the list of groups. The intake cannot confirm being chosen: mark it unknown and report no estimate (0)",
-        "Low income means qualifying for any ONE of these; there is no separate income limit: SNAP, OHP, TANF, WIC, LIHEAP, ERDC, free or reduced-price school meals, a housing voucher, the TriMet income fare, Water Bureau financial assistance, living in affordable housing, unemployment benefits, a Social Security Disability award letter, BIKETOWN for All, or Oregon Promise. Mark it yes when, on these answers, the household qualifies for one of them, otherwise unknown",
-        "One wallet each calendar year. In 2026 it held a TriMet yearly pass ($308 at the Honored Citizen price, $1,100 at the adult price), or $275 in fares and prepaid travel funds for one person, or $325 to $475 for a household. The card does not pay for gas or parking",
+        "Not open to the public: partner community groups choose people from a fixed number of wallets and contact them, and the city does not publish the list of groups. The intake cannot confirm being chosen: mark it unknown and estimate $0",
+        "Low income means qualifying for any ONE of these: SNAP, OHP, TANF, WIC, LIHEAP, ERDC, free or reduced-price school meals by income, a housing voucher, the TriMet income fare, Water Bureau financial assistance, living in affordable housing, unemployment benefits, a Social Security Disability award letter, BIKETOWN for All, or Oregon Promise. Mark it yes when, on these answers, the household qualifies for one of them; unknown when one is only unknown, or someone is unemployed or has a disability; otherwise it is no, unless they get one of these benefits",
+        "One wallet each calendar year. In 2026 it held a TriMet yearly pass ($308 at the Honored Citizen price, $1,100 at the adult price), or $275 in fares and prepaid travel funds for one person, or $325 to $475 for a household. It does not pay for gas or parking",
         "The groups for 2027 and 2028 had not been announced on December 29, 2026",
-        "Also possible: a Parking District wallet for people who live or work in the Northwest or Central Eastside parking districts"
+        "A separate Parking District wallet is for people who live or work in the Northwest or Central Eastside parking districts"
       ]
     },
     "application_url": "https://www.portland.gov/transportation/wallet/access-all",
@@ -982,7 +982,7 @@
     "documents_required": [
       "Ask the partner community group what it needs"
     ],
-    "processing_time": "Not published; the partner community group contacts the people it chooses",
+    "processing_time": "Not published; the community group contacts the people it chooses",
     "renewal_cycle": "Once each calendar year; you apply again each year",
     "contact_org": "Portland Bureau of Transportation (PBOT)",
     "source_url": "https://www.portland.gov/transportation/wallet/access-all",
@@ -1350,11 +1350,10 @@
         "oregon"
       ],
       "other_requirements": [
-        "Qualify through any ONE of these, and write them as one requirement: income below 200% of the federal poverty level; enrollment in OHP, SNAP, TANF, WIC, LIHEAP bill help, ERDC, free or reduced-price school meals, or a housing voucher; age 65 or older, or Medicare; a disability; being a veteran, on active duty, or a reservist. The first two are for Oregon residents ages 18 to 64. The others have no income limit",
-        "A yes to the intake's disability or veteran question meets this. The intake asks about age 60, not 65: when that is the only route left, mark it unknown",
-        "People 65 or older or on Medicare show an ID or Medicare card and do not apply. Everyone else applies for a photo ID Hop card before riding at this fare",
-        "The intake does not ask how often the person rides: estimate one ride each weekday, which saves $364 a year, and say a monthly pass saves $864",
-        "Also possible: youth ages 7 to 17 and high school or GED students pay the same reduced fare without applying"
+        "Qualify through any ONE of these, and write them as one requirement: income below 200% of the federal poverty level; enrollment in OHP, SNAP, TANF, WIC, LIHEAP bill help, ERDC, free or reduced-price school meals by income, or a housing voucher; age 65 or older, or Medicare; a disability; being a veteran, on active duty, or a reservist. The first two are for Oregon residents ages 18 to 64. The others have no income limit",
+        "A yes to the disability or veteran question meets this. Above 200%, it is unknown when someone is 60 or older, because the intake asks about age 60, not 65, and unknown, estimate $0, when you found one of the listed programs eligible; otherwise it is no, unless someone is on active duty or a reservist",
+        "People 65 or older or on Medicare show an ID or Medicare card and do not apply. Everyone else applies for a photo ID Hop card first. Youth ages 7 to 17 and high school or GED students pay the same fare without applying",
+        "Estimate one ride each weekday, which saves $364 a year, and say a monthly pass saves $864"
       ]
     },
     "application_url": "https://trimet.org/income/",
@@ -1763,18 +1762,14 @@
         "portland"
       ],
       "other_requirements": [
-        "Standard and cargo rebates go by random drawing three times a year, not first come, first served. The intake cannot confirm being selected: mark it unknown and report no estimate (0). Applications stay open, and those already on file carry over into the 2027 drawings",
-        "Qualify EITHER for a standard or cargo rebate, with income at or below 60% of area median income, OR, for someone whose lasting disability keeps them from safely riding one of those, for an adaptive e-bike rebate (up to $8,500, or $2,800 to convert a bike or wheelchair), with income at or below 80%. When someone has a disability, income between the two is unknown, not no. All 2026 adaptive rebates are taken; applications reopen in early 2027",
-        "The program's own 60% limits, through December 31, 2026: 1 person $52,140; 2 $59,580; 3 $67,020; 4 $74,460; 5 $80,460. They are lower than the 60% column, and the 2027 limits were not published on December 29, 2026, so income over these figures but within the 60% column is unknown. For 6 or more people, use the 60% column",
+        "Standard and cargo rebates go by random drawing three times a year, not first come, first served. The intake cannot confirm being selected: mark it unknown and estimate $0. Applications stay open and carry over into the 2027 drawings",
+        "Qualify EITHER for a standard or cargo rebate, with income at or below 60% of area median income, OR, for someone whose lasting disability keeps them from safely riding one of those, for an adaptive e-bike rebate (up to $8,500, or $2,800 to convert a bike or wheelchair), with income at or below 80%. When someone has a disability, income between the two is unknown. All 2026 adaptive rebates are taken; applications reopen in early 2027",
+        "The program's own 60% limits, through December 31, 2026: 1 person $52,140; 2 $59,580; 3 $67,020; 4 $74,460; 5 $80,460. The 2027 limits were not published on December 29, 2026, so income over these figures but within the 60% column is unknown. For 6 or more people, use the 60% column",
         "After being selected for a standard or cargo rebate: upload proof within 8 calendar days, then use both the e-bike and accessories rebates within 60 days or lose them. Adaptive applicants have 60 days from starting the application to upload proof, and 120 days to use the rebates",
         "Must finish the online safety training before applying, and agree not to resell the e-bike for a year. One rebate per person for the life of the program"
       ]
     },
     "application_url": "https://portlandebikerebate.com/",
-    "info_urls": [
-      "https://portlandebikerebate.com/standard-cargo-applicants/",
-      "https://portlandebikerebate.com/adaptive-applicants/"
-    ],
     "application_method": "online",
     "documents_required": [
       "Safety training completion certificate",
@@ -1829,7 +1824,7 @@
       "other_requirements": [
         "There is no income limit and no proof of income: any City of Portland resident may choose a discount of 25, 50, 75, or 90%. Write no income requirement and never mark income as a no",
         "The city suggests the discount for incomes up to $49,000 for a single adult, $58,000 for a family of 2 or 3, $66,000 for 4, $74,000 for 5, $83,000 for 6, and more for larger families, with a larger discount for lower income or a larger family. Use these figures only to suggest a level",
-        "Savings depend on what the household signs up for. City examples: a $106 adult 20-visit pass costs $53 at 50% off; $60 swim lessons cost $30 at 50% off; a $200 youth camp costs $50 at 75% off. Base the estimate on one such purchase",
+        "Savings depend on what the household signs up for: a $106 adult 20-visit pass costs $53 at 50% off; a $200 youth camp costs $50 at 75% off. Base the estimate on one such purchase",
         "Each person who will use the discount registers; it lasts 12 months"
       ]
     },

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import programsData from '../../data/programs.json';
-import {
 import { INCOME_TABLES } from '../incomeTables.js';
+import {
   HIDDEN_GEM_COUNT,
   PROGRAMS,
   PROGRAM_BY_ID,
@@ -207,8 +207,9 @@ test('garbage bill discount is $22.55 a month for Portland homeowners at Water B
   assert.deepEqual(program?.eligibility.must_reside_in, ['portland']);
   assert.deepEqual(scheduleValues('pdx-garbage-discount'), [22.55]);
   assert.match(requirementsOf('pdx-garbage-discount'), /Tier 2/);
-  const { income_table: table, income_max_pct: pct } = program?.eligibility ?? {};
-  assert.equal(INCOME_TABLES[table ?? ''].columns[pct ?? 0][0], 2242 * 12);
+  assert.equal(program?.eligibility.income_table, 'water-2026');
+  assert.equal(program?.eligibility.income_max_pct, 30);
+  assert.equal(INCOME_TABLES['water-2026'].columns[30][0], 2242 * 12);
 });
 
 test('Portland Rides e-bike rebate is a drawing, so selection is an unknown requirement', () => {

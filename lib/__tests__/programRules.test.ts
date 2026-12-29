@@ -1269,7 +1269,7 @@ test('partner groups choose who gets a Transportation Wallet, so it stays unknow
   // https://www.portland.gov/transportation/wallet/access-all-faqs: "a fixed number of Wallets"
   const text = requirementsOf('transportation-wallet');
   assert.match(text, /Not open to the public/);
-  assert.match(text, /fixed number.*mark it unknown and report no estimate \(0\)/);
+  assert.match(text, /fixed number.*mark it unknown and estimate \$0/);
   assert.match(text, /2027.*not been announced/);
 });
 
@@ -1279,7 +1279,7 @@ test('the Transportation Wallet uses a list of programs, not a poverty level', (
   assert.equal(eligibility.income_max_pct_fpl, undefined);
   assert.equal(eligibility.age_min, 18);
   assert.match(requirementsOf('transportation-wallet'), /Water Bureau.*unemployment/i);
-  assert.match(requirementsOf('transportation-wallet'), /yes when, on these answers, the household qualifies for one of them, otherwise unknown/);
+  assert.match(requirementsOf('transportation-wallet'), /yes when, on these answers, the household qualifies for one of them; unknown when one is only unknown/);
 });
 
 test('the Transportation Wallet keeps its name and one price on the landing page', () => {
@@ -1332,7 +1332,7 @@ test('the TriMet range runs from one ride each weekday to a monthly pass', () =>
 });
 
 test('TriMet names one savings figure to report', () => {
-  assert.match(requirementsOf('trimet-low-income-fare'), /estimate one ride each weekday, which saves \$364 a year, and say a monthly pass saves \$864/);
+  assert.match(requirementsOf('trimet-low-income-fare'), /Estimate one ride each weekday, which saves \$364 a year, and say a monthly pass saves \$864/);
 });
 
 test('the TriMet routes and fares agree: LIHEAP means bill help, and the fares are not only for low income', () => {
@@ -1360,7 +1360,7 @@ test('a disability keeps the adaptive e-bike rebate open up to 80% of area media
   // https://portlandebikerebate.com/adaptive-applicants/
   const text = requirementsOf('portland-rides-ebike');
   assert.match(text, /EITHER for a standard or cargo rebate.*60% of area median income, OR.*adaptive e-bike rebate.*80%/);
-  assert.match(text, /has a disability, income between the two is unknown, not no/);
+  assert.match(text, /has a disability, income between the two is unknown\./);
 });
 
 test('the e-bike rebate names the income proof it takes and the deadlines after selection', () => {
@@ -1425,6 +1425,7 @@ const UNASKED_FACTS: readonly UnaskedFact[] = [
   ['cep-weatherization', 'above 80% of area median', /Above 80% it is no, unless the free retrofit program accepts them: call 971-544-8710/],
   ['veterans-prop-tax-exempt', 'no veteran reported', /Any other homeowner is no, unless they are the surviving spouse or partner of a veteran/],
   ['veterans-prop-tax-exempt', 'no veteran, someone 60 or older', /no veteran but someone 60 or older: unknown, estimate \$0/],
+  ['transportation-wallet', 'income that fits no listed program', /otherwise it is no, unless they get one of these benefits/],
   ['liheap-energy-trust', 'above 80% of area median', /Above 80% it is no, unless they want Energy Trust discounts .*150% of area median/],
   ['pge-iqbd', 'electric company not known', /does not say which company.*unknown/],
   ['pacific-power-lid', 'electric company not known', /does not say which company.*unknown/],
@@ -1437,6 +1438,7 @@ const UNASKED_FACTS: readonly UnaskedFact[] = [
   ['multco-eviction-prev', 'a homeowner who reports no notice', /A homeowner is no, unless they are behind on the mortgage or could lose the home within 21 days: call 211/],
   ['multco-eviction-prev', 'a renter who reports no notice', /renter with no notice.*unknown.*behind on rent/],
   ['inclusionary-housing', 'above 80% of area median', /Above 80% it is no, unless they want to buy a home through the program/],
+  ['trimet-low-income-fare', 'above 200%', /otherwise it is no, unless someone is on active duty or a reservist/],
 ];
 
 for (const [id, situation, rule] of UNASKED_FACTS) {
@@ -1444,6 +1446,12 @@ for (const [id, situation, rule] of UNASKED_FACTS) {
     assert.match(requirementsOf(id), rule);
   });
 }
+
+test('programs leave the reason for "unknown" to the prompt', () => {
+  for (const id of PROGRAM_BY_ID.keys()) {
+    assert.doesNotMatch(requirementsOf(id), /never no\b|not no\b/, id);
+  }
+});
 
 test('Portland Public Schools students eat free at any income in 2026-27, except charter and CBO students', () => {
   // https://www.pps.net/about/back-to-school, opened by a person on December 29, 2026: "All PPS students –
@@ -1460,4 +1468,15 @@ test('the Portland Public Schools rule is only for homes that may be in the dist
   const text = requirementsOf('school-meals');
   assert.match(text, /only when Portland residency from the ZIP is "yes" or "unknown"/);
   assert.match(text, /ZIP outside Portland.*above 300%.*unknown.*estimate \$0/);
+});
+
+test('the program data stays small enough to send with every analysis', () => {
+  // All 30 programs go into every prompt. ERDC's copay table, TANF's two
+  // income tables and OHP's routes need more room.
+  const size = (value: unknown) => JSON.stringify(value).length;
+  const NEEDS_MORE_ROOM = new Set(['erdc', 'oregon-tanf', 'ohp']);
+  for (const [id, program] of PROGRAM_BY_ID) {
+    if (!NEEDS_MORE_ROOM.has(id)) assert.ok(size(program) <= 4500, `${id}: ${size(program)}`);
+  }
+  assert.ok(size([...PROGRAM_BY_ID.values()]) <= 90_000);
 });
