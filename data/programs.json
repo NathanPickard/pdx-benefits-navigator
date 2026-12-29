@@ -504,8 +504,8 @@
   },
   {
     "id": "pge-iqbd",
-    "name": "Income-Qualified Bill Discount",
-    "short_name": "IQBD",
+    "name": "PGE Income-Qualified Bill Discount",
+    "short_name": "PGE Bill Discount",
     "category": "utility",
     "jurisdiction": "oregon",
     "hidden_gem": false,
@@ -633,7 +633,7 @@
   {
     "id": "nw-natural-bill-discount",
     "name": "NW Natural Bill Discount Program",
-    "short_name": "Bill Discount Program",
+    "short_name": "NW Natural Bill Discount",
     "category": "utility",
     "jurisdiction": "oregon",
     "hidden_gem": false,
@@ -1108,7 +1108,7 @@
   {
     "id": "transportation-wallet",
     "name": "Portland Transportation Wallet: Access for All",
-    "short_name": "Access for All",
+    "short_name": "Transportation Wallet",
     "category": "transportation",
     "jurisdiction": "portland",
     "hidden_gem": true,
