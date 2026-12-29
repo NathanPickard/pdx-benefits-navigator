@@ -60,7 +60,7 @@ To see it working without a key, open [María's demo](https://pdx-benefits-navig
     <td width="50%" align="center" valign="top">
       <img src="public/screenshots/results.png" alt="Results overview" />
       <br/>
-      <sub><b>Results overview</b>: María's estimated annual total with its likely range, a time-sensitive deadline, and the comparison with federal-and-state tools.</sub>
+      <sub><b>Results overview</b>: María's estimated annual total, a time-sensitive deadline, and the comparison with federal-and-state tools.</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <img src="public/screenshots/results2.png" alt="Program card detail" />
@@ -168,7 +168,7 @@ Once the stream finishes, code takes over. It derives each program's eligibility
 
 ### Why the whole database is the prompt
 
-There's no vector database and no retrieval step. All 30 programs fit in about 22,000 tokens, so Claude sees every program on every request. Retrieval's typical failure is silently skipping a relevant document, and for this app the worst mistake is skipping a program someone qualifies for. The [case study](CASE_STUDY.md#1-the-whole-database-is-the-prompt) covers the trade-off and where it stops scaling.
+There's no vector database and no retrieval step. All 30 programs fit in roughly 37,000 tokens (estimated from their length), so Claude sees every program on every request. Retrieval's typical failure is silently skipping a relevant document, and for this app the worst mistake is skipping a program someone qualifies for. The [case study](CASE_STUDY.md#1-the-whole-database-is-the-prompt) covers the trade-off and where it stops scaling.
 
 ### Pre-computed demo fixtures
 
@@ -307,7 +307,7 @@ No. It's an independent project built for the AI Portland Build Challenge. Treat
 <details>
 <summary><strong>Is it free to use?</strong></summary>
 
-The hosted app is free. A personalized analysis uses the Anthropic API key you provide. In the latest eval, one analysis cost $0.15 to $0.22 at Sonnet 5.5 list prices and typically took about a minute. The three demo households cost nothing.
+The hosted app is free. A personalized analysis uses the Anthropic API key you provide. In the December 15, 2026 eval, one analysis cost $0.15 to $0.22 at Sonnet 5.5 list prices and typically took about a minute. The prompt has grown by about a third since then, so expect to pay somewhat more; the next eval will give a new figure. The three demo households cost nothing.
 </details>
 
 <details>

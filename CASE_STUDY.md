@@ -19,8 +19,8 @@ dollar ranges — are embedded in the system prompt, along with the 2026 Federal
 Poverty Level, Oregon SMI, and Portland-area AMI tables. Claude sees the entire
 eligibility picture on every request.
 
-At this scale, retrieval would only add failure modes. The database is a few
-thousand tokens; the one unforgivable error for this product is *not checking a
+At this scale, retrieval would only add failure modes. The database is roughly
+37,000 tokens; the one unforgivable error for this product is *not checking a
 program someone qualifies for*, and RAG's characteristic failure is exactly
 that — silently not retrieving the relevant document. Putting everything in
 context makes that failure structurally impossible, and it means iterating on
