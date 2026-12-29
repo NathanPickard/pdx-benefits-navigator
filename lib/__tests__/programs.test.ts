@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import programsData from '../../data/programs.json';
 import {
+import { INCOME_TABLES } from '../incomeTables.js';
   HIDDEN_GEM_COUNT,
   PROGRAMS,
   PROGRAM_BY_ID,
