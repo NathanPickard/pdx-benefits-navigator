@@ -108,6 +108,21 @@ Post-processing contract (`lib/eligibility.ts`):
 
 Fixtures go stale whenever the prompt, model, or programs change. Re-bake: `npm run bake` (needs `ANTHROPIC_API_KEY` in `.env.local`; runs `analyzeEligibilityStream` in Node).
 
+## 3a. Coverage check (no key, no model)
+
+```
+/keep-coverage  app/keep-coverage/page.tsx (server) → components/coverage/CoverageCheck (client)
+   one question per screen, driven by lib/coverage questionPath(answers)
+   → evaluateCoverage(answers): one outcome per program (ohp, snap):
+        not_applicable | exempt | meeting | short | cannot_tell
+     each with reasons (met | unmet | unknown + rule ids), possible grounds, what to tell
+     the agency, proof to keep, timing and caveats
+   → papers: lib/coverage/documents builds an exemption letter, hours log and next-steps
+     sheet as PDFs in the browser (PDFKit, loaded on first click)
+```
+
+Answers live in React state only: no sessionStorage, no localStorage, no cookies, no request. A refresh clears them. The check never calls Claude and adds no server route. Rules are data in `lib/coverage/rules.ts` (quote, citation, source link, `verified`, `lastChecked`, `status`); thresholds and Oregon facts are in `lib/coverage/facts.ts`; all wording is in `lib/coverage/strings.ts`. `lib/coverage/README.md` is the map. Why this is plain code when the screener is not: `adr/0003-plain-code-rules-for-the-coverage-check.md`.
+
 ## 4. Browser state (complete list)
 
 | key | store | shape | writer | reader |
@@ -176,6 +191,7 @@ Run it after any prompt or model change. The scoreboard in `evals/REPORT.md` is 
 - ES/VI chrome strings are AI-generated at runtime via the same key. `lib/i18n.ts` only ships English.
 - CSP in `next.config.ts` limits `connect-src` to `'self'` and `https://api.anthropic.com`. A new external host is silently blocked in the browser until it is added there.
 - Tests run on Node's built-in runner (`node:test` + `node:assert/strict` via `tsx`), not Jest or Vitest. Client components cannot be imported in these tests; `scripts/__tests__/fixtures.test.ts` asserts the `SLUG_MAP` invariant as a contract check instead.
+- React-PDF cannot run in the browser here: its layout engine is WebAssembly, which the CSP's `script-src` blocks. `/api/packet` renders with React-PDF on the server; the coverage papers are drawn in the browser with PDFKit (`lib/coverage/documents/pdf.ts`, only ever loaded by `import()`).
 - `app/opengraph-image.tsx` runs under Satori: flexbox only, explicit `display:flex` on every wrapper, WOFF/TTF fonts from `app/_fonts/`.
 - `docs/`, `evals/runs/`, `.env.local` are gitignored. Plans and specs under `docs/superpowers/` are local-only.
 - `v1.0-hackathon` tag and the `-hackathon` Vercel alias are frozen. Ongoing work is `main`.
@@ -191,6 +207,7 @@ Run it after any prompt or model change. The scoreboard in `evals/REPORT.md` is 
 | intake question | `components/intake/steps.tsx` (+ `fields.tsx`), `IntakeData` type, `lib/intakeSchema.ts`, `lib/scenarios.ts`, matching eval persona in `scripts/eval/cases/` | `npm test` (drift checks), re-bake |
 | landing / about copy with numbers | `components/landing/content.ts`, `lib/hiddenGemHighlights.ts`; counts from `lib/programs.ts` | `npm test` (highlight drift test) |
 | PDF | `lib/packet.tsx` | POST `/api/packet` locally |
+| work rule in the coverage check | `lib/coverage/rules.ts`, `facts.ts`, `strings.ts` | `npx tsx scripts/coverage/check-quotes.ts <sources folder>`, `npm test`; no re-bake |
 | model or effort | `ELIGIBILITY_MODEL` / `ELIGIBILITY_EFFORT` + README badge, model name and cost | eval + bake |
 
 ## 10. Size map (largest files, for context budgeting)
