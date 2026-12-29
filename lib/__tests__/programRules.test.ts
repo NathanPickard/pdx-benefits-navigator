@@ -1263,6 +1263,14 @@ test('the landing page ties 80% off water to the lowest incomes', () => {
   assert.match(blurb, /single-family/);
 });
 
+// ──── Garbage bill discount ────
+
+test('extra garbage service for incontinence supplies has the income limits too', () => {
+  // https://www.portland.gov/bps/garbage-recycling/garbage-bill-assistance: "and your
+  // household meets the income eligibility requirements"
+  assert.match(requirementsOf('pdx-garbage-discount'), /incontinence supplies, with income within the program's limits/);
+});
+
 // ──── Transportation Wallet ────
 
 test('partner groups choose who gets a Transportation Wallet, so it stays unknown with no estimate', () => {
