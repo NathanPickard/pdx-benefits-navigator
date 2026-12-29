@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildIcsCalendar, nextRenewalDate, renewalIntervalMonths, withRenewalCycle } from '../calendar.js';
+import { buildIcsCalendar, nextRenewalDate, renewalIntervalMonths, withRenewalDates } from '../calendar.js';
 import type { CalendarEntry } from '../calendar.js';
 import type { MatchResult, Program } from '../../types/program.js';
 import { PROGRAM_BY_ID } from '../programs.js';
@@ -34,14 +34,21 @@ test('renewalIntervalMonths: two-year cycles map to 24, and a shorter period in 
   assert.equal(renewalIntervalMonths(PROGRAM_BY_ID.get('pge-iqbd')?.renewal_cycle), 24);
   // OHP: two years now, but once a year or every six months from late 2027
   assert.equal(renewalIntervalMonths(PROGRAM_BY_ID.get('ohp')?.renewal_cycle), 12);
+  // https://ch461rules.odhs.oregon.gov/rules/461-115-0450.pdf: 12 months, or 24 for some older or disabled adults
+  assert.equal(renewalIntervalMonths(PROGRAM_BY_ID.get('snap')?.renewal_cycle), 12);
 });
 
-test('renewalIntervalMonths: undefined → 12 (default)', () => {
-  assert.equal(renewalIntervalMonths(undefined), 12);
+test('renewalIntervalMonths: "every 12 months" and "each summer" map to 12', () => {
+  assert.equal(renewalIntervalMonths('Every 12 months'), 12);
+  assert.equal(renewalIntervalMonths('Each summer'), 12);
 });
 
-test('renewalIntervalMonths: unrecognized string → 12 (default)', () => {
-  assert.equal(renewalIntervalMonths('Upon re-application'), 12);
+test('renewalIntervalMonths: no cycle gives no interval', () => {
+  assert.equal(renewalIntervalMonths(undefined), null);
+});
+
+test('renewalIntervalMonths: text with no period gives no interval', () => {
+  assert.equal(renewalIntervalMonths('Upon re-application'), null);
 });
 
 test('renewalIntervalMonths: WIC is reminded at its shortest check, 6 months', () => {
@@ -50,18 +57,34 @@ test('renewalIntervalMonths: WIC is reminded at its shortest check, 6 months', (
   assert.equal(renewalIntervalMonths(PROGRAM_BY_ID.get('wic')?.renewal_cycle), 6);
 });
 
+test('renewalIntervalMonths: text that says no renewal is needed gives no interval, even when it names a year', () => {
+  for (const id of ['multco-preschool-for-all', 'veterans-prop-tax-exempt', 'pdx-garbage-discount']) {
+    const cycle = PROGRAM_BY_ID.get(id)?.renewal_cycle;
+    assert.ok(cycle, id);
+    assert.equal(renewalIntervalMonths(cycle), null, id);
+  }
+});
+
+test('every other program with a renewal cycle states a period', () => {
+  const noPeriod = [...PROGRAM_BY_ID.values()]
+    .filter((p) => p.renewal_cycle && renewalIntervalMonths(p.renewal_cycle) === null)
+    .map((p) => p.id)
+    .sort();
+  assert.deepEqual(noPeriod, ['multco-preschool-for-all', 'pdx-garbage-discount', 'veterans-prop-tax-exempt']);
+});
+
 // ──── nextRenewalDate ────
 
 test('nextRenewalDate: adds the renewal interval to the given date', () => {
   const from = new Date(Date.UTC(2026, 0, 15));
-  assert.equal(nextRenewalDate({ renewal_cycle: 'Annual' }, from).toISOString(), '2027-01-15T00:00:00.000Z');
-  assert.equal(nextRenewalDate({ renewal_cycle: 'Quarterly' }, from).toISOString(), '2026-04-15T00:00:00.000Z');
-  assert.equal(nextRenewalDate({ renewal_cycle: 'Monthly' }, from).toISOString(), '2026-02-15T00:00:00.000Z');
+  assert.equal(nextRenewalDate({ renewal_cycle: 'Annual' }, from)?.toISOString(), '2027-01-15T00:00:00.000Z');
+  assert.equal(nextRenewalDate({ renewal_cycle: 'Quarterly' }, from)?.toISOString(), '2026-04-15T00:00:00.000Z');
+  assert.equal(nextRenewalDate({ renewal_cycle: 'Monthly' }, from)?.toISOString(), '2026-02-15T00:00:00.000Z');
 });
 
-test('nextRenewalDate: defaults to 12 months when the cycle is missing', () => {
+test('nextRenewalDate: no date when the cycle is missing', () => {
   const from = new Date(Date.UTC(2026, 5, 1));
-  assert.equal(nextRenewalDate({}, from).toISOString(), '2027-06-01T00:00:00.000Z');
+  assert.equal(nextRenewalDate({}, from), null);
 });
 
 test('nextRenewalDate: does not mutate the input date', () => {
@@ -123,10 +146,21 @@ test('buildIcsCalendar: emits a VEVENT for each entry', () => {
 
 test('a program with no renewal cycle gets no reminder', () => {
   const entries = [makeEntry(), makeEntry({}, { id: 'trimet', name: 'TriMet', renewal_cycle: undefined })];
-  assert.deepEqual(withRenewalCycle(entries), [entries[0]]);
+  const from = new Date(Date.UTC(2026, 11, 29));
+  assert.deepEqual(withRenewalDates(entries, from), [
+    { ...entries[0], renewalDate: new Date(Date.UTC(2027, 11, 29)) },
+  ]);
   const ics = buildIcsCalendar(entries);
   assert.equal((ics.match(/BEGIN:VEVENT/g) ?? []).length, 1);
   assert.doesNotMatch(ics, /TriMet/);
+});
+
+test('Preschool for All gets no reminder, because enrolled children are reenrolled automatically', () => {
+  const program = PROGRAM_BY_ID.get('multco-preschool-for-all');
+  assert.ok(program);
+  const entry = makeEntry({ program_id: program.id }, program);
+  assert.deepEqual(withRenewalDates([entry], new Date(Date.UTC(2026, 11, 29))), []);
+  assert.doesNotMatch(buildIcsCalendar([entry]), /BEGIN:VEVENT/);
 });
 
 test('buildIcsCalendar: VEVENT contains DTSTART, SUMMARY, DTSTAMP, UID', () => {

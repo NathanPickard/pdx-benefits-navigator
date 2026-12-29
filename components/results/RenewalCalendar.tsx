@@ -5,8 +5,7 @@ import { Calendar, Download } from 'lucide-react';
 import {
   buildIcsCalendar,
   downloadIcsFile,
-  nextRenewalDate,
-  withRenewalCycle,
+  withRenewalDates,
 } from '@/lib/calendar';
 import { formatEstimate } from '@/lib/estimate';
 import type { Chrome, LanguageCode } from '@/lib/i18n';
@@ -61,20 +60,18 @@ export function RenewalCalendar({
   chrome: Chrome;
   lang: LanguageCode;
 }) {
-  const renewable = withRenewalCycle(entries);
-  if (renewable.length === 0) return null;
-
   const now = new Date();
   const today = new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
   );
 
-  const upcoming: RenderableEntry[] = renewable
-    .map((e) => ({ ...e, renewalDate: nextRenewalDate(e.program, today) }))
-    .sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime());
+  const upcoming: RenderableEntry[] = withRenewalDates(entries, today).sort(
+    (a, b) => a.renewalDate.getTime() - b.renewalDate.getTime()
+  );
+  if (upcoming.length === 0) return null;
 
   const handleExport = () => {
-    const ics = buildIcsCalendar(renewable);
+    const ics = buildIcsCalendar(entries);
     downloadIcsFile(ics);
   };
 

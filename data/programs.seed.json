@@ -42,7 +42,7 @@
       "Proof of immigration status for each noncitizen applying"
     ],
     "processing_time": "30 days (7 days if expedited)",
-    "renewal_cycle": "Renewal packet 45 days before the due date; a report is due halfway through the benefit period",
+    "renewal_cycle": "At least once a year; up to every two years when every adult is 60 or older or has a disability and no one has earnings. A renewal packet comes 45 days before the due date, and a report is due halfway through the benefit period",
     "contact_phone": "1-800-699-9075",
     "contact_org": "Oregon Department of Human Services (ODHS)",
     "last_verified": "2026-12-29",
@@ -1489,7 +1489,7 @@
       "Immigration documents if applicable"
     ],
     "processing_time": "Up to 30 days (can be extended to 45)",
-    "renewal_cycle": "ODHS sends a renewal packet 45 days before the renewal is due",
+    "renewal_cycle": "At least once a year. ODHS sends a renewal packet 45 days before the renewal is due",
     "contact_phone": "1-800-699-9075",
     "contact_org": "Oregon Department of Human Services (ODHS)",
     "source_url": "https://www.oregon.gov/odhs/cash/pages/tanf.aspx",

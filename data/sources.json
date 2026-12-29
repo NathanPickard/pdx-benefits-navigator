@@ -84,7 +84,7 @@
   },
   {
     "id": "snap-eligibility",
-    "covers": ["snap.eligibility"],
+    "covers": ["snap.eligibility", "snap.renewal_cycle"],
     "url": "https://www.oregon.gov/odhs/food/Pages/snap.aspx",
     "checked_on": "2026-12-29",
     "changes_on": "2027-03-01",
@@ -134,6 +134,15 @@
     "checked_on": "2026-12-29",
     "changes_on": "2027-03-29",
     "expect": ["$4,750"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-renewal-period",
+    "covers": ["snap.renewal_cycle"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-115-0450.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["may not exceed 12 months except", "A certification period of 24 months may be assigned"],
     "check": "auto"
   },
   {
@@ -413,6 +422,15 @@
     "checked_on": "2026-12-29",
     "changes_on": null,
     "expect": ["excess of 60 months"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-renewal-period",
+    "covers": ["oregon-tanf.renewal_cycle"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-115-0430.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["At least once every 12 months for all other individuals"],
     "check": "auto"
   },
   {
