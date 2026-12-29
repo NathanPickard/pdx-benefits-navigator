@@ -646,7 +646,7 @@ test('eviction prevention keeps both programs open to the people they serve', ()
   const text = requirementsOf('multco-eviction-prev');
   assert.match(text, /renters who have an eviction notice/);
   assert.match(text, /homeless or at risk of homelessness, whether they rent, own or have no home/);
-  assert.match(text, /unknown, never no.*estimate \$0/);
+  assert.match(text, /renter with no notice, or someone staying with others, is unknown, estimate \$0/);
 });
 
 test('eviction prevention names the notices and sends a 10-day notice to 211', () => {
@@ -665,7 +665,7 @@ test('eviction prevention gives an unhoused household its own reason for unknown
   // https://multco.us/info/eviction-prevention: STRA is for households "experiencing homelessness"
   assert.match(
     requirementsOf('multco-eviction-prev'),
-    /unhoused household fits the STRA description, but help is limited and the county publishes no STRA amount: report unknown and estimate \$0/,
+    /unhoused household fits the STRA description, but help is limited and the county publishes no STRA amount: unknown, estimate \$0/,
   );
 });
 
@@ -715,21 +715,19 @@ test('renter relocation names all five events and leaves an eviction notice open
   assert.match(text, /substantial change of lease terms/);
 });
 
-test('renter relocation never rules a renter out when no qualifying event is reported', () => {
+test('renter relocation names the events the intake does not ask about', () => {
   // The intake asks only about a rent increase and an eviction notice, two of the five events.
   const text = requirementsOf('pdx-renter-relocation');
   assert.match(text, /rent increase of 10% or more is yes/);
-  assert.match(text, /In every other case the event is unknown, never no, and the estimate is \$0/);
-  assert.match(text, /eviction notice may be for cause.*does not count/);
-  assert.match(text, /does not ask about a lease that was not renewed.*changed lease terms/);
-  assert.doesNotMatch(text, /mark the event no\b/);
+  assert.match(text, /eviction notice is unknown, estimate \$0, because a notice for cause .*does not count/);
+  assert.match(text, /unless the landlord did not renew the lease, ended it for a landlord reason, or changed its terms/);
 });
 
 test('renter relocation names who is exempt, including regulated affordable housing', () => {
   // https://www.portland.gov/code/30/01/085, subsections I.1, I.2, I.3 and I.8
   const text = requirementsOf('pdx-renter-relocation');
   assert.match(text, /must not live with the landlord or rent week to week/);
-  assert.match(text, /most exemptions need a city acknowledgment letter/);
+  assert.match(text, /Most exemptions need a city acknowledgment letter/);
   assert.match(text, /Regulated affordable housing needs no letter.*own share rises less than 10%.*income or program rules/);
   assert.match(text, /does not cover terminations, or voucher holders in market-rate homes/);
 });
@@ -740,7 +738,7 @@ test('renter relocation gives the request and payment deadlines for each kind of
   assert.match(text, /within 45 days of receiving the notice/);
   assert.match(text, /within 31 days of the request/);
   assert.match(text, /at least 45 days before the tenancy ends/);
-  assert.match(text, /for a rent increase or lease change: within six months.*pay it back.*or give notice/);
+  assert.match(text, /Rent increase or lease change:.*Within six months.*pay it back.*or give notice/);
   assert.match(text, /not certified mail/);
   assert.match(programOf('pdx-renter-relocation').processing_time, /31 days/);
 });
@@ -811,12 +809,12 @@ test('inclusionary housing savings are HUD fair market rent minus the 60% rent l
 
 // ──── Community Energy Project ────
 
-test('CEP never rules out income above 50% AMI, because the retrofit program publishes no limit', () => {
+test('CEP keeps income from 50% to 80% AMI open, and names the retrofit program above that', () => {
   // https://www.communityenergyproject.org/portland-home-retrofits: "Depending on funding and
   // eligibility, households may qualify"; its example limits run to 100% AMI, with no cutoff.
   const text = requirementsOf('cep-weatherization');
-  assert.match(text, /Above 80% is no for the home repair program only/);
-  assert.match(text, /income above 50% unknown, never no, even above 80%/);
+  assert.match(text, /From 50% to 80% income is unknown/);
+  assert.match(text, /Above 80% it is no, unless the free retrofit program accepts them/);
   assert.match(text, /Portland Home Retrofits.*does not publish its income limit/);
 });
 
@@ -835,7 +833,7 @@ test('CEP leaves the age test open because the intake cannot show ages 55 to 59'
   // https://www.communityenergyproject.org/home-and-energy-repairs: "Are 55 or older and/or have a disability"
   assert.match(
     requirementsOf('cep-weatherization'),
-    /EITHER.*55 or older.*OR.*disability.*60 or older.*unknown, never no/,
+    /EITHER.*55 or older.*OR.*disability.*60 or older.*neither reported this is unknown/,
   );
 });
 
@@ -902,7 +900,7 @@ test('property tax deferral counts only the income of the applicants and their s
   // "income of the applicant(s) and their spouse(s) that reside in the home"
   const text = requirementsOf('senior-prop-tax-deferral');
   assert.match(text, /Only the income of the owners who apply and their spouses counts/);
-  assert.match(text, /Over \$70,000 with another adult in the home is unknown, never no: estimate \$0/);
+  assert.match(text, /Over \$70,000 with another adult in the home is unknown, estimate \$0/);
   assert.match(text, /only adult.*well over it is no/);
 });
 
@@ -912,7 +910,7 @@ test('property tax deferral covers co-owners, the deed, fire insurance and rever
   assert.match(text, /other than a spouse is also on the deed, every owner must apply and qualify/);
   assert.match(text, /in the owner's own name/);
   assert.match(text, /insured for fire/);
-  assert.match(text, /reverse mortgage usually rules the home out/);
+  assert.match(text, /reverse mortgage, which usually rules the home out/);
 });
 
 test('property tax deferral gives the filing window without the late fee formula', () => {
@@ -941,15 +939,15 @@ test('the veterans exemption stays open to a surviving spouse or partner', () =>
   const text = requirementsOf('veterans-prop-tax-exempt');
   assert.match(text, /EITHER.*40% or more.*OR.*surviving spouse or registered domestic partner/);
   assert.match(text, /even if the veteran was not disabled/);
-  assert.match(text, /no veteran.*unknown, never no/);
-  assert.match(text, /own the home and live in it/);
+  assert.match(text, /no veteran but someone 60 or older: unknown/);
+  assert.match(text, /owns the home and lives in it/);
 });
 
 test('the veterans exemption never reads the household citizenship answer as a no', () => {
   // Same publication, "Who is a veteran?": the citizenship and service rules are about the veteran.
   const text = requirementsOf('veterans-prop-tax-exempt');
-  assert.match(text, /rules are about the veteran, not a surviving spouse.*U\.S\. citizen/);
-  assert.match(text, /something to confirm, never no, and write no separate citizenship requirement/);
+  assert.match(text, /Confirm:.*For a veteran, not a surviving spouse, also: U\.S\. citizen/);
+  assert.match(text, /Write no separate citizenship requirement/);
 });
 
 test('the veterans exemption links to a page that serves both groups', () => {
@@ -1420,11 +1418,19 @@ const UNASKED_FACTS: readonly UnaskedFact[] = [
   ['oregon-tanf', 'fails an income test, a disability and no work', /unknown, estimate \$0, at any income when has_disability is true and employment_status shows no work/],
   ['summer-ebt', 'above 185%, not unhoused', /Above 185% .*otherwise it is no, unless the child gets SNAP, TANF or FDPIR, or is in foster care/],
   ['double-up-food-bucks', 'neither SNAP nor Summer EBT', /unknown when you found either one eligible, and no when both are no/],
+  ['pdx-renter-relocation', 'no 10% increase and no notice', /With neither it is no, unless the landlord did not renew the lease, ended it for a landlord reason, or changed its terms: call 503-823-1303/],
+  ['pdx-renter-relocation', 'a notice or a 10% increase', /rent increase of 10% or more is yes\. A reported eviction notice is unknown, estimate \$0/],
+  ['cep-weatherization', 'above 80% of area median', /Above 80% it is no, unless the free retrofit program accepts them: call 971-544-8710/],
+  ['veterans-prop-tax-exempt', 'no veteran reported', /Any other homeowner is no, unless they are the surviving spouse or partner of a veteran/],
+  ['veterans-prop-tax-exempt', 'no veteran, someone 60 or older', /no veteran but someone 60 or older: unknown, estimate \$0/],
   // The same three steps, for programs outside the owner's table
   ['snap', 'over the gross limit', /Otherwise it is no, unless the household gets TA-DVS/],
   ['erdc', 'only teenagers, no disability', /Only children 13 through 17: unknown, estimate \$0, when has_disability is true; otherwise no, unless/],
   ['school-meals', 'no child listed', /With no child listed it is no, unless an 18-year-old at home is still in high school/],
   ['summer-ebt', 'no child listed', /With no child listed it is no, unless an 18-year-old at home is still in high school/],
+  ['multco-eviction-prev', 'a homeowner who reports no notice', /A homeowner is no, unless they are behind on the mortgage or could lose the home within 21 days: call 211/],
+  ['multco-eviction-prev', 'a renter who reports no notice', /renter with no notice.*unknown.*behind on rent/],
+  ['inclusionary-housing', 'above 80% of area median', /Above 80% it is no, unless they want to buy a home through the program/],
 ];
 
 for (const [id, situation, rule] of UNASKED_FACTS) {

@@ -181,18 +181,14 @@
       ],
       "must_be_renter": true,
       "other_requirements": [
-        "The landlord must pay after ANY ONE of five events: a no-cause eviction; not renewing a fixed-term lease; a qualified landlord reason for ending the tenancy (such as demolition, major repairs, or a sale to a buyer who will live there); a rent increase of 10% or more over 12 months; or a substantial change of lease terms. A reported rent increase of 10% or more is yes. In every other case the event is unknown, never no, and the estimate is $0. A reported eviction notice may be for cause (such as unpaid rent), which does not count. With no such report, the intake does not ask about a lease that was not renewed, a landlord reason for ending the tenancy or changed lease terms: name those events in reasoning",
-        "Rent increase or lease change: ask the landlord for the payment in writing within 45 days of receiving the notice; the landlord must pay within 31 days of the request. Hand over the request or send it by first-class mail, not certified mail; email counts only if the written lease allows it",
+        "The landlord must pay after ANY ONE of five events: a rent increase of 10% or more over 12 months; a no-cause eviction; not renewing a fixed-term lease; a qualified landlord reason for ending the tenancy (such as demolition, major repairs, or a buyer who will live there); or a substantial change of lease terms. A reported rent increase of 10% or more is yes. A reported eviction notice is unknown, estimate $0, because a notice for cause (such as unpaid rent) does not count. With neither it is no, unless the landlord did not renew the lease, ended it for a landlord reason, or changed its terms: call 503-823-1303",
+        "Rent increase or lease change: ask the landlord for the payment in writing within 45 days of receiving the notice; the landlord must pay within 31 days of the request. Use hand delivery or first-class mail, not certified mail; email counts only if the lease allows it. Within six months of the date the change starts, the renter must either pay it back and stay, or give notice and move out",
         "The other three events need no request: the landlord must pay at least 45 days before the tenancy ends",
-        "Before taking the money for a rent increase or lease change: within six months of the date the change starts, the renter must either pay it back and stay on the new terms, or give notice and move out",
-        "The renter must not live with the landlord or rent week to week. Some landlords are exempt, such as one who lives in the other half of a duplex; most exemptions need a city acknowledgment letter that the landlord gave the renter. Regulated affordable housing needs no letter: a rent increase there is exempt when the renter's own share rises less than 10%, or when the rent changed because of the renter's income or program rules. That does not cover terminations, or voucher holders in market-rate homes. The number of homes a landlord owns is not an exemption. The intake does not ask about these: name them as something to confirm and do not lower the estimate",
-        "The amount is per home and depends on bedrooms, which the intake does not ask: for a reported increase of 10% or more, estimate the median and give the amounts by size. Someone who rents a single bedroom gets the studio amount"
+        "Confirm: the renter must not live with the landlord or rent week to week, and the landlord is not exempt. Most exemptions need a city acknowledgment letter that the renter was given; the number of homes a landlord owns is not an exemption. Regulated affordable housing needs no letter: a rent increase there is exempt when the renter's own share rises less than 10%, or when the rent changed because of income or program rules. That does not cover terminations, or voucher holders in market-rate homes",
+        "The amount depends on bedrooms, which the intake does not ask: estimate the median and give the amounts by size. A rented single bedroom gets the studio amount"
       ]
     },
     "application_url": "https://www.portland.gov/phb/rental-services/renter-relocation-assistance",
-    "info_urls": [
-      "https://www.portland.gov/code/30/01/085"
-    ],
     "application_method": "mail",
     "documents_required": [
       "Lease agreement",
@@ -852,27 +848,23 @@
       ],
       "citizenship_status": "any",
       "other_requirements": [
-        "Household income must be at or below 65% of Area Median Income, NOT the federal poverty level. The county accepts either the current gross income of all household members or the household's total income for the full calendar year before intake, so a household can use the lower one",
-        "Write ONE event requirement for the either/or of two programs. (1) Emergency rent assistance is for renters who have an eviction notice; the county also lists a written notice to vacate and a high risk of losing housing within the next 21 days. (2) Short-Term Rent Assistance (STRA) is for households that are homeless or at risk of homelessness, whether they rent, own or have no home, and it states no notice rule. The requirement is yes when a renter reports an eviction notice. An unhoused household fits the STRA description, but help is limited and the county publishes no STRA amount: report unknown and estimate $0. For anyone else it is unknown, never no, because the intake does not ask about missed rent or mortgage payments, a notice to vacate or the risk of losing housing: estimate $0",
-        "When the household is unhoused or staying with others, say in reasoning that STRA can pay for emergency hotel vouchers and rent, and to call 211. When it rents or owns and reports no eviction notice, say in reasoning, 'If you are behind on rent or your mortgage, or could lose your housing within 21 days, call 211 now'",
-        "A 10-day termination notice for unpaid rent is not an eviction order, and the county does not say that it counts as an eviction notice. But 211info may be able to connect a renter who has one to rapid response rent assistance, though funds are limited and not guaranteed. The renter has 10 days to pay the rent before the landlord can go to court, so tell them to call 211 right away. Anyone with a court date must go to court and should call the Eviction Defense Project, 888-585-9638. Put both in next_steps",
-        "Money is limited and help is not guaranteed. 211info pauses referrals when the weekly limit is reached: a household told that referrals are closed should call again the next week. 211 can call people back in turn. Say this in urgency_note. Emergency rent assistance is funded from July 2026 through June 2027",
+        "Income must be at or below 65% of area median income: either the current gross income of all household members or their total for the full calendar year before intake, so use the lower one",
+        "Write ONE event requirement for two programs. (1) Emergency rent assistance is for renters who have an eviction notice; the county also lists a written notice to vacate and a high risk of losing housing within the next 21 days. (2) Short-Term Rent Assistance (STRA) is for households that are homeless or at risk of homelessness, whether they rent, own or have no home. A renter who reports an eviction notice is yes. An unhoused household fits the STRA description, but help is limited and the county publishes no STRA amount: unknown, estimate $0. A renter with no notice, or someone staying with others, is unknown, estimate $0: say, 'If you are behind on rent or could lose your housing within 21 days, call 211 now.' A homeowner is no, unless they are behind on the mortgage or could lose the home within 21 days: call 211",
+        "Next step for a 10-day termination notice for unpaid rent: call 211 right away. The county does not say it counts as an eviction notice, but 211info may connect the renter to rapid response rent assistance, though funds are limited and not guaranteed. The renter has 10 days to pay the rent before the landlord can go to court",
+        "Next step for anyone with a court date: go to court, and call the Eviction Defense Project, 888-585-9638",
+        "Money is limited and help is not guaranteed. 211info pauses referrals when the weekly limit is reached: call again the next week. Say this in urgency_note. Emergency rent assistance is funded from July 2026 through June 2027",
         "Citizenship and immigration status do not matter for emergency rent assistance"
       ]
     },
     "application_url": "https://multco.us/info/eviction-prevention",
-    "info_urls": [
-      "https://multco.us/info/how-access-emergency-rent-assistance",
-      "https://multco.us/info/get-help-rent-or-eviction-notice"
-    ],
     "application_method": "phone",
     "documents_required": [
       "Your eviction notice, termination notice or court papers",
       "Proof of income for everyone in the household",
       "Your lease or rental agreement",
-      "Ask 211info what else the agency needs: the county does not publish a list"
+      "Ask 211info what else the agency needs"
     ],
-    "processing_time": "Not published. 211info pauses referrals when the weekly limit is reached; call again the next week",
+    "processing_time": "Not published; ask when you call 211",
     "contact_phone": "211",
     "contact_org": "211info (dial 211, or text your ZIP code to 898211)",
     "last_verified": "2026-12-29",
@@ -901,18 +893,13 @@
         "portland"
       ],
       "other_requirements": [
-        "The household must own the home and live in it, in the City of Portland, and have homeowners insurance. The intake does not ask about insurance: name it as something to confirm",
-        "The home repair program takes income at or below 50% of median income — NOT the federal poverty level; some households up to 80% are accepted. Above 80% is no for the home repair program only. The retrofit program below may still be open, so mark income above 50% unknown, never no, even above 80%, and tell the resident to call",
-        "The home repair program takes households that qualify by EITHER someone age 55 or older OR someone with a disability. The intake asks only about people 60 or older, so when no one is 60 or older and no one has a disability, mark this unknown, never no",
-        "Portland Home Retrofits, a separate program at the same nonprofit, lists no age or disability rule and does not publish its income limit: insulation, heating and cooling, and air sealing at no cost to homeowners, depending on funding and a short screening. Call 971-544-8710",
-        "Also possible: free leak repair for people who qualify through the Water Bureau, at 971-544-8702",
+        "The household must own the home and live in it, in the City of Portland. Name homeowners insurance as something to confirm",
+        "Two programs at the same nonprofit. Home repair takes income at or below 50% of area median income; some households up to 80% are accepted. Portland Home Retrofits (insulation, heating and cooling, and air sealing at no cost, depending on funding and a short screening) does not publish its income limit. From 50% to 80% income is unknown. Above 80% it is no, unless the free retrofit program accepts them: call 971-544-8710",
+        "Home repair also needs EITHER someone age 55 or older OR someone with a disability. The intake asks only about 60 or older, and the retrofit program lists no age or disability rule, so with neither reported this is unknown",
         "The nonprofit publishes no dollar value for this work, so always estimate $0"
       ]
     },
     "application_url": "https://www.communityenergyproject.org/home-and-energy-repairs",
-    "info_urls": [
-      "https://www.communityenergyproject.org/portland-home-retrofits"
-    ],
     "application_method": "phone",
     "documents_required": [
       "Proof of income",
@@ -948,13 +935,13 @@
         "oregon"
       ],
       "other_requirements": [
-        "This is a loan, not a discount: the state pays the county tax each November 15, puts a lien on the home and charges 6% simple interest a year. The taxes, interest and lien fees must be repaid when the home is sold or changes owner, or the owner dies or moves out for a reason other than health. Say so in reasoning",
-        "Qualify by EITHER being 62 or older by April 15 OR having a disability and receiving, or being eligible for, federal Social Security Disability benefits. The person must be an owner who applies. If someone other than a spouse is also on the deed, every owner must apply and qualify, though on the disability route the others need not be disabled or 62. The intake asks only about 60 or older and any disability, so a yes to one or both is unknown; if both are no, this is no",
-        "The applicant must have owned the home and lived in it for at least the last five full years ending April 15. The intake does not ask: mark it unknown. Exceptions cover medical absences, people who downsized from a home already in the program, and a surviving spouse or disabled heir of a participant",
-        "2026 limits: income of $70,000 or less for the year before (count taxable and nontaxable income), and net worth under $500,000 not counting the home or personal property. Only the income of the owners who apply and their spouses counts, but the intake gives the whole household's. Over $70,000 with another adult in the home is unknown, never no: estimate $0. For someone who is the only adult, a little over $70,000 is unknown, because Oregon can raise the limit for 2027 applications, and well over it is no",
-        "The home's real market value must be under a county limit. In Multnomah County in 2026 it is $771,360 for owners of 5 to 16 years, rising to $1,285,600 at 25 years. The deed must be in the owner's own name (not a life estate or irrevocable trust), and the home must be insured for fire. A reverse mortgage usually rules the home out. The intake does not ask about these: name them as something to confirm",
-        "File the application with your county assessor between January 1 and April 15 (Multnomah County: 503-988-2225). Late applications are accepted through December 1 with a fee",
-        "The estimate is the yearly tax bill the state would pay, not money saved. The intake does not ask the home value, so use the median"
+        "This is a loan, not a discount: the state pays the county tax each November 15, puts a lien on the home and charges 6% simple interest a year. It must all be repaid when the home is sold or changes owner, or the owner dies or moves out for a reason other than health. Say so in reasoning",
+        "Qualify by EITHER being 62 or older by April 15 OR having a disability and receiving, or being eligible for, federal Social Security Disability benefits. The intake asks only about 60 or older and any disability, so a yes to one or both is unknown; if both are no, this is no. The person must be an owner who applies. If someone other than a spouse is also on the deed, every owner must apply and qualify, though on the disability route the others need not be disabled or 62",
+        "The applicant must have owned the home and lived in it for at least the last five full years ending April 15: mark it unknown. Exceptions cover medical absences, people who downsized from a home in the program, and a participant's surviving spouse or disabled heir",
+        "2026 limits: income of $70,000 or less for the year before, taxable and nontaxable, and net worth under $500,000 not counting the home or personal property. Only the income of the owners who apply and their spouses counts. Over $70,000 with another adult in the home is unknown, estimate $0. For someone who is the only adult, a little over $70,000 is unknown, estimate $0, because Oregon can raise the limit for 2027 applications, and well over it is no",
+        "Confirm: the home's real market value is under a county limit ($771,360 in Multnomah County in 2026 for owners of 5 to 16 years, rising to $1,285,600 at 25 years); the deed is in the owner's own name, not a life estate or irrevocable trust; the home is insured for fire; and there is no reverse mortgage, which usually rules the home out",
+        "File with your county assessor between January 1 and April 15 (Multnomah County: 503-988-2225). Late applications are accepted through December 1 with a fee",
+        "The estimate is the yearly tax bill the state would pay, not money saved: use the median"
       ]
     },
     "application_url": "https://www.oregon.gov/dor/programs/property/pages/senior-and-disabled-property-tax-deferral-program.aspx",
@@ -963,17 +950,14 @@
       "Signed application with the income and assets worksheet",
       "Most recent property tax statement",
       "Social Security Disability award letter, if applying because of a disability",
-      "If they apply: reverse mortgage form (OR-RMI), doctor's statement for a medical absence, power of attorney, complete copy of the trust"
+      "If they apply: reverse mortgage form (OR-RMI), doctor's statement for a medical absence, power of attorney, copy of the trust"
     ],
     "processing_time": "Written decision by September",
     "renewal_cycle": "Every two years after initial approval",
     "contact_phone": "503-945-8348 or 800-356-4222",
     "contact_org": "Oregon Department of Revenue",
     "last_verified": "2026-12-29",
-    "source_url": "https://www.oregon.gov/dor/programs/property/pages/senior-and-disabled-property-tax-deferral-program.aspx",
-    "info_urls": [
-      "https://www.oregon.gov/dor/forms/FormsPubs/deferral-disabled-senior_490-015-1.pdf"
-    ]
+    "source_url": "https://www.oregon.gov/dor/programs/property/pages/senior-and-disabled-property-tax-deferral-program.aspx"
   },
   {
     "id": "transportation-wallet",
@@ -1034,17 +1018,12 @@
       "income_basis": "ami",
       "income_max_pct": 80,
       "other_requirements": [
-        "Units are set aside for households at or below 60% of median family income, or at or below 80%, checked when the lease starts — NOT the federal poverty level. The apartments are in Portland, but applicants do not have to live in Portland already or be renting now",
-        "There is no central application: find buildings on the Portland Housing Bureau's unit list and apply to each one. Whether a unit is open is always unknown, because each building fills its own units; report that as unknown and still give the estimate",
-        "The estimate is the yearly saving in a 60% unit compared with HUD's typical rent for the area: use the schedule row for the household size. Above 60% of median income, estimate $0 for up to five people and say why: the rent limit on an 80% unit is not below HUD's typical rent for a studio to a three-bedroom home. Estimate $1,104 for six or more people (a four-bedroom 80% unit). A household that owns its home can qualify, but estimate $0, because the saving is measured against market rent. Actual rents differ by building",
-        "Also possible: buying a home through the program, which has its own income and savings limits"
+        "Units are set aside for households at or below 60% of area median income, or at or below 80%, checked when the lease starts. The apartments are in Portland, but applicants do not have to live in Portland already or be renting now. Above 80% it is no, unless they want to buy a home through the program, which takes income up to 100% of area median income for some units",
+        "There is no central application: find buildings on the Portland Housing Bureau's unit list and apply to each one. Whether a unit is open is always unknown; still give the estimate",
+        "The estimate is the yearly saving in a 60% unit compared with HUD's typical rent for the area: use the schedule row for the household size. Above 60% of median income, estimate $0 for up to five people and say why: the rent limit on an 80% unit is not below HUD's typical rent. Estimate $1,104 for six or more people. A household that owns its home can qualify, but estimate $0, because the saving is measured against market rent"
       ]
     },
     "application_url": "https://www.portland.gov/phb/inclusionary-housing",
-    "info_urls": [
-      "https://www.portland.gov/phb/inclusionary-housing/affordability-requirements",
-      "https://www.portland.gov/phb/documents/2026-income-and-rent-limits-phb/download"
-    ],
     "application_method": "in_person",
     "documents_required": [
       "Proof of income for every adult",
@@ -1155,7 +1134,7 @@
       ],
       "other_requirements": [
         "The helpline is open to people of all ages, incomes and abilities, including family caregivers. There is no other requirement",
-        "A phone line has no dollar value, so always estimate $0. Staff can help people search for resources, enroll in government programs, find adult care homes and get support for unpaid family caregivers; those services have their own rules. For a household with someone age 60 or older or with a disability, put calling 855-673-2372 or 503-988-3646 in next_steps"
+        "A phone line has no dollar value, so always estimate $0. The programs staff help people enroll in have their own rules. For a household with someone age 60 or older or with a disability, put calling 855-673-2372 or 503-988-3646 in next_steps"
       ]
     },
     "application_url": "https://multco.us/info/aging-and-disability-resource-connection-helpline",
@@ -1190,27 +1169,24 @@
         "oregon"
       ],
       "other_requirements": [
-        "Qualify by EITHER being a veteran certified as 40% or more disabled OR being a veteran's surviving spouse or registered domestic partner who has not remarried or entered a new partnership, even if the veteran was not disabled or never filed",
-        "The intake asks about veterans and disability but not the rating or a deceased spouse. A veteran in a household with a disability: mark this unknown, name the rating to confirm, and still give the estimate. Every other homeowner, including one with no veteran in the household: mark it unknown, never no, estimate $0, and say it applies only to a surviving spouse or partner or a certified veteran",
+        "Qualify by EITHER being a veteran certified as 40% or more disabled OR being the surviving spouse or registered domestic partner of a veteran, not remarried or in a new partnership, even if the veteran was not disabled or never filed",
+        "The intake does not ask for the disability rating or about a deceased spouse. A veteran in a household with a disability: unknown, name the rating to confirm, and still give the estimate. A veteran with no disability reported, or no veteran but someone 60 or older: unknown, estimate $0, and say who it is for. Any other homeowner is no, unless they are the surviving spouse or partner of a veteran",
         "The certification comes from the VA or a branch of the Armed Forces, with no income limit, or every year from a licensed physician, with the veteran's total gross income for the year before at or below 185% of the federal poverty level",
-        "The person must own the home and live in it. Three more rules are about the veteran, not a surviving spouse: U.S. citizen, discharged under honorable conditions, and a length or type of service, such as 179 days in a row or one day in a combat zone. The intake does not show them, and its citizenship answer covers the whole household: name them as something to confirm, never no, and write no separate citizenship requirement",
+        "Confirm: the person owns the home and lives in it. For a veteran, not a surviving spouse, also: U.S. citizen, discharged under honorable conditions, and a length or type of service, such as 179 days in a row or one day in a combat zone. Write no separate citizenship requirement",
         "File the claim with your county assessor on or before April 1 for the tax year that starts July 1 (Multnomah County: 503-988-3278). For a home acquired after March 1 and before July 1, file within 30 days",
-        "Also possible: a separate, larger exemption for Oregon National Guard and reserve members deployed for more than 178 days in a row"
+        "Oregon National Guard and reserve members deployed for more than 178 days in a row have a separate, larger exemption"
       ]
     },
     "application_url": "https://multco.us/info/exemptions-special-assessments-deferrals",
     "info_urls": [
       "https://multco.us/info/disabled-veteran-exemption",
-      "https://multco.us/info/veterans-surviving-spouse-exemption",
-      "https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf",
-      "https://www.oregon.gov/odva/benefits/pages/taxes.aspx"
+      "https://multco.us/info/veterans-surviving-spouse-exemption"
     ],
     "application_method": "mail",
     "documents_required": [
-      "DD-214 or other military-issued documentation showing discharge/release under honorable conditions and period of active service",
-      "Certificate of disability (40% or more) issued by U.S. Department of Veterans Affairs, branch of Armed Forces, or licensed physician",
-      "For surviving spouse/partner: marriage certificate or certificate of registered domestic partnership",
-      "For surviving spouse/partner: veteran's death certificate"
+      "DD-214 or other military record showing discharge under honorable conditions and dates of active service",
+      "Certificate of disability (40% or more) from the VA, a branch of the Armed Forces, or a licensed physician",
+      "For a surviving spouse or partner: marriage certificate or certificate of registered domestic partnership, and the veteran's death certificate"
     ],
     "processing_time": "Applies to the tax year that starts July 1 after you file",
     "renewal_cycle": "File once; every year if a licensed physician certifies the disability. File again if the ownership or use of the home changes",
@@ -1224,7 +1200,7 @@
       "kind": "assessed_value_exemption",
       "amounts": [
         {
-          "condition": "Veteran certified as 40% or more disabled by the VA, a branch of the Armed Forces or (with income at or below 185% of the poverty level) a licensed physician; or any eligible surviving spouse or partner, even if the veteran was not disabled",
+          "condition": "Veteran certified as 40% or more disabled, including by a licensed physician; or any eligible surviving spouse or partner, even if the veteran was not disabled",
           "value": 27092
         },
         {
