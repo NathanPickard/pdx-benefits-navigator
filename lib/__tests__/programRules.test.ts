@@ -664,7 +664,12 @@ test('SUN is valued at what the county spends for each child served', () => {
 
 test('SUN gives a phone number the county publishes', () => {
   // https://multco.us/programs/sun-community-schools (page footer)
-  assert.match(programOf('sun-service-system').contact_phone ?? '', /^503-823-4000/);
+  // The card links this text as a phone number, so it holds nothing else.
+  assert.equal(programOf('sun-service-system').contact_phone, '503-823-4000 (county information line)');
+  assert.match(
+    requirementsOf('sun-service-system'),
+    /Next step: .*site manager.*multco\.us\/file\/sun_community_school_contact_list-0\/download/,
+  );
 });
 
 // ──── ADRC Helpline ────

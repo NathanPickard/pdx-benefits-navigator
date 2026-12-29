@@ -1069,7 +1069,8 @@
       ],
       "other_requirements": [
         "SUN Community Schools are open to people of all ages, with a focus on students. Never mark a household no because it has no children: adults can use food pantries, English and computer classes, and recreation at many sites",
-        "Not every school is a SUN Community School, and the intake does not ask which one is nearby, so this is unknown for every household. With a child age 5 through 17, still estimate a value: $741 a year, what the county spends, for each one. With no child that age, estimate $0 and name the adult programs in reasoning"
+        "Not every school is a SUN Community School, and the intake does not ask which one is nearby, so this is unknown for every household. With a child age 5 through 17, still estimate a value: $741 a year, what the county spends, for each one. With no child that age, estimate $0 and name the adult programs in reasoning",
+        "Next step: call the site manager at the nearest SUN school. Names and numbers: multco.us/file/sun_community_school_contact_list-0/download"
       ]
     },
     "application_url": "https://multco.us/programs/sun-community-schools",
@@ -1078,7 +1079,7 @@
       "None listed by the county. Ask the site manager what a program needs"
     ],
     "processing_time": "Not published. Each school signs people up for its own programs",
-    "contact_phone": "503-823-4000 (county information line). Each school has its own site manager: see the SUN Community School Contact List",
+    "contact_phone": "503-823-4000 (county information line)",
     "contact_org": "SUN site manager at your local school; Multnomah County Department of County Human Services",
     "source_url": "https://multco.us/programs/sun-community-schools",
     "benefit_schedule": {
