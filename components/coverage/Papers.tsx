@@ -1,0 +1,545 @@
+'use client';
+
+import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { CalendarDays, ChevronRight, Download, FileText, ListChecks, Lock } from 'lucide-react';
+
+import { fill, type CoverageAnswers, type CoverageResult, type ProgramId } from '@/lib/coverage';
+import { COVERAGE_CONTACTS } from '@/lib/coverage/contacts';
+import {
+  buildExemptionLetter,
+  buildHoursLog,
+  buildNextSteps,
+  downloadCoveragePacket,
+  preloadCoverageDocuments,
+  type DocumentModel,
+} from '@/lib/coverage/documents';
+
+import { COVERAGE_COPY } from './copy';
+import {
+  currentMonthValue,
+  exemptionLetterInputs,
+  formatPay,
+  hoursLogInput,
+  hoursOutcomes,
+  letterReasons,
+  monthChoices,
+  nextStepsInput,
+  personDetails,
+  usualMonthlyPay,
+  type LetterReason,
+  type PersonForm,
+} from './documentInputs';
+
+const copy = COVERAGE_COPY.papers;
+
+type Paper = 'letter' | 'log' | 'steps';
+
+interface PaperStatus {
+  state: 'idle' | 'working' | 'done' | 'failed';
+  /** What the page could not print as typed. */
+  notices: string[];
+}
+
+const IDLE: PaperStatus = { state: 'idle', notices: [] };
+
+const LABEL_STYLE: CSSProperties = {
+  display: 'block',
+  marginBottom: 6,
+  fontWeight: 600,
+  fontSize: '0.92rem',
+  color: 'var(--ink)',
+};
+
+const NOTE_STYLE: CSSProperties = { margin: 0, color: 'var(--ink-2)', fontSize: '0.88rem', lineHeight: 1.55 };
+
+const SMALL_PILL_STYLE: CSSProperties = { fontSize: '0.72rem', padding: '0.15rem 0.55rem' };
+
+interface PapersProps {
+  result: CoverageResult;
+  answers: CoverageAnswers;
+  /** Held by the parent so the details survive a trip back to the questions. */
+  person: PersonForm;
+  onPersonChange: (person: PersonForm) => void;
+}
+
+/**
+ * The take-away documents. Everything typed here stays in this component's
+ * state and goes only into the PDF built on the device.
+ */
+export function Papers({ result, answers, person, onPersonChange }: PapersProps) {
+  const headingId = useId();
+  const [status, setStatus] = useState<Record<Paper, PaperStatus>>({ letter: IDLE, log: IDLE, steps: IDLE });
+
+  const reasons = useMemo(() => result.programs.flatMap((outcome) => letterReasons(outcome)), [result]);
+  const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
+  const [sendProof, setSendProof] = useState(false);
+  const citationsVerified = reasons.every((reason) => reason.citationVerified);
+  const [addCitations, setAddCitations] = useState(citationsVerified);
+
+  const logOutcomes = useMemo(() => hoursOutcomes(result), [result]);
+  const [months] = useState(() => monthChoices(new Date()));
+  const [monthValue, setMonthValue] = useState(() => currentMonthValue(new Date()));
+  const [prefilled, setPrefilled] = useState(false);
+
+  const preloaded = useRef(false);
+  const preload = () => {
+    if (preloaded.current) return;
+    preloaded.current = true;
+    preloadCoverageDocuments();
+  };
+
+  const make = async (paper: Paper, build: () => DocumentModel[], packetName?: string) => {
+    if (status[paper].state === 'working') return;
+    setStatus((current) => ({ ...current, [paper]: { state: 'working', notices: [] } }));
+    try {
+      const models = build();
+      await downloadCoveragePacket(models, models.length === 1 ? models[0].fileName : packetName);
+      const notices = [...new Set(models.flatMap((model) => model.notices.map((notice) => notice.message)))];
+      setStatus((current) => ({ ...current, [paper]: { state: 'done', notices } }));
+    } catch {
+      setStatus((current) => ({ ...current, [paper]: { state: 'failed', notices: [] } }));
+    }
+  };
+
+  const details = personDetails(person);
+  const letterPrograms = [...new Set(reasons.map((reason) => reason.program))];
+  const month = months.find((choice) => choice.value === monthValue) ?? months[0];
+  const pay = usualMonthlyPay(answers);
+
+  const makeLetter = () =>
+    make(
+      'letter',
+      () =>
+        exemptionLetterInputs(reasons, details, {
+          included: new Set(reasons.filter((reason) => !excluded.has(reason.id)).map((reason) => reason.id)),
+          sendProof,
+          addCitations,
+        }).map((input) => buildExemptionLetter(input)),
+      copy.letter.fileName
+    );
+
+  const makeLog = () =>
+    make('log', () => [buildHoursLog(hoursLogInput({ outcomes: logOutcomes, answers, person: details, month, prefilled }))]);
+
+  const makeSteps = () => make('steps', () => [buildNextSteps(nextStepsInput(result, details))]);
+
+  const toggleReason = (id: string, include: boolean) => {
+    setExcluded((current) => {
+      const next = new Set(current);
+      if (include) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  return (
+    <section aria-labelledby={headingId} onPointerEnter={preload} onFocusCapture={preload} style={{ marginTop: 12 }}>
+      <div className="eyebrow mb-2">{copy.eyebrow}</div>
+      <h2
+        id={headingId}
+        className="font-display"
+        style={{ fontSize: 'clamp(1.5rem, 4.4vw, 1.9rem)', lineHeight: 1.15, margin: 0, fontWeight: 500, letterSpacing: '-0.02em' }}
+      >
+        {copy.title}
+      </h2>
+      <p style={{ ...NOTE_STYLE, marginTop: 8, fontSize: '0.98rem' }}>{copy.lead}</p>
+
+      <PersonFields person={person} onChange={onPersonChange} />
+
+      <div className="flex flex-col" style={{ gap: 16, marginTop: 20 }}>
+        {reasons.length > 0 && (
+          <PaperCard
+            Icon={FileText}
+            title={copy.letter.title}
+            body={copy.letter.body}
+            button={copy.letter.button}
+            status={status.letter}
+            onMake={makeLetter}
+          >
+            {letterPrograms.map((program) => (
+              <ReasonChoices
+                key={program}
+                program={program}
+                reasons={reasons.filter((reason) => reason.program === program)}
+                excluded={excluded}
+                onToggle={toggleReason}
+              />
+            ))}
+            <div className="flex flex-col" style={{ gap: 10 }}>
+              <label className="rc-option">
+                <input type="checkbox" checked={sendProof} onChange={(event) => setSendProof(event.target.checked)} />
+                <span>
+                  <span style={{ fontWeight: 600 }}>{copy.letter.sendProof}</span>
+                  <span style={{ display: 'block', ...NOTE_STYLE }}>{copy.letter.sendProofHint}</span>
+                </span>
+              </label>
+              <label className="rc-option">
+                <input
+                  type="checkbox"
+                  checked={addCitations}
+                  onChange={(event) => setAddCitations(event.target.checked)}
+                />
+                <span>
+                  <span style={{ fontWeight: 600 }}>{copy.letter.citations}</span>
+                  {!citationsVerified && (
+                    <span style={{ display: 'block', ...NOTE_STYLE }}>{copy.letter.citationsUnverified}</span>
+                  )}
+                </span>
+              </label>
+            </div>
+            <div>
+              {letterPrograms.map((program) => (
+                <p key={program} style={NOTE_STYLE}>
+                  {fill(copy.letter.addressedTo, {
+                    program: COVERAGE_COPY.programShort[program],
+                    org: COVERAGE_CONTACTS.programs[program].org,
+                  })}
+                </p>
+              ))}
+              {!COVERAGE_CONTACTS.verified && (
+                <p style={{ ...NOTE_STYLE, fontWeight: 600 }}>{copy.letter.addresseeUnverified}</p>
+              )}
+              {letterPrograms.length > 1 && <p style={NOTE_STYLE}>{copy.letter.twoLetters}</p>}
+            </div>
+          </PaperCard>
+        )}
+
+        {logOutcomes.length > 0 && (
+          <PaperCard
+            Icon={CalendarDays}
+            title={copy.log.title}
+            body={copy.log.body}
+            button={copy.log.button}
+            status={status.log}
+            onMake={makeLog}
+          >
+            <MonthField months={months} value={monthValue} onChange={setMonthValue} />
+            <fieldset style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
+              <legend style={{ ...LABEL_STYLE, padding: 0 }}>{copy.log.mode}</legend>
+              <div className="flex flex-col" style={{ gap: 10 }}>
+                <label className="rc-option">
+                  <input type="radio" name={`${headingId}-log-mode`} checked={!prefilled} onChange={() => setPrefilled(false)} />
+                  <span>
+                    <span style={{ fontWeight: 600 }}>{copy.log.blank}</span>
+                    <span style={{ display: 'block', ...NOTE_STYLE }}>{copy.log.blankHint}</span>
+                  </span>
+                </label>
+                <label className="rc-option">
+                  <input type="radio" name={`${headingId}-log-mode`} checked={prefilled} onChange={() => setPrefilled(true)} />
+                  <span>
+                    <span style={{ fontWeight: 600 }}>{copy.log.prefilled}</span>
+                    <span style={{ display: 'block', ...NOTE_STYLE }}>
+                      {copy.log.prefilledHint}{' '}
+                      {pay !== undefined && `${fill(copy.log.prefilledPay, { pay: formatPay(pay) })} `}
+                      {copy.log.rowsStayEmpty}
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+          </PaperCard>
+        )}
+
+        <PaperCard
+          Icon={ListChecks}
+          title={copy.steps.title}
+          body={copy.steps.body}
+          button={copy.steps.button}
+          status={status.steps}
+          onMake={makeSteps}
+        >
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {result.programs.map((outcome) => {
+              const contact = COVERAGE_CONTACTS.programs[outcome.program];
+              return (
+                <li key={outcome.program} style={NOTE_STYLE}>
+                  {fill(copy.steps.contactLabel, {
+                    org: contact.org,
+                    programs: COVERAGE_COPY.programShort[outcome.program],
+                  })}
+                  {': '}
+                  <a
+                    href={`tel:${contact.phone}`}
+                    className="tabular"
+                    style={{
+                      fontWeight: 600,
+                      color: 'oklch(0.40 0.10 150)',
+                      textDecoration: 'underline',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {contact.phone}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          {!COVERAGE_CONTACTS.verified && <p style={{ ...NOTE_STYLE, fontWeight: 600 }}>{copy.contactUnverified}</p>}
+        </PaperCard>
+      </div>
+    </section>
+  );
+}
+
+/* ─────────────────────── Pieces ─────────────────────── */
+
+function PersonFields({ person, onChange }: { person: PersonForm; onChange: (person: PersonForm) => void }) {
+  const id = useId();
+  const set = (field: keyof PersonForm) => (event: { target: { value: string } }) =>
+    onChange({ ...person, [field]: event.target.value });
+
+  return (
+    <fieldset
+      className="rc-card-soft"
+      style={{ margin: '20px 0 0', padding: '18px 20px 16px', minWidth: 0 }}
+      aria-describedby={`${id}-note`}
+    >
+      <legend
+        className="font-display"
+        style={{ float: 'left', width: '100%', padding: 0, marginBottom: 6, fontSize: '1.2rem', fontWeight: 500 }}
+      >
+        {copy.details.legend}
+      </legend>
+      <p id={`${id}-note`} className="flex items-start" style={{ ...NOTE_STYLE, clear: 'both', gap: 8 }}>
+        <Lock size={14} aria-hidden="true" style={{ flexShrink: 0, marginTop: 4 }} />
+        <span>{copy.details.note}</span>
+      </p>
+      <div className="rc-cols-2" style={{ marginTop: 14 }}>
+        <div>
+          <label htmlFor={`${id}-name`} style={LABEL_STYLE}>
+            {copy.details.name}
+          </label>
+          <input
+            id={`${id}-name`}
+            className="rc-input"
+            type="text"
+            autoComplete="name"
+            value={person.name}
+            onChange={set('name')}
+          />
+        </div>
+        <div>
+          <label htmlFor={`${id}-case`} style={LABEL_STYLE}>
+            {copy.details.caseNumber}
+          </label>
+          <input
+            id={`${id}-case`}
+            className="rc-input"
+            type="text"
+            autoComplete="off"
+            value={person.caseNumber}
+            onChange={set('caseNumber')}
+          />
+        </div>
+      </div>
+      <details className="rc-disclosure" style={{ marginTop: 8 }}>
+        <summary>
+          <ChevronRight size={14} className="rc-disclosure-chevron" aria-hidden="true" />
+          <span>{copy.details.more}</span>
+        </summary>
+        <div className="rc-cols-2" style={{ marginTop: 6 }}>
+          <div>
+            <label htmlFor={`${id}-dob`} style={LABEL_STYLE}>
+              {copy.details.dateOfBirth}
+            </label>
+            <input
+              id={`${id}-dob`}
+              className="rc-input"
+              type="date"
+              autoComplete="bday"
+              value={person.dateOfBirth}
+              onChange={set('dateOfBirth')}
+            />
+          </div>
+          <div>
+            <label htmlFor={`${id}-phone`} style={LABEL_STYLE}>
+              {copy.details.phone}
+            </label>
+            <input
+              id={`${id}-phone`}
+              className="rc-input"
+              type="tel"
+              autoComplete="tel"
+              value={person.phone}
+              onChange={set('phone')}
+            />
+          </div>
+        </div>
+        <div style={{ marginTop: 14 }}>
+          <label htmlFor={`${id}-address`} style={LABEL_STYLE}>
+            {copy.details.address}
+          </label>
+          <textarea
+            id={`${id}-address`}
+            className="rc-input"
+            rows={2}
+            autoComplete="street-address"
+            aria-describedby={`${id}-address-hint`}
+            value={person.address}
+            onChange={set('address')}
+          />
+          <p id={`${id}-address-hint`} style={{ ...NOTE_STYLE, marginTop: 4 }}>
+            {copy.details.addressHint}
+          </p>
+        </div>
+      </details>
+    </fieldset>
+  );
+}
+
+interface ReasonChoicesProps {
+  program: ProgramId;
+  reasons: LetterReason[];
+  excluded: ReadonlySet<string>;
+  onToggle: (id: string, include: boolean) => void;
+}
+
+function ReasonChoices({ program, reasons, excluded, onToggle }: ReasonChoicesProps) {
+  return (
+    <fieldset style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
+      <legend style={{ ...LABEL_STYLE, padding: 0 }}>
+        {fill(copy.letter.reasons, { program: COVERAGE_COPY.programShort[program] })}
+      </legend>
+      <div className="flex flex-col" style={{ gap: 10 }}>
+        {reasons.map((reason) => (
+          <label key={reason.id} className="rc-option">
+            <input
+              type="checkbox"
+              checked={!excluded.has(reason.id)}
+              onChange={(event) => onToggle(reason.id, event.target.checked)}
+            />
+            <span style={{ minWidth: 0 }}>
+              <span style={{ fontWeight: 600 }}>{reason.label}</span>
+              {reason.certainty !== 'direct' && (
+                <span className="pill pill-sky" style={{ ...SMALL_PILL_STYLE, marginLeft: 8 }}>
+                  {COVERAGE_COPY.result.certainty[reason.certainty]}
+                </span>
+              )}
+              <span style={{ display: 'block', marginTop: 4, ...NOTE_STYLE }}>
+                {copy.letter.proofHelps} {reason.proofHint}
+              </span>
+              <span style={{ display: 'block', marginTop: 4, ...NOTE_STYLE, overflowWrap: 'anywhere' }}>
+                {copy.letter.citationLabel} {reason.citation}
+                {!reason.citationVerified && (
+                  <span className="pill pill-clay" style={{ ...SMALL_PILL_STYLE, marginLeft: 8 }}>
+                    {COVERAGE_COPY.rule.unverifiedTag}
+                  </span>
+                )}
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+interface MonthFieldProps {
+  months: ReturnType<typeof monthChoices>;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function MonthField({ months, value, onChange }: MonthFieldProps) {
+  const id = useId();
+  return (
+    <div style={{ maxWidth: 320 }}>
+      <label htmlFor={id} style={LABEL_STYLE}>
+        {copy.log.month}
+      </label>
+      <select id={id} className="rc-input" value={value} onChange={(event) => onChange(event.target.value)}>
+        {months.map((choice) => (
+          <option key={choice.value} value={choice.value}>
+            {choice.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+interface PaperCardProps {
+  Icon: typeof FileText;
+  title: string;
+  body: string;
+  button: string;
+  status: PaperStatus;
+  onMake: () => void;
+  children?: ReactNode;
+}
+
+function PaperCard({ Icon, title, body, button, status, onMake, children }: PaperCardProps) {
+  const working = status.state === 'working';
+  const message = { idle: '', working: copy.working, done: copy.done, failed: copy.failed }[status.state];
+
+  return (
+    <div className="rc-card rc-card-pad-lg">
+      <div className="flex items-start" style={{ gap: 12 }}>
+        <span
+          aria-hidden="true"
+          style={{
+            display: 'inline-flex',
+            width: 38,
+            height: 38,
+            borderRadius: 12,
+            background: 'var(--rose-soft)',
+            color: 'oklch(0.40 0.10 150)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <Icon size={19} />
+        </span>
+        <div style={{ minWidth: 0 }}>
+          <h3 className="font-display" style={{ margin: 0, fontSize: '1.3rem', lineHeight: 1.2, fontWeight: 500 }}>
+            {title}
+          </h3>
+          <p style={{ ...NOTE_STYLE, marginTop: 4, fontSize: '0.95rem' }}>{body}</p>
+        </div>
+      </div>
+
+      {children && (
+        <div className="flex flex-col" style={{ gap: 16, marginTop: 16 }}>
+          {children}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center" style={{ gap: '10px 14px', marginTop: 18 }}>
+        <button
+          type="button"
+          className="rc-btn rc-btn-rose"
+          onClick={onMake}
+          aria-disabled={working || undefined}
+          style={{ padding: '0.85rem 1.3rem', whiteSpace: 'normal', lineHeight: 1.2, textAlign: 'left' }}
+        >
+          <Download size={15} aria-hidden="true" style={{ flexShrink: 0 }} /> {button}
+        </button>
+        <span style={{ color: 'var(--ink-2)', fontSize: '0.86rem', fontWeight: 600 }}>
+          {COVERAGE_COPY.standingLine}
+        </span>
+      </div>
+
+      {/* Always mounted, so each change to its text is read out. */}
+      <div role="status" style={{ marginTop: message ? 10 : 0 }}>
+        {message && (
+          <p
+            style={{
+              margin: 0,
+              fontSize: '0.92rem',
+              fontWeight: 600,
+              color: status.state === 'failed' ? 'var(--danger)' : 'var(--ink)',
+            }}
+          >
+            {message}
+          </p>
+        )}
+        {status.notices.map((notice) => (
+          <p key={notice} style={{ ...NOTE_STYLE, marginTop: 6, color: 'var(--ink)' }}>
+            {notice}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}

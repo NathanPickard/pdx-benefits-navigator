@@ -1,4 +1,7 @@
+import Link from "next/link";
+
 import { Wordmark } from "@/components/brand/Wordmark";
+import { COVERAGE_COPY } from "@/components/coverage/copy";
 
 const FOOTER_HEADING_STYLE: React.CSSProperties = {
   marginBottom: 8,
@@ -21,9 +24,13 @@ interface SiteFooterProps {
     title: string;
     children: React.ReactNode;
   };
+  /** Replaces the standing note on a page whose answers take a different route. */
+  note?: string;
+  /** The page's own path, so a footer link to it is marked as the current page. */
+  currentPath?: string;
 }
 
-export function SiteFooter({ thirdColumn }: SiteFooterProps) {
+export function SiteFooter({ thirdColumn, note, currentPath }: SiteFooterProps) {
   return (
     <footer
       className="rc-container"
@@ -41,10 +48,27 @@ export function SiteFooter({ thirdColumn }: SiteFooterProps) {
               maxWidth: 460,
             }}
           >
-            Estimates only — not legal advice. Confirm eligibility with each
-            program before applying. We never store your answers. They go to
-            Anthropic for the analysis, and to our server only when you
-            download the PDF.
+            {note ?? (
+              <>
+                Estimates only — not legal advice. Confirm eligibility with
+                each program before applying. We never store your answers.
+                They go to Anthropic for the analysis, and to our server only
+                when you download the PDF.
+              </>
+            )}
+          </p>
+          <p style={{ fontSize: "0.86rem", margin: "12px 0 0" }}>
+            <Link
+              href={COVERAGE_COPY.path}
+              aria-current={currentPath === COVERAGE_COPY.path ? "page" : undefined}
+              style={{
+                color: "var(--moss-2)",
+                fontWeight: 600,
+                textDecoration: "underline",
+              }}
+            >
+              {COVERAGE_COPY.entry.footer}
+            </Link>
           </p>
         </div>
         <FooterColumn title="Built with">

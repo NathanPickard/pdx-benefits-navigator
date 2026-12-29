@@ -1,0 +1,279 @@
+import {
+  COVERAGE_STRINGS_EN,
+  OHP_LIMITS,
+  RULES,
+  SNAP_LIMITS,
+  fill,
+  type CoverageAnswers,
+  type CoverageResult,
+  type Ground,
+  type GroundCertainty,
+  type ProgramId,
+  type ProgramOutcome,
+  type Rule,
+  type RuleId,
+} from '@/lib/coverage';
+import { COVERAGE_CONTACTS, type CoverageContacts } from '@/lib/coverage/contacts';
+import type {
+  ExemptionLetterInput,
+  HoursLogInput,
+  NextStep,
+  NextStepsInput,
+  PersonDetails,
+} from '@/lib/coverage/documents';
+
+import { COVERAGE_COPY, type LetterGroundKey } from './copy';
+
+type Rules = Readonly<Record<RuleId, Pick<Rule, 'citation' | 'verified'>>>;
+
+const LOCALE = COVERAGE_STRINGS_EN.locale;
+
+/** The optional details a person types for their papers. Held in memory only. */
+export interface PersonForm {
+  name: string;
+  caseNumber: string;
+  /** `YYYY-MM-DD`, as a date input gives it, or empty. */
+  dateOfBirth: string;
+  phone: string;
+  /** One address line per text line. */
+  address: string;
+}
+
+export const EMPTY_PERSON: PersonForm = { name: '', caseNumber: '', dateOfBirth: '', phone: '', address: '' };
+
+export function personDetails(form: PersonForm): PersonDetails {
+  const details: PersonDetails = { name: form.name.trim() };
+  if (form.caseNumber.trim()) details.caseNumber = form.caseNumber.trim();
+  if (form.dateOfBirth) details.dateOfBirth = form.dateOfBirth;
+  if (form.phone.trim()) details.phone = form.phone.trim();
+  const addressLines = form.address
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (addressLines.length > 0) details.addressLines = addressLines;
+  return details;
+}
+
+export function joinPrograms(programs: readonly ProgramId[]): string {
+  return new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(
+    programs.map((program) => COVERAGE_COPY.programShort[program])
+  );
+}
+
+/* ─────────────────────── Exemption letter ─────────────────────── */
+
+const LETTER_VALUES: Partial<Record<LetterGroundKey, Record<string, number>>> = {
+  ohp_child: { maxAge: OHP_LIMITS.childMaxAge.value },
+  ohp_foster: { underAge: OHP_LIMITS.fosterYouthMaxAge.value + 1 },
+  snap_child: { underAge: SNAP_LIMITS.childUnderAge.value },
+};
+
+function isLetterGround(ground: Ground): ground is Ground & { key: LetterGroundKey } {
+  return ground.certainty !== 'short_term' && Object.hasOwn(COVERAGE_COPY.letterGrounds, ground.key);
+}
+
+/** One reason a person can put in their exemption letter. */
+export interface LetterReason {
+  id: string;
+  program: ProgramId;
+  certainty: GroundCertainty;
+  /** The reason in the person's own voice, as the letter prints it. */
+  label: string;
+  /** The proof in the person's own voice, as the letter prints it. */
+  proof: string;
+  /** The same proof as the result screen words it, to show beside the choice. */
+  proofHint: string;
+  citation: string;
+  /** False while any rule behind the citation is unchecked against the official text. */
+  citationVerified: boolean;
+}
+
+/**
+ * The reasons an outcome offers for a letter: grounds that appear to apply,
+ * then grounds the agency decides. Grounds that only cover a short time are
+ * left out, because the letter claims an exemption.
+ */
+export function letterReasons(outcome: ProgramOutcome, rules: Rules = RULES): LetterReason[] {
+  const grounds = outcome.kind === 'exempt' ? [...outcome.grounds, ...outcome.possibleGrounds] : outcome.possibleGrounds;
+  return grounds.filter(isLetterGround).map((ground) => {
+    const copy = COVERAGE_COPY.letterGrounds[ground.key];
+    const citations = [...new Set(ground.ruleIds.map((id) => rules[id].citation))];
+    return {
+      id: `${outcome.program}:${ground.key}`,
+      program: outcome.program,
+      certainty: ground.certainty,
+      label: fill(copy.label, LETTER_VALUES[ground.key]),
+      proof: copy.proof,
+      proofHint: ground.proof,
+      citation: citations.join('; '),
+      citationVerified: ground.ruleIds.every((id) => rules[id].verified),
+    };
+  });
+}
+
+export interface LetterChoices {
+  /** Ids of the reasons to print. */
+  included: ReadonlySet<string>;
+  sendProof: boolean;
+  addCitations: boolean;
+}
+
+/** One letter per program that offers a reason, OHP first, with only the chosen reasons. */
+export function exemptionLetterInputs(
+  reasons: readonly LetterReason[],
+  person: PersonDetails,
+  choices: LetterChoices,
+  contacts: CoverageContacts = COVERAGE_CONTACTS
+): ExemptionLetterInput[] {
+  const programs = [...new Set(reasons.map((reason) => reason.program))];
+  return programs.map((program) => ({
+    person,
+    program,
+    agency: { name: contacts.programs[program].org },
+    grounds: reasons
+      .filter((reason) => reason.program === program && choices.included.has(reason.id))
+      .map((reason) => ({
+        label: reason.label,
+        ...(choices.addCitations && reason.citation ? { citation: reason.citation } : {}),
+        ...(choices.sendProof ? { proof: reason.proof } : {}),
+      })),
+  }));
+}
+
+/* ─────────────────────── Hours log ─────────────────────── */
+
+export interface MonthChoice {
+  /** `YYYY-MM`. */
+  value: string;
+  year: number;
+  /** 1 to 12. */
+  month: number;
+  label: string;
+}
+
+const MONTHS_BACK = 1;
+const MONTHS_AHEAD = 4;
+
+/** Last month, this month and the next few, for the log's month picker. */
+export function monthChoices(today: Date): MonthChoice[] {
+  const format = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const choices: MonthChoice[] = [];
+  for (let offset = -MONTHS_BACK; offset <= MONTHS_AHEAD; offset += 1) {
+    const date = new Date(Date.UTC(today.getFullYear(), today.getMonth() + offset, 1));
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth() + 1;
+    choices.push({ value: `${year}-${String(month).padStart(2, '0')}`, year, month, label: format.format(date) });
+  }
+  return choices;
+}
+
+export function currentMonthValue(today: Date): string {
+  return monthChoices(today)[MONTHS_BACK].value;
+}
+
+/** The outcomes where hours or pay decide the result, so a log is worth keeping. */
+export function hoursOutcomes(result: CoverageResult): ProgramOutcome[] {
+  return result.programs.filter(
+    (outcome) => outcome.kind === 'meeting' || outcome.kind === 'short' || outcome.kind === 'cannot_tell'
+  );
+}
+
+/** The usual monthly pay a person reported, when they work for pay. */
+export function usualMonthlyPay(answers: CoverageAnswers): number | undefined {
+  const { workHours, monthlyEarnings } = answers;
+  return workHours !== undefined && workHours > 0 && monthlyEarnings !== undefined ? monthlyEarnings : undefined;
+}
+
+export function formatPay(amount: number): string {
+  return amount.toLocaleString(LOCALE, {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+interface HoursLogOptions {
+  outcomes: readonly ProgramOutcome[];
+  answers: CoverageAnswers;
+  person: PersonDetails;
+  month: Pick<MonthChoice, 'year' | 'month'>;
+  /** False gives the blank form. */
+  prefilled: boolean;
+}
+
+/**
+ * The log never gets day rows from the answers: a person reports a usual
+ * month, not the days they worked, and the log is signed as true. With two
+ * programs the targets are the higher ones, so a month that meets the log
+ * meets both rules.
+ */
+export function hoursLogInput({ outcomes, answers, person, month, prefilled }: HoursLogOptions): HoursLogInput {
+  const input: HoursLogInput = { person, month: { year: month.year, month: month.month } };
+  if (!prefilled) return input;
+
+  const pictures = outcomes.flatMap((outcome) => ('activity' in outcome && outcome.activity ? [outcome.activity] : []));
+  input.programs = outcomes.map((outcome) => outcome.program);
+  if (pictures.length > 0) {
+    input.requiredHours = Math.max(...pictures.map((picture) => picture.requiredHours));
+    input.payTarget = Math.max(...pictures.map((picture) => picture.income.monthlyThreshold));
+  }
+  const pay = usualMonthlyPay(answers);
+  if (pay !== undefined) input.monthlyPay = pay;
+  return input;
+}
+
+/* ─────────────────────── What to do next ─────────────────────── */
+
+/** Lines in the order first seen, each with every program that gave it. */
+function mergeByText(outcomes: readonly ProgramOutcome[], pick: (outcome: ProgramOutcome) => string[]) {
+  const programsByLine = new Map<string, ProgramId[]>();
+  for (const outcome of outcomes) {
+    for (const line of pick(outcome)) {
+      programsByLine.set(line, [...(programsByLine.get(line) ?? []), outcome.program]);
+    }
+  }
+  return [...programsByLine.entries()].map(([text, programs]) => ({ text, programs }));
+}
+
+/**
+ * The page a person keeps: what to tell the agency, what to keep and who to
+ * call. It carries no dates, because none is confirmed yet.
+ */
+export function nextStepsInput(
+  result: CoverageResult,
+  person: PersonDetails,
+  contacts: CoverageContacts = COVERAGE_CONTACTS
+): NextStepsInput {
+  const copy = COVERAGE_COPY.papers;
+  const several = result.programs.length > 1;
+  const forPrograms = (programs: ProgramId[]) =>
+    several ? { detail: fill(copy.steps.forPrograms, { programs: joinPrograms(programs) }) } : {};
+
+  const steps: NextStep[] = [
+    ...mergeByText(result.programs, (outcome) => outcome.tell).map(({ text, programs }) => ({
+      text,
+      ...forPrograms(programs),
+    })),
+    ...mergeByText(result.programs, (outcome) => outcome.keep).map(({ text, programs }) => ({
+      text: fill(copy.steps.keep, { item: text }),
+      ...forPrograms(programs),
+    })),
+  ];
+
+  const input: NextStepsInput = {
+    steps,
+    contacts: result.programs.map((outcome) => {
+      const { org, phone } = contacts.programs[outcome.program];
+      return {
+        label: fill(copy.steps.contactLabel, { org, programs: joinPrograms([outcome.program]) }),
+        value: phone,
+        ...(contacts.verified ? {} : { note: copy.contactUnverified }),
+      };
+    }),
+  };
+  if (person.name || person.caseNumber) {
+    input.person = { name: person.name, ...(person.caseNumber ? { caseNumber: person.caseNumber } : {}) };
+  }
+  return input;
+}

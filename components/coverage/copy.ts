@@ -1,0 +1,331 @@
+import type {
+  GroundCertainty,
+  GroundKey,
+  OutcomeKind,
+  ProgramId,
+  QuestionId,
+  RequirementState,
+} from '@/lib/coverage';
+
+/**
+ * Grounds that excuse a month or a few months. They are not exemptions, so the
+ * exemption letter never lists them; the person claims them by phone instead.
+ */
+export type ShortTermGroundKey =
+  | 'ohp_recent_release'
+  | 'ohp_hospital_stay'
+  | 'ohp_medical_travel'
+  | 'ohp_disaster';
+
+export type LetterGroundKey = Exclude<GroundKey, ShortTermGroundKey>;
+
+interface LetterGroundCopy {
+  /** The reason, as the person states it in the letter. `{name}` values are filled in. */
+  label: string;
+  /** The proof, as the person lists it in the letter. */
+  proof: string;
+}
+
+const CHILD_PROOF =
+  'The birth certificate of my child, or a school or medical record that shows their age and address.';
+const TREATMENT_PROOF = 'A letter from my treatment program that says I take part.';
+const TANF_PROOF = 'My JOBS plan, and a record that shows I took part.';
+const DISABILITY_PAY_PROOF = 'My award letter from Social Security, the VA, or my insurance company.';
+const CARE_PROOF = 'A note from the doctor or care manager of that person that says I give their care.';
+
+const letterGrounds: Record<LetterGroundKey, LetterGroundCopy> = {
+  ohp_child: {
+    label: 'I am the parent or caregiver of a child age {maxAge} or younger.',
+    proof: CHILD_PROOF,
+  },
+  ohp_tribal: {
+    label: 'I am American Indian or Alaska Native.',
+    proof: 'My tribal ID or enrollment letter, or a letter from my Indian health clinic.',
+  },
+  ohp_veteran: {
+    label: 'I am a veteran, and the VA rates my disability as total.',
+    proof: 'My VA benefits letter that shows a total (100%) rating.',
+  },
+  ohp_treatment: {
+    label: 'I am in a drug or alcohol treatment program.',
+    proof: TREATMENT_PROOF,
+  },
+  ohp_disability_benefits: {
+    label: 'I get disability pay. I ask to be marked as medically frail.',
+    proof: DISABILITY_PAY_PROOF,
+  },
+  ohp_tanf: {
+    label: 'I get TANF, and I follow my JOBS plan.',
+    proof: TANF_PROOF,
+  },
+  ohp_postpartum: {
+    label: 'I was pregnant in the last 12 months.',
+    proof: 'A record of the birth, or of the date the pregnancy ended.',
+  },
+  ohp_foster: {
+    label: 'I was in foster care when I turned 18, and I am under {underAge}.',
+    proof: 'A letter or record that shows I was in foster care at 18.',
+  },
+  ohp_snap_work_rule: {
+    label: 'I get SNAP, and I meet the SNAP work rule.',
+    proof: 'The same proof of hours I keep for SNAP.',
+  },
+  ohp_health_condition: {
+    label:
+      'I have a health problem that makes work or daily tasks hard. I ask to be marked as medically frail.',
+    proof: 'A note from my doctor, nurse, or counselor that names my health problem and how it limits me.',
+  },
+  ohp_care_disabled: {
+    label: 'I take care of a person with a disability.',
+    proof: CARE_PROOF,
+  },
+  snap_child: {
+    label: 'I am responsible for a child under {underAge} who lives with me.',
+    proof: CHILD_PROOF,
+  },
+  snap_unemployment: {
+    label: 'I get unemployment benefits.',
+    proof: 'My unemployment award letter or payment record.',
+  },
+  snap_tribal: {
+    label: 'I am an enrolled member of a tribe.',
+    proof: 'My tribal ID or enrollment letter.',
+  },
+  snap_disability_benefits: {
+    label: 'I get disability pay.',
+    proof: DISABILITY_PAY_PROOF,
+  },
+  snap_student: {
+    label: 'I am in school or training at least half-time.',
+    proof: 'A letter or class schedule from my school that shows I am at least half-time.',
+  },
+  snap_treatment: {
+    label: 'I go to a drug or alcohol treatment program.',
+    proof: TREATMENT_PROOF,
+  },
+  snap_tanf: {
+    label: 'I get TANF, and I follow my JOBS plan.',
+    proof: TANF_PROOF,
+  },
+  snap_tribal_ihs: {
+    label: 'I can get care from Indian health services.',
+    proof: 'A letter from my Indian health clinic.',
+  },
+  snap_health_condition: {
+    label: 'I have a health problem that makes work hard.',
+    proof: 'A note from my doctor, nurse, or counselor that says I am not able to work.',
+  },
+  snap_care_disabled: {
+    label: 'I take care of a person who is disabled or very sick.',
+    proof: CARE_PROOF,
+  },
+};
+
+/**
+ * Every sentence the "keep your coverage" screens add to the rules bundle
+ * (`lib/coverage/strings.ts`), in English. Outcomes, reasons and questions are
+ * never re-worded here. `{name}` marks a value the screen fills in.
+ */
+export const COVERAGE_COPY = {
+  path: '/keep-coverage',
+  standingLine: 'This is not legal advice. ODHS and OHA decide.',
+  programShort: { ohp: 'OHP', snap: 'SNAP' } satisfies Record<ProgramId, string>,
+
+  meta: {
+    title: 'Keep your OHP and SNAP: a two-minute check',
+    description:
+      'New work rules apply to some adults on the Oregon Health Plan (OHP) and SNAP. Answer a few questions to see where you appear to stand. No key, no login, nothing stored.',
+  },
+
+  /** The one-line invitations on other pages. */
+  entry: {
+    landingTag: 'New work rules',
+    landing: 'On OHP or SNAP? See if the new work rules apply to you.',
+    needsKey: 'On OHP or SNAP? You can check the new work rules without a key.',
+    link: 'Take the two-minute check',
+    footer: 'Keep your OHP or SNAP: check the new work rules',
+  },
+
+  footerNote:
+    'Estimates only. This is not legal advice. ODHS and OHA decide. The coverage check runs in your browser. Your answers are not stored, and they are not sent anywhere.',
+
+  backHome: 'Back to navigator',
+
+  footer: {
+    title: 'Navigate',
+    home: 'Home',
+    intake: 'Check every program',
+    about: 'About',
+  },
+
+  intro: {
+    eyebrow: 'Keep your coverage',
+    title: 'Do the new work rules apply to you?',
+    lead: 'New federal rules ask some adults on the Oregon Health Plan (OHP) or SNAP to show 80 hours a month of work, school, service, or a work program. Other adults are exempt. Answer a few short questions to see where you appear to stand.',
+    pills: ['About 2 minutes', 'No login, no key', 'Nothing stored'],
+    points: [
+      {
+        title: 'It is quick.',
+        body: 'You see one question at a time. Most people finish in about two minutes.',
+      },
+      {
+        title: 'It stays with you.',
+        body: 'Your answers stay on this page, on your device. We do not store them or send them anywhere. If you refresh or close the page, they are gone.',
+      },
+      {
+        title: 'It is a first look.',
+        body: 'This is not legal advice. ODHS and OHA decide.',
+      },
+    ],
+    start: 'Start the check',
+    who: 'For adults in Oregon who get OHP, SNAP, or both.',
+  },
+
+  question: {
+    progress: 'Question {n}',
+    progressLimit: '{max} at most. Many people finish sooner.',
+    progressLabel: 'Questions answered',
+    back: 'Back',
+    next: 'Next',
+    countyPlaceholder: 'Choose a county',
+    /** Printed after a number box, to say what the number counts. */
+    suffix: {
+      age: 'years old',
+      youngestChildAge: 'years old',
+      workHours: 'hours a month',
+      workProgramHours: 'hours a month',
+      volunteerHours: 'hours a month',
+      monthlyEarnings: 'a month',
+      earningsLast6Months: 'in 6 months',
+    } satisfies Partial<Record<QuestionId, string>>,
+    dollarSign: '$',
+    stays: 'Your answers stay on this page only. If you refresh or close the page, they are gone.',
+    errors: {
+      pickOne: 'Pick one answer to go on.',
+      pickSome: 'Pick all that fit, or pick \u201CNone of these\u201D.',
+      number: 'Type a number, using digits only.',
+      whole: 'Type a whole number, with no decimal point.',
+      range: 'Type a number from {min} to {max}.',
+      atLeast: 'Type {min} or more.',
+    },
+  },
+
+  result: {
+    eyebrow: 'Your result',
+    title: 'Here is where you appear to stand.',
+    kind: {
+      not_applicable: 'Rule does not appear to apply',
+      exempt: 'Appears exempt',
+      meeting: 'Appears to meet the rule',
+      short: 'Appears short',
+      cannot_tell: 'Cannot tell yet',
+    } satisfies Record<OutcomeKind, string>,
+    state: {
+      met: 'Appears met',
+      unmet: 'Appears not met',
+      unknown: 'Not known yet',
+    } satisfies Record<RequirementState, string>,
+    certainty: {
+      direct: 'Appears to apply',
+      may_apply: 'The agency decides this',
+      short_term: 'Lasts a short time',
+    } satisfies Record<GroundCertainty, string>,
+    hours: '{counted} of {required} hours a month',
+    hoursShort: '{short} hours short',
+    sections: {
+      why: 'Why',
+      possible: 'What may also apply',
+      options: 'Ways to meet the rule',
+      deciders: 'What would settle it',
+      tell: 'What to tell {agency}',
+      keep: 'What proof to keep',
+      timing: 'Timing',
+      caveats: 'Still open',
+    },
+    proofLabel: 'Proof:',
+    askLabel: 'Ask:',
+    notFinal: 'Not settled yet',
+    draft: {
+      title: 'The law quotes here are a working draft.',
+      body: 'We have not checked this wording against the official text yet. Each quote marked \u201CNot yet checked\u201D has a link to the official text.',
+    },
+    change: 'Change my answers',
+    startOver: 'Start over',
+    notSaved:
+      'Nothing here is saved. If you refresh or close this page, your answers and your result are gone. Download your papers first.',
+    more: 'Want to see what other help you may be able to get?',
+    moreLink: 'Check every program',
+  },
+
+  rule: {
+    summary: 'The rule in the law\u2019s words',
+    unverifiedTag: 'Not yet checked',
+    unverified: 'We have not checked this wording against the official text yet.',
+    notFinal: 'Not settled yet.',
+    source: 'Read the official text',
+    newTab: '(opens in a new tab)',
+  },
+
+  papers: {
+    eyebrow: 'Take-aways',
+    title: 'Papers to take with you',
+    lead: 'Each paper is made as a PDF on your device. Nothing is sent to us or to the agency.',
+    details: {
+      legend: 'Your details (optional)',
+      note: 'What you type here is only printed on your papers. It never leaves this device, and it is gone when you refresh or close the page. Leave a box empty to get a blank line you can fill in by hand.',
+      name: 'Your name',
+      caseNumber: 'Case number or Oregon ID',
+      more: 'Add your birth date, phone or address',
+      dateOfBirth: 'Date of birth',
+      phone: 'Phone number',
+      address: 'Mailing address',
+      addressHint: 'Use one line for the street and one line for the city, state and ZIP.',
+    },
+    letter: {
+      title: 'Exemption letter',
+      body: 'A letter that tells the agency why you believe the work rule does not apply to you. It asks the agency to decide.',
+      reasons: 'Reasons to put in the {program} letter',
+      proofHelps: 'Proof that helps:',
+      sendProof: 'I will send proof with the letter',
+      sendProofHint: 'The letter then lists the proof for each reason. Leave this off if you are not sending proof yet.',
+      citations: 'Add the law citations to the letter',
+      citationsUnverified:
+        'We have not checked these citations against the official text yet. They stay off the letter unless you add them.',
+      citationLabel: 'Law or rule:',
+      addressedTo: 'The {program} letter is addressed to {org}.',
+      addresseeUnverified: 'We have not confirmed this name. Check it on a letter from the agency.',
+      twoLetters: 'You get one letter for each program, in one file.',
+      button: 'Make my exemption letter',
+      fileName: 'exemption-letters.pdf',
+    },
+    log: {
+      title: 'Hours log',
+      body: 'A page to write down your hours for one month. Keep it with your pay stubs.',
+      month: 'Month',
+      mode: 'What to fill in',
+      blank: 'A blank form',
+      blankHint: 'You fill in everything by hand.',
+      prefilled: 'Fill in what I told you',
+      prefilledHint: 'Adds your programs and the pay that also meets the rule.',
+      prefilledPay: 'It also adds your usual pay of {pay} a month. Check that it is right for this month before you sign.',
+      rowsStayEmpty: 'The day lines stay empty. We do not know which days you worked.',
+      button: 'Make my hours log',
+    },
+    steps: {
+      title: 'What to do next',
+      body: 'One page with your steps and who to call. It is for you, not for the agency.',
+      button: 'Make my next steps page',
+      keep: 'Keep: {item}',
+      forPrograms: 'For {programs}',
+      contactLabel: '{org} ({programs})',
+    },
+    contactUnverified: 'We have not confirmed this phone number. Check it on a letter from the agency.',
+    working: 'Making your PDF\u2026',
+    done: 'Your PDF is ready. Look in your downloads.',
+    failed: 'We could not make the PDF. Check your connection, then try again.',
+  },
+
+  letterGrounds,
+};
+
+export type CoverageCopy = typeof COVERAGE_COPY;
