@@ -396,5 +396,106 @@
     "changes_on": null,
     "expect": ["public charge test", "800-520-5292", "$270", "18 or younger and head of their household"],
     "check": "auto"
+  },
+  {
+    "id": "ohp-income-limits",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/oha/HSD/OHP/Policies/200-0315-030126.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-01",
+    "expect": ["138%", "190%", "305%", "205%"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-bridge",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-01",
+    "expect": ["Do not have access to affordable health insurance", "$31,920", "apply through February 2027"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-bridge-immigration",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/oha/HSD/OHP/Tools/Bridge-FAQ-EN.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["do not qualify for OHP Bridge"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-any-status",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/oha/hsd/ohp/pages/healthier-oregon.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["no matter their immigration status", "you will not need to wait five years"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-65-income-2027",
+    "covers": ["ohp.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-155-0250.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["1,029", "1,544"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-65-income-2026",
+    "covers": ["ohp.eligibility"],
+    "url": "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de5530.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["994", "1,491"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-65-resources",
+    "covers": ["ohp.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0015.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-29",
+    "expect": ["$2,000", "$3,000"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-2027-changes",
+    "covers": ["ohp.eligibility", "ohp.renewal_cycle"],
+    "url": "https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["through June 30, 2027", "$580", "This will end in late 2027"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-apply",
+    "covers": ["ohp.application_url", "ohp.contact_phone", "ohp.documents_required", "ohp.processing_time"],
+    "url": "https://www.oregon.gov/oha/hsd/ohp/pages/apply.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["1-800-699-9075", "45 calendar days", "adults ages 19-64", "855-673-2372"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-average-rate",
+    "covers": ["ohp.estimated_annual_value", "ohp.benefit_schedule"],
+    "url": "https://www.oregon.gov/oha/ERD/Pages/Oregon-Health-Plan-rates-for-2027-released-10.19.2026.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["$627.68"],
+    "check": "auto",
+    "method": "Adult row and median: the 2027 statewide average rate for all members, $627.68 a month x 12 = $7,532. It is an average because the intake does not ask adults' ages; the published adult rates run from $499.98 to $1,078.96 a month. Maximum: a family of two adults and two children, 2 x $7,532 + 2 x $3,197 = $21,458; the schedule carries larger households to 12 x $7,532 = $90,384."
+  },
+  {
+    "id": "ohp-child-rate",
+    "covers": ["ohp.estimated_annual_value", "ohp.benefit_schedule"],
+    "url": "https://www.oregon.gov/oha/FOD/FODOHPRates/CY27%20OR%20CCO%20Rate%20Certification_Final.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["CHILD 01–05", "$266.45", "$1,078.96"],
+    "check": "auto",
+    "method": "Child row and minimum: the 2027 statewide rate for ages 1 through 5, $266.45 a month x 12 = $3,197. It is the lowest child rate (ages 6-18: $316.67; under age 1: $1,143.35), so the estimate for a child is a low one."
   }
 ]

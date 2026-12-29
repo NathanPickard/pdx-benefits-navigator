@@ -100,39 +100,68 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Free or low-cost health insurance for Oregon residents who meet income limits.",
+    "description": "Free medical, dental, prescription and behavioral health coverage for Oregon residents who meet income limits. Includes OHP Plus, OHP Bridge for adults with somewhat higher incomes, and Healthier Oregon, which covers people regardless of immigration status.",
     "legal_basis": "ORS 414.025 et seq.",
     "estimated_annual_value": {
-      "min": 3000,
-      "max": 6000,
-      "median": 4000
+      "min": 3197,
+      "max": 21458,
+      "median": 7532
     },
     "eligibility": {
-      "income_max_pct_fpl": 200,
+      "income_max_pct_fpl": 305,
       "must_reside_in": [
         "oregon"
       ],
       "citizenship_status": "any",
       "other_requirements": [
-        "Adults: 138% FPL",
-        "Children: 305% FPL",
-        "Pregnant: 190% FPL",
-        "Full OHP is available regardless of immigration status under Oregon's Healthier Oregon program (since July 2023) — includes undocumented residents and DACA recipients"
+        "Each person qualifies by ANY ONE route, so write ONE income requirement for the whole household. The routes: a child under 19 at or below 305% of the federal poverty level; OR a pregnant person at or below 190%; OR an adult age 19 through 64 at or below 138%; OR OHP Bridge, for an adult age 19 through 64 above 138% and up to 200%. The requirement is yes when any person meets a route. The 305% in income_max_pct_fpl is the limit for children only: never apply it to an adult",
+        "OHP Bridge has two more conditions: no access to affordable health insurance, and being a U.S. citizen, U.S. national or lawfully present immigrant. The intake does not ask about insurance, so Bridge is unknown, never yes: estimate $0 for that adult and tell them to apply if a job or family member's plan does not offer affordable coverage. People without immigration documents and, since August 25, 2025, DACA recipients cannot get Bridge. With citizenship 'other' or 'prefer_not_say', it stays unknown. Bridge limits apply through February 2027",
+        "The child, pregnancy and 138% routes are open regardless of immigration status, and lawful permanent residents do not wait five years",
+        "The 138% and Bridge limits are for adults under 65. At 65 or older, the usual limit is adjusted income of $994 a month for one person or $1,491 for two through December 31, 2026, and $1,029 or $1,544 from January 1, 2027, with resources up to $2,000 or $3,000. Long-term care and working people with disabilities have other limits. The intake asks only whether someone is 60 or older, so that person is unknown unless a different route is met, never no because of income. When income is at or below the limit for 65 and older, estimate a value for that person and mention the resource limit; above it, estimate $0 for them. Put the Aging and Disability Resource Connection, 855-673-2372, in next_steps; it can also check Medicare Savings Programs, which help pay Medicare costs",
+        "When no route above is met, the requirement is still unknown, with an estimate of $0, if the household has a member with a disability or a member age 60 or older (disability and long-term care routes have their own limits); if income is at or below 205% (American Indian and Alaska Native adults, and some young adults with special health care needs, qualify up to 205%); or if a household of 2 or more is at or below 305% (someone may be 18, which counts as a child). Otherwise it is no",
+        "Starting in 2027, some adults ages 19 through 64 must meet work or activity rules when they apply or renew: 80 hours a month of work, school, volunteering or caregiving, or school at least half-time, or more than $580 a month in household income. Exemptions include pregnancy, caring for a child under 14, a serious health condition, Medicare, and being American Indian or Alaska Native. In 2027 people can report an exemption without proof, and nobody loses coverage over these rules through June 30, 2027. For an adult without a job, put this in next_steps; do not list it as a requirement",
+        "People can apply at any time of year at benefits.oregon.gov or by phone at 1-800-699-9075. Put this in next_steps; do not list it as a requirement",
+        "The value is what the state pays for coverage, per person: use benefit_schedule and count only the people whose route is met. If nobody's route is confirmed, estimate $0. People who have private insurance can often keep it and still get OHP"
       ]
     },
-    "application_url": "https://www.oregon.gov/oha/hsd/ohp/pages/eligibility.aspx",
+    "application_url": "https://www.oregon.gov/oha/hsd/ohp/pages/apply.aspx",
     "application_method": "online",
     "documents_required": [
-      "Photo ID",
       "Proof of income",
-      "Proof of Oregon residency",
-      "Social Security numbers"
+      "Social Security numbers for everyone who has one",
+      "Proof of naturalization or immigration status, for people who have it",
+      "Information about other health coverage"
     ],
-    "processing_time": "45 days",
-    "renewal_cycle": "every two years",
-    "contact_phone": "1-800-273-0557",
-    "contact_org": "Oregon Health Authority",
-    "source_url": "https://www.oregon.gov/oha/hsd/ohp/pages/eligibility.aspx"
+    "processing_time": "Up to 45 days; longer when a disability decision is needed",
+    "renewal_cycle": "Every two years for most members now (children under 6 keep coverage until age 6). Starting in late 2027: every six months for many adults ages 19-64, once a year for everyone else",
+    "contact_phone": "1-800-699-9075",
+    "contact_org": "ONE Customer Service (Oregon Health Authority and Oregon Department of Human Services)",
+    "source_url": "https://www.oregon.gov/oha/hsd/ohp/pages/apply.aspx",
+    "benefit_schedule": {
+      "description": "What Oregon pays a health plan each year for one covered person, 2027 statewide rates. Add one row for each person whose route is met: the adult row for each adult, the child row for each child.",
+      "unit": "usd_annual",
+      "amounts": [
+        {
+          "condition": "Each covered child under 19",
+          "value": 3197
+        },
+        {
+          "condition": "Each covered adult",
+          "value": 7532
+        },
+        {
+          "condition": "12 covered adults (the largest household the intake accepts)",
+          "value": 90384
+        }
+      ]
+    },
+    "info_urls": [
+      "https://benefits.oregon.gov/",
+      "https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx",
+      "https://www.oregon.gov/oha/hsd/ohp/pages/healthier-oregon.aspx",
+      "https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx"
+    ],
+    "last_verified": "2026-12-29"
   },
   {
     "id": "pdx-renter-relocation",

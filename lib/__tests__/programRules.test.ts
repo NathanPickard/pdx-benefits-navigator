@@ -340,3 +340,74 @@ test('TANF carries the public charge notice and the legal help line', () => {
   // https://www.oregon.gov/odhs/cash/pages/tanf.aspx, "Public charge notice for immigrants"
   assert.match(requirementsOf('oregon-tanf'), /public charge.*800-520-5292/);
 });
+
+// ──── Oregon Health Plan ────
+
+test('OHP gives each group of people its own income limit', () => {
+  // https://www.oregon.gov/oha/HSD/OHP/Policies/200-0315-030126.pdf (OAR 410-200-0315, March 1, 2026)
+  assert.equal(programOf('ohp').eligibility.income_max_pct_fpl, 305);
+  const text = requirementsOf('ohp');
+  assert.match(text, /child under 19 at or below 305%/);
+  assert.match(text, /pregnant person at or below 190%/);
+  assert.match(text, /adult age 19 through 64 at or below 138%/);
+  assert.match(text, /limit for children only: never apply it to an adult/);
+});
+
+test('OHP Bridge lists its three conditions and stays unknown', () => {
+  // https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx
+  // https://www.oregon.gov/oha/HSD/OHP/Tools/Bridge-FAQ-EN.pdf (immigration status)
+  const text = requirementsOf('ohp');
+  assert.match(text, /OHP Bridge, for an adult age 19 through 64 above 138% and up to 200%/);
+  assert.match(text, /no access to affordable health insurance/);
+  assert.match(text, /U\.S\. citizen, U\.S\. national or lawfully present immigrant/);
+  assert.match(text, /DACA recipients cannot get Bridge/);
+  assert.match(text, /Bridge is unknown, never yes: estimate \$0/);
+});
+
+test('OHP is open at any immigration status outside Bridge', () => {
+  // https://www.oregon.gov/oha/hsd/ohp/pages/healthier-oregon.aspx
+  assert.equal(programOf('ohp').eligibility.citizenship_status, 'any');
+  assert.match(requirementsOf('ohp'), /child, pregnancy and 138% routes are open regardless of immigration status/);
+});
+
+test('OHP treats people 65 and older separately, with both years of limits', () => {
+  // https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de5530.pdf (2026)
+  // https://ch461rules.odhs.oregon.gov/rules/461-155-0250.pdf (from January 1, 2027)
+  // https://ch461rules.odhs.oregon.gov/rules/461-160-0015.pdf (resources)
+  const text = requirementsOf('ohp');
+  assert.match(text, /\$994 a month for one person or \$1,491 for two through December 31, 2026/);
+  assert.match(text, /\$1,029 or \$1,544 from January 1, 2027/);
+  assert.match(text, /resources up to \$2,000 or \$3,000/);
+  assert.match(text, /never no because of income/);
+  assert.match(text, /855-673-2372/);
+});
+
+test('OHP explains the 2027 work rules and the renewal change', () => {
+  // https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx
+  const text = requirementsOf('ohp');
+  assert.match(text, /80 hours a month/);
+  assert.match(text, /more than \$580 a month in household income/);
+  assert.match(text, /child under 14/);
+  assert.match(text, /through June 30, 2027/);
+  assert.match(programOf('ohp').renewal_cycle ?? '', /late 2027: every six months/);
+});
+
+test('OHP sends people to the application line, not the member line', () => {
+  // https://www.oregon.gov/oha/hsd/ohp/pages/apply.aspx
+  assert.equal(programOf('ohp').contact_phone, '1-800-699-9075');
+  assert.match(programOf('ohp').application_url, /\/ohp\/pages\/apply\.aspx$/);
+  assert.match(requirementsOf('ohp'), /benefits\.oregon\.gov/);
+});
+
+test('OHP is valued per covered person at the 2027 rates', () => {
+  // https://www.oregon.gov/oha/ERD/Pages/Oregon-Health-Plan-rates-for-2027-released-10.19.2026.aspx
+  // https://www.oregon.gov/oha/FOD/FODOHPRates/CY27%20OR%20CCO%20Rate%20Certification_Final.pdf, table 1
+  const child = Math.round(266.45 * 12);
+  const adult = Math.round(627.68 * 12);
+  assert.deepEqual(scheduleValues('ohp'), [child, adult, 12 * adult]);
+  assert.deepEqual(programOf('ohp').estimated_annual_value, {
+    min: child,
+    max: 2 * adult + 2 * child,
+    median: adult,
+  });
+});
