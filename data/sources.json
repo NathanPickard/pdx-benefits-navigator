@@ -956,5 +956,43 @@
     "changes_on": null,
     "expect": ["307.286", "178 consecutive days"],
     "check": "auto"
+  },
+  {
+    "id": "oregon-eitc-law",
+    "covers": ["oregon-eitc.eligibility", "oregon-eitc.estimated_annual_value"],
+    "url": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orlaw0142.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["17 percent of the earned income credit", "ning on or after January 1, 2026"],
+    "check": "auto",
+    "method": "Oregon Laws 2026, chapter 142, sections 3 and 10: 14% of the federal credit, or 17% with a dependent under 3. Largest: 17% of $8,231 = $1,399. Median: 14% of the largest one-child credit, $4,427 = $620. Minimum: $1, because the credit falls to a few dollars near the income limit."
+  },
+  {
+    "id": "oregon-eitc-credits-page",
+    "covers": ["oregon-eitc.eligibility", "oregon-eitc.documents_required"],
+    "url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["Oregon EIC for ITIN filers", "Schedule OR-EIC-ITIN", "9 percent of your federal EITC"],
+    "check": "auto",
+    "method": "On December 29, 2026 this page still showed the 2025 rates, 9% and 12%."
+  },
+  {
+    "id": "oregon-eitc-federal-tables",
+    "covers": ["oregon-eitc.eligibility", "oregon-eitc.estimated_annual_value"],
+    "url": "https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["$51,593", "$58,629", "$62,974", "$70,244", "$8,231", "$7,316", "$4,427", "$664"],
+    "check": "auto"
+  },
+  {
+    "id": "oregon-eitc-federal-formula",
+    "covers": ["oregon-eitc.eligibility"],
+    "url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["$13,020", "$18,290", "$31,160", "$23,890", "$10,860"],
+    "check": "auto"
   }
 ]

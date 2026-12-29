@@ -887,3 +887,32 @@ test('the veterans exemption pairs the Department of Revenue with its own phone 
   assert.equal(program.contact_org, 'Oregon Department of Revenue');
   assert.equal(program.contact_phone, '503-378-4988 or 800-356-4222');
 });
+
+// ──── Oregon earned income credit ────
+
+test('Oregon EITC pays 14% or 17% of the 2026 federal credit', () => {
+  // https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orlaw0142.pdf, sections 3 and 10
+  // Federal credits: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+  assert.match(requirementsOf('oregon-eitc'), /14%.*17%/);
+  assert.match(programOf('oregon-eitc').description, /14%.*17%/);
+  assert.doesNotMatch(requirementsOf('oregon-eitc'), /\b9% of it|\$966/);
+  const largest = [664, 4427, 7316, 8231].map((credit) => Math.round(credit * 0.14));
+  const largestUnder3 = [4427, 7316, 8231].map((credit) => Math.round(credit * 0.17));
+  const usd = (value: number) => `$${value.toLocaleString('en-US')}`;
+  for (const value of [...largest, ...largestUnder3]) {
+    assert.ok(requirementsOf('oregon-eitc').includes(usd(value)), `missing ${usd(value)}`);
+  }
+  assert.equal(programOf('oregon-eitc').estimated_annual_value.median, largest[1]);
+});
+
+test('the Oregon EITC worked example matches its own formula', () => {
+  // Two children, $48,000, not married: $7,316 - 21.06% x ($48,000 - $23,890)
+  const federal = 7316 - 0.2106 * (48_000 - 23_890);
+  assert.ok(requirementsOf('oregon-eitc').includes(`about $${Math.round(federal * 0.14)} Oregon`));
+});
+
+test('Oregon EITC is open to people who file with an ITIN', () => {
+  // https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx, "Oregon EIC for ITIN filers"
+  assert.match(requirementsOf('oregon-eitc'), /ITIN.*OR-EIC-ITIN/);
+  assert.match(programOf('oregon-eitc').documents_required.join(' | '), /ITIN/);
+});
