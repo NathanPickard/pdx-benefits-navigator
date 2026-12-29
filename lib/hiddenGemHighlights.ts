@@ -64,10 +64,10 @@ export const HIDDEN_GEM_HIGHLIGHTS: readonly HiddenGemHighlight[] = [
   {
     programId: 'transportation-wallet',
     name: 'Transportation Wallet',
-    value: '$100 – $308 / yr',
+    value: '$275+ / yr',
     jurisdiction: 'portland',
     blurb:
-      'TriMet, BIKETOWN, and parking credits for income-qualified residents.',
+      'Free TriMet, BIKETOWN, and ride funds. Partner community groups choose residents with low incomes.',
   },
 ];
 

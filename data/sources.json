@@ -1221,5 +1221,69 @@
     "expect": ["$22.55 monthly garbage bill discount", "Tier 2", "one to two billing cycles", "503-823-7202"],
     "check": "auto",
     "method": "$22.55 x 12 = $270.60 a year. The amount may change each July."
+  },
+  {
+    "id": "wallet-program",
+    "covers": ["transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/access-all",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["is not open to the general public", "Be at least 18 years old", "once per calendar year", "Northwest or Central Eastside Parking Districts"],
+    "check": "auto"
+  },
+  {
+    "id": "wallet-faqs",
+    "covers": ["transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/access-all-faqs",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["a fixed number of Wallets to distribute each year", "from 2025 through 2026"],
+    "check": "auto"
+  },
+  {
+    "id": "wallet-low-income-list",
+    "covers": ["transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/low-income-criteria-access-all",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["qualifying for at least one of the below services", "Affordable Housing Resident", "Oregon Promise"],
+    "check": "auto"
+  },
+  {
+    "id": "wallet-contents",
+    "covers": ["transportation-wallet.estimated_annual_value", "transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/once-you-receive-your-wallet",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["$200 in TriMet funds", "A $75 prepaid card", "$225 - $300 in transit funds", "One $100 - $175 prepaid card per household", "a new Adult Hop card with an annual pass"],
+    "check": "auto",
+    "method": "2026 options. Minimum: $200 + $75 = $275 (one person, all modes). Median: the yearly pass at the Honored Citizen price, $308. Maximum: the yearly pass at the adult price, $1,100, for people without an Honored Citizen card."
+  },
+  {
+    "id": "wallet-prepaid-card",
+    "covers": ["transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/tips-registering",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["excludes gas and parking"],
+    "check": "auto"
+  },
+  {
+    "id": "wallet-2027-partners",
+    "covers": ["transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/transportation-wallet-partner-selection",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-31",
+    "expect": ["Our timeline to review applications and notify selected partners has been extended"],
+    "check": "auto"
+  },
+  {
+    "id": "trimet-yearly-pass",
+    "covers": ["transportation-wallet.estimated_annual_value"],
+    "url": "https://trimet.org/fares/1yearpass.htm",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["$1,100", "$308"],
+    "check": "auto"
   }
 ]

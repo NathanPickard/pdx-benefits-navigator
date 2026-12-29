@@ -1214,6 +1214,38 @@ test('the landing page ties 80% off water to the lowest incomes', () => {
   assert.match(blurb, /single-family/);
 });
 
+// ──── Transportation Wallet ────
+
+test('partner groups choose who gets a Transportation Wallet, so it stays unknown with no estimate', () => {
+  // https://www.portland.gov/transportation/wallet/access-all: "not open to the general public"
+  // https://www.portland.gov/transportation/wallet/access-all-faqs: "a fixed number of Wallets"
+  const text = requirementsOf('transportation-wallet');
+  assert.match(text, /Not open to the public/);
+  assert.match(text, /fixed number.*mark it unknown and report no estimate \(0\)/);
+  assert.match(text, /2027.*not been announced/);
+});
+
+test('the Transportation Wallet uses a list of programs, not a poverty level', () => {
+  // https://www.portland.gov/transportation/wallet/low-income-criteria-access-all
+  const { eligibility } = programOf('transportation-wallet');
+  assert.equal(eligibility.income_max_pct_fpl, undefined);
+  assert.equal(eligibility.age_min, 18);
+  assert.match(requirementsOf('transportation-wallet'), /Water Bureau.*unemployment/i);
+});
+
+test('the Transportation Wallet range covers its 2026 options and pays for no parking', () => {
+  // https://www.portland.gov/transportation/wallet/once-you-receive-your-wallet: $200 + $75
+  // https://trimet.org/fares/1yearpass.htm: $308 Honored Citizen, $1,100 adult
+  assert.deepEqual(programOf('transportation-wallet').estimated_annual_value, {
+    min: 200 + 75,
+    median: 308,
+    max: 1100,
+  });
+  const blurb = HIDDEN_GEM_HIGHLIGHTS.find((h) => h.programId === 'transportation-wallet')?.blurb ?? '';
+  assert.doesNotMatch(blurb, /parking/i);
+  assert.match(blurb, /community groups/);
+});
+
 // ──── Prompt rule for programs with several routes ────
 
 test('the prompt lets one listed route satisfy the income requirement above the structured ceiling', () => {

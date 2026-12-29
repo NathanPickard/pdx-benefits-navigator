@@ -1113,34 +1113,37 @@
     "jurisdiction": "portland",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "A program offering free transportation resources (funds or credits) to eligible low-income Portlanders, helping pay for transit, e-bike and e-scooter-share, ride-share, taxi services, and more.",
+    "description": "A free yearly package of transit fares and travel funds for Portlanders with low incomes: a TriMet pass or fares, a BIKETOWN membership, and a prepaid card for transit, bike and scooter share, ride-share, and taxis. Partner community groups choose who gets one.",
     "legal_basis": "PBOT Resolution",
     "estimated_annual_value": {
-      "min": 100,
-      "max": 308,
-      "median": 100
+      "min": 275,
+      "max": 1100,
+      "median": 308
     },
     "eligibility": {
-      "income_max_pct_fpl": 200,
+      "age_min": 18,
       "must_reside_in": [
         "portland"
       ],
       "other_requirements": [
-        "Access for All wallet requires referral by a participating community-based organization — not a self-service online application",
-        "Available once per calendar year"
+        "Not open to the public: partner community groups choose people from a fixed number of wallets and contact them, and the city does not publish the list of groups. The intake cannot confirm being chosen: mark it unknown and report no estimate (0)",
+        "Low income means qualifying for any ONE of these; there is no separate income limit: SNAP, OHP, TANF, WIC, LIHEAP, ERDC, free or reduced-price school meals, a housing voucher, the TriMet income fare, Water Bureau financial assistance, living in affordable housing, unemployment benefits, a Social Security Disability award letter, BIKETOWN for All, or Oregon Promise. Mark it yes when the household fits one of them, otherwise unknown",
+        "One wallet each calendar year. In 2026 it held a TriMet yearly pass ($308 at the Honored Citizen price, $1,100 at the adult price), or $275 in fares and prepaid travel funds for one person, or $325 to $475 for a household. The card does not pay for gas or parking",
+        "The groups for 2027 and 2028 had not been announced on December 29, 2026",
+        "Also possible: a Parking District wallet for people who live or work in the Northwest or Central Eastside parking districts"
       ]
     },
     "application_url": "https://www.portland.gov/transportation/wallet/access-all",
     "application_method": "in_person",
     "documents_required": [
-      "Proof of Portland residency",
-      "Proof of income OR enrollment in qualifying program"
+      "Ask the partner community group what it needs"
     ],
-    "processing_time": "2-3 weeks",
-    "renewal_cycle": "Calendar year (once per calendar year)",
+    "processing_time": "Not published; the partner community group contacts the people it chooses",
+    "renewal_cycle": "Once each calendar year; you apply again each year",
     "contact_org": "Portland Bureau of Transportation (PBOT)",
     "source_url": "https://www.portland.gov/transportation/wallet/access-all",
-    "contact_phone": "311"
+    "contact_phone": "311",
+    "last_verified": "2026-12-29"
   },
   {
     "id": "inclusionary-housing",
