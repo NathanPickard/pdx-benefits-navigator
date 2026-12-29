@@ -81,10 +81,18 @@ test('the SNAP work rule exempts people caring for a child under 14', () => {
   assert.match(requirementsOf('snap'), /under age 14/);
 });
 
-test('SNAP carries the public charge notice and the legal help line', () => {
+test('the public charge notice for five programs lives once, in the prompt', () => {
   // https://www.oregon.gov/odhs/food/Pages/snap.aspx: "As of Sep. 18, 2026"
-  assert.match(requirementsOf('snap'), /September 18, 2026.*public charge/);
-  assert.match(requirementsOf('snap'), /800-520-5292/);
+  // https://www.oregon.gov/odhs/cash/pages/tanf.aspx, "Public charge notice for immigrants"
+  // https://www.oregon.gov/oha/ERD/Pages/public-charge.aspx: "medical, food, housing, cash, or childcare assistance"
+  // https://www.oregon.gov/odhs/news/Documents/public-charge-factsheet-sept-2026-en.pdf (hotline)
+  // DELC's ERDC page still says child care is not counted; it predates September 18, 2026.
+  const notice = /Public charge: as of September 18, 2026.*\n/.exec(ELIGIBILITY_SYSTEM_PROMPT)?.[0] ?? '';
+  assert.match(notice, /many immigrants are exempt.*next_steps.*800-520-5292/);
+  for (const id of ['snap', 'ohp', 'erdc', 'oregon-tanf', 'summer-ebt']) {
+    assert.ok(notice.includes(programOf(id).short_name), `the notice does not name ${id}`);
+    assert.doesNotMatch(requirementsOf(id), /public charge/, id);
+  }
 });
 
 test('a household that gets ERDC or TA-DVS can be over the SNAP gross limit', () => {
@@ -363,11 +371,6 @@ test('TANF names the noncitizens who qualify and leaves other answers open', () 
   assert.match(text, /'other'.*unknown/);
 });
 
-test('TANF carries the public charge notice and the legal help line', () => {
-  // https://www.oregon.gov/odhs/cash/pages/tanf.aspx, "Public charge notice for immigrants"
-  assert.match(requirementsOf('oregon-tanf'), /public charge.*800-520-5292/);
-});
-
 // ──── Oregon Health Plan ────
 
 test('OHP gives each group of people its own income limit', () => {
@@ -402,15 +405,6 @@ test('OHP is never no because of income, and names the routes the intake cannot 
   assert.match(text, /Under 250%:.*under 65 who needs treatment for breast or cervical cancer/);
   assert.match(text, /Up to 305%: someone who is 18/);
   assert.match(text, /Up to 400%, when is_veteran is true: a dental-only program/);
-});
-
-test('OHP carries the public charge notice and the legal help line', () => {
-  // https://www.oregon.gov/oha/ERD/Pages/public-charge.aspx
-  // https://www.oregon.gov/odhs/news/Documents/public-charge-factsheet-sept-2026-en.pdf
-  assert.match(
-    requirementsOf('ohp'),
-    /As of September 18, 2026, OHP may count in an immigrant's public charge test, though many immigrants are exempt.*800-520-5292.*next_steps/,
-  );
 });
 
 test('OHP counts a person 60 or older under the 65+ limit wherever it says whom to value', () => {
@@ -535,17 +529,6 @@ test('ERDC is open at any immigration status', () => {
   // https://www.oregon.gov/delc/programs/pages/erdc.aspx
   assert.equal(programOf('erdc').eligibility.citizenship_status, 'any');
   assert.match(requirementsOf('erdc'), /Children qualify regardless of immigration status/);
-});
-
-test('ERDC carries the public charge notice that replaced the 2022 rule', () => {
-  // https://www.oregon.gov/oha/ERD/Pages/public-charge.aspx: "medical, food, housing, cash, or childcare assistance"
-  // DELC's ERDC page still says child care is not counted; it predates September 18, 2026.
-  const text = requirementsOf('erdc');
-  assert.match(
-    text,
-    /As of September 18, 2026, child care assistance may count in an immigrant's public charge test, though many immigrants are exempt.*800-520-5292.*next_steps/,
-  );
-  assert.doesNotMatch(text, /not counted in a public charge test/);
 });
 
 test('ERDC says the waitlist is active and what changes on January 1, 2027', () => {
