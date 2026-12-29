@@ -219,7 +219,7 @@ The screener covers four levels of government:
 | Jurisdiction | Programs |
 |---|---|
 | **Federal** | WIC · School Meals · Lifeline (phone and internet) |
-| **Oregon** | SNAP · Oregon Health Plan (Medicaid) · ERDC childcare · Oregon EITC · Oregon Kids Credit · Summer EBT · PGE Income-Qualified Bill Discount · Pacific Power Low-Income Discount · NW Natural Bill Discount · LIHEAP + Energy Trust · Senior/Disabled Property Tax Deferral · Veterans Property Tax Exemption · TANF · 💎 Double Up Food Bucks |
+| **Oregon** | SNAP · Oregon Health Plan (Medicaid) · ERDC childcare · Oregon EITC · Oregon Kids Credit · Summer EBT · PGE Income-Qualified Bill Discount · Pacific Power Low-Income Discount · NW Natural Bill Discount · Energy Bill Assistance (LIHEAP) and Home Energy Upgrades · Senior/Disabled Property Tax Deferral · Veterans Property Tax Exemption · TANF · 💎 Double Up Food Bucks |
 | **Multnomah County** | 💎 Eviction Prevention · 💎 SUN Community Schools · 💎 ADRC Helpline (aging and disability) · 💎 Preschool for All · 💎 TriMet Reduced Fare |
 | **City of Portland** | 💎 Renter Relocation Assistance · 💎 Water Bureau Financial Assistance · 💎 CEP Home Weatherization (PCEF-funded) · 💎 Transportation Wallet · 💎 Inclusionary Housing · 💎 Garbage Bill Discount · 💎 Portland Rides E-Bike Rebate · 💎 Parks Access Discount |
 

@@ -1160,10 +1160,25 @@ test('energy help in Multnomah County starts with 211, not the state office', ()
 });
 
 test('income above the bill help limit leaves home energy upgrades open', () => {
-  // Energy Trust, June 1, 2026: no-cost offers "≤80% AMI"
+  // Energy Trust, June 1, 2026: no-cost offers "≤80% AMI", moderate income "≤150% AMI"
   const text = requirementsOf('liheap-energy-trust');
-  assert.match(text, /covers bill help only/);
-  assert.match(text, /Between 60% of state median and 80% of area median.*unknown.*estimate \$0/);
+  assert.match(text, /EITHER for bill help.*60% of Oregon state median.*OR for free home energy upgrades.*80% of area median/);
+  assert.match(text, /Above 60% of state median income there is no bill help: report no estimate \(0\)/);
+  assert.match(text, /Up to 80% of area median income, mark income unknown/);
+  assert.match(text, /Also possible: Energy Trust discounts.*81% to 150% of area median/);
+  assert.doesNotMatch(text, /mark it no/);
+});
+
+test('income above the bill help limit opens no other program through LIHEAP', () => {
+  // TriMet and the Transportation Wallet both list LIHEAP
+  assert.match(requirementsOf('liheap-energy-trust'), /Above 60%.*never count LIHEAP as a possible enrollment for another program/);
+});
+
+test('energy help lists its real documents and claims no processing time', () => {
+  // OHCS PY2027 Energy Assistance manual; no page publishes a processing time
+  const program = programOf('liheap-energy-trust');
+  assert.match(program.documents_required.join(' | '), /last 30 days.*not required for OEAP/);
+  assert.match(program.processing_time, /Not published/);
 });
 
 test('a missing Social Security number does not end energy help', () => {
