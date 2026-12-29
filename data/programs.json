@@ -1017,46 +1017,72 @@
   {
     "id": "inclusionary-housing",
     "name": "Portland Inclusionary Housing Program",
-    "short_name": "IH Program",
+    "short_name": "Inclusionary Housing",
     "category": "housing",
     "jurisdiction": "portland",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "A program requiring that all residential buildings proposing 20 or more new units provide a percentage of the new units at rents or sale prices affordable to households at 80% of the median family income or below.",
+    "description": "Apartments with limited rents in newer Portland buildings, set aside for households at or below 60% or 80% of the area's median income.",
     "legal_basis": "Portland City Code 30.01.120",
     "estimated_annual_value": {
-      "min": 3000,
-      "max": 24000,
-      "median": 9000
+      "min": 0,
+      "max": 10032,
+      "median": 2268
     },
     "eligibility": {
-      "income_max_annual": 71000,
       "income_basis": "ami",
       "income_max_pct": 80,
-      "must_be_renter": true,
       "must_reside_in": [
         "portland"
       ],
       "other_requirements": [
-        "Units are restricted at 60% and 80% of HUD Median Family Income for the Portland MSA (FY2026: 80% MFI is $71,900/yr for 1 person up to $102,650/yr for 4) — NOT the federal poverty level",
-        "No central application portal: find IH units via the Portland Housing Bureau units list and apply directly to each building's own waitlist"
+        "Units are set aside for households at or below 60% of median family income, or at or below 80%, checked when the lease starts — NOT the federal poverty level. A household does not have to be renting now",
+        "There is no central application: find buildings on the Portland Housing Bureau's unit list and apply to each one. Whether a unit is open is always unknown, because each building fills its own units; report that as unknown and still give the estimate",
+        "The estimate is the yearly saving in a 60% unit compared with HUD's typical rent for the area: use the schedule row for the household size. Above 60% of median income, estimate $0 and say why: the rent limit on an 80% unit is not below HUD's typical rent for a studio to a three-bedroom home. Actual rents differ by building",
+        "Also possible: buying a home through the program, which has its own income and savings limits"
       ]
     },
     "application_url": "https://www.portland.gov/phb/inclusionary-housing",
     "info_urls": [
+      "https://www.portland.gov/phb/inclusionary-housing/affordability-requirements",
       "https://www.portland.gov/phb/documents/2026-income-and-rent-limits-phb/download"
     ],
     "application_method": "in_person",
     "documents_required": [
-      "Proof of income",
-      "Photo ID",
-      "Rental history",
-      "Credit information"
+      "Proof of income for every adult",
+      "Other items on the building's application"
     ],
-    "processing_time": "Varies by building waitlist",
+    "processing_time": "Depends on when a building has an open unit",
     "contact_phone": "503-823-9042",
     "contact_org": "Portland Housing Bureau",
-    "source_url": "https://www.portland.gov/phb/inclusionary-housing"
+    "source_url": "https://www.portland.gov/phb/inclusionary-housing",
+    "last_verified": "2026-12-29",
+    "benefit_schedule": {
+      "description": "Yearly saving in a unit limited to 60% of median family income: HUD's fair market rent (October 2026) minus the city's 2026 rent limit, both including utilities, times 12",
+      "unit": "usd_annual",
+      "amounts": [
+        {
+          "condition": "Studio (1 person)",
+          "value": 2148
+        },
+        {
+          "condition": "1 bedroom (2 people)",
+          "value": 2268
+        },
+        {
+          "condition": "2 bedrooms (3 or 4 people)",
+          "value": 1752
+        },
+        {
+          "condition": "3 bedrooms (5 people)",
+          "value": 6588
+        },
+        {
+          "condition": "4 bedrooms (6 or more people)",
+          "value": 10032
+        }
+      ]
+    }
   },
   {
     "id": "sun-service-system",

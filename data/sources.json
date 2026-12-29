@@ -805,5 +805,33 @@
     "expect": ["within 31 calendar days of receiving the tenant", "Not less than 45 days prior to the termination date", "$2,900 for a studio", "$4,200 for a two-bedroom dwelling unit", "six months from the effective date of the rent increase"],
     "check": "auto",
     "method": "The code sets one amount per home size: $2,900, $3,300, $4,200 and $4,500. The intake does not ask for bedrooms, so the median is the middle of the four, ($3,300 + $4,200) / 2 = $3,750."
+  },
+  {
+    "id": "inclusionary-housing-page",
+    "covers": ["inclusionary-housing.eligibility"],
+    "url": "https://www.portland.gov/phb/inclusionary-housing",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Lists of projects with restricted units at 80% median family income or below", "residential buildings proposing 20 or more new units"],
+    "check": "auto"
+  },
+  {
+    "id": "inclusionary-housing-limits",
+    "covers": ["inclusionary-housing.eligibility", "inclusionary-housing.benefit_schedule", "inclusionary-housing.estimated_annual_value"],
+    "url": "https://www.portland.gov/phb/inclusionary-housing/affordability-requirements",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-05-01",
+    "expect": ["Program eligibility is determined using income limits", "2026 Maximum Monthly Rent", "$1,348", "$1,444", "$1,732", "$2,001", "$2,233"],
+    "check": "auto",
+    "method": "Yearly saving = (HUD FY 2027 fair market rent - 2026 rent limit at 60% of median) x 12: studio (1,527 - 1,348), 1 bedroom (1,633 - 1,444), 2 bedrooms (1,878 - 1,732), 3 bedrooms (2,550 - 2,001), 4 bedrooms (3,069 - 2,233). Minimum $0 because the 80% limits are above fair market rent for a studio to 3 bedrooms. Median is the 1-bedroom saving. Household sizes follow the city chart (1, 1.5, 3, 4.5 and 6 people for 0 to 4 bedrooms)."
+  },
+  {
+    "id": "inclusionary-housing-market-rent",
+    "covers": ["inclusionary-housing.benefit_schedule", "inclusionary-housing.estimated_annual_value"],
+    "url": "https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY2027_FMR_Schedule.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["Portland-Vancouver-Hillsboro, OR-WA MSA"],
+    "check": "auto"
   }
 ]

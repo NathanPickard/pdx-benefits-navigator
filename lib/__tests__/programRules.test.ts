@@ -715,3 +715,42 @@ test('renter relocation uses the middle of the four amounts when bedrooms are un
   const { min, max, median } = programOf('pdx-renter-relocation').estimated_annual_value;
   assert.deepEqual([min, median, max], [2900, (3300 + 4200) / 2, 4500]);
 });
+
+// ──── Portland inclusionary housing ────
+
+test('inclusionary housing tests income only and is open to people who do not rent now', () => {
+  // https://www.portland.gov/phb/inclusionary-housing/affordability-requirements:
+  // "Program eligibility is determined using income limits."
+  const { eligibility } = programOf('inclusionary-housing');
+  assert.equal(eligibility.must_be_renter, undefined);
+  assert.equal(eligibility.income_max_annual, undefined);
+  assert.equal(eligibility.income_basis, 'ami');
+  assert.equal(eligibility.income_max_pct, 80);
+  assert.equal(programOf('inclusionary-housing').contact_phone, '503-823-9042');
+});
+
+test('inclusionary housing treats an open unit as unknown and still gives an estimate', () => {
+  // https://www.portland.gov/phb/inclusionary-housing: a list of buildings, no central application
+  assert.match(
+    requirementsOf('inclusionary-housing'),
+    /Whether a unit is open is always unknown.*still give the estimate/,
+  );
+});
+
+test('inclusionary housing savings are HUD fair market rent minus the 60% rent limit', () => {
+  // Rent limits: https://www.portland.gov/phb/inclusionary-housing/affordability-requirements
+  // Fair market rents, FY 2027: https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY2027_FMR_Schedule.pdf
+  const fairMarketRent = [1527, 1633, 1878, 2550, 3069];
+  const rentLimit60 = [1348, 1444, 1732, 2001, 2233];
+  const rentLimit80 = [1797, 1925, 2310, 2669, 2977];
+  const savings = fairMarketRent.map((rent, i) => (rent - rentLimit60[i]) * 12);
+  assert.deepEqual(scheduleValues('inclusionary-housing'), savings);
+  assert.deepEqual(programOf('inclusionary-housing').estimated_annual_value, {
+    min: 0,
+    max: Math.max(...savings),
+    median: savings[1],
+  });
+  // The 80% limit is above HUD's rent for a studio to three bedrooms, so it saves nothing there.
+  assert.ok(rentLimit80.slice(0, 4).every((limit, i) => limit > fairMarketRent[i]));
+  assert.match(requirementsOf('inclusionary-housing'), /Above 60%.*estimate \$0/);
+});

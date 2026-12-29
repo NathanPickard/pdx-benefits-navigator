@@ -79,5 +79,5 @@ export const MARQUEE_ITEMS: readonly MarqueeItem[] = [
   { programId: 'multco-eviction-prev', name: 'Multnomah Eviction Prevention', value: '$4,500' },
   { programId: 'pdx-water-fa', name: 'Water Bureau Discount', value: '80% off' },
   { programId: 'transportation-wallet', name: 'Transportation Wallet', value: '$308 / yr' },
-  { programId: 'inclusionary-housing', name: 'Inclusionary Housing', value: '$9,000 / yr' },
+  { programId: 'inclusionary-housing', name: 'Inclusionary Housing', value: '$2,268 / yr' },
 ];
