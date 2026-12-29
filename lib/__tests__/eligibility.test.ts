@@ -458,3 +458,13 @@ test('the prompt lets a program say that an unreported event is unknown', () => 
     /mark the event requirement "no" .*When the program's own rules say an unreported event is "unknown", follow the program\./,
   );
 });
+
+test('the prompt reports $0 for a program with no dollar value', () => {
+  assert.ok(
+    ELIGIBILITY_SYSTEM_PROMPT.includes(
+      'If every requirement is "yes", report a nonzero estimate grounded in the program\'s estimated_annual_value, ' +
+        "unless the program's estimated_annual_value is 0 to 0, in which case report 0.",
+    ),
+  );
+  assert.ok(!ELIGIBILITY_SYSTEM_PROMPT.includes('— never 0.'));
+});
