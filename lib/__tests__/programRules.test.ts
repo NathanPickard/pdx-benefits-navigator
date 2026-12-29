@@ -1153,6 +1153,30 @@ test('a missing Social Security number does not end energy help', () => {
   assert.match(requirementsOf('liheap-energy-trust'), /OEAP.*does not require one/);
 });
 
+// ──── Lifeline ────
+
+test('Lifeline shows the Oregon discounts and how to apply in Oregon', () => {
+  // https://www.oregon.gov/puc/Pages/Oregon-Lifeline.aspx: phone "up to $20.25",
+  // "high-speed internet bill of up to $24.25"; Discounted Service page: slower internet up to $15
+  const program = programOf('lifeline');
+  assert.equal(program.contact_phone, '800-848-4442');
+  assert.equal(program.application_url, 'https://www.oregon.gov/puc/Pages/Oregon-Lifeline.aspx');
+  assert.match(program.contact_org ?? '', /Oregon Public Utility Commission/);
+  assert.deepEqual(scheduleValues('lifeline'), [24.25, 20.25, 15]);
+  assert.deepEqual(program.estimated_annual_value, {
+    min: 15 * 12,
+    median: 20.25 * 12,
+    max: 24.25 * 12,
+  });
+  assert.doesNotMatch(JSON.stringify(program), /19\.25|9\.25 |usac\.org/);
+});
+
+test('SNAP and OHP members send no Lifeline documents, and the discount can take 60 days', () => {
+  // Same page, "No Documentation Required with Application"; Discounted Service page, "up to 60 days"
+  assert.match(programOf('lifeline').documents_required.join(' | '), /None with SNAP or OHP/);
+  assert.match(programOf('lifeline').processing_time, /60 days/);
+});
+
 // ──── Prompt rule for programs with several routes ────
 
 test('the prompt lets one listed route satisfy the income requirement above the structured ceiling', () => {

@@ -1396,47 +1396,52 @@
     "jurisdiction": "federal",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "A federal program that offers a monthly benefit towards phone or internet services for eligible subscribers",
+    "description": "A federal program, run in Oregon as Oregon Lifeline, that takes up to $24.25 a month off internet service or up to $20.25 a month off phone service.",
     "legal_basis": "47 U.S.C. § 254(j); 47 CFR Part 54, Subpart E",
     "estimated_annual_value": {
-      "min": 111,
-      "max": 411,
-      "median": 111
+      "min": 180,
+      "max": 291,
+      "median": 243
     },
     "eligibility": {
       "income_max_pct_fpl": 135,
       "other_requirements": [
-        "Qualify EITHER by household income at or below 135% of the federal poverty level OR by being enrolled in a qualifying program (SNAP, Medicaid/OHP, SSI, Federal Public Housing, Veterans Pension, Tribal programs) — you do not need both",
-        "In Oregon the program is Oregon Lifeline, run by the Public Utility Commission: up to $19.25 a month off phone service or up to $24.25 a month off high-speed internet (up to $15 for slower internet) with a participating provider. Apply through Oregon Lifeline at 800-848-4442"
+        "Qualify EITHER by household income at or below 135% of the federal poverty level OR by someone in the household being enrolled in SNAP, OHP (Medicaid), SSI, federal public housing assistance (including Section 8), a Veterans or Survivors Pension, or a Tribal program — you do not need both",
+        "In Oregon, apply through Oregon Lifeline at the Public Utility Commission (800-848-4442), not through the federal site. One benefit per household: up to $24.25 a month off high-speed internet, up to $20.25 off phone service, or up to $15 off slower internet, with a participating company; or free wireless service instead of a discount",
+        "The intake does not ask which service the home has: estimate the phone discount, and say high-speed internet gets more",
+        "Also possible: up to $25 more a month on federally recognized Tribal lands"
       ]
     },
-    "application_url": "https://www.usac.org/lifeline/",
+    "application_url": "https://www.oregon.gov/puc/Pages/Oregon-Lifeline.aspx",
     "info_urls": [
-      "https://www.lifelinesupport.org/how-to-qualify/",
       "https://www.oregon.gov/puc/Pages/Discounted-Service.aspx"
     ],
     "application_method": "online",
     "documents_required": [
-      "Photo ID",
-      "Proof of income OR proof of enrollment in qualifying program"
+      "None with SNAP or OHP (Medicaid)",
+      "Otherwise, proof of income or of enrollment in another qualifying program"
     ],
-    "processing_time": "7-10 days",
-    "renewal_cycle": "Annual",
-    "contact_phone": "1-800-234-9473",
-    "contact_org": "USAC (Universal Service Administrative Company)",
-    "last_verified": "2026-12-04",
-    "source_url": "https://www.usac.org/lifeline/",
+    "processing_time": "Up to 60 days for the discount to show on your bill",
+    "renewal_cycle": "You may be asked to confirm each year that you still qualify",
+    "contact_phone": "800-848-4442",
+    "contact_org": "Oregon Public Utility Commission, Oregon Lifeline",
+    "last_verified": "2026-12-29",
+    "source_url": "https://www.oregon.gov/puc/Pages/Oregon-Lifeline.aspx",
     "benefit_schedule": {
-      "description": "Monthly benefit amount by residential status",
+      "description": "Largest monthly discount in Oregon by service; one per household",
       "unit": "usd_monthly",
       "amounts": [
         {
-          "condition": "Non-Tribal lands",
-          "value": 9.25
+          "condition": "High-speed internet",
+          "value": 24.25
         },
         {
-          "condition": "Tribal lands",
-          "value": 34.25
+          "condition": "Phone service",
+          "value": 20.25
+        },
+        {
+          "condition": "Slower internet",
+          "value": 15
         }
       ]
     }

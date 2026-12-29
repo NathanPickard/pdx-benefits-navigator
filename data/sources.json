@@ -1154,5 +1154,25 @@
     "changes_on": null,
     "expect": ["≤80% AMI", "≤150% AMI"],
     "check": "auto"
+  },
+  {
+    "id": "oregon-lifeline",
+    "covers": ["lifeline.eligibility", "lifeline.benefit_schedule", "lifeline.estimated_annual_value", "lifeline.documents_required", "lifeline.contact_phone", "lifeline.application_url"],
+    "url": "https://www.oregon.gov/puc/Pages/Oregon-Lifeline.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["phone bill of up to $20.25 per month", "high-speed internet bill of up to $24.25 per month", "No Documentation Required with Application", "800-848-4442"],
+    "check": "auto",
+    "method": "Yearly: $24.25 x 12 = $291 (maximum), $20.25 x 12 = $243 (median). The Discounted Service page still said $19.25 for phone on December 29, 2026; this page and the online application say $20.25."
+  },
+  {
+    "id": "oregon-lifeline-discounts",
+    "covers": ["lifeline.benefit_schedule", "lifeline.estimated_annual_value", "lifeline.processing_time", "lifeline.renewal_cycle"],
+    "url": "https://www.oregon.gov/puc/Pages/Discounted-Service.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["expect up to 60 days", "may be required to recertify your ongoing eligibility", "$24.25"],
+    "check": "auto",
+    "method": "Minimum: slower internet, up to $15 x 12 = $180."
   }
 ]
