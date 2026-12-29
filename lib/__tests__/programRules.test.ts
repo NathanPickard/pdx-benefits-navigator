@@ -1064,8 +1064,20 @@ test('PGE gives the larger discount to the lower income, in five bands', () => {
 });
 
 test('the PGE range is each discount applied to a typical bill', () => {
-  // PR-202605: "$7.97 or 5%" from April 1, 2026; PR-202615: then "$1.91" less a month
-  assertDiscountRange('pge-iqbd', 7.97 / 0.05 + 7.97 - 1.91);
+  // PR-202633, from January 1, 2027: "decrease by about $4.69 or 2.8 percent"
+  assertDiscountRange('pge-iqbd', 4.69 / 0.028 - 4.69);
+});
+
+test('PGE keeps its two-year term, both ends of its range and its company name', () => {
+  // https://portlandgeneral.com/income-qualified-bill-discount: "The discount will last for two years"
+  const program = programOf('pge-iqbd');
+  assert.equal(program.renewal_cycle, 'Every two years');
+  assert.match(program.description, /15% to 80%/);
+  assert.equal(program.short_name, 'PGE Bill Discount');
+});
+
+test('PGE says how to treat an account the intake never asks about', () => {
+  assert.match(requirementsOf('pge-iqbd'), /does not say which company.*unknown but still estimate.*unhoused or staying with others, estimate \$0/);
 });
 
 test('PGE asks for no proof of income to apply', () => {

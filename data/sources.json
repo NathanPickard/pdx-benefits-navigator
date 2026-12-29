@@ -1042,23 +1042,14 @@
     "check": "auto"
   },
   {
-    "id": "pge-typical-bill-april",
+    "id": "pge-typical-bill",
     "covers": ["pge-iqbd.estimated_annual_value", "pge-iqbd.benefit_schedule"],
-    "url": "https://www.oregon.gov/puc/news-events/Documents/PR-202605.pdf",
+    "url": "https://www.oregon.gov/puc/news-events/Documents/PR-202633.pdf",
     "checked_on": "2026-12-29",
     "changes_on": "2027-04-01",
-    "expect": ["about $7.97 or 5%"],
+    "expect": ["about $4.69 or 2.8 percent"],
     "check": "auto",
-    "method": "$7.97 is 5% of $159.40, so a typical bill became $167.37 a month on April 1, 2026, then $165.46 after the $1.91 cut in pge-typical-bill-july: $1,985 a year. Minimum: 15% = $298. Median: 25% = $496, the band for income at half the limit. Maximum: 80% = $1,588."
-  },
-  {
-    "id": "pge-typical-bill-july",
-    "covers": ["pge-iqbd.estimated_annual_value", "pge-iqbd.benefit_schedule"],
-    "url": "https://www.oregon.gov/puc/news-events/Documents/PR-202615.pdf",
-    "checked_on": "2026-12-29",
-    "changes_on": "2027-04-01",
-    "expect": ["780 kilowatt-hours will save about $1.91 each"],
-    "check": "auto"
+    "method": "$4.69 is 2.8% of $167.50, so a typical bill becomes $162.81 a month on January 1, 2027, $1,954 a year. Minimum: 15% = $293. Median: 25% = $488, the band for income at half the limit. Maximum: 80% = $1,563. The same release expects about 8 cents more a month on April 1, 2027, and a pending rate case could change rates in July 2027."
   },
   {
     "id": "pacific-power-schedule-7",

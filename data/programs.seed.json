@@ -513,16 +513,16 @@
     "description": "A monthly discount of 15% to 80% on the electric bill for PGE customers with lower incomes. The lower the income for the household size, the larger the discount.",
     "legal_basis": "PGE Schedule 18; ORS 757.230",
     "estimated_annual_value": {
-      "min": 298,
-      "max": 1588,
-      "median": 496
+      "min": 293,
+      "max": 1563,
+      "median": 488
     },
     "eligibility": {
       "income_basis": "smi",
       "income_max_pct": 60,
       "other_requirements": [
         "Household income at or below 60% of Oregon state median income for the household's size — NOT the federal poverty level. The lower the income, the larger the discount",
-        "Must be a PGE residential customer with the account in the applicant's name. The discount applies only to the main home",
+        "Must be a PGE residential customer with the account in the applicant's name; the discount applies only to the main home. The intake does not say which company serves the home: mark this unknown but still estimate, since PGE serves most of Portland. For someone unhoused or staying with others, estimate $0",
         "Past-due balance: customers at the 50% or 80% discount can get Arrearage Relief of up to $500 each program year (October through September), with nothing to repay. Call 503-228-6322",
         "Also possible: a verified Emergency Medical Certificate on the account moves the discount up one level"
       ]
@@ -540,7 +540,7 @@
     "contact_org": "Portland General Electric (PGE)",
     "source_url": "https://portlandgeneral.com/income-qualified-bill-discount",
     "benefit_schedule": {
-      "description": "Percent off the bill by income. A typical PGE home pays about $1,985 a year, so the discounts are worth about: 80% $1,588; 50% $993; 25% $496; 20% $397; 15% $298 a year",
+      "description": "Percent off the bill by income. A typical PGE home pays about $1,954 a year at January 2027 rates, so the discounts are worth about: 80% $1,563; 50% $977; 25% $488; 20% $391; 15% $293 a year",
       "unit": "percent_discount",
       "amounts": [
         {
