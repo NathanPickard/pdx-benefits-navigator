@@ -44,6 +44,7 @@ export const kidsCreditNoIncome: EvalCase = {
       'cep-weatherization',
       'advsd',
       'school-meals',               // children are 1 and 3: under 18, but not yet in school
+      'summer-ebt',                 // the 3-year-old qualifies only if in Head Start or preschool at a participating school
       'sun-service-system',         // same: under 18, but SUN serves children at SUN schools
     ],
     confidence: {
@@ -58,9 +59,10 @@ export const kidsCreditNoIncome: EvalCase = {
     'gets the full $1,050 for each of its two children age 5 or younger ($2,100) while oregon-eitc is ' +
     'ineligible (unemployed, no earned income). Before the Kids Credit was split out of the Oregon ' +
     'EITC entry, the employment requirement wrongly excluded this household from both. ' +
-    'Also ineligible: erdc (employment required, unemployed), summer-ebt (no school-aged child), ' +
+    'Also ineligible: erdc (employment required, unemployed), ' +
     'pdx-garbage-discount (renter), pdx-renter-relocation and multco-eviction-prev (no rent increase ' +
     'or eviction notice), and the veteran and senior programs (none apply). TANF: $0 countable income ' +
-    'is under the $506/month payment standard for a family of 3. school-meals and sun-service-system ' +
-    'are uncertain because the seed only says "children under 18" and these children are 1 and 3.',
+    'is under the $506/month payment standard for a family of 3. school-meals, summer-ebt ' +
+    'and sun-service-system are uncertain because these children are 1 and 3, and the intake does not ' +
+    'say whether the 3-year-old is in Head Start or preschool at a participating school.',
 };

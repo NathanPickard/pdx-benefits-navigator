@@ -203,6 +203,22 @@ test('Summer EBT pays $120 for each child, up to the 10 children the intake acce
   assert.deepEqual([min, max], [120, 1200]);
 });
 
+test('Summer EBT is open for a child age 3 or 4 in Head Start or a participating preschool class', () => {
+  // Same page: "Attending a Head Start that participates in NSLP or SBP"
+  // https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-A/part-292 § 292.6(b):
+  // a child enrolled in a participating school has no minimum age
+  const text = requirementsOf('summer-ebt');
+  assert.match(text, /only children ages 3 or 4.*unknown.*Head Start.*estimate \$0/);
+  assert.match(text, /every child is under age 3, it is no/);
+  assert.doesNotMatch(text, /younger than school age does not qualify/);
+});
+
+test('Summer EBT does not send families to a mailing address', () => {
+  // Same page: "Email your paper application to summerebtinfo@odhs.oregon.gov"; online June to September
+  assert.notEqual(programOf('summer-ebt').application_method, 'mail');
+  assert.match(requirementsOf('summer-ebt'), /summerebtinfo@odhs\.oregon\.gov.*next_steps/);
+});
+
 // ──── Double Up Food Bucks ────
 
 test('Double Up Food Bucks matches SNAP or Summer EBT', () => {
