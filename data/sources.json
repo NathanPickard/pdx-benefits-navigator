@@ -1073,12 +1073,12 @@
   {
     "id": "pacific-power-typical-bill",
     "covers": ["pacific-power-lid.estimated_annual_value", "pacific-power-lid.benefit_schedule"],
-    "url": "https://www.oregon.gov/puc/news-events/Documents/PR-202606.pdf",
+    "url": "https://www.oregon.gov/puc/news-events/Documents/PR-202634.pdf",
     "checked_on": "2026-12-29",
     "changes_on": "2027-04-01",
-    "expect": ["about $4.29, or 2.9%"],
+    "expect": ["about $4.55 or 3.1 percent"],
     "check": "auto",
-    "method": "$4.29 is 2.9% of $147.93, so a typical bill became $152.22 a month, $1,827 a year. Minimum and median: 20% = $365, the band for income from 21% to 60% of state median. Maximum: 80% = $1,461."
+    "method": "$4.55 is 3.1% of $146.77, so a typical bill becomes $142.22 a month on January 1, 2027, $1,707 a year. Minimum and median: 20% = $341, the band for income from 21% to 60% of state median. Maximum: 80% = $1,365. A pending rate case could change rates in April 2027."
   },
   {
     "id": "nw-natural-discount-page",

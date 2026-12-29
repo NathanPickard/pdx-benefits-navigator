@@ -1097,8 +1097,8 @@ test('Pacific Power gives 80, 40 or 20 percent off by income band', () => {
 });
 
 test('the Pacific Power range is each discount applied to a typical bill', () => {
-  // PR-202606: "$4.29, or 2.9%"
-  assertDiscountRange('pacific-power-lid', 4.29 / 0.029 + 4.29);
+  // PR-202634, from January 1, 2027: "decrease by about $4.55 or 3.1 percent"
+  assertDiscountRange('pacific-power-lid', 4.55 / 0.031 - 4.55);
 });
 
 test('Pacific Power states its past-due help by discount level', () => {

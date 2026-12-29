@@ -1889,9 +1889,9 @@
     "urgency": "standard",
     "description": "A monthly discount of 20% to 80% on the electric bill for Pacific Power customers with lower incomes. Pacific Power serves parts of Portland; PGE serves most of the city.",
     "estimated_annual_value": {
-      "min": 365,
-      "max": 1461,
-      "median": 365
+      "min": 341,
+      "max": 1365,
+      "median": 341
     },
     "eligibility": {
       "income_basis": "smi",
@@ -1919,7 +1919,7 @@
     "last_verified": "2026-12-29",
     "legal_basis": "Pacific Power Schedule 7",
     "benefit_schedule": {
-      "description": "Percent off the bill by income. A typical Pacific Power home pays about $1,827 a year, so the discounts are worth about: 80% $1,461; 40% $731; 20% $365 a year",
+      "description": "Percent off the bill by income. A typical Pacific Power home pays about $1,707 a year at January 2027 rates, so the discounts are worth about: 80% $1,365; 40% $683; 20% $341 a year",
       "unit": "percent_discount",
       "amounts": [
         {
