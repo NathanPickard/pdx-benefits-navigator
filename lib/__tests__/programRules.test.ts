@@ -1093,6 +1093,30 @@ test('Pacific Power states its past-due help by discount level', () => {
   assert.match(requirementsOf('pacific-power-lid'), /up to \$500 forgiven at the 80% discount or \$250 at the 40% discount/);
 });
 
+// ──── NW Natural bill discount ────
+
+test('NW Natural sets its Oregon discount by percent of state median income, for every household size', () => {
+  // https://www.nwnatural.com/account/bill-discount-program: a family of four gets
+  // 85% to $19,388, 50% to $38,775, 30% to $58,163, 15% to $77,550
+  assert.deepEqual(scheduleValues('nw-natural-bill-discount'), [85, 50, 30, 15]);
+  const edges = bandEdges('nw-natural-bill-discount');
+  assert.deepEqual(edges, [15, 30, 45, 60]);
+  const familyOfFour = edges.map((pct) => INCOME_TABLES['smi-ffy2027'].columns[pct][3]);
+  assert.deepEqual(familyOfFour, [19388, 38775, 58163, 77550]);
+  assert.doesNotMatch(JSON.stringify(programOf('nw-natural-bill-discount')), /Washington|18,454/);
+});
+
+test('the NW Natural range is each discount applied to a typical bill', () => {
+  // PR-202625: "$6.30 a month, or about 7.3 percent"
+  assertDiscountRange('nw-natural-bill-discount', 6.3 / 0.073 + 6.3);
+});
+
+test('NW Natural asks for no photo ID or proof of income to apply', () => {
+  // The Oregon application form asks for name, address, account, household size and income
+  const documents = programOf('nw-natural-bill-discount').documents_required.join(' | ');
+  assert.doesNotMatch(documents, /Photo ID|\| Proof of income/i);
+});
+
 // ──── Prompt rule for programs with several routes ────
 
 test('the prompt lets one listed route satisfy the income requirement above the structured ceiling', () => {

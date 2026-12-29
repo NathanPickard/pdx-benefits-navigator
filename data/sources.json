@@ -1088,5 +1088,34 @@
     "expect": ["about $4.29, or 2.9%"],
     "check": "auto",
     "method": "$4.29 is 2.9% of $147.93, so a typical bill became $152.22 a month, $1,827 a year. Minimum and median: 20% = $365, the band for income from 21% to 60% of state median. Maximum: 80% = $1,461."
+  },
+  {
+    "id": "nw-natural-discount-page",
+    "covers": ["nw-natural-bill-discount.eligibility", "nw-natural-bill-discount.benefit_schedule", "nw-natural-bill-discount.processing_time", "nw-natural-bill-discount.renewal_cycle"],
+    "url": "https://www.nwnatural.com/account/bill-discount-program",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["$19,388 or less", "$38,775", "$58,163", "$77,550"],
+    "check": "auto",
+    "method": "The page gives the bands for a family of four; they are 15, 30, 45 and 60% of state median income. NW Natural's Schedule 330 filing sets the bands by percent, \"adjusted for household size\": https://edocs.puc.state.or.us/efdocs/UHR/ug490uhr332478025.pdf"
+  },
+  {
+    "id": "nw-natural-grants",
+    "covers": ["nw-natural-bill-discount.eligibility"],
+    "url": "https://www.nwnatural.com/account/payment-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["grants totaling $1,500 over a two-year period"],
+    "check": "auto"
+  },
+  {
+    "id": "nw-natural-typical-bill",
+    "covers": ["nw-natural-bill-discount.estimated_annual_value", "nw-natural-bill-discount.benefit_schedule"],
+    "url": "https://www.oregon.gov/puc/news-events/Documents/PR-202625.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-31",
+    "expect": ["approximately $6.30 a month, or about 7.3 percent"],
+    "check": "auto",
+    "method": "$6.30 is 7.3% of $86.30, so a typical bill became $92.60 a month on October 31, 2026, $1,111 a year. Minimum: 15% = $167. Median: 50% = $556, the band for income at half the limit. Maximum: 85% = $945."
   }
 ]

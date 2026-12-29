@@ -631,72 +631,57 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "An income-qualified bill discount program that can save customers money every month on their gas bill with discounts of 15% to 85% depending on state and income level.",
-    "legal_basis": "OPUC Order",
+    "description": "A monthly discount of 15% to 85% on the gas bill for NW Natural customers in Oregon with lower incomes. The lower the income for the household size, the larger the discount.",
+    "legal_basis": "NW Natural Oregon tariff Schedule 330",
     "estimated_annual_value": {
-      "min": 200,
-      "max": 700,
-      "median": 400
+      "min": 167,
+      "max": 945,
+      "median": 556
     },
     "eligibility": {
       "income_basis": "smi",
       "income_max_pct": 60,
       "other_requirements": [
-        "Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size — NOT the federal poverty level. Discount (15%-85% in Oregon) scales by SMI band",
-        "Must be NW Natural customer",
-        "Past-due balance: NW Natural also offers grants totaling up to $1,500 over a two-year period to active Oregon customers with household income at or below 15% of state median income. Call 800-422-4012. Grants can be combined with the Bill Discount Program and payment plans"
+        "Household income at or below 60% of Oregon state median income for the household's size — NOT the federal poverty level. The lower the income, the larger the discount",
+        "Must be an NW Natural customer. The discount applies only to the main home",
+        "Past-due balance: grants totaling up to $1,500 over two years for Oregon customers with income at or below 15% of state median income, on top of the discount. Call 800-422-4012"
       ]
     },
     "application_url": "https://www.nwnatural.com/account/bill-discount-program",
     "application_method": "online",
     "documents_required": [
       "NW Natural account number",
-      "Proof of income",
-      "Photo ID"
+      "Household size and gross yearly household income",
+      "No proof of income is needed to apply; some customers are asked for it later"
     ],
-    "processing_time": "30 days",
-    "renewal_cycle": "2 years",
+    "processing_time": "Allow 30 days",
+    "renewal_cycle": "Every two years",
     "contact_phone": "800-422-4012",
     "contact_org": "NW Natural",
     "source_url": "https://www.nwnatural.com/account/bill-discount-program",
     "benefit_schedule": {
-      "description": "Monthly bill discount percentage by household income level for Oregon and Washington",
+      "description": "Percent off the gas bill by income. A typical NW Natural home pays about $1,111 a year, so the discounts are worth about: 85% $945; 50% $556; 30% $333; 15% $167 a year",
       "unit": "percent_discount",
       "amounts": [
         {
-          "condition": "Oregon: Household income $18,454 or less",
+          "condition": "Income up to 15% of Oregon state median income for your household size",
           "value": 85
         },
         {
-          "condition": "Oregon: Household income $18,455 to $36,908",
+          "condition": "Income above 15% and up to 30% of Oregon state median income for your household size",
           "value": 50
         },
         {
-          "condition": "Oregon: Household income $36,909 to $55,362",
+          "condition": "Income above 30% and up to 45% of Oregon state median income for your household size",
           "value": 30
         },
         {
-          "condition": "Oregon: Household income $55,363 to $73,817",
-          "value": 15
-        },
-        {
-          "condition": "Washington: Household income $19,290 or less",
-          "value": 80
-        },
-        {
-          "condition": "Washington: Household income $19,291 to $38,580",
-          "value": 40
-        },
-        {
-          "condition": "Washington: Household income $38,581 to $48,225",
-          "value": 20
-        },
-        {
-          "condition": "Washington: Household income $48,226 to $99,300",
+          "condition": "Income above 45% and up to 60% of Oregon state median income for your household size",
           "value": 15
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-29"
   },
   {
     "id": "liheap-energy-trust",
