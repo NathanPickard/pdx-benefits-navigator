@@ -14,6 +14,7 @@ export const ADULT: CoverageAnswers = {
   situations: [],
   school: 'none',
   workHours: 0,
+  householdMonthlyIncome: 0,
   otherActivities: [],
   otherFacts: [],
 };

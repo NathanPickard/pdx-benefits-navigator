@@ -19,7 +19,7 @@ const yesNo = { yes: 'Yes', no: 'No' };
 const questions = {
   benefits: {
     text: 'Which of these do you get now?',
-    help: 'OHP is the Oregon Health Plan. It is free health coverage, also called Medicaid. SNAP is money for food on an Oregon Trail card.',
+    help: 'OHP is the Oregon Health Plan. It is free health coverage. It is also called Medicaid. SNAP is money for food on an Oregon Trail card.',
     options: {
       ohp: 'Oregon Health Plan (OHP)',
       snap: 'SNAP food benefits',
@@ -45,7 +45,7 @@ const questions = {
   },
   medicare: {
     text: 'Do you have Medicare?',
-    help: 'Medicare is the federal health plan for people 65 or older and for some people with a disability. The card is red, white and blue.',
+    help: 'Medicare is the federal health plan for people 65 or older. Some people with a disability have it too. The card is red, white and blue.',
     options: { yes: 'Yes', no: 'No', not_sure: 'I am not sure' },
   },
   tribal: {
@@ -53,7 +53,7 @@ const questions = {
     options: {
       member: 'Yes, I am an enrolled member of a federally recognized tribe, or I am Alaska Native',
       ihs_eligible:
-        'I am not enrolled, but the Indian Health Service, a tribal clinic, or an urban Indian clinic treats me as eligible for care as an Indian',
+        'I am not enrolled. But I can get care as an Indian from the Indian Health Service, a tribal clinic, or an urban Indian clinic',
       no: 'No',
     },
   },
@@ -68,11 +68,10 @@ const questions = {
   },
   health: {
     text: 'Are any of these true for you? Pick all that fit.',
-    help: 'A health problem can be an injury, a long illness, a mental health condition, or a problem with drugs or alcohol. A support group alone, like AA or NA, is not a treatment program.',
+    help: 'A health problem can be an injury or a long illness. It can be a mental health condition. It can be a problem with drugs or alcohol. A support group alone, like AA or NA, is not a treatment program.',
     options: {
-      ssi_ssdi: 'I get SSI or Social Security disability (SSDI)',
-      other_disability_pay:
-        'I get other disability pay, like VA disability, workers\u2019 comp, or private disability insurance',
+      ssi_ssdi: 'I get SSI or SSDI (disability pay from Social Security)',
+      other_disability_pay: 'I get other disability pay. Examples: VA, workers\u2019 comp, or private insurance.',
       health_condition:
         'I have a health problem, of the body or mind, that makes it hard to work or do daily tasks',
       in_treatment: 'I go to a drug or alcohol treatment program',
@@ -81,10 +80,10 @@ const questions = {
   },
   situations: {
     text: 'Are any of these true for you? Pick all that fit.',
-    help: 'If you applied for unemployment and are still waiting, or the VA pays you at the 100% rate, tell ODHS. That may count too. Children in foster care in Oregon get OHP, which is Medicaid.',
+    help: 'Did you apply for unemployment, and are you still waiting? Does the VA pay you at the 100% rate? If so, tell ODHS. That may count too. In Oregon, children in foster care get OHP. OHP is Medicaid.',
     options: {
-      veteran_total: 'I am a veteran, and the VA rates my disability as total (100%)',
-      foster_care_at_18: 'I was in foster care when I turned 18, and I had OHP or Medicaid while I was in foster care',
+      veteran_total: 'I am a veteran. The VA rates my disability as total (100%)',
+      foster_care_at_18: 'I was in foster care when I turned 18. I had OHP or Medicaid while I was in foster care',
       tanf_jobs: 'I get TANF cash help, and I am meeting its work rules (my JOBS plan)',
       unemployment_benefits: 'I get unemployment benefits now',
       recent_release: 'I got out of jail or prison in the last 9 months',
@@ -109,7 +108,7 @@ const questions = {
   },
   householdMonthlyIncome: {
     text: 'In a usual month, how much income does your household get in all, before taxes?',
-    help: 'For OHP, the income of your household can meet the rule. Count your pay and the pay of a spouse who lives with you. Count unemployment pay and Social Security too. Do not count SSI, SNAP, child support, tax refunds, or most VA benefits. A close guess is okay.',
+    help: 'For OHP, the income of your household can meet the rule. Count your pay and the pay of a spouse who lives with you. ODHS decides who else counts. Count unemployment pay and Social Security too. Do not count SSI, SNAP, child support, tax refunds, or most VA benefits. A close guess is okay.',
   },
   otherActivities: {
     text: 'Do you do any of these? Pick all that fit.',
@@ -133,7 +132,7 @@ const questions = {
       hospital_stay: 'I stayed at least one night in a hospital, nursing home, or mental health hospital this month',
       medical_travel:
         'I had to travel far from home for a long time to get care for a serious illness. The care was for me or for someone who depends on me',
-      disaster: 'My county has a federal disaster or emergency declared by the President',
+      disaster: 'The President declared a disaster or emergency in my county',
     },
   },
   earningsLast6Months: {
@@ -280,7 +279,7 @@ const reasons = {
     'Your pay for the last {months} months averages {average} a month. The seasonal route needs {threshold}.',
   ohp_unemployment_not_listed: 'Getting unemployment benefits is not on the list of OHP exemptions.',
   ohp_if_snap_stops:
-    'If your SNAP stops, or {agency} exempts you from the SNAP work rule, the OHP work rule applies to you on its own. This is where you would stand then.',
+    'If your SNAP stops, the OHP work rule applies to you on its own. The same is true if {agency} exempts you from the SNAP work rule. This is where you would stand then.',
   ohp_snap_not_counted:
     'You get SNAP, but the SNAP work rule does not appear to apply to you. So SNAP does not exempt you from the OHP work rule. Oregon says you then need to meet the OHP rule or have an OHP exemption.',
   snap_under_18: 'You are under {minAge}. The SNAP work rule starts at age {minAge}.',
@@ -294,11 +293,9 @@ const reasons = {
   snap_county_exempt_through:
     '{agency} lists {county} County as a place where people do not have to meet the SNAP work rule through {date}.',
   snap_county_next_list:
-    '{agency} has not published the list of exempt counties for {nextYear}. The list can change each January. Check again in January, or ask {agency} now.',
+    '{agency} has not published the list of exempt counties for {nextYear}. The list can change each January. Check again in January. Or ask {agency} now.',
   snap_if_rule_returns:
     'If the SNAP work rule applies in {county} County in {nextYear}, this is where you would stand.',
-  snap_wages_band:
-    'You reported {earnings} a month from work. {agency} says pay of {oregon} a month is enough. Counted by the week, the line is {threshold}, which is about {monthly} a month. {agency} decides which figure it uses.',
   snap_oregon_pay_maybe:
     'You reported {earnings} a month from work. The {agency} website says pay of at least {threshold} a month may meet the rule. Ask {agency} to count your pay.',
   snap_hours_met: 'You reported {hours} hours a month. The rule asks for {required}. That is {weekly} hours a week.',
@@ -310,6 +307,8 @@ const reasons = {
     'You work about {weeklyHours} hours a week or more. That appears to meet the rule by itself.',
   snap_wages_met:
     'You reported {earnings} a month from work. That is about {weekly} a week. Pay of {threshold} a week or more appears to meet the rule.',
+  snap_wages_met_monthly:
+    'You reported {earnings} a month from work. {agency} says pay of {oregon} a month or more is enough. That appears to meet the rule.',
   snap_wages_short:
     'You reported {earnings} a month from work. That is about {weekly} a week. The pay route needs {threshold} a week.',
   snap_veteran_not_exempt: 'Being a veteran does not exempt you from the SNAP work rule by itself. This changed in 2025.',
@@ -335,11 +334,11 @@ const grounds = {
     ohp_tribal: {
       text: 'You are American Indian or Alaska Native. This appears to exempt you.',
       claim: 'Tell {agency} that you are American Indian or Alaska Native.',
-      proof: 'Your tribal ID or enrollment letter, or a letter from your Indian health clinic.',
+      proof: 'Your tribal ID or enrollment letter. A letter from your Indian health clinic works too.',
     },
     ohp_veteran: {
       text: 'You are a veteran, and the VA rates your disability as total. This appears to exempt you.',
-      claim: 'Tell {agency} you are a veteran with a total disability rating. If the rating is not permanent, expect to confirm it each year.',
+      claim: 'Tell {agency} you are a veteran. Say your VA rating is total (100%). If the rating is not permanent, expect to confirm it each year.',
       proof: 'Your VA benefits letter that shows a total (100%) rating.',
     },
     ohp_treatment: {
@@ -348,13 +347,13 @@ const grounds = {
       proof: 'A letter from your treatment program that says you take part.',
     },
     ohp_disability_benefits: {
-      text: 'You get SSI or SSDI. The OHP work rule does not appear to cover people who get SSI. Oregon lists SSDI and SSI under its health exemption, and {agency} decides if it fits you. So you may be exempt.',
+      text: 'You get SSI or SSDI. The OHP work rule does not appear to cover people who get SSI. Oregon lists SSDI and SSI as a health exemption. {agency} decides if it fits you. So you may be exempt.',
       claim: 'Tell {agency} you get SSI or SSDI. Ask to be marked as exempt. In 2027 Oregon does not ask for a note from a doctor.',
       proof: 'Your award letter from Social Security.',
     },
     ohp_tanf: {
       text: 'You get TANF and are meeting its work rules. This appears to exempt you.',
-      claim: 'You do not need to send anything for this. {agency} checks it in its TANF records. If a letter says the OHP work rule applies to you, tell {agency} you are meeting your TANF work rules.',
+      claim: 'You do not need to send anything for this. {agency} checks it in its TANF records. A letter may say the OHP work rule applies to you. If so, tell {agency} you are meeting your TANF work rules.',
       proof: 'Your JOBS plan, and any record that shows you took part.',
     },
     ohp_postpartum: {
@@ -364,7 +363,7 @@ const grounds = {
     },
     ohp_foster: {
       text: 'You were in foster care when you turned 18, you had OHP or Medicaid then, and you are under {underAge}. This appears to exempt you.',
-      claim: 'You do not need to send anything for this. {agency} checks it in its records. If a letter says the OHP work rule applies to you, tell {agency} you were in foster care at 18.',
+      claim: 'You do not need to send anything for this. {agency} checks it in its records. A letter may say the OHP work rule applies to you. If so, tell {agency} you were in foster care at 18.',
       proof: 'Any letter or record that shows you were in foster care at 18.',
     },
     ohp_snap_work_rule: {
@@ -466,7 +465,7 @@ export const COVERAGE_STRINGS_EN = {
     'This is an estimate, not legal advice. Only ODHS or OHA can decide your case. Confirm with them before you act.',
   agency: { ohp: 'ODHS', snap: 'ODHS' },
   agencyHelp:
-    'ODHS is the Oregon Department of Human Services. OHA is the Oregon Health Authority, which runs OHP.',
+    'ODHS means Oregon Department of Human Services. OHA means Oregon Health Authority. OHA runs OHP.',
   programs: { ohp: 'Oregon Health Plan (OHP)', snap: 'SNAP food benefits' },
   noneOfThese: 'None of these',
   questions,
@@ -484,7 +483,7 @@ export const COVERAGE_STRINGS_EN = {
     /** `snap_disability_benefits`, reached through a total VA rating instead of an answer about disability pay. */
     snap_veteran_rating: {
       text: 'The VA rates your disability as total. If you get VA disability pay, that may exempt you for health reasons. Oregon lists veterans with a disability rating as exempt. {agency} decides this.',
-      claim: 'Tell {agency} you are a veteran with a disability rating, and if you get VA disability pay.',
+      claim: 'Tell {agency} you are a veteran with a VA rating. Say if you get VA pay.',
       proof: 'Your VA benefits letter that shows your rating and your pay.',
     },
     /** `ohp_disability_benefits`, reached through disability pay that is not SSI or SSDI. */
@@ -621,12 +620,12 @@ export const COVERAGE_STRINGS_EN = {
       'Whether the SNAP work rule applies in {county} County now. {agency} listed it as exempt through {date}. It has not published a list for {nextYear}. Ask {agency}.',
     snap_ihs:
       'Whether {agency} exempts you because you can get care from Indian health services. The Oregon SNAP page lists this as an exemption. The federal law names tribal members and does not name this. Ask {agency} to mark it on your case.',
-    snap_wage_band:
-      'Whether {agency} counts your pay of {earnings} a month as enough. {agency} says {oregon} a month is enough. Counted by the week, the line is about {monthly} a month.',
+    snap_oregon_pay:
+      'Whether {agency} counts your pay of {earnings} a month as meeting the rule. The {agency} website says pay of at least {threshold} a month may meet it. The federal rule counts hours. Ask {agency} to count your pay.',
     ohp_postpartum:
-      'Whether you had OHP while you were pregnant. If you did, the OHP work rule does not appear to apply to you until 12 months after the pregnancy ended. Tell {agency}.',
+      'Whether you had OHP while you were pregnant. If you did, the OHP work rule does not appear to apply to you for now. That lasts until 12 months after the pregnancy ended. Tell {agency}.',
     ohp_ssi_ssdi:
-      'Which payment you get, and what {agency} decides. With SSI, the OHP work rule does not appear to apply to you. With SSDI, Oregon lists it under its health exemption. Tell {agency} you get SSI or SSDI.',
+      'Which payment you get, and what {agency} decides. With SSI, the OHP work rule does not appear to apply to you. Oregon lists SSDI as a health exemption. Tell {agency} you get SSI or SSDI.',
     ohp_snap_rule:
       'Whether the SNAP work rule applies to you. If it does, you appear to be exempt from the OHP work rule while you get SNAP. If {agency} exempts you from the SNAP rule, the OHP rule applies on its own.',
     ohp_snap_county:

@@ -203,6 +203,8 @@ export interface CannotTellOutcome extends OutcomeBase {
   kind: 'cannot_tell';
   deciders: Decider[];
   activity?: ActivityPicture;
+  /** The ways to meet the rule while the open question is settled. Set with `activity`. */
+  options?: Note[];
 }
 
 export type ProgramOutcome =

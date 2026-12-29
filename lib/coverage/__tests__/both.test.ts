@@ -89,12 +89,17 @@ test('both: TANF with its work rules met exempts under both rules', () => {
   assert.deepEqual(directKeys(outcome.snap), ['snap_tanf']);
 });
 
-test('both: $580 a month meets the OHP rule and is short of the SNAP pay line', () => {
+test('both: $580 a month meets the OHP rule; for SNAP it is short of the federal pay line and ODHS decides', () => {
   const outcome = both({ workHours: 40, monthlyEarnings: 580 });
 
   assert.equal(outcome.ohp.kind, 'meeting');
-  assert.equal(outcome.snap.kind, 'short');
-  if (outcome.snap.kind === 'short') assert.equal(outcome.snap.activity.income.shortBy, 362.5);
+  assert.equal(outcome.snap.kind, 'cannot_tell');
+  assert.deepEqual(deciderKeys(outcome.snap), ['snap_oregon_pay']);
+  if (outcome.snap.kind === 'cannot_tell') assert.equal(outcome.snap.activity?.income.shortBy, 362.5);
+
+  const below = both({ workHours: 40, monthlyEarnings: 500, householdMonthlyIncome: 600 });
+  assert.equal(below.ohp.kind, 'meeting');
+  assert.equal(below.snap.kind, 'short');
 });
 
 test('both: volunteer hours count for OHP and for SNAP', () => {
@@ -163,7 +168,7 @@ test('both, SNAP meeting: OHP reads as meeting its own rule, with the SNAP groun
 });
 
 test('both: meeting the OHP rule outranks the SNAP ground, and so does a lasting OHP ground', () => {
-  const byIncome = both({ workHours: 40, monthlyEarnings: 580 });
+  const byIncome = both({ workHours: 40, monthlyEarnings: 500, householdMonthlyIncome: 580 });
   assert.equal(byIncome.snap.kind, 'short');
   assert.equal(byIncome.ohp.kind, 'meeting');
   assert.equal(reasonState(byIncome.ohp, 'ohp_snap_work_rule'), 'met');

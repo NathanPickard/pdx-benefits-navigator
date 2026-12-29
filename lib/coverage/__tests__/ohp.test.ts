@@ -474,8 +474,11 @@ test('ohp: the income route counts the household, not only the pay of the person
   if (short.kind === 'short') assert.equal(short.activity.income.shortBy, 0.01);
   assert.match(short.reasons.find((reason) => reason.key === 'ohp_income_short')?.text ?? '', /\$579\.99 a month in income/);
 
+  // An answer that is not an amount is no answer, and the household's income decides.
   for (const odd of [Number.NaN, -5, Number.POSITIVE_INFINITY]) {
-    assert.equal(ohp({ workHours: 0, householdMonthlyIncome: odd }).kind, 'short', String(odd));
+    const outcome = ohp({ workHours: 0, householdMonthlyIncome: odd });
+    assert.equal(outcome.kind, 'cannot_tell', String(odd));
+    assert.deepEqual(outcome.deciders.map((decider) => decider.questionId), ['householdMonthlyIncome']);
   }
 });
 
@@ -519,4 +522,15 @@ test('ohp: every combination of facts that someone else decides still leaves a s
   assert.equal(outcome.kind, 'short');
   assert.equal(outcome.possibleGrounds.length, 8);
   assert.ok(outcome.possibleGrounds.every((ground) => ground.certainty !== 'direct'));
+});
+
+
+// 42 CFR 435.552(f)(2): the income route counts the household.
+test('ohp: with household income not answered, short hours and pay leave the result open', () => {
+  const outcome = ohp({ workHours: 50, monthlyEarnings: 400, householdMonthlyIncome: undefined });
+
+  assert.equal(outcome.kind, 'cannot_tell');
+  if (outcome.kind === 'cannot_tell') {
+    assert.deepEqual(outcome.deciders.map((decider) => decider.questionId), ['householdMonthlyIncome']);
+  }
 });

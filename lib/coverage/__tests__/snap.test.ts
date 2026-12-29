@@ -313,7 +313,7 @@ test('snap: recent release from jail and hard months are OHP grounds only', () =
 });
 
 test('snap: 79 hours of work is short by 1; 80 hours meets the rule', () => {
-  const short = snap({ workHours: 79, monthlyEarnings: 600 });
+  const short = snap({ workHours: 79, monthlyEarnings: 500 });
   assert.equal(short.kind, 'short');
   if (short.kind === 'short') {
     assert.equal(short.activity.hoursShort, 1);
@@ -422,40 +422,55 @@ test('snap: pay of $217.50 a week meets the rule whatever the hours; a cent less
   assert.ok(meeting.reasons[0].ruleIds.includes('snap.exempt.thirty_hours_or_wages'));
   assert.match(meeting.reasons[0].text, /\$217\.50 a week/);
 
-  const short = snap({ workHours: 10, monthlyEarnings: 935.24 });
+  // A cent under the figure ODHS publishes is short of this line. Pay that high is still over the $580 ODHS also names.
+  const under = snap({ workHours: 10, monthlyEarnings: 935.24 });
+  assert.equal(under.kind, 'cannot_tell');
+  assert.deepEqual(deciderKeys(under), ['snap_oregon_pay']);
+  if (under.kind === 'cannot_tell') assert.equal(under.activity?.income.shortBy, 7.26);
+  assert.equal(reasonState(under, 'snap_wages_short'), 'unmet');
+
+  const short = snap({ workHours: 10, monthlyEarnings: 500 });
   assert.equal(short.kind, 'short');
-  if (short.kind === 'short') assert.equal(short.activity.income.shortBy, 7.26);
   assert.equal(reasonState(short, 'snap_wages_short'), 'unmet');
 });
 
-// The statute is weekly ($217.50, about $942.50 a month); ODHS publishes $935.25 a month.
-test('snap: pay between the Oregon monthly figure and the weekly figure is left to ODHS, never short', () => {
+// The statute is weekly ($217.50, about $942.50 a month); ODHS publishes $935.25 a month, the weekly figure times 4.3.
+test('snap: pay at the monthly figure ODHS publishes meets the pay route', () => {
   assert.equal(UNCONFIRMED_FACTS.snapOregonThirtyHourMonthlyPay?.value, 935.25);
   for (const monthlyEarnings of [935.25, 940, 942.49]) {
     const outcome = snap({ workHours: 10, monthlyEarnings });
-    assert.equal(outcome.kind, 'cannot_tell', String(monthlyEarnings));
-    assert.deepEqual(deciderKeys(outcome), ['snap_wage_band']);
-    assert.equal(reasonState(outcome, 'snap_wages_band'), 'unknown');
+    assert.equal(outcome.kind, 'meeting', String(monthlyEarnings));
+    assert.equal(reasonState(outcome, 'snap_wages_met_monthly'), 'met');
     assert.equal(reasonState(outcome, 'snap_wages_short'), undefined);
-    if (outcome.kind === 'cannot_tell') {
-      assert.match(outcome.deciders[0].text, /ODHS says \$935\.25 a month is enough/);
-      assert.match(outcome.deciders[0].text, /about \$942\.50 a month/);
-      assert.ok(outcome.deciders[0].ruleIds.includes('snap.exempt.thirty_hours_or_wages'));
-    }
+    const reason = outcome.reasons.find((item) => item.key === 'snap_wages_met_monthly');
+    assert.match(reason?.text ?? '', /ODHS says pay of \$935\.25 a month or more is enough/);
+    assert.ok(reason?.ruleIds.includes('snap.exempt.thirty_hours_or_wages'));
   }
-  // Hours still settle it, and without the Oregon figure the weekly line is the only one.
-  assert.equal(snap({ workHours: 80, monthlyEarnings: 940 }).kind, 'meeting');
+  // Below it the pay route is short, and without the Oregon figure the weekly line is the only one.
+  assert.equal(reasonState(snap({ workHours: 10, monthlyEarnings: 935.24 }), 'snap_wages_met_monthly'), undefined);
   const weeklyOnly = facts({ snapOregonThirtyHourMonthlyPay: null });
-  assert.equal(snap({ workHours: 10, monthlyEarnings: 940 }, { facts: weeklyOnly }).kind, 'short');
+  assert.notEqual(snap({ workHours: 10, monthlyEarnings: 940 }, { facts: weeklyOnly }).kind, 'meeting');
 });
 
-test('snap: the $580 a month on the ODHS website is pointed out and never settles the outcome', () => {
+// ODHS: "or earn at least $580 a month". 7 CFR 273.24(a)(1) counts hours only.
+test('snap: the $580 a month on the ODHS website decides the outcome and is never reported as short or as meeting', () => {
   const outcome = snap({ workHours: 40, monthlyEarnings: 580 });
 
-  assert.equal(outcome.kind, 'short');
+  assert.equal(outcome.kind, 'cannot_tell');
+  assert.deepEqual(deciderKeys(outcome), ['snap_oregon_pay']);
   assert.equal(reasonState(outcome, 'snap_oregon_pay_maybe'), 'unknown');
   assert.ok(outcome.caveats.some((caveat) => caveat.ruleId === 'snap.activity.oregon_earnings'));
-  assert.equal(reasonState(snap({ workHours: 40, monthlyEarnings: 579 }), 'snap_oregon_pay_maybe'), undefined);
+  if (outcome.kind === 'cannot_tell') {
+    assert.match(outcome.deciders[0].text, /pay of at least \$580 a month may meet it/);
+    assert.equal(outcome.activity?.hoursShort, 40);
+    // The ways to meet the rule stay in view while ODHS decides.
+    assert.ok(noteKeys(outcome.options ?? []).includes('snap_more_hours'));
+  }
+  const below = snap({ workHours: 40, monthlyEarnings: 579 });
+  assert.equal(below.kind, 'short');
+  assert.equal(reasonState(below, 'snap_oregon_pay_maybe'), undefined);
+  // Enough hours still settle it.
+  assert.equal(snap({ workHours: 80, monthlyEarnings: 600 }).kind, 'meeting');
 });
 
 test('snap: a missing fact that decides the outcome is named', () => {

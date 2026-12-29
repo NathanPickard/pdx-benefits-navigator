@@ -19,16 +19,26 @@ export type ShortTermGroundKey =
 
 export type LetterGroundKey = Exclude<GroundKey, ShortTermGroundKey>;
 
-interface LetterGroundCopy {
+interface LetterGroundWording {
   /** The reason, as the person states it in the letter. `{name}` values are filled in. */
   label: string;
   /** The proof, as the person lists it in the letter. */
   proof: string;
 }
 
+interface LetterGroundCopy extends LetterGroundWording {
+  /**
+   * Other wording for the same ground when it only may apply, where the plain
+   * wording would state something the person never told us. The letter is
+   * signed, so each sentence has to be true as the person gave it.
+   */
+  mayApply?: LetterGroundWording;
+}
+
 const CHILD_PROOF =
   'The birth certificate of my child, or a school or medical record that shows their age and address.';
 const TREATMENT_PROOF = 'A letter from my treatment program that says I take part.';
+const TANF_LABEL = 'I get TANF cash help, and I am meeting its work rules (my JOBS plan).';
 const TANF_PROOF = 'My JOBS plan, and a record that shows I took part.';
 const DISABILITY_PAY_PROOF = 'My award letter from Social Security, the VA, or my insurance company.';
 const CARE_PROOF = 'A note from the doctor or care manager of that person that says I give their care.';
@@ -43,7 +53,7 @@ const letterGrounds: Record<LetterGroundKey, LetterGroundCopy> = {
     proof: 'My tribal ID or enrollment letter, or a letter from my Indian health clinic.',
   },
   ohp_veteran: {
-    label: 'I am a veteran, and the VA rates my disability as total.',
+    label: 'I am a veteran. The VA rates my disability as total.',
     proof: 'My VA benefits letter that shows a total (100%) rating.',
   },
   ohp_treatment: {
@@ -54,23 +64,41 @@ const letterGrounds: Record<LetterGroundKey, LetterGroundCopy> = {
     label: 'I get disability pay. I ask to be marked as medically frail.',
     proof: DISABILITY_PAY_PROOF,
   },
+  // The answer's own words: getting TANF and meeting its work rules.
   ohp_tanf: {
-    label: 'I get TANF, and I follow my JOBS plan.',
+    label: TANF_LABEL,
     proof: TANF_PROOF,
   },
+  // The exemption needs OHP during the pregnancy. When the check does not know that, the letter asks.
   ohp_postpartum: {
     label: 'I was pregnant in the last 12 months.',
     proof: 'A record of the birth, or of the date the pregnancy ended.',
+    mayApply: {
+      label: 'I was pregnant in the last 12 months. Please check if I had OHP then.',
+      proof: 'A record of the birth, or of the date the pregnancy ended.',
+    },
   },
+  // All three parts of the rule, as the answer gives them. At the one age
+  // where only Oregon's page still covers the person, "under 26" is not true.
   ohp_foster: {
-    label: 'I was in foster care when I turned 18, and I am under {underAge}.',
+    label: 'I was in foster care when I turned 18. I had OHP or Medicaid then. I am under {underAge}.',
     proof: 'A letter or record that shows I was in foster care at 18.',
+    mayApply: {
+      label:
+        'I was in foster care when I turned 18. I had OHP or Medicaid then. I ask if this exemption still covers me at age {pageAge}.',
+      proof: 'A letter or record that shows I was in foster care at 18.',
+    },
   },
-  // The reason is the module's own name for the rule, so the letter claims
-  // what the rule says and no more: being under the SNAP work rules, not meeting them.
+  // The letter claims what the rule asks and no more: that the SNAP work rule
+  // applies to the person, never that they meet it. While that is still an
+  // open question, the letter asks it and does not state it.
   ohp_snap_work_rule: {
-    label: 'I am {rule}.',
+    label: 'I get SNAP, and the SNAP work rule applies to me.',
     proof: 'My latest SNAP notice, and the proof of hours I keep for SNAP.',
+    mayApply: {
+      label: 'I get SNAP. If the SNAP work rule applies to me, I ask to be exempt from the OHP work rule.',
+      proof: 'My latest SNAP notice.',
+    },
   },
   ohp_health_condition: {
     label:
@@ -93,9 +121,15 @@ const letterGrounds: Record<LetterGroundKey, LetterGroundCopy> = {
     label: 'I am an enrolled member of a tribe.',
     proof: 'My tribal ID or enrollment letter.',
   },
+  // This ground only may apply for a veteran with a total rating who did not
+  // say they get disability pay, so the letter states the rating and asks.
   snap_disability_benefits: {
     label: 'I get disability pay.',
     proof: DISABILITY_PAY_PROOF,
+    mayApply: {
+      label: 'I am a veteran. The VA rates my disability as total. I ask if that exempts me.',
+      proof: 'My VA benefits letter that shows my rating and my pay.',
+    },
   },
   snap_student: {
     label: 'I am in school or training at least half-time.',
@@ -106,7 +140,7 @@ const letterGrounds: Record<LetterGroundKey, LetterGroundCopy> = {
     proof: TREATMENT_PROOF,
   },
   snap_tanf: {
-    label: 'I get TANF, and I follow my JOBS plan.',
+    label: TANF_LABEL,
     proof: TANF_PROOF,
   },
   snap_tribal_ihs: {
@@ -163,7 +197,7 @@ export const COVERAGE_COPY = {
   intro: {
     eyebrow: 'Keep your coverage',
     title: 'Do the new work rules apply to you?',
-    lead: 'New federal work rules cover some adults on the Oregon Health Plan (OHP) or SNAP. They ask for 80 hours a month of work, school, service, or a work program. Other adults are exempt. Answer a few short questions to see where you appear to stand.',
+    lead: 'New federal work rules cover some adults on OHP or SNAP. OHP is the Oregon Health Plan. They ask for 80 hours a month of work, school, service, or a work program. Other adults are exempt. Answer a few short questions to see where you appear to stand.',
     pills: ['About 2 minutes', 'No login, no key', 'Nothing stored'],
     points: [
       {
@@ -223,11 +257,32 @@ export const COVERAGE_COPY = {
       short: 'Appears short',
       cannot_tell: 'Cannot tell yet',
     } satisfies Record<OutcomeKind, string>,
-    state: {
+    /**
+     * Pill labels for the two results that can end, so neither reads as a
+     * plain "exempt" or "does not apply".
+     */
+    kindVariants: {
+      exempt_while_snap: 'Appears exempt only while you get SNAP',
+      not_applicable_through: 'Does not appear to apply through {date}',
+    },
+    /**
+     * The label on each reason under "Why". `spare` is a way that is not met
+     * on a result that stands without it. `turning_point` introduces where the
+     * person would stand if the result ends.
+     */
+    reasonMarks: {
       met: 'Appears met',
       unmet: 'Appears not met',
       unknown: 'Not known yet',
-    } satisfies Record<RequirementState, string>,
+      spare: 'Another way. You do not need it.',
+      turning_point: 'If that changes',
+    } satisfies Record<RequirementState | 'spare' | 'turning_point', string>,
+    /** On the SNAP card, when the OHP result holds only while the person gets SNAP. */
+    startHere: 'Start here. Your OHP result depends on SNAP.',
+    /** Printed with the phone number, next to the fact that would settle a result. */
+    askWho: 'Ask {agency}.',
+    /** Above the hours picture on a result we cannot tell. */
+    hoursSure: 'Hours that count for sure',
     certainty: {
       direct: 'Appears to apply',
       may_apply: 'The agency decides this',
@@ -305,6 +360,8 @@ export const COVERAGE_COPY = {
       title: 'Exemption letter',
       body: 'A letter that tells the agency why you believe the work rule does not apply to you. It asks the agency to decide.',
       reasons: 'Reasons to put in the {program} letter',
+      chooseReasons: 'Tick each reason you want to claim. Leave one off if you are not sure it is true for you.',
+      noReasons: 'Tick at least one reason to make the letter.',
       proofHelps: 'Proof that helps:',
       sendProof: 'I will send proof with the letter',
       sendProofHint: 'The letter then lists the proof for each reason. Leave this off if you are not sending proof yet.',

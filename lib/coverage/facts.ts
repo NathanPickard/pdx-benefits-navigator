@@ -53,7 +53,7 @@ export const SNAP_LIMITS = {
   exemptWeeklyHours: from('snap.exempt.thirty_hours_or_wages', 30),
   /**
    * The statute is weekly. Averaged over a year this is $942.50 a month; ODHS publishes $935.25 a
-   * month (`snapOregonThirtyHourMonthlyPay`). Pay between the two figures is left for ODHS to decide.
+   * month (`snapOregonThirtyHourMonthlyPay`), and pay at or above either figure meets the pay route.
    */
   exemptWeeklyEarnings: from('snap.exempt.thirty_hours_or_wages', FEDERAL_MINIMUM_WAGE * 30),
   limitMonths: from('snap.limit.three_in_36', 3),
@@ -161,8 +161,8 @@ export interface UnconfirmedFacts {
   snapOregonMonthlyEarnings: UnconfirmedFact<number | null>;
   /**
    * The monthly pay ODHS publishes for "30 hours a week at minimum wage". The
-   * statute is weekly, so pay from this figure up to the weekly figure averaged
-   * over a year is an open question, never "short". `null` or absent: no band.
+   * statute is weekly; ODHS uses this monthly figure, so pay from it up meets
+   * the pay route. `null` or absent: only the weekly figure counts.
    */
   snapOregonThirtyHourMonthlyPay?: UnconfirmedFact<number | null>;
 }

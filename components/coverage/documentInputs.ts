@@ -1,6 +1,7 @@
 import {
   COVERAGE_STRINGS_EN,
   OHP_LIMITS,
+  OREGON_DETAILS,
   RULES,
   SNAP_LIMITS,
   UNCONFIRMED_FACTS,
@@ -25,7 +26,7 @@ import type {
 } from '@/lib/coverage/documents';
 
 import { COVERAGE_COPY, type LetterGroundKey } from './copy';
-import { checkedOn, longDate, ohpDates } from './resultLayout';
+import { checkedOn, endsOn, longDate, ohpDates, restsOnSnap } from './resultLayout';
 
 type Rules = Readonly<Record<RuleId, Pick<Rule, 'citation' | 'verified' | 'lastChecked' | 'status'>>>;
 
@@ -65,16 +66,12 @@ export function joinPrograms(programs: readonly ProgramId[]): string {
 
 /* ─────────────────────── Exemption letter ─────────────────────── */
 
-/** A rule's plain name from the module, ready to follow "I am": "In a SNAP household" becomes "in a SNAP household". */
-function ruleNameInSentence(ruleId: RuleId): string {
-  const label = COVERAGE_STRINGS_EN.ruleLabels[ruleId];
-  return label.charAt(0).toLocaleLowerCase(LOCALE) + label.slice(1);
-}
-
 const LETTER_VALUES: Partial<Record<LetterGroundKey, Record<string, number | string>>> = {
   ohp_child: { maxAge: OHP_LIMITS.childMaxAge.value },
-  ohp_foster: { underAge: OHP_LIMITS.fosterYouthMaxAge.value + 1 },
-  ohp_snap_work_rule: { rule: ruleNameInSentence('ohp.exempt.snap_work_rule') },
+  ohp_foster: {
+    underAge: OHP_LIMITS.fosterYouthMaxAge.value + 1,
+    pageAge: OREGON_DETAILS.ohpFosterYouthPageMaxAge,
+  },
   snap_child: { underAge: SNAP_LIMITS.childUnderAge.value },
 };
 
@@ -98,17 +95,26 @@ export interface LetterReason {
   citationVerified: boolean;
   /** ISO date the rules behind the citation were checked, or null while any is unchecked. */
   citationChecked: string | null;
+  /**
+   * False on a result we cannot tell: the letter says "I believe I am exempt",
+   * and there that turns on a fact only the person knows. They tick the reason
+   * to claim it. Everywhere else a reason starts ticked.
+   */
+  preselected: boolean;
 }
 
 /**
  * The reasons an outcome offers for a letter: grounds that appear to apply,
  * then grounds the agency decides. Grounds that only cover a short time are
- * left out, because the letter claims an exemption.
+ * left out, because the letter claims an exemption. A ground that only may
+ * apply uses its `mayApply` wording where the plain wording would say more
+ * than the person told us.
  */
 export function letterReasons(outcome: ProgramOutcome, rules: Rules = RULES): LetterReason[] {
   const grounds = outcome.kind === 'exempt' ? [...outcome.grounds, ...outcome.possibleGrounds] : outcome.possibleGrounds;
   return grounds.filter(isLetterGround).map((ground) => {
-    const copy = COVERAGE_COPY.letterGrounds[ground.key];
+    const entry = COVERAGE_COPY.letterGrounds[ground.key];
+    const copy = ground.certainty === 'may_apply' && entry.mayApply ? entry.mayApply : entry;
     const citations = [...new Set(ground.ruleIds.map((id) => rules[id].citation))];
     return {
       id: `${outcome.program}:${ground.key}`,
@@ -120,6 +126,7 @@ export function letterReasons(outcome: ProgramOutcome, rules: Rules = RULES): Le
       citation: citations.join('; '),
       citationVerified: ground.ruleIds.every((id) => rules[id].verified),
       citationChecked: checkedOn(ground.ruleIds, rules),
+      preselected: outcome.kind !== 'cannot_tell',
     };
   });
 }
@@ -129,6 +136,11 @@ export interface LetterChoices {
   included: ReadonlySet<string>;
   sendProof: boolean;
   addCitations: boolean;
+}
+
+/** The reasons that start unticked. */
+export function initiallyExcluded(reasons: readonly LetterReason[]): Set<string> {
+  return new Set(reasons.filter((reason) => !reason.preselected).map((reason) => reason.id));
 }
 
 /** One letter per program that offers a reason, OHP first, with only the chosen reasons. */
@@ -184,10 +196,19 @@ export function currentMonthValue(today: Date): string {
   return monthChoices(today)[MONTHS_BACK].value;
 }
 
-/** The outcomes where hours or pay decide the result, so a log is worth keeping. */
+/**
+ * The outcomes where hours or pay decide the result, or will once it ends, so
+ * a log is worth keeping: meeting, short, cannot tell, the OHP result that
+ * holds only while the person gets SNAP, and the county result that ends on a date.
+ */
 export function hoursOutcomes(result: CoverageResult): ProgramOutcome[] {
   return result.programs.filter(
-    (outcome) => outcome.kind === 'meeting' || outcome.kind === 'short' || outcome.kind === 'cannot_tell'
+    (outcome) =>
+      outcome.kind === 'meeting' ||
+      outcome.kind === 'short' ||
+      outcome.kind === 'cannot_tell' ||
+      restsOnSnap(outcome) ||
+      endsOn(outcome) !== null
   );
 }
 

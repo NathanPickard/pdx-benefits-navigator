@@ -121,7 +121,8 @@ must appear in order) and exits 1 on any miss. A rule whose quote is no longer f
 - OHP income is MAGI-based household income (42 CFR 435.552(f)(2)), so `householdMonthlyIncome` is
   asked when own pay is under $580 and either figure reaching $580 meets the rule. Whose income
   counts is for ODHS; the question lists what Oregon leaves out (SSI, SNAP, child support, tax
-  refunds, most VA benefits).
+  refunds, most VA benefits). With the question not answered (or not an amount) and nothing else
+  meeting the rule, the result is `cannot_tell` with that question as the decider, never `short`.
 - OHP notice: 30 calendar days from receipt, received 5 days after the notice date (435.558).
   Losing OHP under the rule does not bar re-applying; Marketplace help is not available for it.
 - OHP caregiver of a disabled person: 435.554(c)(3) asks for regular care, and 80 hours a month if
@@ -156,13 +157,16 @@ must appear in order) and exits 1 on any miss. A rule whose quote is no longer f
   (`snap.timing.area_waiver` is `not_final`). When the 2027 list is out, update the list, the
   year and the date together. Tribal lands are not asked.
 - SNAP "$580 a month": on the ODHS page, not in federal law, and worded two ways (own earnings,
-  household income). It is shown as a thing to ask ODHS and never changes the outcome
-  (`snap.activity.oregon_earnings`, `not_final`).
+  household income). ODHS says pay this high "may already meet the rules", so with fewer than 80
+  hours it is the one thing that decides the result: `cannot_tell` with decider
+  `snap_oregon_pay` ("ask ODHS to count your pay"), never `short` and never `meeting`
+  (`snap.activity.oregon_earnings`, `not_final`). The hours gap is still shown.
 - SNAP 30 hours of minimum wage: the statute is weekly, $217.50, which is $942.50 a month averaged
   over a year. ODHS publishes "$935.25 a month" ($217.50 x 4.3;
-  `UNCONFIRMED_FACTS.snapOregonThirtyHourMonthlyPay`). Pay from $942.50 up is `meeting`; pay from
-  $935.25 up to that is `cannot_tell` with the two figures as the decider; below it the pay
-  route is short.
+  `UNCONFIRMED_FACTS.snapOregonThirtyHourMonthlyPay`). ODHS runs the program and publishes the
+  figure it uses, so pay from $935.25 up meets the pay route (reason `snap_wages_met_monthly`
+  below $942.50, `snap_wages_met` from there up). With the Oregon figure set to `null` only the
+  weekly line counts.
 - Oregon lists two SNAP exemptions the federal text does not name as such: a person who "can get
   care from Indian Health Services" and "a veteran with a disability rating ... at any percent"
   (`OREGON_WORDING`). See the judgment calls below.
@@ -199,8 +203,13 @@ must appear in order) and exits 1 on any miss. A rule whose quote is no longer f
   with the county as the decider. It is not `exempt` through SNAP and not `short`.
 - County "not sure", or not answered, is the decider for SNAP (`cannot_tell`), like Medicare
   "not sure" for OHP. It only decides a result that would otherwise be short.
-- SNAP "$580 a month" and less-than-half-time school credit (OHP) still do not change `short`:
-  both are pointed out in the reasons. Neither is a fact that settles the result on its own.
+- Less-than-half-time school credit (OHP) still does not change `short`: it is pointed out in
+  the reasons, and how many credit hours a person has is not asked.
+- Two places stay cautious where a second independent set of test cases, written from the law,
+  wanted more: SSI or SSDI for OHP (`cannot_tell`, where that set read Oregon's list as a plain
+  exemption; the list sits under conditions that "may qualify") and caring for a person who
+  cannot care for themselves for SNAP (`short` with "a reason you gave may exempt you", where
+  that set wanted `cannot_tell`; whether the person is "incapacitated" is ODHS's judgment).
 - Child ground needs parent, guardian or caretaker relative; SNAP's wider "other household member"
   and OHP's "family caregiver" are under-claimed.
 - Seasonal work with a high 6-month average gives `cannot_tell`.

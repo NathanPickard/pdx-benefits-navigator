@@ -36,8 +36,8 @@ const PARENT: Step[] = [
   { type: '5' },
 ];
 
-/** A 30-year-old on SNAP only who works 40 hours a month for $640: short after 12 questions. */
-const WORKER: Step[] = [
+/** The answers of a 30-year-old on SNAP only, in Multnomah County, up to the question about work hours. */
+const ON_SNAP: Step[] = [
   { pick: 'SNAP food benefits' },
   { type: '30' },
   { select: 'Multnomah' },
@@ -47,8 +47,66 @@ const WORKER: Step[] = [
   { tick: 'None of these' },
   { tick: 'None of these' },
   { pick: 'No' },
-  { type: '40' },
-  { type: '640' },
+];
+
+/** Works 30 hours a month for $480: short after 12 questions. */
+const WORKER: Step[] = [...ON_SNAP, { type: '30' }, { type: '480' }, { tick: 'None of these' }];
+
+/** Works 40 hours a month for $640: short on hours, but ODHS may count pay that high. */
+const PAID_WORKER: Step[] = [...ON_SNAP, { type: '40' }, { type: '640' }, { tick: 'None of these' }];
+
+/** On both programs, 30, no exemption, 30 hours a month for $480: short on SNAP, and exempt from the OHP rule only through SNAP. */
+const ON_BOTH_AND_SHORT: Step[] = [
+  { pick: 'Both' },
+  { type: '30' },
+  { select: 'Multnomah' },
+  { pick: 'No' },
+  { pick: 'No' },
+  { pick: 'No' },
+  { pick: 'No' },
+  { tick: 'None of these' },
+  { tick: 'None of these' },
+  { pick: 'No' },
+  { type: '30' },
+  { type: '480' },
+  { type: '480' },
+  { tick: 'None of these' },
+  { tick: 'None of these' },
+];
+
+/** On SNAP only, 30, not working, in a county Oregon lists as exempt through December 31, 2026. */
+const IN_GILLIAM: Step[] = [
+  { pick: 'SNAP food benefits' },
+  { type: '30' },
+  { select: 'Gilliam' },
+  { pick: 'No' },
+  { pick: 'No' },
+  { pick: 'No' },
+  { tick: 'None of these' },
+  { tick: 'None of these' },
+  { pick: 'No' },
+  { type: '0' },
+  { tick: 'None of these' },
+];
+
+/** The last minutes of the listed year in Oregon, and the first minutes after it. Both are January 1 in UTC. */
+const LAST_LISTED_EVENING = '2026-12-31T23:30:00-08:00';
+const NEW_YEAR_MORNING = '2027-01-01T00:30:00-08:00';
+
+/** On OHP only, 30, not working, pregnant in the last 12 months: one open fact decides it. */
+const RECENTLY_PREGNANT: Step[] = [
+  { pick: 'Oregon Health Plan (OHP)' },
+  { type: '30' },
+  { pick: 'I was pregnant in the last 12 months' },
+  { pick: 'No' },
+  { pick: 'No' },
+  { pick: 'No' },
+  { tick: 'None of these' },
+  { tick: 'None of these' },
+  { pick: 'No' },
+  { type: '0' },
+  { type: '0' },
+  { tick: 'None of these' },
   { tick: 'None of these' },
 ];
 
@@ -106,7 +164,7 @@ async function openEverything(page: Page): Promise<void> {
 }
 
 /** The card that says where a person stands for one program, and what to do next. */
-function programCard(page: Page, headline: string) {
+function programCard(page: Page, headline: string | RegExp) {
   return page.getByRole('article').filter({ has: page.getByRole('heading', { level: 2, name: headline }) });
 }
 
@@ -244,24 +302,156 @@ test('a parent of a young child on both programs appears exempt and can download
   await expect(page.getByText('Your PDF is ready. Look in your downloads.')).toBeVisible();
 });
 
-test('a 30-year-old on SNAP working 40 hours a month appears short, and the gap is stated', async ({ page }) => {
+test('a 30-year-old on SNAP working 30 hours a month appears short, and the gap is stated', async ({ page }) => {
   await reachResult(page, WORKER);
 
   const snap = programCard(page, 'The SNAP work rule appears to apply to you, and you appear to be short.');
   await expect(page.getByRole('article')).toHaveCount(1);
   await expect(snap.getByText('Appears short')).toBeVisible();
-  await expect(snap.getByText('40 of 80 hours a month')).toBeVisible();
-  await expect(snap.getByText('40 hours short', { exact: true })).toBeVisible();
+  await expect(snap.getByText('30 of 80 hours a month')).toBeVisible();
+  await expect(snap.getByText('50 hours short', { exact: true })).toBeVisible();
   await expect(snap.getByText('Call or visit ODHS soon.')).toBeVisible();
   await expect(snap.getByRole('link', { name: '833-947-1694' })).toBeVisible();
   await expect(page.getByText('For both programs')).toHaveCount(0);
 
   const more = moreAbout(page, 'SNAP');
   await open(more, 'Why');
-  await expect(more.getByText('You appear to be 40 hours short.')).toBeVisible();
+  await expect(more.getByText('You appear to be 50 hours short.')).toBeVisible();
   await expect(more.getByText('Appears not met').first()).toBeVisible();
   await open(more, 'Ways to meet the rule');
-  await expect(more.getByText('Work 40 more hours a month to reach 80.')).toBeVisible();
+  await expect(more.getByText('Work 50 more hours a month to reach 80.')).toBeVisible();
+});
+
+/* ─────────────────────── Results that can end, and results we cannot tell ─────────────────────── */
+
+test('on both programs and short on SNAP, the OHP card says it holds only while SNAP does, and SNAP comes first', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: PHONE_HEIGHT });
+  await reachResult(page, ON_BOTH_AND_SHORT);
+  await settle(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  const snap = programCard(page, 'The SNAP work rule appears to apply to you, and you appear to be short.');
+  const ohp = programCard(page, /^You appear to be exempt from the OHP work rule for now\./);
+
+  // The SNAP card is the one to act on: it is first, it says so, and it shows the gap.
+  await expect(page.getByRole('article').first()).toContainText('SNAP food benefits');
+  await expect(snap.getByText('Start here. Your OHP result depends on SNAP.')).toBeInViewport({ ratio: 1 });
+  await expect(snap.getByText('Appears short')).toBeVisible();
+  await expect(snap.getByText('30 of 80 hours a month')).toBeInViewport({ ratio: 1 });
+  await expect(snap.getByText('50 hours short', { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(snap.getByText('Call or visit ODHS soon.')).toBeInViewport({ ratio: 1 });
+
+  // The OHP card never says plain "exempt": the pill and the headline carry the condition.
+  await expect(ohp.getByText('Appears exempt only while you get SNAP', { exact: true })).toBeVisible();
+  await expect(ohp.getByText('Appears exempt', { exact: true })).toHaveCount(0);
+  await expect(ohp.getByRole('heading', { level: 2 })).toHaveText(
+    'You appear to be exempt from the OHP work rule for now. This lasts only while you get SNAP and the SNAP work rule applies to you.',
+  );
+  await expect(ohp.getByText(/^If your SNAP stops, the OHP work rule applies to you on its own\./)).toBeVisible();
+
+  // Where the person would stand for OHP by itself is on the card, with nothing to open.
+  await expect(ohp.getByText('30 of 80 hours a month')).toBeVisible();
+  await expect(ohp.getByText('50 hours short', { exact: true })).toBeVisible();
+  await expect(ohp.getByText(/^Do not count on SNAP alone to keep OHP\./)).toBeVisible();
+  await expect(ohp.locator('details[open]')).toHaveCount(0);
+
+  // The ways to meet the OHP rule are one tap away, and the SNAP route is not called a failure of the person.
+  await open(moreAbout(page, 'OHP'), 'Ways to meet the rule');
+  const why = await open(moreAbout(page, 'OHP'), 'Why');
+  await expect(why.getByText('If that changes')).toBeVisible();
+});
+
+test('a parent exempt on both programs is not told a route they do not need is "not met"', async ({ page }) => {
+  await reachResult(page, PARENT);
+
+  const why = await open(moreAbout(page, 'OHP'), 'Why');
+
+  await expect(why.getByText('Appears met').first()).toBeVisible();
+  await expect(why.getByText('Another way. You do not need it.')).toBeVisible();
+  await expect(why.getByText('Appears not met')).toHaveCount(0);
+});
+
+test('in a county on Oregon\u2019s exempt list, the result gives the date the list ends and says to check in January', async ({ page }) => {
+  await page.clock.install({ time: new Date(LAST_LISTED_EVENING) });
+  await reachResult(page, IN_GILLIAM);
+
+  const snap = programCard(
+    page,
+    'The SNAP work rule does not appear to apply in Gilliam County through December 31, 2026. We cannot tell yet about 2027.',
+  );
+
+  await expect(snap.getByText('Does not appear to apply through December 31, 2026', { exact: true })).toBeVisible();
+  await expect(snap.getByText(/^ODHS has not published the list of exempt counties for 2027\./)).toBeVisible();
+  await expect(snap.getByText(/You appear to be 80 hours short\./)).toBeVisible();
+  await expect(snap.getByText('Ask ODHS in January if your county is still on the exempt list. Then run this check again.')).toBeVisible();
+  await expect(snap.getByRole('link', { name: '833-947-1694' })).toBeVisible();
+  await expect(snap.locator('details[open]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Make my hours log' })).toBeVisible();
+});
+
+test('the day after the list ends, the same answers give an open result that names the county question', async ({ page }) => {
+  await page.clock.install({ time: new Date(NEW_YEAR_MORNING) });
+  await reachResult(page, IN_GILLIAM);
+
+  const snap = programCard(page, 'We cannot tell yet if you meet the SNAP work rule.');
+
+  await expect(snap.getByText('Cannot tell yet', { exact: true })).toBeVisible();
+  await expect(snap.getByText(/^Whether the SNAP work rule applies in Gilliam County now\./)).toBeVisible();
+  await expect(snap.getByText(/through December 31, 2026/)).toHaveCount(1);
+  await expect(page.getByText(/does not appear to apply in Gilliam County/)).toHaveCount(0);
+  await expect(snap.getByText('0 of 80 hours a month')).toBeVisible();
+});
+
+test('a result we cannot tell puts the fact that would settle it, and who to ask, right under the headline', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: PHONE_HEIGHT });
+  await reachResult(page, RECENTLY_PREGNANT);
+  await settle(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  const ohp = programCard(page, 'We cannot tell yet if you meet the OHP work rule.');
+  const settles = ohp.getByRole('region', { name: 'What would settle it' });
+
+  // Nothing is opened: the open fact, who to ask and the number are on the first screen.
+  await expect(ohp.locator('details[open]')).toHaveCount(0);
+  await expect(settles.getByText(/^Whether you had OHP while you were pregnant\./)).toBeInViewport({ ratio: 1 });
+  await expect(settles.getByText('Ask ODHS.', { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(settles.getByRole('link', { name: '800-699-9075' })).toBeInViewport({ ratio: 1 });
+  await expect(ohp.getByRole('link', { name: '800-699-9075' })).toHaveCount(1);
+  await expect(ohp.getByText('Hours that count for sure')).toBeVisible();
+  await expect(ohp.getByText('80 hours short', { exact: true })).toBeVisible();
+
+  // The papers fit an open result: an hours log and next steps, and a letter only for a reason the person ticks.
+  await expect(page.getByRole('button', { name: 'Make my hours log' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Make my next steps page' })).toBeVisible();
+  const letter = page.getByRole('button', { name: 'Make my exemption letter' });
+  const reason = page.getByRole('checkbox', { name: /^I was pregnant in the last 12 months/ });
+  await expect(page.getByText('Tick each reason you want to claim. Leave one off if you are not sure it is true for you.')).toBeVisible();
+  await expect(reason).not.toBeChecked();
+  await expect(letter).toBeDisabled();
+  await expect(page.getByText('Tick at least one reason to make the letter.')).toBeVisible();
+
+  await reason.check();
+
+  await expect(page.getByText('Tick at least one reason to make the letter.')).toHaveCount(0);
+  const made = await downloadedBytes(page, 'Make my exemption letter');
+  expect(made.bytes.subarray(0, PDF_MAGIC.length).toString('latin1')).toBe(PDF_MAGIC);
+});
+
+test('pay that ODHS may count is an open result: "ask ODHS to count your pay" sits by the headline, with the hours gap', async ({ page }) => {
+  await reachResult(page, PAID_WORKER);
+
+  const snap = programCard(page, 'We cannot tell yet if you meet the SNAP work rule.');
+  const settles = snap.getByRole('region', { name: 'What would settle it' });
+
+  await expect(snap.getByText('Appears short')).toHaveCount(0);
+  await expect(settles.getByText(/^Whether ODHS counts your pay of \$640 a month as meeting the rule\./)).toBeVisible();
+  await expect(settles.getByText(/Ask ODHS to count your pay\.$/)).toBeVisible();
+  await expect(settles.getByRole('link', { name: '833-947-1694' })).toBeVisible();
+  await expect(snap.getByText('40 of 80 hours a month')).toBeVisible();
+  await expect(snap.getByText('40 hours short', { exact: true })).toBeVisible();
+  await expect(snap.locator('details[open]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Make my hours log' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Make my exemption letter' })).toHaveCount(0);
 });
 
 test('a short result offers an hours log for a chosen month and a next steps page', async ({ page }) => {
@@ -676,8 +866,13 @@ test.describe('text contrast', () => {
   for (const [name, steps] of [
     ['exempt', PARENT],
     ['short', WORKER],
+    ['exempt only through SNAP', ON_BOTH_AND_SHORT],
+    ['dated', IN_GILLIAM],
+    ['open', RECENTLY_PREGNANT],
   ] as const) {
     test(`the ${name} result meets it, with every rule and form opened`, async ({ page }) => {
+      // The dated result exists only while the county list is in force.
+      if (name === 'dated') await page.clock.install({ time: new Date(LAST_LISTED_EVENING) });
       await reachResult(page, [...steps]);
       await settle(page);
       expect(await lowContrastText(page)).toEqual([]);

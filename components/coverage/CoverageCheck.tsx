@@ -27,6 +27,12 @@ interface CoverageCheckProps {
    * never carries what they type for the papers.
    */
   onStateChange?: (state: CoverageCheckState) => void;
+  /**
+   * The day the result is for, as an ISO date (`2026-12-31`). Only the dated
+   * SNAP county list reads it. Left out, it is today's date in Oregon, which
+   * is what the site uses; a host or a test passes it to pin a day.
+   */
+  today?: string;
 }
 
 /**
@@ -34,10 +40,11 @@ interface CoverageCheckProps {
  * component's state and nowhere else: no storage, no cookie, no URL, no
  * request. A refresh starts over.
  *
- * The two props are for a host that reloads its own frame (the static preview
- * copy). The site passes neither, so on the site nothing leaves this component.
+ * The state props are for a host that reloads its own frame (the static preview
+ * copy). The site passes no prop at all, so on the site nothing leaves this
+ * component and the result is always for the real day.
  */
-export function CoverageCheck({ initialState, onStateChange }: CoverageCheckProps) {
+export function CoverageCheck({ initialState, onStateChange, today }: CoverageCheckProps) {
   const [restored] = useState(() => restoreState(initialState));
   const [started, setStarted] = useState(restored?.started ?? false);
   const [answers, setAnswers] = useState<CoverageAnswers>(restored?.answers ?? {});
@@ -45,12 +52,13 @@ export function CoverageCheck({ initialState, onStateChange }: CoverageCheckProp
   const [cursor, setCursor] = useState<number | null>(restored?.cursor ?? null);
   const [person, setPerson] = useState<PersonForm>(EMPTY_PERSON);
 
-  const path = useMemo(() => questionPath(answers), [answers]);
+  // The same day goes to the questions and to the result, so they cannot disagree.
+  const path = useMemo(() => questionPath(answers, { today }), [answers, today]);
   const index = cursor ?? path.answered.length;
   const question: Question | null = path.answered[index] ?? path.next;
   const result = useMemo(
-    () => (question === null ? evaluateCoverage(path.answers) : null),
-    [question, path.answers]
+    () => (question === null ? evaluateCoverage(path.answers, { today }) : null),
+    [question, path.answers, today]
   );
 
   const view = !started ? 'intro' : question ? `question:${question.id}` : 'result';
@@ -73,7 +81,7 @@ export function CoverageCheck({ initialState, onStateChange }: CoverageCheckProp
 
   const answer = (id: Question['id'], value: CoverageAnswers[keyof CoverageAnswers]) => {
     const nextAnswers = { ...answers, [id]: value };
-    const answered = questionPath(nextAnswers).answered.length;
+    const answered = questionPath(nextAnswers, { today }).answered.length;
     setAnswers(nextAnswers);
     // Later answers kept from before are shown again one by one, so the
     // person sees every answer the result will rest on.

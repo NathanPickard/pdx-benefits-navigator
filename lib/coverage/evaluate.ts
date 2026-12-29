@@ -366,6 +366,9 @@ function ohpActivity(answers: CoverageAnswers, write: Writer): Activity {
     );
     if (earnings === undefined && work > 0) missing.push('monthlyEarnings');
   }
+  // The income route counts the household, so without that answer a person
+  // whose own hours and pay fall short may still be meeting the rule.
+  if (household === undefined && reported.work !== undefined && metBy.length === 0) missing.push('householdMonthlyIncome');
   if (income !== undefined) {
     shortReasons.push(
       write.reason('ohp_income_short', 'unmet', [limits.monthlyIncome.ruleId], {
@@ -457,12 +460,13 @@ function snapActivity(answers: CoverageAnswers, write: Writer, facts: Unconfirme
   const hoursMet = counted >= required;
   const thirtyHoursMet = weeklyAverage(work) >= limits.exemptWeeklyHours.value;
   const weeklyEarnings = earnings === undefined ? undefined : weeklyAverage(earnings);
-  const wagesMet = weeklyEarnings !== undefined && weeklyEarnings >= weeklyThreshold;
-  // The statute sets a weekly figure. ODHS publishes a monthly one that is a
-  // little lower than the weekly figure averaged over a year. Pay between the
-  // two is for ODHS to decide, so it is never reported as short or as enough.
+  // The statute sets a weekly figure. ODHS publishes the monthly figure it
+  // uses, the weekly one times 4.3 weeks, which is a little lower than the
+  // weekly figure averaged over a year. Pay at or above either one meets it.
   const oregonMonthlyPay = facts.snapOregonThirtyHourMonthlyPay?.value ?? null;
-  const inWageBand = !wagesMet && oregonMonthlyPay !== null && earnings !== undefined && earnings >= oregonMonthlyPay;
+  const weeklyWagesMet = weeklyEarnings !== undefined && weeklyEarnings >= weeklyThreshold;
+  const oregonWagesMet = oregonMonthlyPay !== null && earnings !== undefined && earnings >= oregonMonthlyPay;
+  const wagesMet = weeklyWagesMet || oregonWagesMet;
   const wageRules: RuleId[] = [limits.exemptWeeklyEarnings.ruleId, 'snap.exempt.general_work_rules'];
   const wageValues =
     earnings === undefined || weeklyEarnings === undefined
@@ -487,9 +491,17 @@ function snapActivity(answers: CoverageAnswers, write: Writer, facts: Unconfirme
       write.reason('snap_thirty_hours_met', 'met', wageRules, { weeklyHours: limits.exemptWeeklyHours.value })
     );
   }
-  if (wagesMet && wageValues) {
+  if (weeklyWagesMet && wageValues) {
     metBy.push('income');
     metReasons.push(write.reason('snap_wages_met', 'met', wageRules, wageValues));
+  } else if (oregonWagesMet && earnings !== undefined && oregonMonthlyPay !== null) {
+    metBy.push('income');
+    metReasons.push(
+      write.reason('snap_wages_met_monthly', 'met', wageRules, {
+        earnings: write.money(earnings),
+        oregon: write.money(oregonMonthlyPay),
+      })
+    );
   }
 
   const missing = [...reported.missing];
@@ -532,28 +544,18 @@ function snapActivity(answers: CoverageAnswers, write: Writer, facts: Unconfirme
     );
   }
   if (reported.work !== undefined && work > 0 && earnings === undefined) missing.push('monthlyEarnings');
-  if (inWageBand && earnings !== undefined && oregonMonthlyPay !== null) {
-    const bandValues = {
-      earnings: write.money(earnings),
-      oregon: write.money(oregonMonthlyPay),
-      threshold: write.money(weeklyThreshold),
-      monthly: write.money(monthlyThreshold),
-    };
-    shortReasons.push(write.reason('snap_wages_band', 'unknown', wageRules, bandValues));
-    deciders.push(write.decider('snap_wage_band', wageRules, bandValues));
-  } else if (wageValues) {
+  if (wageValues) {
     shortReasons.push(write.reason('snap_wages_short', 'unmet', wageRules, wageValues));
   }
-  // ODHS publishes a monthly pay test the federal rule does not have. It is
-  // pointed out for the person to raise with ODHS and never settles the outcome.
+  // ODHS publishes a monthly pay test the federal rule does not have: pay of
+  // this much "may already meet the rules". Whether ODHS counts the person's
+  // pay that way is the one thing that decides it, so pay this high is never
+  // reported as short, and never as meeting the rule either.
   const oregonPay = facts.snapOregonMonthlyEarnings;
   if (oregonPay.value !== null && earnings !== undefined && earnings >= oregonPay.value) {
-    shortReasons.push(
-      write.reason('snap_oregon_pay_maybe', 'unknown', [oregonPay.ruleId], {
-        earnings: write.money(earnings),
-        threshold: write.money(oregonPay.value),
-      })
-    );
+    const payValues = { earnings: write.money(earnings), threshold: write.money(oregonPay.value) };
+    shortReasons.push(write.reason('snap_oregon_pay_maybe', 'unknown', [oregonPay.ruleId], payValues));
+    if (metBy.length === 0) deciders.push(write.decider('snap_oregon_pay', [oregonPay.ruleId], payValues));
   }
 
   return {
@@ -726,7 +728,8 @@ function decide(found: Findings): Unfinished {
       ]),
       keep,
       timing,
-      ...(activity.missing.includes('workHours') ? {} : { activity: activity.picture }),
+      // The hours still count while the question is open, so the ways to meet the rule stay in view.
+      ...(activity.missing.includes('workHours') ? {} : { activity: activity.picture, options: found.options(activity) }),
     };
   }
 
@@ -1381,7 +1384,7 @@ function evaluateSnap(answers: CoverageAnswers, ctx: Context): { outcome: Progra
   } else if (
     childAgeMissing ||
     activity.missing.length > 0 ||
-    activity.deciders.some((decider) => decider.key === 'snap_wage_band')
+    activity.deciders.some((decider) => decider.key === 'snap_oregon_pay')
   ) {
     // The same answers are missing on the OHP side, or pay this high meets the OHP rule by itself.
     rule = { status: 'open', deciders: [] };

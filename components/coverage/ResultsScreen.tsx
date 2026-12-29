@@ -1,13 +1,18 @@
 'use client';
 
-import { useId, useMemo, type CSSProperties, type Ref } from 'react';
+import { useId, useMemo, type CSSProperties, type ReactNode, type Ref } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
   CalendarCheck,
+  CalendarClock,
   CheckCircle2,
+  CircleMinus,
+  CornerDownRight,
   ExternalLink,
+  Flag,
   HelpCircle,
+  Hourglass,
   Info,
   Pencil,
   Phone,
@@ -22,8 +27,7 @@ import {
   fill,
   type CoverageAnswers,
   type CoverageResult,
-  type OutcomeKind,
-  type RequirementState,
+  type Decider,
   type RuleId,
 } from '@/lib/coverage';
 
@@ -33,11 +37,18 @@ import { Papers } from './Papers';
 import {
   anyNotFinal,
   expanderKeys,
+  hoursLines,
+  reasonRows,
   resultView,
   sectionTitle,
+  waysToMeet,
+  type Condition,
+  type HoursPicture,
   type OhpDates,
   type ProgramView,
+  type ReasonMark,
   type SharedView,
+  type Tone as ToneName,
 } from './resultLayout';
 import { Expander, NotFinalPill, RuleDetails, RuleMarks, SOURCE_LINK_STYLE } from './RuleDetails';
 
@@ -46,26 +57,38 @@ const strings = COVERAGE_STRINGS_EN;
 
 const AMBER_TEXT = 'oklch(0.46 0.12 65)';
 
+const SKY_RULE = 'oklch(0.84 0.04 232)';
+const SUN_RULE = 'oklch(0.86 0.07 75)';
+
 interface Tone {
   band: string;
   pill: string;
   Icon: typeof CheckCircle2;
+  /** Fill and edge of the box that says what the result rests on. */
+  box: { background: string; border: string };
 }
 
-const GOOD: Tone = { band: 'var(--moss)', pill: 'pill-moss', Icon: CheckCircle2 };
+const SKY_BOX = { background: 'var(--sky-soft)', border: `1px solid ${SKY_RULE}` };
+const SUN_BOX = { background: 'var(--sun-soft)', border: `1px solid ${SUN_RULE}` };
 
-const TONES: Record<OutcomeKind, Tone> = {
-  not_applicable: GOOD,
-  exempt: GOOD,
-  meeting: GOOD,
-  short: { band: 'var(--sun)', pill: 'pill-sun-solid', Icon: TriangleAlert },
-  cannot_tell: { band: 'var(--sky)', pill: 'pill-sky', Icon: HelpCircle },
+/**
+ * A result that can end is never green: the OHP result that rests on SNAP is
+ * amber like a short one, and a result with an end date is blue like an open one.
+ */
+const TONES: Record<ToneName, Tone> = {
+  good: { band: 'var(--moss)', pill: 'pill-moss', Icon: CheckCircle2, box: SKY_BOX },
+  conditional: { band: 'var(--sun)', pill: 'pill-sun', Icon: Hourglass, box: SUN_BOX },
+  dated: { band: 'var(--sky)', pill: 'pill-sky', Icon: CalendarClock, box: SKY_BOX },
+  short: { band: 'var(--sun)', pill: 'pill-sun-solid', Icon: TriangleAlert, box: SUN_BOX },
+  open: { band: 'var(--sky)', pill: 'pill-sky', Icon: HelpCircle, box: SKY_BOX },
 };
 
-const STATES: Record<RequirementState, { color: string; Icon: typeof CheckCircle2 }> = {
+const MARKS: Record<ReasonMark, { color: string; Icon: typeof CheckCircle2 }> = {
   met: { color: 'var(--moss-2)', Icon: CheckCircle2 },
   unmet: { color: AMBER_TEXT, Icon: XCircle },
   unknown: { color: 'var(--ink-2)', Icon: HelpCircle },
+  spare: { color: 'var(--ink-2)', Icon: CircleMinus },
+  turning_point: { color: 'var(--ink-2)', Icon: CornerDownRight },
 };
 
 const LIST_STYLE: CSSProperties = {
@@ -78,10 +101,6 @@ const LIST_STYLE: CSSProperties = {
 };
 
 const ITEM_TEXT_STYLE: CSSProperties = { margin: 0, color: 'var(--ink)', fontSize: '0.98rem', lineHeight: 1.55 };
-
-function count(value: number): string {
-  return value.toLocaleString(strings.locale, { maximumFractionDigits: 2 });
-}
 
 interface ResultsScreenProps {
   result: CoverageResult;
@@ -97,7 +116,8 @@ interface ResultsScreenProps {
 /**
  * The result, shortest part first: where the person stands and the one thing
  * to do next for each program, then the lines both programs share, then
- * everything else behind labelled expanders. `resultView` decides the order.
+ * everything else behind labelled expanders. `resultView` decides the order,
+ * and which card comes first.
  */
 export function ResultsScreen({
   result,
@@ -196,24 +216,55 @@ export function ResultsScreen({
 const CARD_PAD: CSSProperties = { padding: '12px 16px 14px' };
 const SUMMARY_PILL: CSSProperties = { fontSize: '0.78rem', padding: '0.2rem 0.6rem' };
 
-/** Where the person stands for one program, and the one thing to do next. */
+/**
+ * Where the person stands for one program, and the one thing to do next.
+ *
+ * Three shapes. A result we cannot tell puts the fact that would settle it,
+ * and who to ask, straight under the headline. A result that can end (exempt
+ * only through SNAP, or outside the rule only through a date) puts what it
+ * rests on there, with where the person stands once it ends. Every other
+ * result keeps the plain order: dates, hours, next step.
+ */
 function SummaryCard({ view }: { view: ProgramView }) {
   const headingId = useId();
   const { outcome } = view;
-  const tone = TONES[outcome.kind];
-  const activity = outcome.kind === 'short' ? outcome.activity : undefined;
+  const tone = TONES[view.tone];
+  const deciders = outcome.kind === 'cannot_tell' ? outcome.deciders : [];
+  const hours = view.hours && <HoursMeter hours={view.hours} />;
+  const dates = view.dates && <DatesNote dates={view.dates} />;
+  const next = view.nextStep && <NextStep text={view.nextStep} />;
+  const call = <CallLine call={view.call} style={{ margin: '8px 0 0' }} />;
 
   return (
     <article className="rc-card" aria-labelledby={headingId} style={{ overflow: 'hidden' }}>
       <div aria-hidden="true" style={{ height: 5, background: tone.band }} />
+      {view.startHere && (
+        <p
+          className="flex items-center"
+          style={{
+            gap: 8,
+            margin: 0,
+            padding: '7px 16px',
+            background: 'var(--sun-soft)',
+            borderBottom: `1px solid ${SUN_RULE}`,
+            color: 'var(--ink)',
+            fontSize: '0.9rem',
+            fontWeight: 700,
+            lineHeight: 1.35,
+          }}
+        >
+          <Flag size={15} aria-hidden="true" style={{ flexShrink: 0, color: AMBER_TEXT }} />
+          <span>{view.startHere}</span>
+        </p>
+      )}
       <div style={CARD_PAD}>
         <div className="flex flex-wrap items-center" style={{ gap: 6 }}>
           <span className="pill pill-clay" style={SUMMARY_PILL}>
             {strings.programs[outcome.program]}
           </span>
           <span className={`pill ${tone.pill}`} style={{ ...SUMMARY_PILL, fontWeight: 600 }}>
-            <tone.Icon size={13} aria-hidden="true" />
-            {copy.kind[outcome.kind]}
+            <tone.Icon size={13} aria-hidden="true" style={{ flexShrink: 0 }} />
+            {view.kindLabel}
           </span>
         </div>
         <h2
@@ -230,33 +281,96 @@ function SummaryCard({ view }: { view: ProgramView }) {
           {outcome.headline}
         </h2>
 
-        {view.dates && <DatesNote dates={view.dates} />}
-
-        {activity && activity.hoursShort > 0 && (
-          <HoursMeter counted={activity.countedHours} required={activity.requiredHours} short={activity.hoursShort} />
+        {deciders.length > 0 ? (
+          <>
+            <DecidersBox deciders={deciders} ask={view.ask} askLead={view.askLead} call={view.call} box={tone.box} />
+            {next}
+            {hours}
+            {dates}
+            {!view.ask && call}
+          </>
+        ) : view.condition ? (
+          <>
+            <ConditionBox condition={view.condition} box={tone.box}>
+              {hours}
+            </ConditionBox>
+            {next}
+            {dates}
+            {call}
+          </>
+        ) : (
+          <>
+            {dates}
+            {hours}
+            {next}
+            {call}
+          </>
         )}
-
-        {outcome.kind === 'cannot_tell' && outcome.deciders.length > 0 && (
-          <div style={{ marginTop: 12 }}>
-            <div className="eyebrow" style={{ marginBottom: 6 }}>
-              {copy.sections.deciders}
-            </div>
-            <Bullets items={outcome.deciders.map(({ text, ruleIds }) => ({ key: text, text, ruleIds }))} />
-            <RuleDetails ruleIds={outcome.deciders.flatMap((decider) => decider.ruleIds)} />
-          </div>
-        )}
-
-        {view.nextStep && <NextStep text={view.nextStep} />}
-
-        <p className="flex flex-wrap items-center" style={{ gap: '2px 6px', margin: '8px 0 0', fontSize: '0.86rem', color: 'var(--ink-2)' }}>
-          <Phone size={13} aria-hidden="true" style={{ flexShrink: 0 }} />
-          <span>{view.call.label}</span>
-          <a href={`tel:${view.call.phone}`} className="tabular" style={{ ...SOURCE_LINK_STYLE, fontSize: '0.9rem', whiteSpace: 'nowrap' }}>
-            {view.call.phone}
-          </a>
-        </p>
       </div>
     </article>
+  );
+}
+
+const BOX_STYLE: CSSProperties = { marginTop: 10, padding: '10px 12px 12px', borderRadius: 12 };
+const BOX_LEAD_STYLE: CSSProperties = { ...ITEM_TEXT_STYLE, fontWeight: 600, lineHeight: 1.45 };
+
+/** The number to call for a program, as a line of its own or inside a box. */
+function CallLine({ call, lead, style }: { call: ProgramView['call']; lead?: string; style?: CSSProperties }) {
+  return (
+    <p className="flex flex-wrap items-center" style={{ gap: '2px 6px', margin: 0, fontSize: '0.86rem', color: 'var(--ink-2)', ...style }}>
+      <Phone size={13} aria-hidden="true" style={{ flexShrink: 0 }} />
+      {lead && <strong style={{ color: 'var(--ink)' }}>{lead}</strong>}
+      <span>{call.label}</span>
+      <a href={`tel:${call.phone}`} className="tabular" style={{ ...SOURCE_LINK_STYLE, fontSize: '0.9rem', whiteSpace: 'nowrap' }}>
+        {call.phone}
+      </a>
+    </p>
+  );
+}
+
+interface DecidersBoxProps {
+  deciders: readonly Decider[];
+  /** "Ask ODHS.", or null when the open fact is the person's own to give. */
+  ask: string | null;
+  /** The same words, or null when the open fact already ends with them. */
+  askLead: string | null;
+  call: ProgramView['call'];
+  box: Tone['box'];
+}
+
+/** The fact that would settle the result, with who to ask and their number. Never behind an expander. */
+function DecidersBox({ deciders, ask, askLead, call, box }: DecidersBoxProps) {
+  const headingId = useId();
+  return (
+    <section aria-labelledby={headingId} style={{ ...BOX_STYLE, ...box }}>
+      <h3 id={headingId} className="eyebrow" style={{ margin: '0 0 4px', color: 'var(--ink)' }}>
+        {copy.sections.deciders}
+      </h3>
+      <ul style={{ ...LIST_STYLE, gap: 8 }}>
+        {deciders.map((decider) => (
+          <li key={decider.key}>
+            <p style={BOX_LEAD_STYLE}>{decider.text}</p>
+          </li>
+        ))}
+      </ul>
+      {ask && <CallLine call={call} lead={askLead ?? undefined} style={{ marginTop: 8, color: 'var(--ink)' }} />}
+      <RuleDetails ruleIds={deciders.flatMap((decider) => decider.ruleIds)} />
+    </section>
+  );
+}
+
+/** What a result that can end rests on, and where the person stands once it ends. */
+function ConditionBox({ condition, box, children }: { condition: Condition; box: Tone['box']; children?: ReactNode }) {
+  return (
+    <div style={{ ...BOX_STYLE, ...box }}>
+      <p style={BOX_LEAD_STYLE}>{condition.text}</p>
+      {condition.then.map((line) => (
+        <p key={line} style={{ ...ITEM_TEXT_STYLE, marginTop: 6, fontSize: '0.94rem', lineHeight: 1.45 }}>
+          {line}
+        </p>
+      ))}
+      {children}
+    </div>
   );
 }
 
@@ -333,7 +447,7 @@ function DetailsCard({ view }: { view: ProgramView }) {
   const program = outcome.program;
   const keys = expanderKeys(view);
   const has = (key: (typeof keys)[number]) => keys.includes(key);
-  const options = outcome.kind === 'short' ? outcome.options : [];
+  const options = waysToMeet(outcome);
   const reasonRules = outcome.reasons.flatMap((reason) => reason.ruleIds);
   const optionRules = options.flatMap((option) => option.ruleIds);
   const groundRules = outcome.possibleGrounds.flatMap((ground) => ground.ruleIds);
@@ -347,13 +461,13 @@ function DetailsCard({ view }: { view: ProgramView }) {
 
       <Expander label={sectionTitle('why', program)} marks={<UncheckedMark ruleIds={reasonRules} />}>
         <ul style={LIST_STYLE}>
-          {outcome.reasons.map((reason) => {
-            const state = STATES[reason.state];
+          {reasonRows(outcome).map(({ reason, mark, label }) => {
+            const state = MARKS[mark];
             return (
               <li key={reason.key} className="flex items-start" style={{ gap: 10 }}>
                 <state.Icon size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 3, color: state.color }} />
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: state.color }}>{copy.state[reason.state]}</div>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: state.color }}>{label}</div>
                   <p style={ITEM_TEXT_STYLE}>{reason.text}</p>
                   <RuleDetails ruleIds={reason.ruleIds} />
                 </div>
@@ -439,15 +553,21 @@ function UncheckedMark({ ruleIds }: { ruleIds: readonly RuleId[] }) {
   return <RuleMarks ruleIds={ruleIds} only="unverified" />;
 }
 
-function HoursMeter({ counted, required, short }: { counted: number; required: number; short: number }) {
+function HoursMeter({ hours }: { hours: HoursPicture }) {
+  const { total, gap } = hoursLines(hours);
   return (
     <div style={{ marginTop: 12 }}>
+      {hours.label && (
+        <div className="eyebrow" style={{ marginBottom: 2 }}>
+          {hours.label}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between" style={{ gap: '4px 10px' }}>
         <span className="font-display" style={{ fontSize: '1.15rem', lineHeight: 1.15, fontWeight: 500 }}>
-          {fill(copy.hours, { counted: count(counted), required: count(required) })}
+          {total}
         </span>
         <span className="pill pill-sun-solid" style={{ fontWeight: 700, fontSize: '0.82rem' }}>
-          {fill(copy.hoursShort, { short: count(short) })}
+          {gap}
         </span>
       </div>
       <div
@@ -463,7 +583,7 @@ function HoursMeter({ counted, required, short }: { counted: number; required: n
       >
         <div
           style={{
-            width: `${Math.min(100, (counted / required) * 100)}%`,
+            width: `${Math.min(100, (hours.counted / hours.required) * 100)}%`,
             height: '100%',
             background: 'var(--sun-2)',
             borderRadius: 999,

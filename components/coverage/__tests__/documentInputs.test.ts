@@ -19,6 +19,7 @@ import {
   exemptionLetterInputs,
   hoursLogInput,
   hoursOutcomes,
+  initiallyExcluded,
   letterReasons,
   monthChoices,
   nextStepsInput,
@@ -57,7 +58,7 @@ const WORKER: CoverageAnswers = {
   otherFacts: [],
 };
 
-/** On SNAP only, 40 hours a month for $640: short, whatever the OHP rules say. */
+/** On SNAP only, 30 hours a month for $480: short, whatever the OHP rules say. */
 const SNAP_WORKER: CoverageAnswers = {
   benefits: 'snap',
   age: 30,
@@ -68,10 +69,13 @@ const SNAP_WORKER: CoverageAnswers = {
   health: [],
   situations: [],
   school: 'none',
-  workHours: 40,
-  monthlyEarnings: 640,
+  workHours: 30,
+  monthlyEarnings: 480,
   otherActivities: [],
 };
+
+/** The same person with 40 hours for $640: only ODHS can say if pay that high meets the rule. */
+const PAID_WORKER: CoverageAnswers = { ...SNAP_WORKER, workHours: 40, monthlyEarnings: 640 };
 
 const NOBODY = personDetails(EMPTY_PERSON);
 
@@ -103,9 +107,11 @@ test('letter: every ground that is not short-term has first-person wording', () 
   const expected = PROOF_ORDER.filter((key) => !shortTerm.includes(key));
 
   assert.deepEqual(Object.keys(COVERAGE_COPY.letterGrounds).sort(), [...expected].sort());
-  for (const copy of Object.values(COVERAGE_COPY.letterGrounds)) {
-    assert.match(copy.label, /^I /);
-    assert.doesNotMatch(`${copy.label} ${copy.proof}`, /\byou(r)?\b/i);
+  for (const entry of Object.values(COVERAGE_COPY.letterGrounds)) {
+    for (const copy of [entry, ...('mayApply' in entry && entry.mayApply ? [entry.mayApply] : [])]) {
+      assert.match(copy.label, /^I /);
+      assert.doesNotMatch(`${copy.label} ${copy.proof}`, /\byou(r)?\b/i);
+    }
   }
 });
 
@@ -150,25 +156,104 @@ test('letter: a citation counts as checked only when every rule behind it is', (
   assert.equal(allChecked.citationChecked, RULES['snap.exempt.child_under_14'].lastChecked);
 });
 
-test('letter: the OHP-through-SNAP reason uses the module\u2019s name for the rule, and does not claim to meet it', () => {
+/** On both programs, 30 hours a month for $480: SNAP short, OHP exempt only through SNAP. */
+const THROUGH_SNAP: CoverageAnswers = { ...WORKER, workHours: 30, monthlyEarnings: 480, householdMonthlyIncome: 480 };
+
+test('letter: the OHP-through-SNAP reason says the SNAP rule applies to me, and never that I meet it', () => {
+  const [ohp, snap] = outcomes(THROUGH_SNAP);
+  if (ohp.kind !== 'exempt') throw new Error('the OHP result is expected to be exempt');
+  assert.equal(ohp.lastsWhile, 'snap');
+  assert.equal(snap.kind, 'short');
+
+  const reasons = letterReasons(ohp);
+
+  assert.deepEqual(reasons.map((reason) => [reason.id, reason.certainty]), [['ohp:ohp_snap_work_rule', 'direct']]);
+  assert.equal(reasons[0].label, 'I get SNAP, and the SNAP work rule applies to me.');
+  assert.doesNotMatch(reasons[0].label, /\bmeet/i);
+  assert.ok(reasons[0].citation.includes(RULES['ohp.exempt.snap_work_rule'].citation));
+  assert.deepEqual(letterReasons(snap), [], 'a short SNAP result with no ground offers no SNAP letter');
+});
+
+test('letter: while the SNAP rule is an open question, the OHP letter asks it and does not state it', () => {
+  const [ohp, snap] = outcomes({ ...THROUGH_SNAP, workHours: 0, monthlyEarnings: 0, householdMonthlyIncome: 0, health: ['health_condition'] });
+  assert.equal(ohp.kind, 'cannot_tell');
+
+  const labels = letterReasons(ohp).map((reason) => reason.label);
+  const snapLabels = letterReasons(snap).map((reason) => reason.label);
+
+  assert.ok(labels.includes('I get SNAP. If the SNAP work rule applies to me, I ask to be exempt from the OHP work rule.'));
+  assert.ok(labels.every((label) => !/the SNAP work rule applies to me\./.test(label)), 'never stated as a fact');
+  // The SNAP letter claims a health exemption from the SNAP rule; the OHP letter must not contradict it.
+  assert.deepEqual(snapLabels, ['I have a health problem that makes work hard.']);
+});
+
+test('letter: TANF and former foster youth are worded as the answers word them', () => {
+  const [ohpTanf, snapTanf] = outcomes({ ...WORKER, situations: ['tanf_jobs'] });
+  const [foster] = outcomes({ ...WORKER, benefits: 'ohp', age: 22, situations: ['foster_care_at_18'] });
+  const tanf = 'I get TANF cash help, and I am meeting its work rules (my JOBS plan).';
+
+  assert.deepEqual([ohpTanf.kind, snapTanf.kind, foster.kind], ['exempt', 'exempt', 'exempt']);
+  assert.deepEqual([...letterReasons(ohpTanf), ...letterReasons(snapTanf)].map((reason) => reason.label), [tanf, tanf]);
+  assert.deepEqual(
+    letterReasons(foster).map((reason) => reason.label),
+    ['I was in foster care when I turned 18. I had OHP or Medicaid then. I am under 26.']
+  );
+});
+
+test('letter: at 26 the foster youth reason asks, and does not say "under 26"', () => {
+  const [ohp] = outcomes({
+    ...WORKER,
+    benefits: 'ohp',
+    age: 26,
+    workHours: 0,
+    monthlyEarnings: 0,
+    householdMonthlyIncome: 0,
+    situations: ['foster_care_at_18'],
+  });
+
+  const [reason] = letterReasons(ohp);
+
+  assert.equal(reason.certainty, 'may_apply');
+  assert.equal(
+    reason.label,
+    'I was in foster care when I turned 18. I had OHP or Medicaid then. I ask if this exemption still covers me at age 26.'
+  );
+  assert.doesNotMatch(reason.label, /under 26/);
+});
+
+test('letter: a veteran with a total rating states the rating, not disability pay they did not report', () => {
   const ground: Ground = {
-    key: 'ohp_snap_work_rule',
+    key: 'snap_disability_benefits',
     certainty: 'may_apply',
     state: 'unknown',
     text: 'unused',
     claim: 'unused',
     proof: 'unused',
-    ruleIds: ['ohp.exempt.snap_work_rule'],
+    ruleIds: ['snap.exempt.unfit'],
   };
-  const [ohp] = outcomes({ ...PARENT, benefits: 'ohp' });
-  const ruleName = COVERAGE_STRINGS_EN.ruleLabels['ohp.exempt.snap_work_rule'];
+  const [snap] = outcomes(SNAP_WORKER);
 
-  const [, reason] = letterReasons({ ...ohp, possibleGrounds: [ground] });
+  const [asked] = letterReasons({ ...snap, possibleGrounds: [ground] });
+  const [stated] = letterReasons({ ...snap, possibleGrounds: [{ ...ground, certainty: 'direct' }] });
 
-  assert.equal(reason.id, 'ohp:ohp_snap_work_rule');
-  assert.equal(reason.label, `I am ${ruleName.charAt(0).toLowerCase()}${ruleName.slice(1)}.`);
-  assert.doesNotMatch(reason.label, /\bmeet/i);
-  assert.equal(reason.citation, RULES['ohp.exempt.snap_work_rule'].citation);
+  assert.equal(asked.label, 'I am a veteran. The VA rates my disability as total. I ask if that exempts me.');
+  assert.match(asked.proof, /VA benefits letter/);
+  assert.equal(stated.label, 'I get disability pay.');
+});
+
+test('letter: on a result we cannot tell, each reason waits to be ticked; elsewhere it starts ticked', () => {
+  const [open] = outcomes({ ...WORKER, benefits: 'ohp', workHours: 0, monthlyEarnings: 0, householdMonthlyIncome: 0, pregnancy: 'recent' });
+  const [exempt] = outcomes({ ...PARENT, benefits: 'ohp' });
+  const [short] = outcomes({ ...WORKER, benefits: 'ohp', monthlyEarnings: 300, householdMonthlyIncome: 300, health: ['health_condition'] });
+
+  const waiting = letterReasons(open);
+  const ticked = [...letterReasons(exempt), ...letterReasons(short)];
+
+  assert.equal(open.kind, 'cannot_tell');
+  assert.deepEqual(waiting.map((reason) => [reason.label, reason.preselected]), [['I was pregnant in the last 12 months. Please check if I had OHP then.', false]]);
+  assert.deepEqual([...initiallyExcluded(waiting)], ['ohp:ohp_postpartum']);
+  assert.ok(ticked.length >= 2 && ticked.every((reason) => reason.preselected));
+  assert.equal(initiallyExcluded(ticked).size, 0);
 });
 
 test('letter: a reason the person unticks is left out, and the letter still builds', () => {
@@ -198,7 +283,7 @@ test('letter: grounds that only cover a short time are never offered', () => {
 });
 
 test('letter: a ground the agency decides is offered with its certainty', () => {
-  const [ohp] = outcomes({ ...WORKER, benefits: 'ohp', monthlyEarnings: 300, health: ['health_condition'] });
+  const [ohp] = outcomes({ ...WORKER, benefits: 'ohp', monthlyEarnings: 300, householdMonthlyIncome: 300, health: ['health_condition'] });
 
   const reasons = letterReasons(ohp);
 
@@ -214,6 +299,38 @@ test('hours log: offered when hours or pay decide the result, not for an exempt 
     hoursOutcomes(evaluateCoverage(SNAP_WORKER)).map((outcome) => [outcome.program, outcome.kind]),
     [['snap', 'short']]
   );
+});
+
+test('hours log: offered on a result we cannot tell, and on the two results that can end', () => {
+  const kinds = (answers: CoverageAnswers, today?: string) =>
+    hoursOutcomes(evaluateCoverage(answers, { today })).map((outcome) => [outcome.program, outcome.kind]);
+  const inGilliam: CoverageAnswers = { ...SNAP_WORKER, county: 'Gilliam', workHours: 0, monthlyEarnings: undefined };
+
+  assert.deepEqual(kinds({ ...WORKER, benefits: 'ohp', workHours: 0, monthlyEarnings: 0, householdMonthlyIncome: 0, pregnancy: 'recent' }), [
+    ['ohp', 'cannot_tell'],
+  ]);
+  assert.deepEqual(kinds(THROUGH_SNAP), [
+    ['ohp', 'exempt'],
+    ['snap', 'short'],
+  ]);
+  assert.deepEqual(kinds(PAID_WORKER), [['snap', 'cannot_tell']]);
+  assert.deepEqual(letterReasons(evaluateCoverage(PAID_WORKER).programs[0]), [], 'pay to be counted is not a ground to claim');
+  assert.deepEqual(kinds(inGilliam, '2026-12-31'), [['snap', 'not_applicable']]);
+  assert.deepEqual(kinds(inGilliam, '2027-01-01'), [['snap', 'cannot_tell']]);
+});
+
+test('hours log: for a person exempt only through SNAP, the filled form covers both programs', () => {
+  const input = hoursLogInput({
+    outcomes: hoursOutcomes(evaluateCoverage(THROUGH_SNAP)),
+    answers: THROUGH_SNAP,
+    person: NOBODY,
+    month: { year: 2027, month: 1 },
+    prefilled: true,
+  });
+
+  assert.deepEqual(input.programs, ['ohp', 'snap']);
+  assert.equal(input.requiredHours, 80);
+  assert.equal(input.payTarget, 942.5);
 });
 
 test('hours log: the blank form carries the month and nothing from the answers', () => {
@@ -241,10 +358,10 @@ test('hours log: the filled form adds the program, its targets and usual pay, bu
   assert.deepEqual(input.programs, ['snap']);
   assert.equal(input.requiredHours, 80);
   assert.equal(input.payTarget, 942.5);
-  assert.equal(input.monthlyPay, 640);
+  assert.equal(input.monthlyPay, 480);
   assert.equal(input.rows, undefined);
   assert.match(text, /My hours for January 2027/);
-  assert.match(text, /\$640/);
+  assert.match(text, /\$480/);
 });
 
 test('hours log: with two programs the targets are the higher ones', () => {

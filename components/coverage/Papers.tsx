@@ -22,6 +22,7 @@ import {
   formatPay,
   hoursLogInput,
   hoursOutcomes,
+  initiallyExcluded,
   letterReasons,
   monthChoices,
   nextStepsInput,
@@ -74,7 +75,10 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
   const [status, setStatus] = useState<Record<Paper, PaperStatus>>({ letter: IDLE, log: IDLE, steps: IDLE });
 
   const reasons = useMemo(() => result.programs.flatMap((outcome) => letterReasons(outcome)), [result]);
-  const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
+  // On a result we cannot tell, each reason waits for the person to tick it.
+  const [excluded, setExcluded] = useState<ReadonlySet<string>>(() => initiallyExcluded(reasons));
+  const noneChosen = reasons.length > 0 && reasons.every((reason) => excluded.has(reason.id));
+  const mustChoose = reasons.some((reason) => !reason.preselected);
   const [sendProof, setSendProof] = useState(false);
   // Checked citations go on the letter unless the person takes them off;
   // unchecked ones stay off unless the person adds them.
@@ -163,7 +167,9 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
             button={copy.letter.button}
             status={status.letter}
             onMake={makeLetter}
+            blocked={noneChosen ? copy.letter.noReasons : undefined}
           >
+            {mustChoose && <p style={{ ...NOTE_STYLE, color: 'var(--ink)', fontWeight: 600 }}>{copy.letter.chooseReasons}</p>}
             {letterPrograms.map((program) => (
               <ReasonChoices
                 key={program}
@@ -478,12 +484,14 @@ interface PaperCardProps {
   button: string;
   status: PaperStatus;
   onMake: () => void;
+  /** Why the paper cannot be made yet. The button stays in the tab order and says this instead. */
+  blocked?: string;
   children?: ReactNode;
 }
 
-function PaperCard({ Icon, title, body, button, status, onMake, children }: PaperCardProps) {
+function PaperCard({ Icon, title, body, button, status, onMake, blocked, children }: PaperCardProps) {
   const working = status.state === 'working';
-  const message = { idle: '', working: copy.working, done: copy.done, failed: copy.failed }[status.state];
+  const message = blocked ?? { idle: '', working: copy.working, done: copy.done, failed: copy.failed }[status.state];
 
   return (
     <div className="rc-card rc-card-pad-lg">
@@ -522,8 +530,8 @@ function PaperCard({ Icon, title, body, button, status, onMake, children }: Pape
         <button
           type="button"
           className="rc-btn rc-btn-rose"
-          onClick={onMake}
-          aria-disabled={working || undefined}
+          onClick={blocked ? undefined : onMake}
+          aria-disabled={working || blocked !== undefined || undefined}
           style={{ padding: '0.85rem 1.3rem', whiteSpace: 'normal', lineHeight: 1.2, textAlign: 'left' }}
         >
           <Download size={15} aria-hidden="true" style={{ flexShrink: 0 }} /> {button}

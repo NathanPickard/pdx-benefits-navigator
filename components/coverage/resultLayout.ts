@@ -5,8 +5,13 @@ import {
   citedRuleIds,
   fill,
   type CoverageResult,
+  type OutcomeKind,
+  type Note,
   type ProgramId,
   type ProgramOutcome,
+  type Reason,
+  type ReasonKey,
+  type RequirementState,
   type Rule,
   type RuleId,
   type UnconfirmedFacts,
@@ -104,10 +109,126 @@ export function ohpDates(outcome: ProgramOutcome, facts: UnconfirmedFacts = UNCO
   };
 }
 
+/* ─────────────────────── Results that can end ─────────────────────── */
+
+/**
+ * How a summary card is coloured and marked. `conditional` and `dated` are the
+ * two good-for-now results: exempt only through SNAP, and outside the rule
+ * only through a date. They never look like a plain "exempt".
+ */
+export type Tone = 'good' | 'conditional' | 'dated' | 'short' | 'open';
+
+const KIND_TONES: Record<OutcomeKind, Tone> = {
+  not_applicable: 'good',
+  exempt: 'good',
+  meeting: 'good',
+  short: 'short',
+  cannot_tell: 'open',
+};
+
+/** True for the OHP result that holds only while the person gets SNAP and its work rule applies to them. */
+export function restsOnSnap(outcome: ProgramOutcome): boolean {
+  return outcome.kind === 'exempt' && outcome.lastsWhile === 'snap';
+}
+
+/** The last day a dated result covers, or null for a result with no end date. */
+export function endsOn(outcome: ProgramOutcome): string | null {
+  return outcome.kind === 'not_applicable' && outcome.through ? outcome.through : null;
+}
+
+export function toneOf(outcome: ProgramOutcome): Tone {
+  if (restsOnSnap(outcome)) return 'conditional';
+  if (endsOn(outcome)) return 'dated';
+  return KIND_TONES[outcome.kind];
+}
+
+/** The words on a result's pill. A result that can end says so there too. */
+export function kindLabel(outcome: ProgramOutcome): string {
+  const through = endsOn(outcome);
+  if (restsOnSnap(outcome)) return copy.kindVariants.exempt_while_snap;
+  if (through) return fill(copy.kindVariants.not_applicable_through, { date: longDate(through) });
+  return copy.kind[outcome.kind];
+}
+
+/** Ways to meet the rule: on a short result, and on the OHP result that rests on SNAP. */
+export function waysToMeet(outcome: ProgramOutcome): Note[] {
+  if (outcome.kind === 'short') return outcome.options;
+  if (outcome.kind === 'exempt' || outcome.kind === 'cannot_tell') return outcome.options ?? [];
+  return [];
+}
+
+/* ─────────────────────── The reasons under "Why" ─────────────────────── */
+
+/**
+ * Reasons that only introduce the ones after them: "if SNAP stops, this is
+ * where you would stand". They state no requirement, so they get a label of
+ * their own instead of "Not known yet".
+ */
+const TURNING_POINTS: ReadonlySet<ReasonKey> = new Set<ReasonKey>(['ohp_if_snap_stops', 'snap_if_rule_returns']);
+
+export type ReasonMark = RequirementState | 'spare' | 'turning_point';
+
+export interface ReasonRow {
+  reason: Reason;
+  mark: ReasonMark;
+  label: string;
+}
+
+/**
+ * The reasons as "Why" lists them. On a result that already stands (exempt,
+ * meeting, or outside the rule, with nothing that can end it) a way that is
+ * not met is one the person does not need: it is marked "another way" and
+ * moved below the reasons the result rests on, so an exempt parent is not
+ * told "Appears not met". Every other result keeps the module's order and states.
+ */
+export function reasonRows(outcome: ProgramOutcome): ReasonRow[] {
+  const stands = toneOf(outcome) === 'good';
+  const rows = outcome.reasons.map((reason): ReasonRow => {
+    const mark: ReasonMark = TURNING_POINTS.has(reason.key)
+      ? 'turning_point'
+      : stands && reason.state === 'unmet'
+        ? 'spare'
+        : reason.state;
+    return { reason, mark, label: copy.reasonMarks[mark] };
+  });
+  return [...rows.filter((row) => row.mark !== 'spare'), ...rows.filter((row) => row.mark === 'spare')];
+}
+
 /* ─────────────────────── The layout ─────────────────────── */
+
+/** The hours picture on a summary card. */
+export interface HoursPicture {
+  counted: number;
+  required: number;
+  short: number;
+  /** Said above the picture when the result itself does not say the person is short. */
+  label: string | null;
+}
+
+/**
+ * What a result that can end rests on, and where the person stands when it
+ * ends. Every sentence is one of the outcome's own reasons.
+ */
+export interface Condition {
+  text: string;
+  /** The reasons that say where the person would stand, when no hours picture can show it. */
+  then: string[];
+}
 
 export interface ProgramView {
   outcome: ProgramOutcome;
+  tone: Tone;
+  /** The words on the pill. */
+  kindLabel: string;
+  /** Set on the card to act on first, when the other program's result depends on this one. */
+  startHere: string | null;
+  /** Shown straight under the headline of a result that can end. */
+  condition: Condition | null;
+  hours: HoursPicture | null;
+  /** Who settles a result we cannot tell. Null when the open fact is an answer the person still owes. */
+  ask: string | null;
+  /** `ask`, unless the open fact already ends with those words. Said once, beside the number. */
+  askLead: string | null;
   /** The one thing to do first. Null when both programs share it; it is then in `shared`. */
   nextStep: string | null;
   /** The other things to tell the agency for this program alone. */
@@ -126,6 +247,10 @@ export interface SharedView {
 }
 
 export interface ResultView {
+  /**
+   * One view per program, in the order shown: OHP first, except that SNAP
+   * leads when the OHP result rests on it.
+   */
   programs: ProgramView[];
   /** Lines both programs give, shown once. Null for a person on one program. */
   shared: SharedView | null;
@@ -139,26 +264,99 @@ interface LayoutOptions {
 }
 
 /**
+ * The line a card leads with. It is the first thing the module says to tell
+ * the agency, with two exceptions where that first line is "you do not need
+ * to send anything" and a later line is the one that keeps the person safe:
+ * the OHP result that rests on SNAP, and the county result that ends on a date.
+ */
+function leadLine(outcome: ProgramOutcome): string | null {
+  const { tell } = COVERAGE_STRINGS_EN;
+  const agency = COVERAGE_STRINGS_EN.agency[outcome.program];
+  const safer = restsOnSnap(outcome)
+    ? fill(tell.snap_ground_plan, { agency })
+    : endsOn(outcome)
+      ? fill(tell.check_county_list, { agency })
+      : null;
+  return safer !== null && outcome.tell.includes(safer) ? safer : (outcome.tell[0] ?? null);
+}
+
+function reasonText(outcome: ProgramOutcome, key: ReasonKey): string | null {
+  return outcome.reasons.find((reason) => reason.key === key)?.text ?? null;
+}
+
+function conditionOf(outcome: ProgramOutcome): Condition | null {
+  if (restsOnSnap(outcome)) {
+    const text = reasonText(outcome, 'ohp_if_snap_stops');
+    return text === null ? null : { text, then: [] };
+  }
+  if (endsOn(outcome)) {
+    const text = reasonText(outcome, 'snap_county_next_list');
+    if (text === null) return null;
+    // The turning point and the first reason after it: where the person stands if the rule comes back.
+    const turn = outcome.reasons.findIndex((reason) => reason.key === 'snap_if_rule_returns');
+    const then = turn < 0 ? [] : outcome.reasons.slice(turn, turn + 2).map((reason) => reason.text);
+    return { text, then: then.length === 2 ? then : [] };
+  }
+  return null;
+}
+
+function hoursOf(outcome: ProgramOutcome): HoursPicture | null {
+  const shows = outcome.kind === 'short' || outcome.kind === 'cannot_tell' || restsOnSnap(outcome);
+  if (!shows || !('activity' in outcome) || !outcome.activity || outcome.activity.hoursShort <= 0) return null;
+  const { countedHours, requiredHours, hoursShort } = outcome.activity;
+  return {
+    counted: countedHours,
+    required: requiredHours,
+    short: hoursShort,
+    label: outcome.kind === 'cannot_tell' ? copy.hoursSure : null,
+  };
+}
+
+function askOf(outcome: ProgramOutcome): string | null {
+  if (outcome.kind !== 'cannot_tell' || outcome.deciders.length === 0) return null;
+  if (outcome.deciders.every((decider) => decider.questionId !== undefined)) return null;
+  return fill(copy.askWho, { agency: COVERAGE_STRINGS_EN.agency[outcome.program] });
+}
+
+function askLeadOf(outcome: ProgramOutcome): string | null {
+  const ask = askOf(outcome);
+  if (ask === null || outcome.kind !== 'cannot_tell') return null;
+  const last = outcome.deciders[outcome.deciders.length - 1];
+  return last.text.trimEnd().endsWith(ask) ? null : ask;
+}
+
+/**
  * Sorts every line of a result into what is shown at once and what waits
  * behind an expander. A line both programs give ("Every letter ODHS sends
  * you.") moves to the shared block, so it is read once. No line is dropped.
  */
 export function resultView(result: CoverageResult, options: LayoutOptions = {}): ResultView {
   const { facts = UNCONFIRMED_FACTS, rules = RULES, contacts = COVERAGE_CONTACTS } = options;
-  const outcomes = result.programs;
+  // The OHP result that rests on SNAP is only as safe as the SNAP one, so SNAP is read first.
+  const snapLeads = result.programs.length > 1 && result.programs.some(restsOnSnap);
+  const outcomes = snapLeads
+    ? [...result.programs].sort((a, b) => Number(b.program === 'snap') - Number(a.program === 'snap'))
+    : result.programs;
   const inAll = (pick: (outcome: ProgramOutcome) => string[]) =>
     outcomes.length < 2 ? [] : pick(outcomes[0]).filter((line) => outcomes.every((outcome) => pick(outcome).includes(line)));
 
-  const firsts = outcomes.map((outcome) => outcome.tell[0] ?? null);
+  const firsts = outcomes.map(leadLine);
   const sharedNext = outcomes.length > 1 && firsts[0] !== null && firsts.every((line) => line === firsts[0]) ? firsts[0] : null;
   // A line one program leads with stays in that program's block, and in the other's list.
   const sharedTell = inAll((outcome) => outcome.tell).filter((line) => line === sharedNext || !firsts.includes(line));
   const sharedKeep = inAll((outcome) => outcome.keep);
 
-  const programs = outcomes.map((outcome): ProgramView => {
-    const nextStep = sharedNext === null ? (outcome.tell[0] ?? null) : null;
+  const programs = outcomes.map((outcome, i): ProgramView => {
+    const nextStep = sharedNext === null ? firsts[i] : null;
     return {
       outcome,
+      tone: toneOf(outcome),
+      kindLabel: kindLabel(outcome),
+      startHere: snapLeads && outcome.program === 'snap' ? copy.startHere : null,
+      condition: conditionOf(outcome),
+      hours: hoursOf(outcome),
+      ask: askOf(outcome),
+      askLead: askLeadOf(outcome),
       nextStep,
       tellMore: outcome.tell.filter((line) => line !== nextStep && !sharedTell.includes(line)),
       keep: outcome.keep.filter((line) => !sharedKeep.includes(line)),
@@ -183,6 +381,14 @@ function count(value: number): string {
   return value.toLocaleString(LOCALE, { maximumFractionDigits: 2 });
 }
 
+/** "40 of 80 hours a month" and "40 hours short", as the hours picture prints them. */
+export function hoursLines(hours: HoursPicture): { total: string; gap: string } {
+  return {
+    total: fill(copy.hours, { counted: count(hours.counted), required: count(hours.required) }),
+    gap: fill(copy.hoursShort, { short: count(hours.short) }),
+  };
+}
+
 export function sectionTitle(key: keyof typeof copy.sections, program: ProgramId): string {
   return fill(copy.sections[key], { agency: COVERAGE_STRINGS_EN.agency[program] });
 }
@@ -191,7 +397,7 @@ export function sectionTitle(key: keyof typeof copy.sections, program: ProgramId
 export function expanderKeys(view: ProgramView): (keyof typeof copy.sections)[] {
   const { outcome } = view;
   const keys: (keyof typeof copy.sections)[] = ['why'];
-  if (outcome.kind === 'short' && outcome.options.length > 0) keys.push('options');
+  if (waysToMeet(outcome).length > 0) keys.push('options');
   if (outcome.possibleGrounds.length > 0) keys.push('possible');
   if (view.tellMore.length > 0) keys.push('tell');
   if (view.keep.length > 0) keys.push('keep');
@@ -211,19 +417,28 @@ export function visibleText(result: CoverageResult, view: ResultView = resultVie
 
   for (const program of view.programs) {
     const { outcome } = program;
-    lines.push(strings.programs[outcome.program], copy.kind[outcome.kind], outcome.headline);
-    if (program.dates) lines.push(program.dates.text, program.dates.sourceLabel);
-    if (outcome.kind === 'short' && outcome.activity.hoursShort > 0) {
-      lines.push(
-        fill(copy.hours, { counted: count(outcome.activity.countedHours), required: count(outcome.activity.requiredHours) }),
-        fill(copy.hoursShort, { short: count(outcome.activity.hoursShort) })
-      );
+    const hours = program.hours ? hoursLines(program.hours) : null;
+    const hoursText = hours ? [...(program.hours?.label ? [program.hours.label] : []), hours.total, hours.gap] : [];
+    const callLine = `${program.call.label} ${program.call.phone}`;
+    const dates = program.dates ? [program.dates.text, program.dates.sourceLabel] : [];
+    const next = program.nextStep ? [copy.sections.next, program.nextStep] : [];
+
+    if (program.startHere) lines.push(program.startHere);
+    lines.push(strings.programs[outcome.program], program.kindLabel, outcome.headline);
+
+    if (outcome.kind === 'cannot_tell') {
+      // The open fact and who settles it sit straight under the headline.
+      if (outcome.deciders.length > 0) {
+        lines.push(copy.sections.deciders, ...outcome.deciders.map((decider) => decider.text));
+        if (program.ask) lines.push(program.askLead ? `${program.askLead} ${callLine}` : callLine);
+      }
+      lines.push(...next, ...hoursText, ...dates);
+      if (!program.ask) lines.push(callLine);
+    } else if (program.condition) {
+      lines.push(program.condition.text, ...program.condition.then, ...hoursText, ...next, ...dates, callLine);
+    } else {
+      lines.push(...dates, ...hoursText, ...next, callLine);
     }
-    if (outcome.kind === 'cannot_tell' && outcome.deciders.length > 0) {
-      lines.push(copy.sections.deciders, ...outcome.deciders.map((decider) => decider.text));
-    }
-    if (program.nextStep) lines.push(copy.sections.next, program.nextStep);
-    lines.push(`${program.call.label} ${program.call.phone}`);
   }
 
   if (view.shared) {
