@@ -558,14 +558,15 @@
         "Child must be 3 or 4 years old on or before September 1 of the preschool year",
         "Parent or legal guardian must reside in Multnomah County",
         "No income requirement — open to all qualifying families regardless of income",
-        "Annual application lottery (not first-come); apply during the spring window"
+        "Applications for the 2026-27 school year are open through January 25, 2027 (second application period). Seats were still available as of December 29, 2026. Offers go out about every two weeks while seats remain, and families have one week to accept. Placements are not first come, first served",
+        "After January 25, 2027, families apply in the next application period; check multco.us/programs/preschool-all for the dates. The first period for 2026-27 ran April 6 to May 14, 2026"
       ]
     },
     "application_url": "https://pfa.multco.us/",
     "info_urls": ["https://multco.us/info/families-preschool-all"],
     "application_method": "online",
     "documents_required": ["Child's date of birth documentation", "Proof of Multnomah County residency"],
-    "processing_time": "Annual lottery; placement decisions in spring",
+    "processing_time": "Placement offers about every two weeks while seats remain",
     "renewal_cycle": "Annual — reapply each school year",
     "contact_phone": "503-988-1280",
     "contact_org": "Multnomah County Preschool for All",

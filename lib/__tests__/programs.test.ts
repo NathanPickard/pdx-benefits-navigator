@@ -104,6 +104,14 @@ test('SNAP states the net-income-only rule for households with a member 60+ or d
   assert.match(requirementsOf('snap'), /net income test/i);
 });
 
+test('Preschool for All gives the open application window, not a spring-only lottery', () => {
+  // multco.us news release, June 16, 2026: second 2026-27 window, June 16, 2026 – January 25, 2027.
+  const program = PROGRAM_BY_ID.get('multco-preschool-for-all');
+  assert.match(requirementsOf('multco-preschool-for-all'), /January 25, 2027/);
+  assert.match(program?.processing_time ?? '', /every two weeks/);
+  assert.doesNotMatch(JSON.stringify(program), /lottery|spring/i);
+});
+
 // ──── programs added from official sources (Dec 2026 discovery pass) ────
 
 const scheduleValues = (id: string): number[] =>
