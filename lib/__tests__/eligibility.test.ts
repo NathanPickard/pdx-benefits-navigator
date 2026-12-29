@@ -463,10 +463,19 @@ test('the prompt reports $0 for a program with no dollar value', () => {
   assert.ok(
     ELIGIBILITY_SYSTEM_PROMPT.includes(
       'If every requirement is "yes", report a nonzero estimate grounded in the program\'s estimated_annual_value, ' +
-        "unless the program's estimated_annual_value is 0 to 0, in which case report 0.",
+        "unless the program's estimated_annual_value is 0 to 0 or its own rules say to estimate $0, in which case report 0.",
     ),
   );
   assert.ok(!ELIGIBILITY_SYSTEM_PROMPT.includes('— never 0.'));
+});
+
+test("deriveEligibility: SNAP's own $0 stands when every requirement is met", () => {
+  // A working family of 4 at $58,000 is under the gross limit, but the formula gives $0.
+  const out = deriveEligibility(
+    wrap([mk({ program_id: 'snap', estimated_annual_value: 0, requirements: allMet })]),
+  );
+  assert.equal(out.matches[0].eligible, true);
+  assert.equal(out.matches[0].estimated_annual_value, 0);
 });
 
 // ──── facts the intake does not ask about ────

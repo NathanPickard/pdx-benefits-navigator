@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { officialRange } from '../benefitSchedule.js';
 import { ELIGIBILITY_SYSTEM_PROMPT } from '../eligibility.js';
 import { HIDDEN_GEM_HIGHLIGHTS, MARQUEE_ITEMS } from '../hiddenGemHighlights.js';
-import { INCOME_TABLES } from '../incomeTables.js';
+import { INCOME_TABLES, incomeLimit } from '../incomeTables.js';
 import { PROGRAM_BY_ID } from '../programs.js';
 import type { Program } from '../../types/program';
 
@@ -109,6 +109,17 @@ test('SNAP says how to get net income from gross income', () => {
   assert.match(
     requirementsOf('snap'),
     /annual_income \/ 12, minus 20% of earnings, minus \$217 for 1 to 3 people, \$229 for 4, \$268 for 5 or \$308 for 6 or more/,
+  );
+});
+
+test('SNAP estimates $0 for a family of 4 at $58,000 in wages, where the formula goes below $0', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-165-0060.pdf: only 1 or 2 people get a minimum
+  assert.ok(58_000 < (incomeLimit(programOf('snap').eligibility, 4) ?? 0), 'under the gross limit');
+  const netMonthly = (58_000 / 12) * 0.8 - 229;
+  assert.ok(scheduleValues('snap')[3] - netMonthly * 0.3 < 0);
+  assert.match(
+    requirementsOf('snap'),
+    /1 or 2 that qualifies gets at least \$25 a month\. For 3 or more, if this gives \$0 or less, estimate \$0 and say those costs may bring a benefit/,
   );
 });
 
