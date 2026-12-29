@@ -92,6 +92,24 @@
     "check": "auto"
   },
   {
+    "id": "snap-income-deductions",
+    "covers": ["snap.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0430.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-29",
+    "expect": ["earned income deduction of 20 percent", "$ 217 per month", "$ 229 per month", "$ 268 per month", "$ 308 per month"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-work-rule-exemptions",
+    "covers": ["snap.eligibility"],
+    "url": "https://www.oregon.gov/odhs/food/Pages/snap-time-limits.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["You are in alcohol or drug treatment", "You are meeting TANF work requirements"],
+    "check": "auto"
+  },
+  {
     "id": "snap-net-income",
     "covers": ["snap.eligibility"],
     "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf",
