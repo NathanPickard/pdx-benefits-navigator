@@ -234,11 +234,11 @@ test('school meals ignore immigration status and point to the Oregon application
   assert.match(program.contact_org ?? '', /Oregon Department of Education/);
 });
 
-test('school meals above 300% outside Portland stay unknown at $0, except that homelessness meets its route', () => {
+test('school meals above 300% outside or mostly outside Portland stay unknown at $0, except that homelessness meets its route', () => {
   // Same family FAQ: "Children who meet the definition of homeless, runaway, or migrant
   // are eligible for free meals". The intake records housing_status.
   const text = requirementsOf('school-meals');
-  assert.match(text, /ZIP outside Portland, income above 300% is unknown, estimate \$0/);
+  assert.match(text, /For any other ZIP, income above 300% is unknown, estimate \$0/);
   assert.match(text, /unhoused household meets the homeless route at any income/);
   assert.match(text, /'staying_with_others' meets it only if it lost its housing/);
 });
@@ -1563,8 +1563,8 @@ test('charter school and CBO students in the Portland district are told to apply
 
 test('the Portland Public Schools rule is only for homes that may be in the district', () => {
   const text = requirementsOf('school-meals');
-  assert.match(text, /only when Portland residency from the ZIP is "yes" or "unknown"/);
-  assert.match(text, /ZIP outside Portland.*above 300%.*unknown.*estimate \$0/);
+  assert.match(text, /only for a ZIP inside or mostly inside Portland/);
+  assert.match(text, /any other ZIP, income above 300%.*unknown.*estimate \$0/);
 });
 
 test('the program data stays small enough to send with every analysis', () => {

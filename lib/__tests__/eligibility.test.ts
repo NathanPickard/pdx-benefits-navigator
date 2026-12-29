@@ -536,17 +536,26 @@ test('an unconfirmed enrollment above the income limit is worth $0', () => {
   );
 });
 
-test('an unknown ZIP or immigration status does not lower the estimate', () => {
+test('a mostly inside ZIP or unknown immigration status does not lower the estimate', () => {
   // Every benefit depends on both, so without this rule the same household gets $0 or the full amount.
   assert.match(
     ELIGIBILITY_SYSTEM_PROMPT,
-    /Unknown residency from a split or mailing ZIP, or unknown immigration status, does not lower the estimate/,
+    /Unknown residency in a "mostly inside" ZIP, or unknown immigration status, does not lower the estimate/,
   );
   assert.match(
     ELIGIBILITY_SYSTEM_PROMPT,
     /For any other "unknown", report 0 only when the program says so or when an unconfirmed enrollment in another program is all that is left/,
   );
   assert.doesNotMatch(ELIGIBILITY_SYSTEM_PROMPT, /you may report 0/);
+});
+
+test('a mostly outside ZIP counts no money until the address is confirmed', () => {
+  // 97124 is 2% in Multnomah County: Preschool for All alone would add $22,116 to the total.
+  assert.match(
+    ELIGIBILITY_SYSTEM_PROMPT,
+    /residency is "unknown" in a "mostly outside" ZIP, report 0 even when the program says to estimate/,
+  );
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /"mostly outside" ZIP.*first next_step/);
 });
 
 test('the prompt puts each program after the programs it depends on', () => {

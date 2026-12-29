@@ -35,18 +35,33 @@ test('the prompt carries the ZIP rules', () => {
   assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes(renderZipRules()));
 });
 
-test('the ZIP rules list each ZIP under its residency', () => {
+/** The label of the line that lists `zip`, by area; undefined when no line does. */
+function labelsFor(zip: string) {
   const [city, county] = renderZipRules().split('Multnomah County residency:');
-  const line = (block: string, label: string) =>
-    block.split('\n').find((l) => l.startsWith(`- ${label}`)) ?? '';
+  const labelIn = (block: string) =>
+    block.split('\n').find((line) => line.startsWith('- ') && line.includes(zip))?.split(' (')[0];
+  return { city: labelIn(city), county: labelIn(county) };
+}
 
-  assert.match(line(city, '"yes"'), /97218/);
-  assert.match(line(city, '"unknown" (split'), /97230/);
-  assert.match(line(city, '"unknown" (mailing'), /97208/);
-  assert.match(line(county, '"yes"'), /97030/);
-  assert.match(line(county, '"unknown" (split'), /97229/);
-  assert.doesNotMatch(city + county, /97267/);
-});
+const YES = '- "yes"';
+const MOSTLY_INSIDE = '- "unknown", mostly inside';
+const MOSTLY_OUTSIDE = '- "unknown", mostly outside';
+const labelCases: [string, string | undefined, string | undefined][] = [
+  ['97218', YES, YES],
+  ['97030', undefined, YES], // Gresham
+  ['97230', MOSTLY_INSIDE, YES], // two thirds Portland
+  ['97231', MOSTLY_OUTSIDE, MOSTLY_INSIDE], // 30% Portland, 80% Multnomah
+  ['97229', MOSTLY_OUTSIDE, MOSTLY_OUTSIDE], // 10% and 38%
+  ['97124', undefined, MOSTLY_OUTSIDE], // Hillsboro, 2% Multnomah
+  ['97086', MOSTLY_OUTSIDE, undefined], // Happy Valley, 0.01% Portland
+  ['97208', MOSTLY_INSIDE, MOSTLY_INSIDE], // downtown PO boxes
+  ['97010', MOSTLY_OUTSIDE, MOSTLY_INSIDE], // Bridal Veil post office
+  ['97075', MOSTLY_OUTSIDE, MOSTLY_OUTSIDE], // Beaverton PO boxes
+  ['98666', MOSTLY_OUTSIDE, MOSTLY_OUTSIDE], // Vancouver, WA PO boxes
+  ['97267', undefined, undefined], // Oak Grove
+];
+for (const [zip, city, county] of labelCases)
+  test(`the ZIP rules label ${zip}`, () => assert.deepEqual(labelsFor(zip), { city, county }));
 
 test('the prompt no longer claims every ZIP is in Multnomah County', () => {
   assert.doesNotMatch(ELIGIBILITY_SYSTEM_PROMPT, /All of these ZIPs are also inside Multnomah/);
