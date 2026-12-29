@@ -556,5 +556,56 @@
     "expect": ["effective as of January 1, 2026", "$1,033.33", "$700", "Group Area A: Portland"],
     "check": "auto",
     "method": "Maximum monthly rates for a registered family provider in Portland (Group Area A), before the copay. Minimum: one school-age child part time, $700 x 12 = $8,400. Median: one preschool child full time, $1,033.33 x 12 = $12,400. Maximum: four children at the median, $49,600; larger families are capped there. Child care centers can be paid more, up to $2,083 a month for an infant."
+  },
+  {
+    "id": "pfa-eligibility",
+    "covers": ["multco-preschool-for-all.eligibility"],
+    "url": "https://multco.us/info/families-preschool-all",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "3 or 4 years old on or before September 1",
+      "Children who are 5 years old on or before September 1 do not qualify",
+      "no income eligibility requirements",
+      "KairosPDX"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "pfa-window",
+    "covers": ["multco-preschool-for-all.eligibility", "multco-preschool-for-all.processing_time"],
+    "url": "https://multco.us/news/news-release-seats-are-still-available-preschool-alls-second-application-period-begins",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-26",
+    "expect": ["Jan. 25, 2027"],
+    "check": "auto"
+  },
+  {
+    "id": "pfa-open-now",
+    "covers": ["multco-preschool-for-all.eligibility", "multco-preschool-for-all.contact_phone"],
+    "url": "https://multco.us/programs/preschool-all",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-26",
+    "expect": ["We still have seats available!", "503-988-7818", "503-988-1280"],
+    "check": "auto"
+  },
+  {
+    "id": "pfa-second-year",
+    "covers": ["multco-preschool-for-all.renewal_cycle", "multco-preschool-for-all.benefit_schedule"],
+    "url": "https://multco.us/info/provider-frequently-asked-questions",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["automatically reenrolled for a second year"],
+    "check": "auto"
+  },
+  {
+    "id": "pfa-seat-cost",
+    "covers": ["multco-preschool-for-all.benefit_schedule", "multco-preschool-for-all.estimated_annual_value"],
+    "url": "https://multco.us/file/25205a-27_adopted.pdf/download",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["$18,228", "$26,004"],
+    "check": "auto",
+    "method": "Fiscal year 2027 (July 2026 through June 2027) payment to providers: $18,228 for a school-day, school-year seat and $26,004 for a full-year seat. The median is the midpoint, $22,116. The schedule doubles both for two children."
   }
 ]

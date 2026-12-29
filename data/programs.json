@@ -1240,21 +1240,29 @@
     "description": "Tuition-free, culturally responsive preschool for 3- and 4-year-olds whose parent or legal guardian lives in Multnomah County. There is no income test — any family meeting the age and residency requirements may apply. Funded by a county personal income tax on high earners.",
     "legal_basis": "Multnomah County Measure 26-214 (Nov 2020); Preschool for All Personal Income Tax (eff. Jan 1, 2021)",
     "estimated_annual_value": {
-      "min": 17532,
-      "max": 25008,
-      "median": 21270
+      "min": 18228,
+      "max": 26004,
+      "median": 22116
     },
     "benefit_schedule": {
-      "description": "County per-slot funding (≈ market value of the free seat). School-year/school-day slots (~6 hrs/day) vs full-year/full-day slots (~10 hrs/day), 2025-26 rates.",
+      "description": "What the county pays a provider for one free seat, 2026-27 (fiscal year 2027). School day means at least 6 hours a day during the school year; full day means at least 10 hours a day all year.",
       "unit": "usd_annual",
       "amounts": [
         {
-          "condition": "School year, school day (~6 hrs/day)",
-          "value": 17532
+          "condition": "1 child, school day and school year",
+          "value": 18228
         },
         {
-          "condition": "Full year, full day (~10 hrs/day)",
-          "value": 25008
+          "condition": "1 child, full day and full year",
+          "value": 26004
+        },
+        {
+          "condition": "2 children, school day and school year",
+          "value": 36456
+        },
+        {
+          "condition": "2 children, full day and full year",
+          "value": 52008
         }
       ]
     },
@@ -1262,13 +1270,14 @@
       "must_reside_in": [
         "multnomah"
       ],
-      "must_have_children_under": 5,
       "other_requirements": [
-        "Child must be 3 or 4 years old on or before September 1 of the preschool year",
-        "Parent or legal guardian must reside in Multnomah County",
-        "No income requirement — open to all qualifying families regardless of income",
-        "Applications for the 2026-27 school year are open through January 25, 2027 (second application period). Seats were still available as of December 29, 2026. Offers go out about every two weeks while seats remain, and families have one week to accept. Placements are not first come, first served",
-        "After January 25, 2027, families apply in the next application period; check multco.us/programs/preschool-all for the dates. The first period for 2026-27 ran April 6 to May 14, 2026"
+        "The child must be 3 or 4 years old on September 1 of the preschool year (September 1, 2026, for 2026-27), so only the age on that date counts. The intake gives ages now, not birthdays. A child who is 4 now is yes. A child who is 3 now is yes, but if the child turned 3 after September 1, the family applies for 2027-28 instead: say so in next_steps. When the only child in range is 5 now, this is unknown, because a child who turned 5 after September 1, 2026, still qualifies for 2026-27: estimate $0 until the family confirms the birthday. When the only child in range is 2 now, it is unknown and the estimate is $0: a child who turns 3 by September 1, 2027, can apply for 2027-28. With no child age 2 through 5, it is no",
+        "A parent or legal guardian must live in Multnomah County",
+        "There is no income requirement: families qualify at any income",
+        "Applications for the 2026-27 school year are open through January 25, 2027 (second application period). Seats were still available as of December 29, 2026. Offers go out about every two weeks while seats remain, and families have one week to accept. Placements are not first come, first served, and a child who is not placed goes on the waitlist for the preschools the family chose",
+        "After January 25, 2027, families apply in the next application period; check multco.us/programs/preschool-all for the dates. The first period for 2026-27 ran April 6 to May 14, 2026",
+        "Families choose up to eight preschools. Portland Public Schools and KairosPDX have their own applications, and some school district sites require living in that district. Put this in next_steps; do not list it as a requirement",
+        "The value is what the county pays for one free seat. The intake does not ask which schedule the family wants, so use the median of estimated_annual_value for each child who qualifies now, and count at most two children"
       ]
     },
     "application_url": "https://pfa.multco.us/",
@@ -1281,11 +1290,11 @@
       "Proof of Multnomah County residency"
     ],
     "processing_time": "Placement offers about every two weeks while seats remain",
-    "renewal_cycle": "Annual — reapply each school year",
-    "contact_phone": "503-988-1280",
+    "renewal_cycle": "No new application: enrolled children who still qualify are reenrolled automatically for a second year",
+    "contact_phone": "503-988-7818 (application help); 503-988-1280 (general questions)",
     "contact_org": "Multnomah County Preschool for All",
     "source_url": "https://multco.us/programs/preschool-all",
-    "last_verified": "2026-06-22"
+    "last_verified": "2026-12-29"
   },
   {
     "id": "trimet-low-income-fare",

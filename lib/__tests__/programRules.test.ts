@@ -470,3 +470,36 @@ test('the ERDC range comes from the Portland provider rates', () => {
   });
   assert.match(requirementsOf('erdc'), /Count at most four children/);
 });
+
+// ──── Preschool for All ────
+
+test('Preschool for All goes by age on September 1, not age now', () => {
+  // https://multco.us/info/families-preschool-all
+  assert.equal(programOf('multco-preschool-for-all').eligibility.must_have_children_under, undefined);
+  const text = requirementsOf('multco-preschool-for-all');
+  assert.match(text, /3 or 4 years old on September 1 of the preschool year/);
+  assert.match(text, /turned 5 after September 1, 2026, still qualifies/);
+  assert.match(text, /no child age 2 through 5, it is no/);
+});
+
+test('Preschool for All pays the FY 2027 seat rates', () => {
+  // https://multco.us/file/25205a-27_adopted.pdf/download
+  assert.deepEqual(scheduleValues('multco-preschool-for-all'), [18228, 26004, 2 * 18228, 2 * 26004]);
+  assert.deepEqual(programOf('multco-preschool-for-all').estimated_annual_value, {
+    min: 18228,
+    max: 26004,
+    median: (18228 + 26004) / 2,
+  });
+});
+
+test('Preschool for All does not ask enrolled families to reapply', () => {
+  // https://multco.us/info/provider-frequently-asked-questions
+  const cycle = programOf('multco-preschool-for-all').renewal_cycle ?? '';
+  assert.match(cycle, /reenrolled automatically/);
+  assert.doesNotMatch(cycle, /reapply each/);
+});
+
+test('Preschool for All gives the application help line first', () => {
+  // https://multco.us/programs/preschool-all
+  assert.match(programOf('multco-preschool-for-all').contact_phone ?? '', /^503-988-7818/);
+});
