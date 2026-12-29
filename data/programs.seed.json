@@ -7,24 +7,85 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Monthly food benefits loaded onto an Oregon Trail Card (EBT) for qualifying households.",
-    "legal_basis": "7 U.S.C. § 2011 et seq.",
-    "estimated_annual_value": { "min": 1200, "max": 9000, "median": 3000 },
+    "description": "SNAP provides monthly food benefits to help individuals and families buy healthy food.",
+    "legal_basis": "Food and Nutrition Act of 2008",
+    "estimated_annual_value": {
+      "min": 1200,
+      "max": 9000,
+      "median": 3000
+    },
     "eligibility": {
       "income_max_pct_fpl": 200,
-      "must_reside_in": ["oregon"],
+      "must_reside_in": [
+        "oregon"
+      ],
       "citizenship_status": "lpr_or_citizen",
-      "other_requirements": ["Oregon's gross income limit is 200% of the federal poverty level, not the federal 130%: $2,660/month for 1 person, $3,607 for 2, plus $947 per additional person (ODHS table, effective March 2026 through February 2027)", "The income limit decides eligibility only. The benefit is the maximum allotment minus about 30% of net income, so it shrinks as income rises; for a household well above the poverty level, estimate at the low end of the range and say the benefit may be small", "A household with a member who is age 60 or older or has a disability does not have to meet the gross income limit; it only has to meet the net income test (net income at or below 100% of the federal poverty level after deductions). The intake cannot compute net income, so above the gross limit treat such a household's income requirement as unknown, not no", "Adults age 60 or older can have out-of-pocket medical costs counted to offset their income (proof required)", "Able-bodied adults aged 18 through 64 without dependents face a 3-month time limit unless they meet SNAP work requirements (ABAWD; upper age raised from 54 to 64 by the July 2025 federal law)", "Resource limit applies in some cases"]
+      "other_requirements": [
+        "Oregon's gross income limit is 200% of the federal poverty level, not the federal 130%: $2,660/month for 1 person, $3,607 for 2, plus $947 per additional person (ODHS table, effective March 2026 through February 2027)",
+        "The income limit decides eligibility only. The benefit is the maximum allotment minus about 30% of net income, so it shrinks as income rises; for a household well above the poverty level, estimate at the low end of the range and say the benefit may be small",
+        "A household with a member who is age 60 or older or has a disability does not have to meet the gross income limit; it only has to meet the net income test (net income at or below 100% of the federal poverty level after deductions). The intake cannot compute net income, so above the gross limit treat such a household's income requirement as unknown, not no",
+        "Adults age 60 or older can have out-of-pocket medical costs counted to offset their income (proof required)",
+        "Able-bodied adults aged 18 through 64 without dependents face a 3-month time limit unless they meet SNAP work requirements (ABAWD; upper age raised from 54 to 64 by the July 2025 federal law)",
+        "Resource limit applies in some cases"
+      ]
     },
     "application_url": "https://www.oregon.gov/odhs/food/Pages/snap.aspx",
-    "info_urls": ["https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf", "https://www.fns.usda.gov/snap/eligibility/elderly-disabled-special-rules", "https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf"],
+    "info_urls": [
+      "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf",
+      "https://www.fns.usda.gov/snap/eligibility/elderly-disabled-special-rules",
+      "https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf"
+    ],
     "application_method": "online",
-    "documents_required": ["Photo ID", "Proof of income (last 30 days)", "Proof of housing costs", "Social Security numbers for all household members"],
+    "documents_required": [
+      "Photo ID",
+      "Proof of income (last 30 days)",
+      "Proof of housing costs",
+      "Social Security numbers for all household members"
+    ],
     "processing_time": "30 days (7 days if expedited)",
-    "renewal_cycle": "Every 6-12 months",
-    "contact_phone": "1-800-699-9075",
-    "contact_org": "Oregon DHS",
-    "last_verified": "2026-12-02"
+    "renewal_cycle": "Renewal packets sent 45 days before renewal due date; periodic reports required halfway through benefit period",
+    "contact_phone": "211",
+    "contact_org": "Oregon Department of Human Services (ODHS)",
+    "last_verified": "2026-12-02",
+    "source_url": "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf",
+    "benefit_schedule": {
+      "description": "Maximum monthly SNAP allotments for 48 States and D.C., FY 2026 (October 1, 2025 - September 30, 2026)",
+      "unit": "usd_monthly",
+      "amounts": [
+        {
+          "condition": "Household of 1",
+          "value": 298
+        },
+        {
+          "condition": "Household of 2",
+          "value": 546
+        },
+        {
+          "condition": "Household of 3",
+          "value": 785
+        },
+        {
+          "condition": "Household of 4",
+          "value": 994
+        },
+        {
+          "condition": "Household of 5",
+          "value": 1183
+        },
+        {
+          "condition": "Household of 6",
+          "value": 1421
+        },
+        {
+          "condition": "Household of 7",
+          "value": 1571
+        },
+        {
+          "condition": "Household of 8",
+          "value": 1789
+        }
+      ]
+    }
   },
   {
     "id": "ohp",
@@ -36,72 +97,313 @@
     "urgency": "standard",
     "description": "Free or low-cost health insurance for Oregon residents who meet income limits.",
     "legal_basis": "ORS 414.025 et seq.",
-    "estimated_annual_value": { "min": 3000, "max": 6000, "median": 4000 },
+    "estimated_annual_value": {
+      "min": 3000,
+      "max": 6000,
+      "median": 4000
+    },
     "eligibility": {
       "income_max_pct_fpl": 200,
-      "must_reside_in": ["oregon"],
+      "must_reside_in": [
+        "oregon"
+      ],
       "citizenship_status": "any",
-      "other_requirements": ["Adults: 138% FPL", "Children: 305% FPL", "Pregnant: 190% FPL", "Full OHP is available regardless of immigration status under Oregon's Healthier Oregon program (since July 2023) — includes undocumented residents and DACA recipients"]
+      "other_requirements": [
+        "Adults: 138% FPL",
+        "Children: 305% FPL",
+        "Pregnant: 190% FPL",
+        "Full OHP is available regardless of immigration status under Oregon's Healthier Oregon program (since July 2023) — includes undocumented residents and DACA recipients"
+      ]
     },
     "application_url": "https://www.oregon.gov/oha/hsd/ohp/pages/eligibility.aspx",
     "application_method": "online",
-    "documents_required": ["Photo ID", "Proof of income", "Proof of Oregon residency", "Social Security numbers"],
+    "documents_required": [
+      "Photo ID",
+      "Proof of income",
+      "Proof of Oregon residency",
+      "Social Security numbers"
+    ],
     "processing_time": "45 days",
-    "renewal_cycle": "Annual",
-    "contact_phone": "1-800-699-9075",
-    "contact_org": "Oregon Health Authority"
+    "renewal_cycle": "every two years",
+    "contact_phone": "1-800-273-0557",
+    "contact_org": "Oregon Health Authority",
+    "source_url": "https://www.oregon.gov/oha/hsd/ohp/pages/eligibility.aspx"
   },
   {
     "id": "pdx-renter-relocation",
     "name": "Portland Mandatory Renter Relocation Assistance",
-    "short_name": "Renter Relocation",
+    "short_name": "Mandatory Renter Relocation Assistance",
     "category": "housing",
     "jurisdiction": "portland",
     "hidden_gem": true,
     "urgency": "event_triggered",
-    "description": "Portland landlords must pay tenants $2,900-$4,500 for no-cause evictions, qualifying lease terminations, or rent increases over 10% in a 12-month period.",
+    "description": "Renters in Portland who are served a no-cause eviction or encounter triggering events may have the right to be paid relocation assistance from their landlord.",
     "legal_basis": "Portland City Code 30.01.085",
-    "estimated_annual_value": { "min": 2900, "max": 4500, "median": 4500 },
+    "estimated_annual_value": {
+      "min": 2900,
+      "max": 4500,
+      "median": 4500
+    },
     "eligibility": {
-      "must_reside_in": ["portland"],
+      "must_reside_in": [
+        "portland"
+      ],
       "must_be_renter": true,
       "triggered_by_event": "rent_increase_10pct",
-      "other_requirements": ["Landlord owns 2+ rental units in Portland", "Rent increase >10% in 12 months OR no-cause termination", "Tenant must demand payment in writing within 45 days"]
+      "other_requirements": [
+        "Landlord owns 2+ rental units in Portland",
+        "Rent increase >10% in 12 months OR no-cause termination",
+        "Tenant must demand payment in writing within 45 days"
+      ]
     },
     "application_url": "https://www.portland.gov/phb/rental-services/mandatory-renter-relocation-assistance",
-    "info_urls": ["https://www.portland.gov/code/30/01/085"],
+    "info_urls": [
+      "https://www.portland.gov/code/30/01/085"
+    ],
     "application_method": "mail",
-    "documents_required": ["Lease agreement", "Rent increase notice or termination notice", "Written demand letter to landlord"],
+    "documents_required": [
+      "Lease agreement",
+      "Rent increase notice or termination notice",
+      "Written demand letter to landlord"
+    ],
     "processing_time": "Payment due within 45 days of demand",
     "contact_phone": "503-823-1303",
-    "contact_org": "Portland Housing Bureau Rental Services"
+    "contact_org": "City of Portland Rental Services Helpdesk",
+    "source_url": "https://www.portland.gov/phb/rental-services/mandatory-renter-relocation-assistance",
+    "benefit_schedule": {
+      "description": "Relocation assistance amounts by rental unit size (one-time payment)",
+      "unit": "usd_one_time",
+      "amounts": [
+        {
+          "condition": "Studio or Single Room Occupancy (SRO)",
+          "value": 2900
+        },
+        {
+          "condition": "1-Bedroom",
+          "value": 3300
+        },
+        {
+          "condition": "2-Bedroom",
+          "value": 4200
+        },
+        {
+          "condition": "3-Bedroom or larger",
+          "value": 4500
+        }
+      ]
+    }
   },
   {
     "id": "erdc",
     "name": "Employment Related Day Care (ERDC)",
-    "short_name": "ERDC Childcare",
+    "short_name": "ERDC",
     "category": "childcare",
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Subsidized child care for working families with children under 13, often covering most or all of monthly child care costs.",
+    "description": "A child care subsidy program that helps families pay for child care and registration fees. Families may qualify if they are working, attending school, receiving cash assistance (TANF), on medical leave, or participating in certain Child Welfare programs.",
     "legal_basis": "ORS 329A",
-    "estimated_annual_value": { "min": 8000, "max": 18000, "median": 12000 },
+    "estimated_annual_value": {
+      "min": 8000,
+      "max": 18000,
+      "median": 12000
+    },
     "eligibility": {
       "income_max_pct_fpl": 200,
       "must_have_children_under": 13,
       "employment_required": true,
-      "must_reside_in": ["oregon"],
-      "other_requirements": ["Income limit to newly qualify is 200% FPL; already-enrolled families may stay eligible up to 250% FPL (exit limit)", "ERDC may have an active waitlist due to limited funding — confirm current status"]
+      "must_reside_in": [
+        "oregon"
+      ],
+      "other_requirements": [
+        "Income limit to newly qualify is 200% FPL; already-enrolled families may stay eligible up to 250% FPL (exit limit)",
+        "ERDC may have an active waitlist due to limited funding — confirm current status"
+      ]
     },
     "application_url": "https://www.oregon.gov/delc/programs/pages/erdc.aspx",
-    "info_urls": ["https://www.oregon.gov/delc/programs/pages/copays-billing.aspx"],
+    "info_urls": [
+      "https://www.oregon.gov/delc/programs/pages/copays-billing.aspx"
+    ],
     "application_method": "online",
-    "documents_required": ["Proof of employment", "Pay stubs", "Child's birth certificate", "Child care provider information"],
+    "documents_required": [
+      "Pay stubs or proof of income"
+    ],
     "processing_time": "30-45 days",
     "renewal_cycle": "Annual",
-    "contact_phone": "1-800-699-9075",
-    "contact_org": "Oregon Department of Early Learning and Care (DELC)"
+    "contact_phone": "800-699-9075",
+    "contact_org": "Department of Early Learning and Care (DELC)",
+    "source_url": "https://www.oregon.gov/delc/programs/pages/copays-billing.aspx",
+    "benefit_schedule": {
+      "description": "Monthly copay amounts by family size and countable monthly income",
+      "unit": "usd_monthly",
+      "kind": "copay",
+      "amounts": [
+        {
+          "condition": "Family of 2, income $0–$1,803.99",
+          "value": 0
+        },
+        {
+          "condition": "Family of 2, income $1,804–$2,704.99",
+          "value": 5
+        },
+        {
+          "condition": "Family of 2, income $2,705–$3,606.99",
+          "value": 10
+        },
+        {
+          "condition": "Family of 2, income $3,607–$4,057.99",
+          "value": 40
+        },
+        {
+          "condition": "Family of 2, income $4,058–$5,925.99",
+          "value": 100
+        },
+        {
+          "condition": "Family of 3, income $0–$2,276.99",
+          "value": 0
+        },
+        {
+          "condition": "Family of 3, income $2,277–$3,414.99",
+          "value": 5
+        },
+        {
+          "condition": "Family of 3, income $3,415–$3,984.99",
+          "value": 10
+        },
+        {
+          "condition": "Family of 3, income $3,985–$4,553.99",
+          "value": 15
+        },
+        {
+          "condition": "Family of 3, income $4,554–$5,122.99",
+          "value": 50
+        },
+        {
+          "condition": "Family of 3, income $5,123–$7,320.99",
+          "value": 110
+        },
+        {
+          "condition": "Family of 4, income $0–$2,749.99",
+          "value": 0
+        },
+        {
+          "condition": "Family of 4, income $2,750–$4,124.99",
+          "value": 5
+        },
+        {
+          "condition": "Family of 4, income $4,125–$4,812.99",
+          "value": 10
+        },
+        {
+          "condition": "Family of 4, income $4,813–$5,499.99",
+          "value": 20
+        },
+        {
+          "condition": "Family of 4, income $5,500–$6,187.99",
+          "value": 60
+        },
+        {
+          "condition": "Family of 4, income $6,188–$8,714.99",
+          "value": 120
+        },
+        {
+          "condition": "Family of 5, income $0–$3,223.99",
+          "value": 0
+        },
+        {
+          "condition": "Family of 5, income $3,224–$4,834.99",
+          "value": 5
+        },
+        {
+          "condition": "Family of 5, income $4,835–$5,640.99",
+          "value": 10
+        },
+        {
+          "condition": "Family of 5, income $5,641–$6,446.99",
+          "value": 25
+        },
+        {
+          "condition": "Family of 5, income $6,447–$7,252.99",
+          "value": 70
+        },
+        {
+          "condition": "Family of 5, income $7,253–$10,108.99",
+          "value": 130
+        },
+        {
+          "condition": "Family of 6, income $0–$3,696.99",
+          "value": 0
+        },
+        {
+          "condition": "Family of 6, income $3,697–$5,544.99",
+          "value": 5
+        },
+        {
+          "condition": "Family of 6, income $5,545–$6,469.99",
+          "value": 10
+        },
+        {
+          "condition": "Family of 6, income $6,470–$7,393.99",
+          "value": 25
+        },
+        {
+          "condition": "Family of 6, income $7,394–$8,317.99",
+          "value": 70
+        },
+        {
+          "condition": "Family of 6, income $8,318–$11,503.99",
+          "value": 130
+        },
+        {
+          "condition": "Family of 7, income $0–$4,169.99",
+          "value": 0
+        },
+        {
+          "condition": "Family of 7, income $4,170–$6,254.99",
+          "value": 5
+        },
+        {
+          "condition": "Family of 7, income $6,255–$7,297.99",
+          "value": 10
+        },
+        {
+          "condition": "Family of 7, income $7,298–$8,339.99",
+          "value": 25
+        },
+        {
+          "condition": "Family of 7, income $8,340–$9,382.99",
+          "value": 70
+        },
+        {
+          "condition": "Family of 7, income $9,383–$11,764.99",
+          "value": 130
+        },
+        {
+          "condition": "Family of 8 or more, income $0–$4,643.99",
+          "value": 0
+        },
+        {
+          "condition": "Family of 8 or more, income $4,644–$6,964.99",
+          "value": 5
+        },
+        {
+          "condition": "Family of 8 or more, income $6,965–$8,125.99",
+          "value": 10
+        },
+        {
+          "condition": "Family of 8 or more, income $8,126–$9,286.99",
+          "value": 25
+        },
+        {
+          "condition": "Family of 8 or more, income $9,287–$10,447.99",
+          "value": 70
+        },
+        {
+          "condition": "Family of 8 or more, income $10,448–$12,025.99",
+          "value": 130
+        }
+      ]
+    }
   },
   {
     "id": "oregon-eitc",
@@ -113,9 +415,15 @@
     "urgency": "standard",
     "description": "Refundable Oregon tax credit for workers who qualify for the federal Earned Income Tax Credit: 9% of the federal credit, or 12% with a dependent under age 3. The Oregon Kids Credit is a separate program.",
     "legal_basis": "ORS 315.266",
-    "estimated_annual_value": { "min": 1, "max": 966, "median": 390 },
+    "estimated_annual_value": {
+      "min": 1,
+      "max": 966,
+      "median": 390
+    },
     "eligibility": {
-      "must_reside_in": ["oregon"],
+      "must_reside_in": [
+        "oregon"
+      ],
       "employment_required": true,
       "other_requirements": [
         "Must file Oregon state tax return",
@@ -127,9 +435,15 @@
       ]
     },
     "application_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
-    "info_urls": ["https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables"],
+    "info_urls": [
+      "https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables"
+    ],
     "application_method": "online",
-    "documents_required": ["W-2s", "1099s", "Social Security cards"],
+    "documents_required": [
+      "W-2s",
+      "1099s",
+      "Social Security cards"
+    ],
     "processing_time": "Refund within 2-6 weeks",
     "renewal_cycle": "Annual (with tax filing)",
     "contact_phone": "503-378-4988 or 800-356-4222",
@@ -139,15 +453,19 @@
   },
   {
     "id": "pge-iqbd",
-    "name": "PGE Income Qualified Bill Discount",
-    "short_name": "PGE Bill Discount",
+    "name": "Income-Qualified Bill Discount",
+    "short_name": "IQBD",
     "category": "utility",
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Portland General Electric customers below 200% FPL receive 15-60% off their monthly electric bill, sliding scale based on income.",
+    "description": "A monthly bill discount program for qualifying residential PGE customers based on household size and combined annual gross income, providing ongoing discounts between 15% and 80% off energy use.",
     "legal_basis": "OPUC Order No. 21-187",
-    "estimated_annual_value": { "min": 300, "max": 1500, "median": 600 },
+    "estimated_annual_value": {
+      "min": 300,
+      "max": 1500,
+      "median": 600
+    },
     "eligibility": {
       "income_basis": "smi",
       "income_max_pct": 60,
@@ -160,11 +478,29 @@
     },
     "application_url": "https://portlandgeneral.com/income-qualified-bill-discount",
     "application_method": "online",
-    "documents_required": ["PGE account number", "Proof of income OR proof of enrollment in qualifying program (SNAP, OHP, etc.)"],
+    "documents_required": [
+      "PGE account number",
+      "Proof of income OR proof of enrollment in qualifying program (SNAP, OHP, etc.)"
+    ],
     "processing_time": "1-2 billing cycles",
-    "renewal_cycle": "Annual",
+    "renewal_cycle": "Two years",
     "contact_phone": "503-228-6322",
-    "contact_org": "Portland General Electric"
+    "contact_org": "Portland General Electric (PGE)",
+    "source_url": "https://portlandgeneral.com/income-qualified-bill-discount",
+    "benefit_schedule": {
+      "description": "Monthly discount percentage by household size and annual gross income",
+      "unit": "percent_discount",
+      "amounts": [
+        {
+          "condition": "15% discount tier (lower income threshold)",
+          "value": 15
+        },
+        {
+          "condition": "80% discount tier (higher income threshold)",
+          "value": 80
+        }
+      ]
+    }
   },
   {
     "id": "pdx-water-fa",
@@ -174,14 +510,20 @@
     "jurisdiction": "portland",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "Portland water/sewer customers below 60% State Median Income receive up to 80% off their water and sewer bill.",
+    "description": "Financial assistance program provides bill discounts and other forms of assistance to income-qualified single-family residential customers for sewer, stormwater, and water bills.",
     "legal_basis": "Portland City Code 21.03",
-    "estimated_annual_value": { "min": 200, "max": 800, "median": 400 },
+    "estimated_annual_value": {
+      "min": 200,
+      "max": 800,
+      "median": 400
+    },
     "eligibility": {
       "income_max_annual": 53000,
       "income_basis": "ami",
       "income_max_pct": 60,
-      "must_reside_in": ["portland"],
+      "must_reside_in": [
+        "portland"
+      ],
       "other_requirements": [
         "Income ceiling is 60% of Oregon state median family income (~$52,128/yr for 1 person to ~$74,460/yr for 4); the HUD AMI 60% column is a close proxy. NOT the federal poverty level",
         "Must be account holder OR have landlord verification",
@@ -192,23 +534,44 @@
     },
     "application_url": "https://www.portland.gov/water/customer-service/apply-financial-assistance",
     "application_method": "online",
-    "documents_required": ["Water bill", "Proof of income (last 30 days)", "Photo ID"],
+    "documents_required": [
+      "Service address",
+      "Names of all household members and birthdates for anyone 60 and over",
+      "Total gross monthly income by source for all household members over 18",
+      "Accepted proof of income for all income listed in application",
+      "Pay stubs or earnings statements for wages",
+      "Profit/loss statement for self-employment income",
+      "Benefit verification letter from Social Security Administration for Social Security benefits",
+      "Bank statement showing deposit or dividend statement for pensions, annuities, dividends, or interest",
+      "Court order for alimony or child support",
+      "Copy of check issued by agency or award letter for public assistance",
+      "Benefit letter for unemployment or veterans benefits",
+      "Profit/loss statement or dated lease for rental property",
+      "Benefit letter or court order for adoption assistance",
+      "Check or benefit letter for workers' compensation",
+      "Record with note indicating purchase for monthly payments from sale of property"
+    ],
     "processing_time": "30 days",
     "renewal_cycle": "Every two years",
     "contact_phone": "503-823-7770",
-    "contact_org": "Portland Water Bureau"
+    "contact_org": "Portland Water Bureau",
+    "source_url": "https://www.portland.gov/water/customer-service/apply-financial-assistance"
   },
   {
     "id": "nw-natural-bill-discount",
     "name": "NW Natural Bill Discount Program",
-    "short_name": "NW Natural Bill Discount",
+    "short_name": "Bill Discount Program",
     "category": "utility",
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Formal regulated monthly discount on NW Natural gas bills for income-qualified Oregon customers. Replaces (and is distinct from) the older donor-funded GAP program.",
+    "description": "An income-qualified bill discount program that can save customers money every month on their gas bill with discounts of 15% to 85% depending on state and income level.",
     "legal_basis": "OPUC Order",
-    "estimated_annual_value": { "min": 200, "max": 700, "median": 400 },
+    "estimated_annual_value": {
+      "min": 200,
+      "max": 700,
+      "median": 400
+    },
     "eligibility": {
       "income_basis": "smi",
       "income_max_pct": 60,
@@ -220,11 +583,54 @@
     },
     "application_url": "https://www.nwnatural.com/account/bill-discount-program",
     "application_method": "online",
-    "documents_required": ["NW Natural account number", "Proof of income", "Photo ID"],
-    "processing_time": "Same-day to 2 weeks",
-    "renewal_cycle": "Annual",
-    "contact_phone": "1-800-422-4012",
-    "contact_org": "NW Natural"
+    "documents_required": [
+      "NW Natural account number",
+      "Proof of income",
+      "Photo ID"
+    ],
+    "processing_time": "30 days",
+    "renewal_cycle": "2 years",
+    "contact_phone": "800-422-4012",
+    "contact_org": "NW Natural",
+    "source_url": "https://www.nwnatural.com/account/bill-discount-program",
+    "benefit_schedule": {
+      "description": "Monthly bill discount percentage by household income level for Oregon and Washington",
+      "unit": "percent_discount",
+      "amounts": [
+        {
+          "condition": "Oregon: Household income $18,454 or less",
+          "value": 85
+        },
+        {
+          "condition": "Oregon: Household income $18,455 to $36,908",
+          "value": 50
+        },
+        {
+          "condition": "Oregon: Household income $36,909 to $55,362",
+          "value": 30
+        },
+        {
+          "condition": "Oregon: Household income $55,363 to $73,817",
+          "value": 15
+        },
+        {
+          "condition": "Washington: Household income $19,290 or less",
+          "value": 80
+        },
+        {
+          "condition": "Washington: Household income $19,291 to $38,580",
+          "value": 40
+        },
+        {
+          "condition": "Washington: Household income $38,581 to $48,225",
+          "value": 20
+        },
+        {
+          "condition": "Washington: Household income $48,226 to $99,300",
+          "value": 15
+        }
+      ]
+    }
   },
   {
     "id": "liheap-energy-trust",
@@ -234,24 +640,40 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Federal LIHEAP covers heating bills; Energy Trust provides free or discounted weatherization (insulation, windows, heat pumps) for income-qualified households.",
+    "description": "OHCS provides funding to local community agencies that provide bill payment assistance programs. These programs assist low-income households to make their energy costs more affordable. They also help prevent the loss and the restoration of home energy service. Payments are made to the utility company on the customer's behalf.",
     "legal_basis": "42 U.S.C. § 8621",
-    "estimated_annual_value": { "min": 300, "max": 2000, "median": 700 },
+    "estimated_annual_value": {
+      "min": 300,
+      "max": 2000,
+      "median": 700
+    },
     "eligibility": {
       "income_basis": "smi",
       "income_max_pct": 60,
-      "must_reside_in": ["oregon"],
-      "other_requirements": ["Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size (FFY2027: $40,326/yr for 1 person up to $77,550/yr for 4) — NOT the federal poverty level"]
+      "must_reside_in": [
+        "oregon"
+      ],
+      "other_requirements": [
+        "Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size (FFY2027: $40,326/yr for 1 person up to $77,550/yr for 4) — NOT the federal poverty level"
+      ]
     },
     "application_url": "https://www.oregon.gov/ohcs/energy-weatherization/pages/utility-bill-payment-assistance.aspx",
-    "info_urls": ["https://www.oregon.gov/ohcs/energy-weatherization/Documents/manuals/09-23-2027-PY-2027-EA-Operations-Policy-Manual.pdf"],
+    "info_urls": [
+      "https://www.oregon.gov/ohcs/energy-weatherization/Documents/manuals/09-23-2027-PY-2027-EA-Operations-Policy-Manual.pdf"
+    ],
     "application_method": "phone",
-    "documents_required": ["Proof of income (last 30 days)", "Utility bill", "Social Security numbers", "Photo ID"],
+    "documents_required": [
+      "Proof of income (last 30 days)",
+      "Utility bill",
+      "Social Security numbers",
+      "Photo ID"
+    ],
     "processing_time": "4-8 weeks",
     "renewal_cycle": "Annual",
-    "contact_phone": "211",
-    "contact_org": "Oregon Housing and Community Services",
-    "last_verified": "2026-12-02"
+    "contact_phone": "1-800-453-5511, option 1",
+    "contact_org": "Oregon Housing and Community Services (OHCS)",
+    "last_verified": "2026-12-02",
+    "source_url": "https://www.oregon.gov/ohcs/energy-weatherization/pages/utility-bill-payment-assistance.aspx"
   },
   {
     "id": "wic",
@@ -261,73 +683,136 @@
     "jurisdiction": "federal",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Nutritious food benefits, breastfeeding support, and health referrals for pregnant women, new mothers, and children under 5.",
+    "description": "WIC serves lower-income pregnant, postpartum and breastfeeding women, infants and children under age 5 who have health or nutrition risks.",
     "legal_basis": "42 U.S.C. § 1786",
-    "estimated_annual_value": { "min": 500, "max": 1500, "median": 700 },
+    "estimated_annual_value": {
+      "min": 500,
+      "max": 1500,
+      "median": 700
+    },
     "eligibility": {
       "income_max_pct_fpl": 185,
-      "must_reside_in": ["oregon"],
-      "other_requirements": ["Pregnant, postpartum, breastfeeding, OR child under 5"]
+      "must_reside_in": [
+        "oregon"
+      ],
+      "other_requirements": [
+        "Pregnant, postpartum, breastfeeding, OR child under 5"
+      ]
     },
     "application_url": "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/income.aspx",
-    "info_urls": ["https://www.fns.usda.gov/wic/wic-food-packages"],
+    "info_urls": [
+      "https://www.fns.usda.gov/wic/wic-food-packages"
+    ],
     "application_method": "in_person",
-    "documents_required": ["Proof of income", "Photo ID", "Proof of residency", "Medical card for each family member"],
+    "documents_required": [
+      "Proof of income",
+      "Photo ID",
+      "Proof of residency",
+      "Medical card for each family member"
+    ],
     "processing_time": "Same day",
     "renewal_cycle": "Every 6-12 months",
-    "contact_phone": "1-800-723-3638",
-    "contact_org": "Oregon WIC"
+    "contact_phone": "211 toll-free; TTY relay 711 or 1-800-735-2900",
+    "contact_org": "Oregon Health Authority WIC Program",
+    "source_url": "https://www.fns.usda.gov/wic/wic-food-packages",
+    "benefit_schedule": {
+      "description": "WIC cash-value benefit (CVB) for fruits and vegetables, maximum monthly allowances by participant category, FY 2024",
+      "unit": "usd_monthly",
+      "amounts": [
+        {
+          "condition": "Children",
+          "value": 26
+        },
+        {
+          "condition": "Pregnant, postpartum",
+          "value": 47
+        },
+        {
+          "condition": "Breastfeeding",
+          "value": 52
+        }
+      ]
+    }
   },
   {
     "id": "school-meals",
-    "name": "School Meals (Free and Reduced-Price)",
+    "name": "Child Nutrition Programs Income Eligibility Guidelines",
     "short_name": "School Meals",
     "category": "food",
     "jurisdiction": "federal",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Federal National School Lunch Program covers free meals (≤130% FPL) and reduced-price meals (≤185% FPL) for school-age children. Portland Public Schools currently offers universal free meals to all enrolled students (2025-26) with no application required; families in other Multnomah districts (Centennial, Reynolds, David Douglas, Parkrose, etc.) apply through their district.",
-    "legal_basis": "42 U.S.C. § 1751 (NSLA)",
-    "estimated_annual_value": { "min": 1000, "max": 2500, "median": 1500 },
+    "description": "Annual adjustments to income eligibility guidelines used to determine eligibility for free and reduced price meals or free milk in school nutrition programs",
+    "legal_basis": "Section 9 of the National School Lunch Act",
+    "estimated_annual_value": {
+      "min": 1000,
+      "max": 2500,
+      "median": 1500
+    },
     "eligibility": {
       "income_max_pct_fpl": 185,
       "must_have_children_under": 18,
-      "must_reside_in": ["oregon"]
+      "must_reside_in": [
+        "oregon"
+      ]
     },
     "application_url": "https://www.fns.usda.gov/school-meals/income-eligibility-guidelines",
     "application_method": "online",
-    "documents_required": ["Household income information", "Child's school enrollment"],
+    "documents_required": [
+      "Household income information",
+      "Child's school enrollment"
+    ],
     "processing_time": "1-2 weeks",
-    "renewal_cycle": "Annual",
-    "contact_org": "USDA Food and Nutrition Service"
+    "renewal_cycle": "Annual, effective July 1 through June 30",
+    "contact_org": "Food and Nutrition Service (FNS), USDA",
+    "source_url": "https://www.fns.usda.gov/school-meals/income-eligibility-guidelines"
   },
   {
     "id": "multco-eviction-prev",
-    "name": "Multnomah County Eviction Prevention Funds",
+    "name": "Multnomah County Eviction Prevention and Energy Bill Assistance",
     "short_name": "Eviction Prevention",
     "category": "housing",
     "jurisdiction": "multnomah",
     "hidden_gem": true,
     "urgency": "time_sensitive",
-    "description": "Emergency rental assistance for Multnomah County residents facing eviction or housing instability. Pays past-due rent directly to landlords.",
+    "description": "Short Term Rent Assistance (STRA) is a unified countywide program that provides limited housing assistance to households in Multnomah County that are experiencing homelessness or at risk of homelessness. Also provides energy assistance to households with low incomes to supplement home heating and electric costs.",
     "legal_basis": "Multnomah County DCHS programs",
-    "estimated_annual_value": { "min": 500, "max": 5000, "median": 2000 },
+    "estimated_annual_value": {
+      "min": 500,
+      "max": 5000,
+      "median": 2000
+    },
     "eligibility": {
       "income_basis": "ami",
       "income_max_pct": 65,
-      "must_reside_in": ["multnomah"],
+      "must_reside_in": [
+        "multnomah"
+      ],
       "must_be_renter": true,
       "triggered_by_event": "eviction_notice",
-      "other_requirements": ["Household income at or below 65% of Area Median Income (Multnomah County emergency rent assistance, July 2026 through June 2027) — NOT the federal poverty level. Income is a snapshot of current gross income of all household members", "Must have an eviction notice", "Available regardless of citizenship status. Apply by referral through 211info", "The energy-assistance component uses 60% of Oregon State Median Income"]
+      "other_requirements": [
+        "Household income at or below 65% of Area Median Income (Multnomah County emergency rent assistance, July 2026 through June 2027) — NOT the federal poverty level. Income is a snapshot of current gross income of all household members",
+        "Must have an eviction notice",
+        "Available regardless of citizenship status. Apply by referral through 211info",
+        "The energy-assistance component uses 60% of Oregon State Median Income"
+      ]
     },
     "application_url": "https://multco.us/info/eviction-prevention-and-energy-bill-assistance",
-    "info_urls": ["https://multco.us/info/how-access-emergency-rent-assistance"],
+    "info_urls": [
+      "https://multco.us/info/how-access-emergency-rent-assistance"
+    ],
     "application_method": "phone",
-    "documents_required": ["Eviction notice OR notice of non-payment", "Lease agreement", "Proof of income", "Photo ID"],
+    "documents_required": [
+      "Eviction notice OR notice of non-payment",
+      "Lease agreement",
+      "Proof of income",
+      "Photo ID"
+    ],
     "processing_time": "3-14 days",
     "contact_phone": "211",
-    "contact_org": "Multnomah County Department of County Human Services",
-    "last_verified": "2026-12-02"
+    "contact_org": "211info",
+    "last_verified": "2026-12-02",
+    "source_url": "https://multco.us/info/eviction-prevention-and-energy-bill-assistance"
   },
   {
     "id": "cep-weatherization",
@@ -337,23 +822,39 @@
     "jurisdiction": "portland",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "Free home weatherization, heat pumps, energy efficiency upgrades, and home repairs for income-qualified Portland-area residents. Delivered by Community Energy Project (CEP), a nonprofit funded by the Portland Clean Energy Fund (PCEF) and other sources.",
+    "description": "Community Energy Project partners with low-income communities on the frontlines of climate change to create more resilient, efficient, and healthy homes.",
     "legal_basis": "Portland City Code 7.07 (PCEF funding source)",
-    "estimated_annual_value": { "min": 2000, "max": 15000, "median": 5000 },
+    "estimated_annual_value": {
+      "min": 2000,
+      "max": 15000,
+      "median": 5000
+    },
     "eligibility": {
       "income_basis": "ami",
       "income_max_pct": 80,
-      "must_reside_in": ["portland"],
-      "other_requirements": ["Free home and energy repairs: income at or below 50% of median income (situationally up to 80%) — NOT the federal poverty level", "The free home repair/weatherization program requires owning and occupying the home in the City of Portland, having homeowners insurance, and being 55 or older and/or having a disability"]
+      "must_reside_in": [
+        "portland"
+      ],
+      "other_requirements": [
+        "Free home and energy repairs: income at or below 50% of median income (situationally up to 80%) — NOT the federal poverty level",
+        "The free home repair/weatherization program requires owning and occupying the home in the City of Portland, having homeowners insurance, and being 55 or older and/or having a disability"
+      ]
     },
     "application_url": "https://www.communityenergyproject.org/",
-    "info_urls": ["https://www.communityenergyproject.org/home-and-energy-repairs"],
+    "info_urls": [
+      "https://www.communityenergyproject.org/home-and-energy-repairs"
+    ],
     "application_method": "phone",
-    "documents_required": ["Proof of income", "Proof of Portland residency", "Utility bill"],
+    "documents_required": [
+      "Proof of income",
+      "Proof of Portland residency",
+      "Utility bill"
+    ],
     "processing_time": "2-6 months for project completion",
     "contact_phone": "503-284-6827",
     "contact_org": "Community Energy Project",
-    "last_verified": "2026-12-02"
+    "last_verified": "2026-12-02",
+    "source_url": "https://www.communityenergyproject.org/"
   },
   {
     "id": "senior-prop-tax-deferral",
@@ -363,158 +864,265 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Oregon homeowners 62+ or disabled can defer property taxes until home is sold or estate is settled. Effectively eliminates current property tax obligation.",
+    "description": "As a disabled or senior homeowner, you can borrow from the State of Oregon to pay your property taxes to the county. If you qualify for the program, Oregon Department of Revenue will pay your county property taxes on November 15 of each year.",
     "legal_basis": "ORS 311.666 - 311.701",
-    "estimated_annual_value": { "min": 1500, "max": 8000, "median": 3500 },
+    "estimated_annual_value": {
+      "min": 1500,
+      "max": 8000,
+      "median": 3500
+    },
     "eligibility": {
       "age_min": 62,
       "income_max_annual": 70000,
       "must_be_homeowner": true,
-      "must_reside_in": ["oregon"],
-      "other_requirements": ["Eligible if you are EITHER age 62+ OR have a qualifying disability (you do not need both)", "Home must be primary residence", "Net worth excluding the home must be under $500,000 (ORS 311.668)", "Equity requirements apply", "File the application with your county assessor between January 1 and April 15. Late applications are accepted April 16 through December 1 with a late fee (2026: $20 minimum, $180 maximum)"]
+      "must_reside_in": [
+        "oregon"
+      ],
+      "other_requirements": [
+        "Eligible if you are EITHER age 62+ OR have a qualifying disability (you do not need both)",
+        "Home must be primary residence",
+        "Net worth excluding the home must be under $500,000 (ORS 311.668)",
+        "Equity requirements apply",
+        "File the application with your county assessor between January 1 and April 15. Late applications are accepted April 16 through December 1 with a late fee (2026: $20 minimum, $180 maximum)"
+      ]
     },
     "application_url": "https://www.oregon.gov/dor/programs/property/Pages/Deferral.aspx",
     "application_method": "mail",
-    "documents_required": ["Property tax statement", "Proof of age", "Proof of income", "Property deed information"],
+    "documents_required": [
+      "Online application"
+    ],
     "processing_time": "60-90 days",
-    "renewal_cycle": "Recertify every two years after initial approval",
-    "contact_phone": "503-945-8348",
+    "renewal_cycle": "Every two years after initial approval",
+    "contact_phone": "503-945-8348 or 800-356-4222",
     "contact_org": "Oregon Department of Revenue",
-    "last_verified": "2026-12-01"
+    "last_verified": "2026-12-01",
+    "source_url": "https://www.oregon.gov/dor/programs/property/Pages/Deferral.aspx"
   },
   {
     "id": "transportation-wallet",
-    "name": "Portland Transportation Wallet for Residents",
-    "short_name": "Transportation Wallet",
+    "name": "Portland Transportation Wallet: Access for All",
+    "short_name": "Access for All",
     "category": "transportation",
     "jurisdiction": "portland",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "Portland gives income-qualified residents up to $308 in transportation credits (TriMet, BIKETOWN, parking, scooter) per year.",
+    "description": "A program offering free transportation resources (funds or credits) to eligible low-income Portlanders, helping pay for transit, e-bike and e-scooter-share, ride-share, taxi services, and more.",
     "legal_basis": "PBOT Resolution",
-    "estimated_annual_value": { "min": 100, "max": 308, "median": 100 },
+    "estimated_annual_value": {
+      "min": 100,
+      "max": 308,
+      "median": 100
+    },
     "eligibility": {
       "income_max_pct_fpl": 200,
-      "must_reside_in": ["portland"],
-      "other_requirements": ["Access for All wallet requires referral by a participating community-based organization — not a self-service online application", "Available once per calendar year"]
+      "must_reside_in": [
+        "portland"
+      ],
+      "other_requirements": [
+        "Access for All wallet requires referral by a participating community-based organization — not a self-service online application",
+        "Available once per calendar year"
+      ]
     },
     "application_url": "https://www.portland.gov/transportation/wallet/access-all",
     "application_method": "in_person",
-    "documents_required": ["Proof of Portland residency", "Proof of income OR enrollment in qualifying program"],
+    "documents_required": [
+      "Proof of Portland residency",
+      "Proof of income OR enrollment in qualifying program"
+    ],
     "processing_time": "2-3 weeks",
-    "renewal_cycle": "Annual",
-    "contact_org": "PBOT"
+    "renewal_cycle": "Calendar year (once per calendar year)",
+    "contact_org": "Portland Bureau of Transportation (PBOT)",
+    "source_url": "https://www.portland.gov/transportation/wallet/access-all",
+    "contact_phone": "311"
   },
   {
     "id": "inclusionary-housing",
     "name": "Portland Inclusionary Housing Program",
-    "short_name": "Inclusionary Housing",
+    "short_name": "IH Program",
     "category": "housing",
     "jurisdiction": "portland",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "Below-market rental units in new Portland apartment buildings, restricted to households at 60-80% Median Family Income. Significant rent savings — often $500-$1,500/month below market.",
+    "description": "A program requiring that all residential buildings proposing 20 or more new units provide a percentage of the new units at rents or sale prices affordable to households at 80% of the median family income or below.",
     "legal_basis": "Portland City Code 30.01.120",
-    "estimated_annual_value": { "min": 3000, "max": 24000, "median": 9000 },
+    "estimated_annual_value": {
+      "min": 3000,
+      "max": 24000,
+      "median": 9000
+    },
     "eligibility": {
       "income_max_annual": 71000,
       "income_basis": "ami",
       "income_max_pct": 80,
       "must_be_renter": true,
-      "must_reside_in": ["portland"],
-      "other_requirements": ["Units are restricted at 60% and 80% of HUD Median Family Income for the Portland MSA (FY2026: 80% MFI is $71,900/yr for 1 person up to $102,650/yr for 4) — NOT the federal poverty level", "No central application portal: find IH units via the Portland Housing Bureau units list and apply directly to each building's own waitlist"]
+      "must_reside_in": [
+        "portland"
+      ],
+      "other_requirements": [
+        "Units are restricted at 60% and 80% of HUD Median Family Income for the Portland MSA (FY2026: 80% MFI is $71,900/yr for 1 person up to $102,650/yr for 4) — NOT the federal poverty level",
+        "No central application portal: find IH units via the Portland Housing Bureau units list and apply directly to each building's own waitlist"
+      ]
     },
     "application_url": "https://www.portland.gov/phb/inclusionary-housing",
-    "info_urls": ["https://www.portland.gov/phb/documents/2026-income-and-rent-limits-phb/download"],
+    "info_urls": [
+      "https://www.portland.gov/phb/documents/2026-income-and-rent-limits-phb/download"
+    ],
     "application_method": "in_person",
-    "documents_required": ["Proof of income", "Photo ID", "Rental history", "Credit information"],
+    "documents_required": [
+      "Proof of income",
+      "Photo ID",
+      "Rental history",
+      "Credit information"
+    ],
     "processing_time": "Varies by building waitlist",
-    "contact_phone": "503-823-2375",
-    "contact_org": "Portland Housing Bureau"
+    "contact_phone": "503-823-9042",
+    "contact_org": "Portland Housing Bureau",
+    "source_url": "https://www.portland.gov/phb/inclusionary-housing"
   },
   {
     "id": "sun-service-system",
-    "name": "SUN Service System (Schools Uniting Neighborhoods)",
-    "short_name": "SUN Schools",
+    "name": "SUN Community Schools",
+    "short_name": "SUN",
     "category": "education",
     "jurisdiction": "multnomah",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "Wraparound services at 80+ Multnomah County schools: free after-school programs, summer programs, family meals, mental health support, parenting classes, basic needs assistance.",
+    "description": "We ensure that the future is in good hands by making sure young people have access to a full range of opportunities throughout their childhood. SUN Community Schools offer after school programs, quality instruction, enrichment, and extra-curricular activities, links to food, shelter, and help with energy bills, connection to health and mental health services, and adult education and recreation.",
     "legal_basis": "Multnomah County program",
-    "estimated_annual_value": { "min": 1000, "max": 6000, "median": 3000 },
+    "estimated_annual_value": {
+      "min": 1000,
+      "max": 6000,
+      "median": 3000
+    },
     "eligibility": {
       "must_have_children_under": 18,
-      "must_reside_in": ["multnomah"],
-      "other_requirements": ["Child must attend or live near a SUN school"]
+      "must_reside_in": [
+        "multnomah"
+      ],
+      "other_requirements": [
+        "Child must attend or live near a SUN school"
+      ]
     },
     "application_url": "https://multco.us/programs/sun-community-schools",
     "application_method": "in_person",
-    "documents_required": ["Child's school enrollment", "Photo ID"],
+    "documents_required": [
+      "Child's school enrollment",
+      "Photo ID"
+    ],
     "processing_time": "Same day for most programs",
     "contact_phone": "503-988-6295",
-    "contact_org": "Multnomah County SUN"
+    "contact_org": "Department of County Human Services",
+    "source_url": "https://multco.us/programs/sun-community-schools"
   },
   {
     "id": "advsd",
-    "name": "Aging, Disability and Veterans Services (ADVSD)",
-    "short_name": "ADVSD Case Management",
+    "name": "Aging and Disability Resource Connection Helpline",
+    "short_name": "ADRC Helpline",
     "category": "healthcare",
     "jurisdiction": "multnomah",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "Free case management, in-home care, transportation, meal delivery, and benefits navigation for adults 60+, adults with disabilities, and veterans in Multnomah County.",
+    "description": "The ADRC helps people of all ages, incomes and abilities learn about long-term support options and other programs and services in their communities.",
     "legal_basis": "Older Americans Act + Multnomah County",
-    "estimated_annual_value": { "min": 0, "max": 12000, "median": 2400 },
+    "estimated_annual_value": {
+      "min": 0,
+      "max": 12000,
+      "median": 2400
+    },
     "eligibility": {
-      "must_reside_in": ["multnomah"],
-      "other_requirements": ["The ADRC information & referral helpline is open to people of all ages, incomes, and abilities (including family caregivers); OAA-funded direct services (case management, in-home care, meals) prioritize adults 60+, adults with disabilities, and veterans"]
+      "must_reside_in": [
+        "multnomah"
+      ],
+      "other_requirements": [
+        "The ADRC information & referral helpline is open to people of all ages, incomes, and abilities (including family caregivers); OAA-funded direct services (case management, in-home care, meals) prioritize adults 60+, adults with disabilities, and veterans"
+      ]
     },
     "application_url": "https://multco.us/info/aging-and-disability-resource-connection-helpline",
     "application_method": "phone",
-    "documents_required": ["Photo ID", "Insurance cards", "Medication list"],
+    "documents_required": [
+      "Photo ID",
+      "Insurance cards",
+      "Medication list"
+    ],
     "processing_time": "1-2 weeks for initial assessment",
     "contact_phone": "503-988-3646",
-    "contact_org": "Multnomah County ADVSD"
+    "contact_org": "Multnomah County Aging and Disability Resource Connection",
+    "source_url": "https://multco.us/info/aging-and-disability-resource-connection-helpline"
   },
   {
     "id": "veterans-prop-tax-exempt",
-    "name": "Oregon Veterans Property Tax Exemption",
-    "short_name": "Veterans Tax Exemption",
+    "name": "Oregon Property Tax Exemption for Disabled Veterans",
+    "short_name": "Oregon Veterans Property Tax Exemption",
     "category": "tax",
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Disabled veterans and surviving spouses receive a property tax exemption on part of their home's assessed value; the exempt amount depends on disability status.",
-    "legal_basis": "ORS 307.250",
-    "estimated_annual_value": { "min": 200, "max": 600, "median": 300 },
+    "description": "A property tax exemption program for disabled veterans and surviving spouses of veterans that exempts a portion of homestead property's assessed value from property taxes.",
+    "legal_basis": "Oregon Revised Statute (ORS) 307.250–307.283",
+    "estimated_annual_value": {
+      "min": 200,
+      "max": 600,
+      "median": 300
+    },
     "eligibility": {
       "must_be_veteran": true,
       "must_be_homeowner": true,
-      "must_reside_in": ["oregon"],
-      "other_requirements": ["Veteran certified by the VA or a branch of the Armed Forces as 40% or more disabled (or certified each year by a licensed physician), OR the qualifying surviving spouse of a veteran", "File the claim with your county assessor on or before April 1 preceding the tax year. Property acquired after March 1 and before July 1: file within 30 days of acquisition"]
+      "must_reside_in": [
+        "oregon"
+      ],
+      "other_requirements": [
+        "Veteran certified by the VA or a branch of the Armed Forces as 40% or more disabled (or certified each year by a licensed physician), OR the qualifying surviving spouse of a veteran",
+        "File the claim with your county assessor on or before April 1 preceding the tax year. Property acquired after March 1 and before July 1: file within 30 days of acquisition"
+      ]
     },
     "application_url": "https://www.oregon.gov/odva/benefits/pages/taxes.aspx",
-    "info_urls": ["https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf"],
+    "info_urls": [
+      "https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf"
+    ],
     "application_method": "mail",
-    "documents_required": ["DD-214", "VA disability rating letter", "Property deed", "Photo ID"],
+    "documents_required": [
+      "DD-214 or other military-issued documentation showing discharge/release under honorable conditions and period of active service",
+      "Certificate of disability (40% or more) issued by U.S. Department of Veterans Affairs, branch of Armed Forces, or licensed physician",
+      "For surviving spouse/partner: marriage certificate or certificate of registered domestic partnership",
+      "For surviving spouse/partner: veteran's death certificate"
+    ],
     "processing_time": "60-90 days",
-    "renewal_cycle": "One-time application",
+    "renewal_cycle": "Annual for physicians' certifications; not required for VA/Armed Forces certifications dated within three years or after age 65 with permanent disability certification",
     "contact_phone": "800-692-9666",
-    "contact_org": "Oregon Department of Veterans’ Affairs (ODVA)",
-    "last_verified": "2026-12-01"
+    "contact_org": "Oregon Department of Revenue",
+    "last_verified": "2026-12-01",
+    "source_url": "https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf",
+    "benefit_schedule": {
+      "description": "Property tax exemption amounts by disability/service status",
+      "unit": "usd_annual",
+      "kind": "assessed_value_exemption",
+      "amounts": [
+        {
+          "condition": "Disabled veteran certified by VA/Armed Forces with 40% or more disabilities, or veteran certified by licensed physician as 40% or more disabled (with income limit of 185% FPL), or active duty service members including National Guard and Reserve members",
+          "value": 27092
+        },
+        {
+          "condition": "Veteran certified by VA/Armed Forces with service-connected disabilities of 40% or more, or surviving spouse/partner of veteran who died from service-connected injury/illness or received at least one year of maximum exemption",
+          "value": 32512
+        }
+      ]
+    }
   },
   {
     "id": "lifeline",
     "name": "Lifeline",
-    "short_name": "Lifeline Phone/Internet",
+    "short_name": "Lifeline",
     "category": "connectivity",
     "jurisdiction": "federal",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Federal monthly discount of $9.25 on broadband or bundled phone+internet service ($5.25 voice-only, $34.25 on Tribal lands) for income-qualified households. Successor program to the discontinued Affordable Connectivity Program (ACP).",
+    "description": "A federal program that offers a monthly benefit towards phone or internet services for eligible subscribers",
     "legal_basis": "47 U.S.C. § 254(j); 47 CFR Part 54, Subpart E",
-    "estimated_annual_value": { "min": 111, "max": 411, "median": 111 },
+    "estimated_annual_value": {
+      "min": 111,
+      "max": 411,
+      "median": 111
+    },
     "eligibility": {
       "income_max_pct_fpl": 135,
       "other_requirements": [
@@ -523,14 +1131,35 @@
       ]
     },
     "application_url": "https://www.usac.org/lifeline/",
-    "info_urls": ["https://www.lifelinesupport.org/how-to-qualify/", "https://www.oregon.gov/puc/Pages/Discounted-Service.aspx"],
+    "info_urls": [
+      "https://www.lifelinesupport.org/how-to-qualify/",
+      "https://www.oregon.gov/puc/Pages/Discounted-Service.aspx"
+    ],
     "application_method": "online",
-    "documents_required": ["Photo ID", "Proof of income OR proof of enrollment in qualifying program"],
+    "documents_required": [
+      "Photo ID",
+      "Proof of income OR proof of enrollment in qualifying program"
+    ],
     "processing_time": "7-10 days",
     "renewal_cycle": "Annual",
     "contact_phone": "1-800-234-9473",
     "contact_org": "USAC (Universal Service Administrative Company)",
-    "last_verified": "2026-12-04"
+    "last_verified": "2026-12-04",
+    "source_url": "https://www.usac.org/lifeline/",
+    "benefit_schedule": {
+      "description": "Monthly benefit amount by residential status",
+      "unit": "usd_monthly",
+      "amounts": [
+        {
+          "condition": "Non-Tribal lands",
+          "value": 9.25
+        },
+        {
+          "condition": "Tribal lands",
+          "value": 34.25
+        }
+      ]
+    }
   },
   {
     "id": "multco-preschool-for-all",
@@ -542,17 +1171,29 @@
     "urgency": "time_sensitive",
     "description": "Tuition-free, culturally responsive preschool for 3- and 4-year-olds whose parent or legal guardian lives in Multnomah County. There is no income test — any family meeting the age and residency requirements may apply. Funded by a county personal income tax on high earners.",
     "legal_basis": "Multnomah County Measure 26-214 (Nov 2020); Preschool for All Personal Income Tax (eff. Jan 1, 2021)",
-    "estimated_annual_value": { "min": 17532, "max": 25008, "median": 21270 },
+    "estimated_annual_value": {
+      "min": 17532,
+      "max": 25008,
+      "median": 21270
+    },
     "benefit_schedule": {
       "description": "County per-slot funding (≈ market value of the free seat). School-year/school-day slots (~6 hrs/day) vs full-year/full-day slots (~10 hrs/day), 2025-26 rates.",
       "unit": "usd_annual",
       "amounts": [
-        { "condition": "School year, school day (~6 hrs/day)", "value": 17532 },
-        { "condition": "Full year, full day (~10 hrs/day)", "value": 25008 }
+        {
+          "condition": "School year, school day (~6 hrs/day)",
+          "value": 17532
+        },
+        {
+          "condition": "Full year, full day (~10 hrs/day)",
+          "value": 25008
+        }
       ]
     },
     "eligibility": {
-      "must_reside_in": ["multnomah"],
+      "must_reside_in": [
+        "multnomah"
+      ],
       "must_have_children_under": 5,
       "other_requirements": [
         "Child must be 3 or 4 years old on or before September 1 of the preschool year",
@@ -563,9 +1204,14 @@
       ]
     },
     "application_url": "https://pfa.multco.us/",
-    "info_urls": ["https://multco.us/info/families-preschool-all"],
+    "info_urls": [
+      "https://multco.us/info/families-preschool-all"
+    ],
     "application_method": "online",
-    "documents_required": ["Child's date of birth documentation", "Proof of Multnomah County residency"],
+    "documents_required": [
+      "Child's date of birth documentation",
+      "Proof of Multnomah County residency"
+    ],
     "processing_time": "Placement offers about every two weeks while seats remain",
     "renewal_cycle": "Annual — reapply each school year",
     "contact_phone": "503-988-1280",
@@ -582,20 +1228,32 @@
     "hidden_gem": true,
     "urgency": "standard",
     "description": "Income-qualified Oregon residents ages 18–64 pay up to 72% less on TriMet buses and MAX ($1.40 per trip vs $2.80, or $28/month vs $100) via a personalized Honored Citizen Hop card. Enrollment in SNAP, OHP/Medicaid, TANF, WIC, LIHEAP, or a HUD voucher qualifies you automatically.",
-    "estimated_annual_value": { "min": 364, "max": 864, "median": 720 },
+    "estimated_annual_value": {
+      "min": 364,
+      "max": 864,
+      "median": 720
+    },
     "benefit_schedule": {
       "description": "Reduced fares vs regular adult fares for income-qualified Honored Citizen cardholders.",
       "unit": "percent_discount",
       "amounts": [
-        { "condition": "2.5-hour single fare ($1.40 vs $2.80)", "value": 50 },
-        { "condition": "Monthly pass ($28 vs $100)", "value": 72 }
+        {
+          "condition": "2.5-hour single fare ($1.40 vs $2.80)",
+          "value": 50
+        },
+        {
+          "condition": "Monthly pass ($28 vs $100)",
+          "value": 72
+        }
       ]
     },
     "eligibility": {
       "income_max_pct_fpl": 200,
       "age_min": 18,
       "age_max": 64,
-      "must_reside_in": ["multnomah"],
+      "must_reside_in": [
+        "multnomah"
+      ],
       "other_requirements": [
         "Serves the full TriMet district (Multnomah, Washington, and Clackamas counties)",
         "Must be an Oregon resident; no citizenship/immigration requirement",
@@ -605,7 +1263,10 @@
     },
     "application_url": "https://trimet.org/income/",
     "application_method": "online",
-    "documents_required": ["Valid photo ID", "Proof of income (paystubs/1040/benefit letter) OR a qualifying-program benefit letter"],
+    "documents_required": [
+      "Valid photo ID",
+      "Proof of income (paystubs/1040/benefit letter) OR a qualifying-program benefit letter"
+    ],
     "processing_time": "Same day if applied in person",
     "renewal_cycle": "Annual",
     "contact_phone": "503-962-2455",
@@ -622,9 +1283,15 @@
     "hidden_gem": true,
     "urgency": "standard",
     "description": "Oregon SNAP/EBT shoppers get a dollar-for-dollar match (up to $20 per day or per transaction) on fresh fruits and vegetables at 100+ participating farmers markets, farm stands, CSA farms, and grocery stores. No separate application — use your Oregon Trail Card at a participating location.",
-    "estimated_annual_value": { "min": 120, "max": 1440, "median": 480 },
+    "estimated_annual_value": {
+      "min": 120,
+      "max": 1440,
+      "median": 480
+    },
     "eligibility": {
-      "must_reside_in": ["oregon"],
+      "must_reside_in": [
+        "oregon"
+      ],
       "other_requirements": [
         "Must be a current SNAP/EBT-food recipient (Oregon Trail Card); EBT Cash does not qualify",
         "Dollar-for-dollar produce match, up to $20 per day (markets) or per transaction (grocery)",
@@ -634,7 +1301,9 @@
     },
     "application_url": "https://doubleuporegon.org/how-it-works/",
     "application_method": "in_person",
-    "documents_required": ["Oregon Trail Card (SNAP/EBT-food)"],
+    "documents_required": [
+      "Oregon Trail Card (SNAP/EBT-food)"
+    ],
     "processing_time": "Immediate at point of sale; no advance application",
     "contact_org": "Farmers Market Fund",
     "contact_phone": "503-208-4495",
@@ -651,24 +1320,54 @@
     "urgency": "standard",
     "description": "Monthly cash assistance for Oregon families with children (or pregnant individuals) who have little or no income. State-administered, federally funded; benefits load onto an Oregon Trail EBT card, plus a clothing allowance three times a year.",
     "legal_basis": "42 U.S.C. § 601 et seq.; ORS 412; OAR 461-155-0030",
-    "estimated_annual_value": { "min": 2028, "max": 12360, "median": 6072 },
+    "estimated_annual_value": {
+      "min": 2028,
+      "max": 12360,
+      "median": 6072
+    },
     "benefit_schedule": {
       "description": "Maximum monthly TANF cash payment by household size (OAR 461-155-0030 payment standard). Actual benefit = payment standard minus net countable income. Family-of-3 figure ($506) is officially confirmed by ODHS; other sizes per the OAR table.",
       "unit": "usd_monthly",
       "amounts": [
-        { "condition": "Household of 1", "value": 339 },
-        { "condition": "Household of 2", "value": 432 },
-        { "condition": "Household of 3", "value": 506 },
-        { "condition": "Household of 4", "value": 621 },
-        { "condition": "Household of 5", "value": 721 },
-        { "condition": "Household of 6", "value": 833 },
-        { "condition": "Household of 7", "value": 923 },
-        { "condition": "Household of 8", "value": 1030 }
+        {
+          "condition": "Household of 1",
+          "value": 339
+        },
+        {
+          "condition": "Household of 2",
+          "value": 432
+        },
+        {
+          "condition": "Household of 3",
+          "value": 506
+        },
+        {
+          "condition": "Household of 4",
+          "value": 621
+        },
+        {
+          "condition": "Household of 5",
+          "value": 721
+        },
+        {
+          "condition": "Household of 6",
+          "value": 833
+        },
+        {
+          "condition": "Household of 7",
+          "value": 923
+        },
+        {
+          "condition": "Household of 8",
+          "value": 1030
+        }
       ]
     },
     "eligibility": {
       "must_have_children_under": 18,
-      "must_reside_in": ["oregon"],
+      "must_reside_in": [
+        "oregon"
+      ],
       "citizenship_status": "lpr_or_citizen",
       "other_requirements": [
         "Must have a dependent child under 18 in the home, or be pregnant",
@@ -680,9 +1379,18 @@
       ]
     },
     "application_url": "https://benefits.oregon.gov",
-    "info_urls": ["https://www.oregon.gov/odhs/cash/pages/tanf.aspx", "https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf"],
+    "info_urls": [
+      "https://www.oregon.gov/odhs/cash/pages/tanf.aspx",
+      "https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf"
+    ],
     "application_method": "online",
-    "documents_required": ["Photo ID", "Proof of income", "Proof of Oregon residency", "Children's birth certificates/SSNs", "Immigration documents if applicable"],
+    "documents_required": [
+      "Photo ID",
+      "Proof of income",
+      "Proof of Oregon residency",
+      "Children's birth certificates/SSNs",
+      "Immigration documents if applicable"
+    ],
     "processing_time": "30 days (up to 45 if incomplete)",
     "renewal_cycle": "Periodic eligibility review",
     "contact_phone": "1-800-699-9075",
@@ -699,22 +1407,43 @@
     "hidden_gem": false,
     "urgency": "standard",
     "description": "Refundable Oregon tax credit of $1,050 per child age 5 or younger, for up to five children. Families with no income or no tax owed still get it as a refund by filing an Oregon return.",
-    "estimated_annual_value": { "min": 10, "max": 5250, "median": 1050 },
+    "estimated_annual_value": {
+      "min": 10,
+      "max": 5250,
+      "median": 1050
+    },
     "benefit_schedule": {
       "description": "Full credit by number of children age 5 or younger, at modified adjusted gross income of $26,550 or less (tax year 2025)",
       "unit": "usd_annual",
       "amounts": [
-        { "condition": "1 child age 5 or younger", "value": 1050 },
-        { "condition": "2 children age 5 or younger", "value": 2100 },
-        { "condition": "3 children age 5 or younger", "value": 3150 },
-        { "condition": "4 children age 5 or younger", "value": 4200 },
-        { "condition": "5 or more children age 5 or younger", "value": 5250 }
+        {
+          "condition": "1 child age 5 or younger",
+          "value": 1050
+        },
+        {
+          "condition": "2 children age 5 or younger",
+          "value": 2100
+        },
+        {
+          "condition": "3 children age 5 or younger",
+          "value": 3150
+        },
+        {
+          "condition": "4 children age 5 or younger",
+          "value": 4200
+        },
+        {
+          "condition": "5 or more children age 5 or younger",
+          "value": 5250
+        }
       ]
     },
     "eligibility": {
       "income_max_annual": 31550,
       "must_have_children_under": 6,
-      "must_reside_in": ["oregon"],
+      "must_reside_in": [
+        "oregon"
+      ],
       "other_requirements": [
         "Tax year 2025 figures: the full credit is $1,050 per child at modified adjusted gross income of $26,550 or less; above that the credit shrinks, and it is $0 at $31,550. The limit is the same for every filing status and household size — NOT a percent of the federal poverty level",
         "Count only children who are age 5 or younger at the end of the tax year and lived with the filer for more than half the year, up to five children",
@@ -724,9 +1453,14 @@
       ]
     },
     "application_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
-    "info_urls": ["https://www.oregon.gov/dor/programs/individuals/Pages/okc-faq.aspx"],
+    "info_urls": [
+      "https://www.oregon.gov/dor/programs/individuals/Pages/okc-faq.aspx"
+    ],
     "application_method": "online",
-    "documents_required": ["Social Security number or ITIN for you and each child", "Income records for the tax year (W-2s, 1099s), if you had income"],
+    "documents_required": [
+      "Social Security number or ITIN for you and each child",
+      "Income records for the tax year (W-2s, 1099s), if you had income"
+    ],
     "processing_time": "Paid with your Oregon tax refund",
     "renewal_cycle": "Annual (with tax filing)",
     "contact_phone": "503-378-4988",
@@ -742,22 +1476,43 @@
     "hidden_gem": false,
     "urgency": "time_sensitive",
     "description": "One $120 grocery payment each summer for every eligible school-aged child, loaded on an Oregon EBT card. Many children get it automatically; other families apply.",
-    "estimated_annual_value": { "min": 120, "max": 600, "median": 240 },
+    "estimated_annual_value": {
+      "min": 120,
+      "max": 600,
+      "median": 240
+    },
     "benefit_schedule": {
       "description": "One payment each summer per eligible school-aged child",
       "unit": "usd_annual",
       "amounts": [
-        { "condition": "1 school-aged child", "value": 120 },
-        { "condition": "2 school-aged children", "value": 240 },
-        { "condition": "3 school-aged children", "value": 360 },
-        { "condition": "4 school-aged children", "value": 480 },
-        { "condition": "5 school-aged children", "value": 600 }
+        {
+          "condition": "1 school-aged child",
+          "value": 120
+        },
+        {
+          "condition": "2 school-aged children",
+          "value": 240
+        },
+        {
+          "condition": "3 school-aged children",
+          "value": 360
+        },
+        {
+          "condition": "4 school-aged children",
+          "value": 480
+        },
+        {
+          "condition": "5 school-aged children",
+          "value": 600
+        }
       ]
     },
     "eligibility": {
       "income_max_pct_fpl": 185,
       "must_have_children_under": 19,
-      "must_reside_in": ["oregon"],
+      "must_reside_in": [
+        "oregon"
+      ],
       "other_requirements": [
         "Qualify EITHER automatically (the household received SNAP or TANF, a member received Oregon Health Plan with income under 185% of the federal poverty level, or the child was in foster care) OR by application (the child attended a school in the National School Lunch or School Breakfast Program and the household meets the free or reduced-price meal income guidelines, 185% of the federal poverty level) — you do not need both",
         "Only school-aged children count: multiply $120 by the number of school-aged children. A household whose children are all younger than school age does not qualify",
@@ -768,7 +1523,11 @@
     },
     "application_url": "https://www.oregon.gov/odhs/food/pages/sebt.aspx",
     "application_method": "mail",
-    "documents_required": ["Summer EBT application (paper now, online June through September)", "Name of the school each child attends", "Household income information"],
+    "documents_required": [
+      "Summer EBT application (paper now, online June through September)",
+      "Name of the school each child attends",
+      "Household income information"
+    ],
     "processing_time": "Paid once each summer",
     "renewal_cycle": "Each summer",
     "contact_org": "Oregon Department of Human Services",
@@ -783,11 +1542,17 @@
     "hidden_gem": false,
     "urgency": "standard",
     "description": "Pacific Power residential customers at or below 60% of Oregon State Median Income get a monthly discount of up to 40% on their electric bill. Pacific Power serves parts of Portland; most of the city is served by PGE.",
-    "estimated_annual_value": { "min": 200, "max": 900, "median": 400 },
+    "estimated_annual_value": {
+      "min": 200,
+      "max": 900,
+      "median": 400
+    },
     "eligibility": {
       "income_basis": "smi",
       "income_max_pct": 60,
-      "must_reside_in": ["oregon"],
+      "must_reside_in": [
+        "oregon"
+      ],
       "other_requirements": [
         "Income ceiling is 60% of Oregon State Median Income (SMI), adjusted for household size — NOT the federal poverty level ($40,326 for 1 person, $77,550 for 4, effective October 1, 2026)",
         "Must be a Pacific Power residential customer; the discount applies only to the primary residence",
@@ -797,7 +1562,10 @@
     },
     "application_url": "https://www.pacificpower.net/my-account/payments/bill-payment-assistance/oregon-low-income-discount-program.html",
     "application_method": "online",
-    "documents_required": ["Pacific Power account number", "Household size and gross annual household income"],
+    "documents_required": [
+      "Pacific Power account number",
+      "Household size and gross annual household income"
+    ],
     "processing_time": "Discount appears on future bills after enrollment",
     "renewal_cycle": "Every two years",
     "contact_phone": "1-888-221-7070",
@@ -813,17 +1581,26 @@
     "hidden_gem": true,
     "urgency": "standard",
     "description": "Portland homeowners who get Tier 2 help on their sewer, stormwater, and water bill also get $22.55 a month off their garbage bill.",
-    "estimated_annual_value": { "min": 270, "max": 271, "median": 271 },
+    "estimated_annual_value": {
+      "min": 270,
+      "max": 271,
+      "median": 271
+    },
     "benefit_schedule": {
       "description": "Flat monthly garbage bill discount, regardless of cart size",
       "unit": "usd_monthly",
       "amounts": [
-        { "condition": "Homeowner in a single-family house with Water Bureau Tier 2 assistance", "value": 22.55 }
+        {
+          "condition": "Homeowner in a single-family house with Water Bureau Tier 2 assistance",
+          "value": 22.55
+        }
       ]
     },
     "eligibility": {
       "must_be_homeowner": true,
-      "must_reside_in": ["portland"],
+      "must_reside_in": [
+        "portland"
+      ],
       "other_requirements": [
         "Income must be at or below the Water Bureau Tier 2 limit (30% of state median family income). Gross MONTHLY limits, valid until July 2027: 1 person $2,242; 2 people $2,564; 3 $2,886; 4 $3,208; 5 $3,530; 6 $3,852; 7 $4,174; 8 $4,496; add $322 for each additional person. Compare annual income divided by 12 — NOT the federal poverty level",
         "Must be enrolled in Portland Water Bureau financial assistance at Tier 2; households receiving Tier 1 assistance do not qualify",
@@ -834,9 +1611,14 @@
       ]
     },
     "application_url": "https://www.portland.gov/bps/garbage-recycling/garbage-bill-assistance",
-    "info_urls": ["https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance"],
+    "info_urls": [
+      "https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance"
+    ],
     "application_method": "online",
-    "documents_required": ["Portland Water Bureau financial assistance enrollment at Tier 2", "Garbage bill showing you as the account holder"],
+    "documents_required": [
+      "Portland Water Bureau financial assistance enrollment at Tier 2",
+      "Garbage bill showing you as the account holder"
+    ],
     "processing_time": "One to two billing cycles",
     "renewal_cycle": "Continues while enrolled in Water Bureau Tier 2 assistance",
     "contact_phone": "503-823-7202",
@@ -852,20 +1634,32 @@
     "hidden_gem": true,
     "urgency": "standard",
     "description": "Rebate toward a new e-bike at participating Portland bike shops, funded by the Portland Clean Energy Community Benefits Fund: up to $1,600 for a standard e-bike or $2,350 for a cargo e-bike, plus up to $300 for accessories. Standard and cargo rebates are awarded by random drawing.",
-    "estimated_annual_value": { "min": 1600, "max": 2650, "median": 1900 },
+    "estimated_annual_value": {
+      "min": 1600,
+      "max": 2650,
+      "median": 1900
+    },
     "benefit_schedule": {
       "description": "One-time rebate by e-bike type, before the accessories rebate of up to $300",
       "unit": "usd_one_time",
       "amounts": [
-        { "condition": "Standard e-bike (up to)", "value": 1600 },
-        { "condition": "Cargo e-bike (up to)", "value": 2350 }
+        {
+          "condition": "Standard e-bike (up to)",
+          "value": 1600
+        },
+        {
+          "condition": "Cargo e-bike (up to)",
+          "value": 2350
+        }
       ]
     },
     "eligibility": {
       "income_basis": "ami",
       "income_max_pct": 60,
       "age_min": 18,
-      "must_reside_in": ["portland"],
+      "must_reside_in": [
+        "portland"
+      ],
       "other_requirements": [
         "Standard and cargo rebates are awarded by automated random drawing, not first come, first served. Being selected is a requirement the intake cannot confirm: mark it unknown and report no estimate (0) until the resident is selected",
         "Applications are open year-round. The final 2026 rebate release was August 17, 2026; applications already on file are entered automatically in the 2027 releases",
@@ -874,9 +1668,15 @@
       ]
     },
     "application_url": "https://portlandebikerebate.com/",
-    "info_urls": ["https://www.portland.gov/bps/cleanenergy/news/2026/4/6/city-portland-announces-launch-portland-rides-e-bike-rebate-program"],
+    "info_urls": [
+      "https://www.portland.gov/bps/cleanenergy/news/2026/4/6/city-portland-announces-launch-portland-rides-e-bike-rebate-program"
+    ],
     "application_method": "online",
-    "documents_required": ["Proof of Portland address", "Proof of income", "Safety training completion certificate"],
+    "documents_required": [
+      "Proof of Portland address",
+      "Proof of income",
+      "Safety training completion certificate"
+    ],
     "processing_time": "Selected applicants are notified by email after each rebate release",
     "contact_phone": "503-563-0624",
     "contact_org": "Portland Clean Energy Community Benefits Fund",
@@ -891,19 +1691,37 @@
     "hidden_gem": true,
     "urgency": "standard",
     "description": "Portland residents choose a 25%, 50%, 75%, or 90% discount on Portland Parks & Recreation fees: pool and community center admission, classes, camps, swim lessons, preschool, and after-school programs. No proof of income is required.",
-    "estimated_annual_value": { "min": 15, "max": 180, "median": 53 },
+    "estimated_annual_value": {
+      "min": 15,
+      "max": 180,
+      "median": 53
+    },
     "benefit_schedule": {
       "description": "Discount level the resident chooses, applied to activity fees for 12 months",
       "unit": "percent_discount",
       "amounts": [
-        { "condition": "Lowest discount level", "value": 25 },
-        { "condition": "Middle discount level", "value": 50 },
-        { "condition": "Higher discount level", "value": 75 },
-        { "condition": "Highest discount level, for the greatest financial need", "value": 90 }
+        {
+          "condition": "Lowest discount level",
+          "value": 25
+        },
+        {
+          "condition": "Middle discount level",
+          "value": 50
+        },
+        {
+          "condition": "Higher discount level",
+          "value": 75
+        },
+        {
+          "condition": "Highest discount level, for the greatest financial need",
+          "value": 90
+        }
       ]
     },
     "eligibility": {
-      "must_reside_in": ["portland"],
+      "must_reside_in": [
+        "portland"
+      ],
       "other_requirements": [
         "No proof of income is required; residents choose their own discount level. Use the suggested annual income guideline as the income test: single adult up to $49,000; family of 2 or 3 up to $58,000; family of 4 up to $66,000; family of 5 up to $74,000; family of 6 up to $83,000 — NOT the federal poverty level",
         "Savings depend on what the household signs up for. Official examples: a $106 adult 20-visit community center pass costs $53 at 50% off; $60 swim lessons cost $30 at 50% off; a $200 youth camp costs $50 at 75% off. Base the estimate on one such purchase",
@@ -912,7 +1730,9 @@
     },
     "application_url": "https://www.portland.gov/parks/discount",
     "application_method": "online",
-    "documents_required": ["Portland home address"],
+    "documents_required": [
+      "Portland home address"
+    ],
     "processing_time": "Applies as soon as you register",
     "renewal_cycle": "Every 12 months",
     "contact_phone": "503-823-2525",

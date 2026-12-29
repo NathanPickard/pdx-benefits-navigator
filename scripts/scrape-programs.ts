@@ -5,10 +5,8 @@
  *   - Provide a value AND a verbatim quote from the scraped page (`quote`), OR
  *   - Set the value to null AND provide a reason (`reason`).
  *
- * Locked fields are owned by human curation in programs.seed.json. The source of
- * truth for which fields are locked is LOCKED_FIELDS in scripts/merge-scraped.ts;
- * the merge never copies them from the scrape. Scraped `eligibility` and
- * `application_method` values are audit evidence only and never reach programs.json.
+ * Scraped values are suggestions (adr/0003): none of them reaches programs.json.
+ * data/programs.seed.json is the only source of live values.
  *
  * Output: data/programs.scraped.json — each program carries its standard fields
  * plus a `_provenance` map: { "field.path": { quote } | { reason } }.
@@ -49,15 +47,6 @@ const MAX_SOURCE_CHARS = 40_000;
 const EXTRACT_MAX_TOKENS = 8000;
 /** Pause between programs to stay polite to source sites and APIs. */
 const INTER_PROGRAM_DELAY_MS = 500;
-
-/**
- * A subset of the locked fields (id, jurisdiction, category, hidden_gem, urgency,
- * application_url) is echoed from the seed in scrapeOne() below, and the prompt
- * omits them from the extraction schema so the model can't drift. The full locked
- * list lives in LOCKED_FIELDS in scripts/merge-scraped.ts. `eligibility` and
- * `application_method` are still extracted, but only as audit evidence: the merge
- * keeps the seed values.
- */
 
 /**
  * Flat path → { quote, source_url } | { reason }.
@@ -292,8 +281,8 @@ async function scrapeOne(
   }
 
   const result: ScrapedProgram = {
-    // Locked fields echoed straight from the seed (a subset of merge-scraped's
-    // LOCKED_FIELDS, which is the source of truth).
+    // Echoed from the seed, and omitted from the extraction schema, so the model
+    // can't drift on them.
     id: program.id,
     jurisdiction: program.jurisdiction,
     category: program.category,
@@ -538,7 +527,7 @@ async function main() {
   if (failCount) {
     console.log(`Failures: ${failCount}`);
   }
-  console.log('\nNothing in data/programs.json was changed. Review the audit, then run merge-scraped.ts.');
+  console.log('\nNothing in data/programs.json was changed. Review the audit, then run npm run merge to list differences from the seed.');
 }
 
 main().catch((err) => {

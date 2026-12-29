@@ -124,19 +124,20 @@ All sessionStorage key names live in `SESSION_KEYS` (`lib/sessionState.ts`); nev
 ## 5. Data pipeline
 
 ```
-programs.seed.json (curated, source of truth)
-      │  scripts/scrape-programs.ts (Firecrawl, optional)  →  programs.scraped.json (+_provenance)
+programs.seed.json (curated, the only source of live values)
       ▼
-scripts/merge-scraped.ts  ──▶  programs.json (runtime artifact; scraped nulls never overwrite seed)
-      │                         KEEP_SEED set = per-program opt-out of merge
-      ▼
+scripts/merge-scraped.ts  ──▶  programs.json (runtime artifact; exactly the seed)
+      ▲                         lists where the last scrape differs; applies none of it
+      │
+programs.scraped.json (+_provenance)  ◀──  scripts/scrape-programs.ts (Firecrawl, optional)
+
 scripts/validate-data.ts  (npm run validate:data, in CI)
-   asserts: zod schema on BOTH files · merge did not change curated eligibility policy ·
+   asserts: zod schema on BOTH files · programs.json is exactly the seed, field for field ·
             SMI/AMI percentages never stored in income_max_pct_fpl ·
             benefit-kind schedules overlap the published range (else label kind)
 ```
 
-Edit programs in the seed, run `npm run merge` then `npm run validate:data`, then re-bake fixtures. `data/programs.report.md` records which fields are evidence-verified vs seed-derived.
+Edit programs in the seed, run `npm run merge` then `npm run validate:data`, then re-bake fixtures. Scraped values are suggestions ([`adr/0003`](adr/0003-seed-is-the-only-source.md)): check one against the official page before copying it into the seed. `data/programs.report.md` records what the last scrape could and could not support with a quote.
 
 Program schema essentials (`types/program.ts`): `id`, `jurisdiction` (federal|oregon|multnomah|portland), `hidden_gem`, `urgency`, `estimated_annual_value{min,max,median}`, optional `benefit_schedule` (authoritative when its `kind` is `benefit`, the default; `copay` and `assessed_value_exemption` rows are context, not dollar values), `eligibility.*` (income by `income_basis` fpl|smi|ami; boolean status gates; `triggered_by_event`).
 

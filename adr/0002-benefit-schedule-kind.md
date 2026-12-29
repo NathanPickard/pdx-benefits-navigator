@@ -12,6 +12,6 @@ With `kind`, the prompt tells the model to take the dollar value from the publis
 
 ## Consequences
 
-- `kind` is set in `data/programs.scraped.json` and carried into `data/programs.json` by the merge. The scraper prompt asks for it, and validation catches a wrong or missing label.
+- `kind` is set in `data/programs.seed.json` ([ADR 0003](0003-seed-is-the-only-source.md); the merge first carried it from the scrape). The scraper prompt asks for it, and validation catches a wrong or missing label.
 - The demo fixtures and eval report must be re-baked and re-run to reflect the prompt change.
 - The overlap check moved from the scorer into data validation, so the scorer widens with any benefit-kind schedule.

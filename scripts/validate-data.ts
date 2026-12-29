@@ -1,7 +1,7 @@
 /**
  * Schema + invariant gate for the programs database.
- * Validates BOTH the curated seed and the merged runtime artifact, and
- * asserts the merge did not alter curated eligibility policy.
+ * Validates BOTH the curated seed and the runtime artifact, and asserts that
+ * programs.json is exactly the seed (adr/0003).
  *
  * Run: npm run validate:data   (exits non-zero on any violation)
  */
@@ -10,6 +10,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import type { Program as ProgramType } from '../types/program';
 import { scheduleRangeProblem } from '../lib/benefitSchedule';
+import { canonical } from './lib/canonical';
 
 const ROOT = process.cwd();
 const SEED_PATH = path.join(ROOT, 'data', 'programs.seed.json');
@@ -87,16 +88,6 @@ type Equals<A, B> =
 const schemaMatchesProgram: Equals<ValidatedProgram, ProgramType> = true;
 void schemaMatchesProgram;
 
-/** Stable JSON (recursively sorted keys) for deep-equality comparison. */
-function canonical(value: unknown): string {
-  return JSON.stringify(value, (_k, v) => {
-    if (v && typeof v === 'object' && !Array.isArray(v)) {
-      return Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)));
-    }
-    return v;
-  });
-}
-
 const errors: string[] = [];
 const fail = (id: string, msg: string) => errors.push(`  [${id}] ${msg}`);
 
@@ -152,25 +143,34 @@ function checkInvariants(label: string, programs: ValidatedProgram[]): void {
   }
 }
 
-const seed = validateList('seed', load(SEED_PATH));
-const merged = validateList('merged', load(MERGED_PATH));
+/** programs.json is the seed, field for field: every value users see is curated. */
+function checkMatchesSeed(seedList: unknown[], liveList: unknown[]): void {
+  type Raw = Record<string, unknown> & { id: string };
+  const seedById = new Map((seedList as Raw[]).map((p) => [p.id, p]));
+  const liveById = new Map((liveList as Raw[]).map((p) => [p.id, p]));
+  for (const id of new Set([...seedById.keys(), ...liveById.keys()])) {
+    const s = seedById.get(id);
+    const m = liveById.get(id);
+    if (!s || !m) {
+      fail(id, `merged: program id not present in ${s ? 'programs.json' : 'seed'}`);
+      continue;
+    }
+    const fields = [...new Set([...Object.keys(s), ...Object.keys(m)])].filter(
+      (field) => canonical(s[field]) !== canonical(m[field]),
+    );
+    if (fields.length)
+      fail(id, `merged: differs from seed in ${fields.join(', ')} (edit the seed, then run npm run merge)`);
+  }
+}
+
+// Raw JSON for the comparison, because parsing drops unknown keys.
+const rawSeed = load(SEED_PATH);
+const rawMerged = load(MERGED_PATH);
+const seed = validateList('seed', rawSeed);
+const merged = validateList('merged', rawMerged);
 checkInvariants('seed', seed);
 checkInvariants('merged', merged);
-
-// The merge must never alter curated eligibility policy.
-const seedById = new Map(seed.map((p) => [p.id, p]));
-for (const m of merged) {
-  const s = seedById.get(m.id);
-  if (!s) {
-    fail(m.id, 'merged: program id not present in seed');
-    continue;
-  }
-  if (canonical(m.eligibility) !== canonical(s.eligibility))
-    fail(
-      m.id,
-      `merged: eligibility differs from seed (scrape must not touch eligibility policy)\n      seed:   ${canonical(s.eligibility)}\n      merged: ${canonical(m.eligibility)}`,
-    );
-}
+checkMatchesSeed(rawSeed, rawMerged);
 
 if (errors.length) {
   console.error(`\n✗ validate:data found ${errors.length} violation(s):\n`);

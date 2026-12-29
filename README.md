@@ -36,7 +36,7 @@ Each claim below links to the code or report that backs it, so you can check it 
 | **The grader gets graded too.** The eval has caught three bugs in its own scoring: a judge that lacked the income tables, two wrong answer-key calls, and a dollar check that marked official SNAP amounts as wrong. | [`CASE_STUDY.md` §3](CASE_STUDY.md#3-grading-the-ai-with-receipts), [`adr/0001`](adr/0001-widened-official-range.md) |
 | **Eligibility is derived, not declared.** The model fills in a checklist with one line per program requirement. Code computes eligibility from that checklist and recomputes every dollar total, overriding the model's own verdict. | [`lib/eligibility.ts`](lib/eligibility.ts) `deriveEligibility` and `recomputeTotals`, structured output via Zod in [`lib/claudeBrowser.ts`](lib/claudeBrowser.ts) |
 | **Privacy by architecture.** The browser calls Anthropic directly with the visitor's own API key. The app's one API route renders a PDF and stores nothing. There's no database, no analytics, and no logging of answers. | [How your data flows](#how-your-data-flows), [`app/api/packet/route.ts`](app/api/packet/route.ts) |
-| **Data integrity is a CI gate.** A Zod schema plus invariant checks guard both the curated program data and the merged runtime copy. CI fails if a scrape ever changes eligibility policy. | [`scripts/validate-data.ts`](scripts/validate-data.ts), [CI workflow](.github/workflows/ci.yml) |
+| **Data integrity is a CI gate.** A Zod schema plus invariant checks guard both the curated program data and the runtime copy. CI fails if the runtime copy differs from the curated data in any field. | [`scripts/validate-data.ts`](scripts/validate-data.ts), [CI workflow](.github/workflows/ci.yml) |
 | **Built for AI-assisted development.** An agent starts from hard rules, a codebase map, a domain glossary, and recorded decisions, and the eval scoreboard decides whether a prompt or model change ships. | [How this repo works with AI agents](#how-this-repo-works-with-ai-agents) |
 
 To see it working without a key, open [María's demo](https://pdx-benefits-navigator.vercel.app/demo/maria).
@@ -179,7 +179,7 @@ There's no vector database and no retrieval step. All 30 programs fit in about 2
 An AI eligibility tool is only as trustworthy as its data, so the repo checks itself in five places:
 
 - **Eligibility evals**: [`npm run eval`](scripts/eval/run-eval.ts) scores the live engine against 15 hand-derived households on program accuracy, dollar estimates, confidence, and reasoning. The latest run is committed at [`evals/REPORT.md`](evals/REPORT.md), failures included.
-- **Schema and invariant gate**: [`npm run validate:data`](scripts/validate-data.ts) validates the curated seed and the merged runtime data with Zod, and fails if a merge changes eligibility policy such as income limits or residency rules.
+- **Schema and invariant gate**: [`npm run validate:data`](scripts/validate-data.ts) validates the curated seed and the runtime data with Zod, and fails if the runtime data differs from the seed in any field. Scraped values are only suggestions ([`adr/0003`](adr/0003-seed-is-the-only-source.md)).
 - **Fixture regression tests**: each demo household's totals must add up, every match must point at a real program, and signature programs (Renter Relocation for María) must stay eligible.
 - **Script-maintained README numbers**: [`npm run sync:readme`](scripts/sync-readme-numbers.ts) rewrites the household table and María's comparison from the fixtures. CI fails if they drift.
 - **Browser smoke tests**: [`npm run test:e2e`](e2e/smoke.spec.ts) drives a production build with Playwright, with no API key: each demo household shows its baked total with no console errors, the intake form advances, and the key dialog traps and returns focus.
@@ -267,7 +267,7 @@ npm run sync:readme
 
 The bake script ([`scripts/precompute-scenarios.ts`](scripts/precompute-scenarios.ts)) calls `analyzeEligibilityStream()` from [`lib/claudeBrowser.ts`](lib/claudeBrowser.ts) directly in Node, with `ANTHROPIC_API_KEY` from `.env.local` and the same `ELIGIBILITY_MODEL` and `ELIGIBILITY_EFFORT` as production. The sync script then rewrites the household numbers in this README.
 
-[`data/programs.seed.json`](data/programs.seed.json) is the source of truth for program rules. [`data/programs.json`](data/programs.json) is generated from it.
+[`data/programs.seed.json`](data/programs.seed.json) is the only source of program data. [`data/programs.json`](data/programs.json) is generated from it.
 </details>
 
 ## Deploy your own
