@@ -118,5 +118,79 @@
     "expect": ["minimum monthly allotment of $25"],
     "check": "auto",
     "method": "Minimum: $0, because a household of 3 or more can be approved for a $0 benefit."
+  },
+  {
+    "id": "wic-who-can-get-it",
+    "covers": ["wic.eligibility"],
+    "url": "https://www.fna.usda.gov/wic/eligibility",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["up to 6 months after the end of a pregnancy", "up to their fifth birthday"],
+    "check": "auto"
+  },
+  {
+    "id": "wic-eligibility",
+    "covers": ["wic.eligibility"],
+    "url": "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/income.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["Effective July 1, 2026", "less than 185% of the federal poverty limit", "$29,526", "FDPIR"],
+    "check": "auto"
+  },
+  {
+    "id": "wic-immigration-status",
+    "covers": ["wic.eligibility", "wic.documents_required", "wic.renewal_cycle"],
+    "url": "https://www.oregon.gov/oha/PH/HEALTHYPEOPLEFAMILIES/WIC/Documents/wic-coord/myth-busters-partners.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Citizenship or legal status is not required to receive WIC services"],
+    "check": "auto"
+  },
+  {
+    "id": "wic-pregnant-household-size",
+    "covers": ["wic.eligibility", "wic.processing_time"],
+    "url": "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-A/part-246/subpart-C/section-246.7",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["increasing the number of individuals in her family"],
+    "check": "auto"
+  },
+  {
+    "id": "wic-ohp-child-limit",
+    "covers": ["wic.eligibility"],
+    "url": "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de5530.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["305% FPL"],
+    "check": "auto"
+  },
+  {
+    "id": "wic-produce-child-breastfeeding",
+    "covers": ["wic.benefit_schedule", "wic.estimated_annual_value"],
+    "url": "https://content.govdelivery.com/accounts/MTDPHHS/bulletins/42c7aac",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["Child: $27", "$53"],
+    "check": "auto",
+    "method": "Minimum: one child's fruit and vegetable amount, $27 x 12 = $324. The amounts are federal; the USDA memo that sets them refuses scripts, so this state notice stands in."
+  },
+  {
+    "id": "wic-produce-pregnant",
+    "covers": ["wic.benefit_schedule"],
+    "url": "https://www.health.state.mn.us/docs/people/wic/localagency/fp/fpcvbchanges26.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["that currently receive $47, will increase by $1"],
+    "check": "auto"
+  },
+  {
+    "id": "wic-average-benefit",
+    "covers": ["wic.estimated_annual_value"],
+    "url": "https://www.fna.usda.gov/sites/default/files/resource-files/25wifyavgfd-costs-12.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Data as of December 11, 2026", "54.47"],
+    "check": "auto",
+    "method": "Median: Oregon's FY 2026 average of $54.47 a month per participant x 12 = $654. Maximum: three participants, $1,961."
   }
 ]

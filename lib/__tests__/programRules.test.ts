@@ -59,3 +59,32 @@ test('SNAP carries the public charge notice and the legal help line', () => {
   assert.match(requirementsOf('snap'), /September 18, 2026.*public charge/);
   assert.match(requirementsOf('snap'), /800-520-5292/);
 });
+
+// ──── WIC ────
+
+test('WIC lists the FY 2027 monthly fruit and vegetable amounts', () => {
+  // https://content.govdelivery.com/accounts/MTDPHHS/bulletins/42c7aac: child $27,
+  // breastfeeding $53, others unchanged from October 1, 2026.
+  // https://www.health.state.mn.us/docs/people/wic/localagency/fp/fpcvbchanges26.pdf:
+  // pregnant and postpartum went from $47 to $48 in FY 2026.
+  assert.deepEqual(scheduleValues('wic'), [27, 48, 53]);
+});
+
+test('WIC takes low income or enrollment in another program', () => {
+  // https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/income.aspx:
+  // Medicaid/OHP, TANF, SNAP or FDPIR members "are automatically income eligible"
+  assert.match(requirementsOf('wic'), /EITHER.*185%.*OR.*(OHP|SNAP)/);
+  assert.match(requirementsOf('wic'), /TANF.*FDPIR/);
+});
+
+test('WIC has no immigration status rule', () => {
+  // .../WIC/Documents/wic-coord/myth-busters-partners.pdf: "Citizenship or legal
+  // status is not required to receive WIC services"
+  assert.equal(programOf('wic').eligibility.citizenship_status, 'any');
+});
+
+test('WIC counts an expected baby in the household size', () => {
+  // 7 CFR 246.7(d)(2)(vii): a pregnant woman over the limit qualifies when the
+  // household counted with each expected baby would be under it
+  assert.match(requirementsOf('wic'), /pregnant.*one more.*expected baby/i);
+});

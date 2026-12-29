@@ -692,50 +692,58 @@
     "description": "WIC serves lower-income pregnant, postpartum and breastfeeding women, infants and children under age 5 who have health or nutrition risks.",
     "legal_basis": "42 U.S.C. § 1786",
     "estimated_annual_value": {
-      "min": 500,
-      "max": 1500,
-      "median": 700
+      "min": 324,
+      "max": 1961,
+      "median": 654
     },
     "eligibility": {
       "income_max_pct_fpl": 185,
       "must_reside_in": [
         "oregon"
       ],
+      "citizenship_status": "any",
       "other_requirements": [
-        "Pregnant, postpartum, breastfeeding, OR child under 5"
+        "Someone in the household must be pregnant, breastfeeding (up to one year after the birth), recently postpartum (up to six months after the end of the pregnancy), or a child under age 5. The intake does not ask about breastfeeding or a recent birth, but it shows pregnancy and children's ages: a pregnancy or a child under 5 is yes; no pregnancy and no child under 5 is no",
+        "Qualifies by EITHER gross household income below 185% of the federal poverty level OR being enrolled in the Oregon Health Plan (OHP), SNAP, TANF or FDPIR (food distribution on Indian reservations) at any income. The intake does not show enrollment, so above 185% this requirement is unknown, not no. It is no only above 305% of the federal poverty level, the highest income limit for a child on OHP",
+        "A pregnant applicant who is over the income limit is measured again with one more household member for each expected baby. Use the limit for the household size plus one",
+        "Citizenship and immigration status do not matter: WIC does not ask about them or about Social Security numbers",
+        "WIC staff check for a nutritional need or risk at the first visit, and each person applies in person at a clinic. Put this in next_steps; do not list it as a requirement",
+        "The value is per participant: count each pregnant or postpartum person and each child under 5, and use the median of estimated_annual_value (Oregon's average food benefit) for each one"
       ]
     },
     "application_url": "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/income.aspx",
     "info_urls": [
-      "https://www.fns.usda.gov/wic/wic-food-packages"
+      "https://www.fna.usda.gov/wic/eligibility",
+      "https://www.fna.usda.gov/wic/food-packages",
+      "https://www.oregon.gov/oha/PH/HEALTHYPEOPLEFAMILIES/WIC/Documents/wic-coord/myth-busters-partners.pdf"
     ],
     "application_method": "in_person",
     "documents_required": [
-      "Proof of income",
-      "Photo ID",
-      "Proof of residency",
-      "Medical card for each family member"
+      "Proof of income (pay stubs for 30 days or a W-2), or a letter showing you are enrolled in OHP, SNAP or TANF",
+      "Proof of identity for each person applying (a driver's license, or a birth certificate or immunization record for a child)",
+      "Proof of residence (Oregon ID, utility bill or rent receipt)"
     ],
-    "processing_time": "Same day",
-    "renewal_cycle": "Every 6-12 months",
+    "processing_time": "Within 10 days for high-risk pregnant applicants, 20 days for everyone else (federal limits)",
+    "renewal_cycle": "Pregnancy: checked once at enrollment, then once after the birth. Infants and children: at enrollment, at 12 and 18 months, then once a year until age 5",
     "contact_phone": "211 toll-free; TTY relay 711 or 1-800-735-2900",
     "contact_org": "Oregon Health Authority WIC Program",
-    "source_url": "https://www.fns.usda.gov/wic/wic-food-packages",
+    "last_verified": "2026-12-29",
+    "source_url": "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/income.aspx",
     "benefit_schedule": {
-      "description": "WIC cash-value benefit (CVB) for fruits and vegetables, maximum monthly allowances by participant category, FY 2024",
+      "description": "Fruit and vegetable part of the WIC food benefit, per participant, FY 2027 (October 1, 2026 through September 30, 2027). WIC also provides milk, eggs, cereal, infant formula and other foods, so the full benefit is worth more than these rows: use estimated_annual_value for the total.",
       "unit": "usd_monthly",
       "amounts": [
         {
-          "condition": "Children",
-          "value": 26
+          "condition": "Child age 1 through 4",
+          "value": 27
         },
         {
-          "condition": "Pregnant, postpartum",
-          "value": 47
+          "condition": "Pregnant or postpartum",
+          "value": 48
         },
         {
           "condition": "Breastfeeding",
-          "value": 52
+          "value": 53
         }
       ]
     }
