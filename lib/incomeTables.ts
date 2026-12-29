@@ -56,9 +56,11 @@ const SMI_45 = [
 const smiColumn = (pct: number): readonly number[] =>
   SMI_60.map((limit) => Math.round((limit * pct) / 60));
 
-// Portland Water Bureau monthly Tier 1 limits, valid until July 2027.
-const WATER_MONTHLY_BASE = 4494;
-const WATER_MONTHLY_PER_PERSON = 641;
+// Portland Water Bureau monthly limits, valid until July 2027.
+const WATER_TIER_1 = { base: 4494, perPerson: 641 };
+const WATER_TIER_2 = { base: 2242, perPerson: 322 };
+const waterYearly = ({ base, perPerson }: { base: number; perPerson: number }) =>
+  bySize((size) => (base + (size - 1) * perPerson) * 12);
 
 export const INCOME_TABLES: Readonly<Record<IncomeTableId, IncomeTable>> = {
   'fpl-2026': {
@@ -112,11 +114,9 @@ export const INCOME_TABLES: Readonly<Record<IncomeTableId, IncomeTable>> = {
     basis: 'ami',
     title: [
       'PORTLAND WATER BUREAU INCOME LIMITS, valid until July 2027',
-      "The Water Bureau's own table for its financial assistance (60% column).",
+      "The Water Bureau's own table for its financial assistance: Tier 1 is the 60% column, Tier 2 the 30% column.",
     ].join('\n'),
-    columns: {
-      60: bySize((size) => (WATER_MONTHLY_BASE + (size - 1) * WATER_MONTHLY_PER_PERSON) * 12),
-    },
+    columns: { 30: waterYearly(WATER_TIER_2), 60: waterYearly(WATER_TIER_1) },
   },
 };
 

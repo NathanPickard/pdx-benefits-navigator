@@ -56,10 +56,10 @@ export const HIDDEN_GEM_HIGHLIGHTS: readonly HiddenGemHighlight[] = [
   {
     programId: 'pdx-water-fa',
     name: 'Water Bureau Discount',
-    value: '80% off bill',
+    value: 'Up to 80% off',
     jurisdiction: 'portland',
     blurb:
-      'Up to 80% off water + sewer for households under 60% State Median Income.',
+      'For single-family homes: about half off typical water and sewer charges under 60% of state median income, or 80% off under 30%.',
   },
   {
     programId: 'transportation-wallet',
@@ -77,7 +77,7 @@ export const MARQUEE_ITEMS: readonly MarqueeItem[] = [
   { programId: 'cep-weatherization', name: 'CEP Home Weatherization', value: 'Free repairs' },
   { programId: 'sun-service-system', name: 'SUN Community Schools', value: '$741 / child' },
   { programId: 'multco-eviction-prev', name: 'Multnomah Eviction Prevention', value: '$4,500' },
-  { programId: 'pdx-water-fa', name: 'Water Bureau Discount', value: '80% off' },
+  { programId: 'pdx-water-fa', name: 'Water Bureau Discount', value: 'Up to 80% off' },
   { programId: 'transportation-wallet', name: 'Transportation Wallet', value: '$308 / yr' },
   { programId: 'inclusionary-housing', name: 'Inclusionary Housing', value: '$2,268 / yr' },
 ];

@@ -32,7 +32,7 @@
     "url": "https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance",
     "checked_on": "2026-12-29",
     "changes_on": "2027-07-01",
-    "expect": ["$4,494", "$641", "July 2027"],
+    "expect": ["$4,494", "$641", "$2,242", "$322", "July 2027"],
     "check": "auto"
   },
   {
@@ -1174,5 +1174,42 @@
     "expect": ["expect up to 60 days", "may be required to recertify your ongoing eligibility", "$24.25"],
     "check": "auto",
     "method": "Minimum: slower internet, up to $15 x 12 = $180."
+  },
+  {
+    "id": "water-bureau-assistance",
+    "covers": ["pdx-water-fa.eligibility", "pdx-water-fa.documents_required", "pdx-water-fa.renewal_cycle"],
+    "url": "https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["single-family residential customers", "You must live at the service address", "you must reapply every two years", "credits) of up to $500", "own your own home to qualify for leak repair"],
+    "check": "auto"
+  },
+  {
+    "id": "water-credit-rates",
+    "covers": ["pdx-water-fa.benefit_schedule", "pdx-water-fa.estimated_annual_value"],
+    "url": "https://efiles.portlandoregon.gov/Record/17900475/File/Document",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["Quarterly billed credit for 90 days $106.30", "Quarterly billed credit for 90 days $170.10"],
+    "check": "auto",
+    "method": "Yearly credit = water credit x 365/90 + sewer and stormwater credit x 365/30 (sewer-credit-rates). Tier 1: $431 + $602 = $1,033 (minimum and median). Tier 2: $690 + $963 = $1,653 (maximum). For a home inside the city with quarterly bills; a small bill can use less than the full credit."
+  },
+  {
+    "id": "sewer-credit-rates",
+    "covers": ["pdx-water-fa.benefit_schedule", "pdx-water-fa.estimated_annual_value"],
+    "url": "https://www.portland.gov/bes/full-list-environmental-services-rates-and-charges",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["-$49.49 per 30 days for eligible single-dwelling ratepayers only", "-$79.19 per 30 days for eligible single-dwelling ratepayers only"],
+    "check": "auto"
+  },
+  {
+    "id": "water-rate-ordinance",
+    "covers": ["pdx-water-fa.eligibility", "pdx-water-fa.legal_basis"],
+    "url": "https://www.portland.gov/council/documents/ordinance/passed/192183",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["The tier I discount is 50% of the typical usage of 5 ccf", "The tier II discount is 80% of the typical usage of 5 ccf"],
+    "check": "auto"
   }
 ]

@@ -45,6 +45,9 @@ test('AMI limits run to 12 people', () => {
 test('the Water Bureau uses its own table', () => {
   const water = { income_basis: 'ami', income_max_pct: 60, income_table: 'water-2026' };
   assert.deepEqual([1, 4, 7, 12].map((n) => limit(water, n)), [53928, 77004, 100080, 138540]);
+  // Tier 2 monthly limits: $2,242 for 1 person, $4,496 for 8, add $322
+  const tier2 = { ...water, income_max_pct: 30 };
+  assert.deepEqual([1, 8, 12].map((n) => limit(tier2, n)), [2242 * 12, 4496 * 12, (4496 + 4 * 322) * 12]);
 });
 
 test('no table row means null, never a neighboring row', () => {

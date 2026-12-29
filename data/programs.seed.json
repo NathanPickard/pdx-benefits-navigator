@@ -575,15 +575,14 @@
     "jurisdiction": "portland",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "Financial assistance program provides bill discounts and other forms of assistance to income-qualified single-family residential customers for sewer, stormwater, and water bills.",
-    "legal_basis": "Portland City Code 21.03",
+    "description": "A credit on the City of Portland sewer, stormwater, and water bill for single-family homes with lower incomes, worth about half of a typical bill's charges, or 80% at the lowest incomes. It also opens crisis vouchers and free leak repair.",
+    "legal_basis": "City of Portland Ordinance 192183 (2026-27 water rates)",
     "estimated_annual_value": {
-      "min": 200,
-      "max": 800,
-      "median": 400
+      "min": 1033,
+      "max": 1653,
+      "median": 1033
     },
     "eligibility": {
-      "income_max_annual": 53000,
       "income_basis": "ami",
       "income_max_pct": 60,
       "income_table": "water-2026",
@@ -591,37 +590,45 @@
         "portland"
       ],
       "other_requirements": [
-        "Income ceiling is 60% of Oregon state median family income (~$52,128/yr for 1 person to ~$74,460/yr for 4); the HUD AMI 60% column is a close proxy. NOT the federal poverty level",
-        "Must be account holder OR have landlord verification",
-        "Crisis assistance: enrolled customers who had a personal crisis (loss of job or income, medical emergency, domestic violence, natural disaster) can request a voucher of up to $500 once every 12 months. Call 503-823-7770",
+        "Tier 1: income up to the 60% column of the Water Bureau's own table. Tier 2: income up to its 30% column. NOT the federal poverty level. Count the gross income of everyone over 18 in the home, including roommates",
+        "Only for single-family residential customers who live at the service address. The intake does not ask about the building: count homeowners as met and tell them to confirm, mark renters and people staying with others unknown and estimate $0, and mark someone unhoused no",
+        "The discount is a fixed credit worth 50% (Tier 1) or 80% (Tier 2) of the charges for typical water use, not a percent of the actual bill",
+        "Crisis assistance: enrolled customers who had a personal crisis (loss of job or income, medical emergency, domestic violence, natural disaster) can ask for a voucher of up to $500 once every 12 months. They must pay part of the bill. Call 503-823-7770",
         "Enrolled homeowners can also apply for free home water leak repair; funds are limited",
-        "Homeowners at Tier 2 (30% of state median family income) also qualify for the Portland garbage bill discount"
+        "Homeowners at Tier 2 can also get the Portland garbage bill discount"
       ]
     },
-    "application_url": "https://www.portland.gov/water/customer-service/apply-financial-assistance",
+    "application_url": "https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance",
     "application_method": "online",
     "documents_required": [
       "Service address",
-      "Names of all household members and birthdates for anyone 60 and over",
-      "Total gross monthly income by source for all household members over 18",
-      "Accepted proof of income for all income listed in application",
-      "Pay stubs or earnings statements for wages",
-      "Profit/loss statement for self-employment income",
-      "Benefit verification letter from Social Security Administration for Social Security benefits",
-      "Bank statement showing deposit or dividend statement for pensions, annuities, dividends, or interest",
-      "Court order for alimony or child support",
-      "Copy of check issued by agency or award letter for public assistance",
-      "Benefit letter for unemployment or veterans benefits",
-      "Profit/loss statement or dated lease for rental property",
-      "Benefit letter or court order for adoption assistance",
-      "Check or benefit letter for workers' compensation",
-      "Record with note indicating purchase for monthly payments from sale of property"
+      "Names of everyone in the home, and birthdates for anyone 60 or older",
+      "Gross monthly income by source for everyone over 18",
+      "Proof of each income covering at least 30 days before you apply: pay stubs, benefit letters, or court orders",
+      "Self-employment: a profit and loss statement or income record (tax forms are not accepted)",
+      "Social Security: a benefit verification letter (bank statements and tax forms are not accepted)",
+      "An approval letter from another electric, gas, or water utility may be used as proof of income"
     ],
-    "processing_time": "30 days",
+    "processing_time": "Not published; call 503-823-7770 to ask",
     "renewal_cycle": "Every two years",
     "contact_phone": "503-823-7770",
     "contact_org": "Portland Water Bureau",
-    "source_url": "https://www.portland.gov/water/customer-service/apply-financial-assistance"
+    "source_url": "https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance",
+    "benefit_schedule": {
+      "description": "Yearly credit on the water, sewer, and stormwater bill, July 2026 through June 2027",
+      "unit": "usd_annual",
+      "amounts": [
+        {
+          "condition": "Tier 1: income above the 30% column and up to the 60% column of the Water Bureau table",
+          "value": 1033
+        },
+        {
+          "condition": "Tier 2: income up to the 30% column of the Water Bureau table",
+          "value": 1653
+        }
+      ]
+    },
+    "last_verified": "2026-12-29"
   },
   {
     "id": "nw-natural-bill-discount",

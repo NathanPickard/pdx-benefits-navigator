@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { officialRange } from '../benefitSchedule.js';
 import { ELIGIBILITY_SYSTEM_PROMPT } from '../eligibility.js';
+import { HIDDEN_GEM_HIGHLIGHTS } from '../hiddenGemHighlights.js';
 import { INCOME_TABLES } from '../incomeTables.js';
 import { PROGRAM_BY_ID } from '../programs.js';
 import type { Program } from '../../types/program';
@@ -1175,6 +1176,42 @@ test('SNAP and OHP members send no Lifeline documents, and the discount can take
   // Same page, "No Documentation Required with Application"; Discounted Service page, "up to 60 days"
   assert.match(programOf('lifeline').documents_required.join(' | '), /None with SNAP or OHP/);
   assert.match(programOf('lifeline').processing_time, /60 days/);
+});
+
+// ──── Portland Water Bureau ────
+
+test('Water Bureau help is a yearly credit of about $1,033 at Tier 1 or $1,653 at Tier 2', () => {
+  // City rate ordinance 192183, Exhibit A: $106.30 / $170.10 for 90 days (water)
+  // https://www.portland.gov/bes/full-list-environmental-services-rates-and-charges:
+  // $49.49 / $79.19 for 30 days (sewer and stormwater)
+  const yearly = (water: number, sewer: number) => Math.round((water * 365) / 90 + (sewer * 365) / 30);
+  assert.deepEqual(scheduleValues('pdx-water-fa'), [yearly(106.3, 49.49), yearly(170.1, 79.19)]);
+  assert.deepEqual(officialRange(programOf('pdx-water-fa')), [1033, 1653]);
+  assert.match(requirementsOf('pdx-water-fa'), /50% \(Tier 1\) or 80% \(Tier 2\)/);
+});
+
+test('Water Bureau limits come from its own table, with no copied figures', () => {
+  // https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance
+  const { eligibility } = programOf('pdx-water-fa');
+  assert.equal(eligibility.income_table, 'water-2026');
+  assert.equal(eligibility.income_max_annual, undefined);
+  assert.doesNotMatch(requirementsOf('pdx-water-fa'), /52,128/);
+  assert.match(requirementsOf('pdx-water-fa'), /60% column.*30% column/);
+});
+
+test('Water Bureau help is for single-family homes, so renters are unknown', () => {
+  // Same page: "single-family residential customers"; "You must live at the service address"
+  const text = requirementsOf('pdx-water-fa');
+  assert.match(text, /single-family/);
+  assert.match(text, /renters and people staying with others unknown and estimate \$0/);
+  assert.doesNotMatch(text, /landlord/);
+});
+
+test('the landing page ties 80% off water to the lowest incomes', () => {
+  // City ordinance 192183: 80% is Tier 2, for income up to 30% of state median
+  const blurb = HIDDEN_GEM_HIGHLIGHTS.find((h) => h.programId === 'pdx-water-fa')?.blurb ?? '';
+  assert.match(blurb, /half.*60%.*80%.*30%/);
+  assert.match(blurb, /single-family/);
 });
 
 // ──── Prompt rule for programs with several routes ────
