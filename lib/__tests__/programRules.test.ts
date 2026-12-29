@@ -1341,6 +1341,21 @@ test('the Transportation Wallet uses a list of programs, not a poverty level', (
   assert.match(requirementsOf('transportation-wallet'), /yes when, on these answers, the household qualifies for one of them; unknown when one is only unknown/);
 });
 
+test('people in the two parking districts are told about the separate wallet they can apply for', () => {
+  // https://www.portland.gov/transportation/wallet/iqpdtw: "Residents and employees in the Central
+  // Eastside and Northwest Parking Districts who live on low incomes can apply"
+  // https://www.portland.gov/transportation/wallet/access-all: others may purchase one for $99
+  const text = requirementsOf('transportation-wallet');
+  assert.match(
+    text,
+    /Next step: anyone who lives or works in the Northwest or Central Eastside parking district can apply for the separate Parking District wallet at portland\.gov\/transportation\/wallet\/iqpdtw, free with proof of/,
+  );
+  assert.match(
+    text,
+    /otherwise it is no, unless they get one of these benefits, or live or work in the Northwest or Central Eastside parking district and buy a Parking District wallet \(\$99\)/,
+  );
+});
+
 test('the Transportation Wallet keeps its name and one price on the landing page', () => {
   assert.equal(programOf('transportation-wallet').short_name, 'Transportation Wallet');
   const valueIn = (items: readonly { programId: string; value: string }[]) =>
@@ -1543,11 +1558,12 @@ test('the Portland Public Schools rule is only for homes that may be in the dist
 
 test('the program data stays small enough to send with every analysis', () => {
   // All 30 programs go into every prompt. ERDC's copay table, TANF's two
-  // income tables and OHP's routes need more room.
+  // income tables and OHP's routes need more room. The caps are ours: raise them
+  // rather than cut a rule that decides who qualifies.
   const size = (value: unknown) => JSON.stringify(value).length;
   const NEEDS_MORE_ROOM = new Set(['erdc', 'oregon-tanf', 'ohp']);
   for (const [id, program] of PROGRAM_BY_ID) {
     if (!NEEDS_MORE_ROOM.has(id)) assert.ok(size(program) <= 4500, `${id}: ${size(program)}`);
   }
-  assert.ok(size([...PROGRAM_BY_ID.values()]) <= 90_000);
+  assert.ok(size([...PROGRAM_BY_ID.values()]) <= 91_000);
 });
