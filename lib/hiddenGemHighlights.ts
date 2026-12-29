@@ -32,7 +32,7 @@ export const HIDDEN_GEM_HIGHLIGHTS: readonly HiddenGemHighlight[] = [
   {
     programId: 'cep-weatherization',
     name: 'CEP Home Weatherization',
-    value: '$2,500 – $18,000',
+    value: 'Free repairs',
     jurisdiction: 'portland',
     blurb:
       "Free weatherization, heat pumps, and home repairs, funded by Portland's clean energy tax on large retailers.",
@@ -71,10 +71,10 @@ export const HIDDEN_GEM_HIGHLIGHTS: readonly HiddenGemHighlight[] = [
   },
 ];
 
-/** Landing-page marquee: one headline figure per program. */
+/** Landing-page marquee: one headline figure per program, or a phrase when no dollar value is published. */
 export const MARQUEE_ITEMS: readonly MarqueeItem[] = [
   { programId: 'pdx-renter-relocation', name: 'Portland Renter Relocation', value: '$4,500' },
-  { programId: 'cep-weatherization', name: 'CEP Home Weatherization', value: '$2,500 – $18,000' },
+  { programId: 'cep-weatherization', name: 'CEP Home Weatherization', value: 'Free repairs' },
   { programId: 'sun-service-system', name: 'SUN Community Schools', value: '$741 / child' },
   { programId: 'multco-eviction-prev', name: 'Multnomah Eviction Prevention', value: '$4,500' },
   { programId: 'pdx-water-fa', name: 'Water Bureau Discount', value: '80% off' },

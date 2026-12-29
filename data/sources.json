@@ -863,16 +863,6 @@
     "check": "auto"
   },
   {
-    "id": "cep-work-prices",
-    "covers": ["cep-weatherization.estimated_annual_value"],
-    "url": "https://www.portland.gov/bps/cleanenergy/documents/single-unit-housing-presentation/download",
-    "checked_on": "2026-12-29",
-    "changes_on": null,
-    "expect": ["Sample budget", "Attic insulation", "Air sealing", "Ducted heat pump", "Will vary for each home"],
-    "check": "auto",
-    "method": "Community Energy Project publishes no dollar figure. These are the city clean energy fund's sample prices for the same kind of work on one house (April 2026): air sealing $2,500 (minimum), attic insulation $5,000 (median), ducted heat pump $18,000 (maximum). They are one job each; a full retrofit costs more ($61,000 in the sample)."
-  },
-  {
     "id": "property-tax-deferral-page",
     "covers": ["senior-prop-tax-deferral.eligibility", "senior-prop-tax-deferral.renewal_cycle", "senior-prop-tax-deferral.contact_phone"],
     "url": "https://www.oregon.gov/dor/programs/property/pages/senior-and-disabled-property-tax-deferral-program.aspx",

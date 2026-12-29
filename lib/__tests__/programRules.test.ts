@@ -793,7 +793,16 @@ test('inclusionary housing savings are HUD fair market rent minus the 60% rent l
 
 // ──── Community Energy Project ────
 
-test('CEP home repairs need an owner at 50% AMI, with 50% to 80% left open', () => {
+test('CEP never rules out income above 50% AMI, because the retrofit program publishes no limit', () => {
+  // https://www.communityenergyproject.org/portland-home-retrofits: "Depending on funding and
+  // eligibility, households may qualify"; its example limits run to 100% AMI, with no cutoff.
+  const text = requirementsOf('cep-weatherization');
+  assert.match(text, /Above 80% is no for the home repair program only/);
+  assert.match(text, /income above 50% unknown, never no, even above 80%/);
+  assert.match(text, /Portland Home Retrofits.*does not publish its income limit/);
+});
+
+test('CEP home repairs need an owner at 50% AMI, with some accepted up to 80%', () => {
   // https://www.communityenergyproject.org/home-and-energy-repairs: "Own and occupy their homes",
   // "Earn 50% of median income or less (situationally up to 80% MFI)"
   const { eligibility } = programOf('cep-weatherization');
@@ -801,7 +810,7 @@ test('CEP home repairs need an owner at 50% AMI, with 50% to 80% left open', () 
   assert.equal(eligibility.income_basis, 'ami');
   assert.equal(eligibility.income_max_pct, 50);
   assert.match(requirementsOf('cep-weatherization'), /own the home and live in it/);
-  assert.match(requirementsOf('cep-weatherization'), /between 50% and 80%.*unknown/);
+  assert.match(requirementsOf('cep-weatherization'), /households up to 80% are accepted/);
 });
 
 test('CEP leaves the age test open because the intake cannot show ages 55 to 59', () => {
@@ -820,14 +829,10 @@ test('CEP names the separate retrofit program and its own phone number', () => {
   assert.match(text, /lists no age or disability rule/);
 });
 
-test('CEP is valued at the city sample prices for the same kind of work', () => {
-  // https://www.portland.gov/bps/cleanenergy/documents/single-unit-housing-presentation/download:
-  // air sealing $2,500, attic insulation $5,000, ducted heat pump $18,000
-  assert.deepEqual(programOf('cep-weatherization').estimated_annual_value, {
-    min: 2500,
-    max: 18000,
-    median: 5000,
-  });
+test('CEP has no dollar value, because the nonprofit publishes none', () => {
+  // https://www.communityenergyproject.org/home-and-energy-repairs
+  assert.deepEqual(programOf('cep-weatherization').estimated_annual_value, { min: 0, max: 0, median: 0 });
+  assert.match(requirementsOf('cep-weatherization'), /always estimate \$0/);
 });
 
 // ──── Property tax deferral ────

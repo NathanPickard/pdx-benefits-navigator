@@ -905,9 +905,9 @@
     "description": "Free weatherization, safety repairs and energy upgrades for Portland homeowners with lower incomes, from the nonprofit Community Energy Project.",
     "legal_basis": "Portland City Code 7.07 (PCEF funding source)",
     "estimated_annual_value": {
-      "min": 2500,
-      "max": 18000,
-      "median": 5000
+      "min": 0,
+      "max": 0,
+      "median": 0
     },
     "eligibility": {
       "income_basis": "ami",
@@ -918,10 +918,11 @@
       ],
       "other_requirements": [
         "The household must own the home and live in it, in the City of Portland, and have homeowners insurance. The intake does not ask about insurance: name it as something to confirm",
-        "Income at or below 50% of median income — NOT the federal poverty level. Some households up to 80% are accepted, so income between 50% and 80% is unknown, not no: estimate $0 and tell the resident to call. Above 80% is no",
-        "The home repair program takes households that qualify by EITHER someone age 55 or older OR someone with a disability. The intake asks only about people 60 or older, so when no one is 60 or older and no one has a disability, mark this unknown, never no, and estimate $0",
-        "Portland Home Retrofits, a separate program at the same nonprofit, lists no age or disability rule: insulation, heating and cooling, and air sealing at no cost to homeowners, depending on funding and a short screening. Call 971-544-8710",
-        "Also possible: free leak repair for people who qualify through the Water Bureau, at 971-544-8702"
+        "The home repair program takes income at or below 50% of median income — NOT the federal poverty level; some households up to 80% are accepted. Above 80% is no for the home repair program only. The retrofit program below may still be open, so mark income above 50% unknown, never no, even above 80%, and tell the resident to call",
+        "The home repair program takes households that qualify by EITHER someone age 55 or older OR someone with a disability. The intake asks only about people 60 or older, so when no one is 60 or older and no one has a disability, mark this unknown, never no",
+        "Portland Home Retrofits, a separate program at the same nonprofit, lists no age or disability rule and does not publish its income limit: insulation, heating and cooling, and air sealing at no cost to homeowners, depending on funding and a short screening. Call 971-544-8710",
+        "Also possible: free leak repair for people who qualify through the Water Bureau, at 971-544-8702",
+        "The nonprofit publishes no dollar value for this work, so always estimate $0"
       ]
     },
     "application_url": "https://www.communityenergyproject.org/home-and-energy-repairs",
