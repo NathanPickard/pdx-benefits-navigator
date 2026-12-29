@@ -367,6 +367,14 @@
 .rc-disclosure > summary:hover { color: var(--ink); }
 .rc-disclosure-chevron { flex-shrink: 0; transition: transform 0.15s ease; }
 .rc-disclosure[open] > summary .rc-disclosure-chevron { transform: rotate(90deg); }
+/* A named part of a result ("Why", "Timing"): a full-width row, one rule above it. */
+.rc-disclosure-section { border-top: 1px solid var(--rule); }
+.rc-disclosure-section > summary {
+  min-height: 3rem;
+  color: var(--ink);
+  font-size: 0.98rem;
+}
+.rc-disclosure > summary:focus-visible { border-radius: 8px; }
 
 /* ─────────────────────────────────────────────────────────────────────────
    Animations

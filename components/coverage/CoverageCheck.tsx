@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Clock, Lock, Scale } from 'lucide-react';
 
 import { QUESTION_IDS, evaluateCoverage, questionPath, type CoverageAnswers, type Question } from '@/lib/coverage';
 
+import { restoreState, snapshotState, type CoverageCheckState } from './checkState';
 import { COVERAGE_COPY } from './copy';
 import { EMPTY_PERSON, type PersonForm } from './documentInputs';
 import { QuestionScreen } from './QuestionScreen';
@@ -13,16 +14,35 @@ import { ResultsScreen } from './ResultsScreen';
 
 const INTRO_ICONS = [Clock, Lock, Scale] as const;
 
+interface CoverageCheckProps {
+  /**
+   * A snapshot from an earlier `onStateChange`, to carry on where the person
+   * was. Read once, when the check first shows. It is checked before use, so
+   * a host may pass back whatever it kept.
+   */
+  initialState?: CoverageCheckState | null;
+  /**
+   * Called with a plain-JSON snapshot each time the person moves: their
+   * answers, the screen they are on, and whether the result is showing. It
+   * never carries what they type for the papers.
+   */
+  onStateChange?: (state: CoverageCheckState) => void;
+}
+
 /**
  * The whole "keep your coverage" check. Answers and typed details live in this
  * component's state and nowhere else: no storage, no cookie, no URL, no
  * request. A refresh starts over.
+ *
+ * The two props are for a host that reloads its own frame (the static preview
+ * copy). The site passes neither, so on the site nothing leaves this component.
  */
-export function CoverageCheck() {
-  const [started, setStarted] = useState(false);
-  const [answers, setAnswers] = useState<CoverageAnswers>({});
+export function CoverageCheck({ initialState, onStateChange }: CoverageCheckProps) {
+  const [restored] = useState(() => restoreState(initialState));
+  const [started, setStarted] = useState(restored?.started ?? false);
+  const [answers, setAnswers] = useState<CoverageAnswers>(restored?.answers ?? {});
   /** Index of an earlier question the person went back to; null at the first unanswered one. */
-  const [cursor, setCursor] = useState<number | null>(null);
+  const [cursor, setCursor] = useState<number | null>(restored?.cursor ?? null);
   const [person, setPerson] = useState<PersonForm>(EMPTY_PERSON);
 
   const path = useMemo(() => questionPath(answers), [answers]);
@@ -34,6 +54,11 @@ export function CoverageCheck() {
   );
 
   const view = !started ? 'intro' : question ? `question:${question.id}` : 'result';
+
+  const snapshot = useMemo(() => snapshotState({ started, answers, index }), [started, answers, index]);
+  useEffect(() => {
+    onStateChange?.(snapshot);
+  }, [snapshot, onStateChange]);
 
   // Each new screen moves focus to its heading, so it is announced and the
   // next Tab lands on the screen's first control. The first screen is left

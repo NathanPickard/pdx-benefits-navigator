@@ -1,8 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { COVERAGE_STRINGS_EN, PROOF_ORDER, RULES, RULE_IDS, evaluateCoverage } from '../../../lib/coverage/index.js';
-import type { CoverageAnswers, ProgramOutcome, RuleId } from '../../../lib/coverage/index.js';
+import {
+  COVERAGE_STRINGS_EN,
+  PROOF_ORDER,
+  RULES,
+  RULE_IDS,
+  UNCONFIRMED_FACTS,
+  evaluateCoverage,
+} from '../../../lib/coverage/index.js';
+import type { CoverageAnswers, Ground, ProgramOutcome, RuleId } from '../../../lib/coverage/index.js';
 import { COVERAGE_CONTACTS } from '../../../lib/coverage/contacts.js';
 import { buildExemptionLetter, buildHoursLog, buildNextSteps, documentToText } from '../../../lib/coverage/documents/index.js';
 import { COVERAGE_COPY } from '../copy.js';
@@ -16,7 +23,9 @@ import {
   monthChoices,
   nextStepsInput,
   personDetails,
+  reportingWays,
 } from '../documentInputs.js';
+import { longDate } from '../resultLayout.js';
 
 const TODAY = new Date(2026, 11, 28);
 
@@ -48,7 +57,36 @@ const WORKER: CoverageAnswers = {
   otherFacts: [],
 };
 
+/** On SNAP only, 40 hours a month for $640: short, whatever the OHP rules say. */
+const SNAP_WORKER: CoverageAnswers = {
+  benefits: 'snap',
+  age: 30,
+  county: 'Multnomah',
+  pregnancy: 'no',
+  tribal: 'no',
+  caresForChild: false,
+  health: [],
+  situations: [],
+  school: 'none',
+  workHours: 40,
+  monthlyEarnings: 640,
+  otherActivities: [],
+};
+
 const NOBODY = personDetails(EMPTY_PERSON);
+
+type RuleFacts = Record<RuleId, Pick<(typeof RULES)[RuleId], 'citation' | 'verified' | 'lastChecked' | 'status'>>;
+
+/** The rule table with some rules marked as not checked yet. */
+function rulesWith(unverified: readonly RuleId[]): RuleFacts {
+  return Object.fromEntries(
+    RULE_IDS.map((id) => {
+      const { citation, status, lastChecked } = RULES[id];
+      const checked = !unverified.includes(id);
+      return [id, { citation, status, verified: checked, lastChecked: checked ? lastChecked : null }];
+    })
+  ) as RuleFacts;
+}
 
 function outcomes(answers: CoverageAnswers): ProgramOutcome[] {
   return evaluateCoverage(answers).programs;
@@ -84,14 +122,15 @@ test('letter: a parent of a young child gets one reason per program, in their ow
   assert.equal(reasons[0].citation, RULES['ohp.exempt.caregiver_child'].citation);
 });
 
-test('letter: citations stay off unless asked for, and unchecked rules are reported as such', () => {
+test('letter: every citation is checked against the official text, and still prints only when asked for', () => {
   const reasons = outcomes(PARENT).flatMap((outcome) => letterReasons(outcome));
   const included = allChecked(reasons);
 
   const plain = exemptionLetterInputs(reasons, NOBODY, { included, sendProof: false, addCitations: false });
   const cited = exemptionLetterInputs(reasons, NOBODY, { included, sendProof: true, addCitations: true });
 
-  assert.ok(reasons.every((reason) => reason.citationVerified === false));
+  assert.ok(reasons.every((reason) => reason.citationVerified === true));
+  assert.equal(reasons[0].citationChecked, RULES['ohp.exempt.caregiver_child'].lastChecked);
   assert.deepEqual(plain.map((input) => input.program), ['ohp', 'snap']);
   assert.deepEqual(plain[0].grounds, [{ label: reasons[0].label }]);
   assert.deepEqual(cited[0].grounds, [
@@ -101,15 +140,35 @@ test('letter: citations stay off unless asked for, and unchecked rules are repor
 
 test('letter: a citation counts as checked only when every rule behind it is', () => {
   const [, snap] = outcomes(PARENT);
-  const checked = Object.fromEntries(
-    RULE_IDS.map((id) => [id, { citation: RULES[id].citation, verified: id !== 'snap.exempt.child_under_6' }])
-  ) as Record<RuleId, { citation: string; verified: boolean }>;
-  const allVerified = Object.fromEntries(
-    RULE_IDS.map((id) => [id, { citation: RULES[id].citation, verified: true }])
-  ) as Record<RuleId, { citation: string; verified: boolean }>;
 
-  assert.equal(letterReasons(snap, checked)[0].citationVerified, false);
-  assert.equal(letterReasons(snap, allVerified)[0].citationVerified, true);
+  const oneUnchecked = letterReasons(snap, rulesWith(['snap.exempt.child_under_6']))[0];
+  const allChecked = letterReasons(snap, rulesWith([]))[0];
+
+  assert.equal(oneUnchecked.citationVerified, false);
+  assert.equal(oneUnchecked.citationChecked, null);
+  assert.equal(allChecked.citationVerified, true);
+  assert.equal(allChecked.citationChecked, RULES['snap.exempt.child_under_14'].lastChecked);
+});
+
+test('letter: the OHP-through-SNAP reason uses the module\u2019s name for the rule, and does not claim to meet it', () => {
+  const ground: Ground = {
+    key: 'ohp_snap_work_rule',
+    certainty: 'may_apply',
+    state: 'unknown',
+    text: 'unused',
+    claim: 'unused',
+    proof: 'unused',
+    ruleIds: ['ohp.exempt.snap_work_rule'],
+  };
+  const [ohp] = outcomes({ ...PARENT, benefits: 'ohp' });
+  const ruleName = COVERAGE_STRINGS_EN.ruleLabels['ohp.exempt.snap_work_rule'];
+
+  const [, reason] = letterReasons({ ...ohp, possibleGrounds: [ground] });
+
+  assert.equal(reason.id, 'ohp:ohp_snap_work_rule');
+  assert.equal(reason.label, `I am ${ruleName.charAt(0).toLowerCase()}${ruleName.slice(1)}.`);
+  assert.doesNotMatch(reason.label, /\bmeet/i);
+  assert.equal(reason.citation, RULES['ohp.exempt.snap_work_rule'].citation);
 });
 
 test('letter: a reason the person unticks is left out, and the letter still builds', () => {
@@ -126,6 +185,7 @@ test('letter: a reason the person unticks is left out, and the letter still buil
   assert.equal(inputs[1].grounds.length, 1);
   assert.equal(inputs[0].person.name, 'Maria Ortega');
   assert.equal(inputs[0].agency?.name, COVERAGE_CONTACTS.programs.ohp.org);
+  assert.match(COVERAGE_CONTACTS.programs.ohp.org, /Oregon Department of Human Services/);
   assert.equal(inputs[0].agency?.lines, undefined);
   assert.match(text, /Maria Ortega/);
 });
@@ -151,18 +211,15 @@ test('letter: a ground the agency decides is offered with its certainty', () => 
 test('hours log: offered when hours or pay decide the result, not for an exempt person', () => {
   assert.deepEqual(hoursOutcomes(evaluateCoverage(PARENT)), []);
   assert.deepEqual(
-    hoursOutcomes(evaluateCoverage(WORKER)).map((outcome) => [outcome.program, outcome.kind]),
-    [
-      ['ohp', 'meeting'],
-      ['snap', 'short'],
-    ]
+    hoursOutcomes(evaluateCoverage(SNAP_WORKER)).map((outcome) => [outcome.program, outcome.kind]),
+    [['snap', 'short']]
   );
 });
 
 test('hours log: the blank form carries the month and nothing from the answers', () => {
   const input = hoursLogInput({
-    outcomes: hoursOutcomes(evaluateCoverage(WORKER)),
-    answers: WORKER,
+    outcomes: hoursOutcomes(evaluateCoverage(SNAP_WORKER)),
+    answers: SNAP_WORKER,
     person: NOBODY,
     month: { year: 2027, month: 1 },
     prefilled: false,
@@ -171,17 +228,17 @@ test('hours log: the blank form carries the month and nothing from the answers',
   assert.deepEqual(input, { person: { name: '' }, month: { year: 2027, month: 1 } });
 });
 
-test('hours log: the filled form adds programs, the higher pay target and usual pay, but never day rows', () => {
+test('hours log: the filled form adds the program, its targets and usual pay, but never day rows', () => {
   const input = hoursLogInput({
-    outcomes: hoursOutcomes(evaluateCoverage(WORKER)),
-    answers: WORKER,
+    outcomes: hoursOutcomes(evaluateCoverage(SNAP_WORKER)),
+    answers: SNAP_WORKER,
     person: NOBODY,
     month: { year: 2027, month: 1 },
     prefilled: true,
   });
   const text = documentToText(buildHoursLog(input));
 
-  assert.deepEqual(input.programs, ['ohp', 'snap']);
+  assert.deepEqual(input.programs, ['snap']);
   assert.equal(input.requiredHours, 80);
   assert.equal(input.payTarget, 942.5);
   assert.equal(input.monthlyPay, 640);
@@ -190,8 +247,25 @@ test('hours log: the filled form adds programs, the higher pay target and usual 
   assert.match(text, /\$640/);
 });
 
+test('hours log: with two programs the targets are the higher ones', () => {
+  const [snap] = outcomes(SNAP_WORKER);
+  if (snap.kind !== 'short') throw new Error('the SNAP worker is expected to be short');
+  const ohp = { ...snap, program: 'ohp' as const, activity: { ...snap.activity, income: { ...snap.activity.income, monthlyThreshold: 580 } } };
+
+  const input = hoursLogInput({
+    outcomes: [ohp, snap],
+    answers: SNAP_WORKER,
+    person: NOBODY,
+    month: { year: 2027, month: 1 },
+    prefilled: true,
+  });
+
+  assert.deepEqual(input.programs, ['ohp', 'snap']);
+  assert.equal(input.payTarget, 942.5);
+});
+
 test('hours log: pay is left off for a person who does not work for pay', () => {
-  const answers = { ...WORKER, workHours: 0, monthlyEarnings: 640 };
+  const answers = { ...SNAP_WORKER, workHours: 0, monthlyEarnings: 640 };
 
   const input = hoursLogInput({
     outcomes: hoursOutcomes(evaluateCoverage(answers)),
@@ -227,26 +301,66 @@ test('next steps: a person on one program gets no "for" line', () => {
   const input = nextStepsInput(evaluateCoverage({ ...PARENT, benefits: 'ohp' }), NOBODY);
 
   assert.ok(input.steps.every((step) => step.detail === undefined));
-  assert.deepEqual(input.contacts?.map((contact) => contact.label), ['Oregon Health Authority (OHP)']);
+  assert.equal(input.contacts?.[0].label, 'Phone for OHP (ONE Customer Service)');
+  assert.equal(input.contacts?.[0].value, COVERAGE_CONTACTS.programs.ohp.phone);
 });
 
-test('next steps: unconfirmed contacts say so on the page, and no date is printed', () => {
-  const input = nextStepsInput(evaluateCoverage(WORKER), NOBODY);
+test('next steps: the page gives each program\u2019s number, the online account and the ways to report', () => {
+  const input = nextStepsInput(evaluateCoverage(PARENT), NOBODY);
   const text = documentToText(buildNextSteps(input));
 
-  assert.equal(COVERAGE_CONTACTS.verified, false);
-  assert.equal(input.dates, undefined);
-  assert.ok(input.steps.every((step) => step.by === undefined));
-  assert.ok(input.contacts?.every((contact) => contact.note === COVERAGE_COPY.papers.contactUnverified));
-  assert.match(text, /1-800-699-9075/);
-  assert.match(text, /We have not confirmed this phone number/);
-  assert.doesNotMatch(text, /Dates to remember/);
+  assert.equal(COVERAGE_CONTACTS.verified, true);
+  assert.match(text, /Phone for OHP \(ONE Customer Service\): 800-699-9075/);
+  assert.match(text, /Phone for SNAP work rules \(ODHS ABAWD Team\): 833-947-1694/);
+  assert.match(text, /Online \(ONE Online\): benefits\.oregon\.gov/);
+  assert.match(text, /There you can report your hours, your activities, or an exemption/);
+  assert.match(text, /Monday to Friday, 8 a\.m\. to 5 p\.m\. Pacific Time/);
+  assert.doesNotMatch(text, /We have not confirmed this phone number/);
+  assert.ok(input.steps.every((step) => step.by === undefined), 'no deadline of our own');
 });
 
-test('next steps: confirmed contacts carry no warning', () => {
-  const input = nextStepsInput(evaluateCoverage(WORKER), NOBODY, { ...COVERAGE_CONTACTS, verified: true });
+test('next steps: the ways to report fit the programs a person is on', () => {
+  const snapOnly = reportingWays(['snap']).map((way) => way.id);
+  const ohpOnly = reportingWays(['ohp']).map((way) => way.id);
 
-  assert.ok(input.contacts?.every((contact) => contact.note === undefined));
+  assert.deepEqual(snapOnly, ['phone:snap', 'phone:changes', 'online', 'in-person', 'email', 'mail:snap']);
+  assert.deepEqual(ohpOnly, ['phone:ohp', 'online', 'in-person', 'mail:ohp', 'help']);
+  assert.equal(reportingWays(['snap']).find((way) => way.id === 'mail:snap')?.value, 'Use the mailing address on your SNAP notices');
+  assert.equal(reportingWays(['ohp', 'snap']).filter((way) => way.value === '800-699-9075').length, 1);
+});
+
+test('next steps: an OHP member gets the two dates Oregon has confirmed, read from the facts', () => {
+  const input = nextStepsInput(evaluateCoverage({ ...PARENT, benefits: 'ohp' }), NOBODY);
+  const text = documentToText(buildNextSteps(input));
+  const start = UNCONFIRMED_FACTS.ohpStartDate.value;
+  const through = UNCONFIRMED_FACTS.ohpNoClosureThrough.value;
+  assert.ok(start && through);
+
+  assert.deepEqual(input.dates?.map((entry) => entry.date), [start, through]);
+  assert.match(text, /Dates to remember/);
+  assert.ok(text.includes(longDate(start)) && text.includes(longDate(through)));
+});
+
+test('next steps: no date is printed for SNAP alone, or when Oregon has confirmed none', () => {
+  const snap = nextStepsInput(evaluateCoverage(SNAP_WORKER), NOBODY);
+  const unknown = nextStepsInput(evaluateCoverage({ ...PARENT, benefits: 'ohp' }), NOBODY, {
+    facts: { ...UNCONFIRMED_FACTS, ohpStartDate: { ...UNCONFIRMED_FACTS.ohpStartDate, value: null } },
+  });
+
+  assert.equal(snap.dates, undefined);
+  assert.equal(unknown.dates, undefined);
+  assert.doesNotMatch(documentToText(buildNextSteps(snap)), /Dates to remember/);
+});
+
+test('next steps: contacts nobody has confirmed say so, and only the phone numbers are listed', () => {
+  const input = nextStepsInput(evaluateCoverage(PARENT), NOBODY, {
+    contacts: { ...COVERAGE_CONTACTS, verified: false },
+  });
+  const text = documentToText(buildNextSteps(input));
+
+  assert.equal(input.contacts?.length, 2);
+  assert.ok(input.contacts?.every((contact) => contact.note === COVERAGE_COPY.papers.contactUnverified));
+  assert.match(text, /We have not confirmed this phone number/);
 });
 
 // ──── person details ────

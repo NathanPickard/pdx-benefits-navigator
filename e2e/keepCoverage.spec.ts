@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-import { expect, test, type Page, type Request } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Request } from '@playwright/test';
 
 import { scenarios } from '../lib/scenarios';
 import { SESSION_KEYS } from '../lib/sessionState';
@@ -20,7 +20,11 @@ type Step =
   | { type: string }
   | { select: string };
 
-/** A parent of a 4-year-old on both programs: exempt after 8 questions. */
+const CHECKED_LINE = 'Checked against the official text on December 28, 2026.';
+const OHP_DATES =
+  'The rule starts January 1, 2027, but Oregon says no one will lose OHP for it through June 30, 2027.';
+
+/** A parent of a 5-year-old on both programs: exempt on both after 8 questions. */
 const PARENT: Step[] = [
   { pick: 'Both' },
   { type: '34' },
@@ -29,15 +33,14 @@ const PARENT: Step[] = [
   { pick: 'No' },
   { pick: 'No' },
   { pick: 'Yes' },
-  { type: '4' },
+  { type: '5' },
 ];
 
-/** A 30-year-old on both programs who works 40 hours a month for $640. */
+/** A 30-year-old on SNAP only who works 40 hours a month for $640: short after 12 questions. */
 const WORKER: Step[] = [
-  { pick: 'Both' },
+  { pick: 'SNAP food benefits' },
   { type: '30' },
   { select: 'Multnomah' },
-  { pick: 'No' },
   { pick: 'No' },
   { pick: 'No' },
   { pick: 'No' },
@@ -49,8 +52,8 @@ const WORKER: Step[] = [
   { tick: 'None of these' },
 ];
 
-const HEALTH_QUESTION = 8;
-const WORK_HOURS_QUESTION = 11;
+const HEALTH_QUESTION = 7;
+const WORK_HOURS_QUESTION = 10;
 
 async function settle(page: Page): Promise<void> {
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
@@ -102,8 +105,26 @@ async function openEverything(page: Page): Promise<void> {
   while ((await closed.count()) > 0) await closed.first().click();
 }
 
+/** The card that says where a person stands for one program, and what to do next. */
 function programCard(page: Page, headline: string) {
   return page.getByRole('article').filter({ has: page.getByRole('heading', { level: 2, name: headline }) });
+}
+
+/** The card that holds everything else about one program, behind expanders. */
+function moreAbout(page: Page, program: 'OHP' | 'SNAP') {
+  return page.getByRole('region', { name: `More about ${program}` });
+}
+
+/** One expander, by its label. */
+function expander(scope: Locator, label: string) {
+  return scope.locator('details').filter({ has: scope.page().locator('summary', { hasText: new RegExp(`^${label}`) }) }).first();
+}
+
+async function open(scope: Locator, label: string): Promise<Locator> {
+  const details = expander(scope, label);
+  await details.locator('summary').first().click();
+  await expect(details).toHaveAttribute('open', '');
+  return details;
 }
 
 /** Records every storage write and cookie write a page makes, from its first script on. */
@@ -192,13 +213,25 @@ test('a parent of a young child on both programs appears exempt and can download
   // Arrange and act
   await reachResult(page, PARENT);
 
-  // Assert: one outcome per program, each with its reason and its state.
+  // Assert: one card per program, each with where the person stands and the one thing to do next.
   const ohp = programCard(page, 'You appear to be exempt from the OHP work rule.');
   const snap = programCard(page, 'You appear to be exempt from the SNAP work rule.');
   await expect(ohp.getByText('Appears exempt')).toBeVisible();
-  await expect(ohp.getByText('You are the parent or caregiver of a child age 13 or younger.')).toBeVisible();
-  await expect(snap.getByText('You are responsible for a child under 14 who lives with you.')).toBeVisible();
+  await expect(ohp.getByText('Do this next')).toBeVisible();
+  await expect(ohp.getByText('Make sure ODHS has your child listed in your home, with the right birth date.')).toBeVisible();
+  await expect(snap.getByText('Make sure ODHS has your child on your SNAP case, with the right birth date.')).toBeVisible();
+  await expect(ohp.getByRole('link', { name: '800-699-9075' })).toHaveAttribute('href', 'tel:800-699-9075');
+  await expect(snap.getByRole('link', { name: '833-947-1694' })).toHaveAttribute('href', 'tel:833-947-1694');
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+
+  // The reason is one tap away, under "Why".
+  const reason = moreAbout(page, 'OHP').getByText('You are the parent or caregiver of a child age 13 or younger.');
+  await expect(reason).toBeHidden();
+  const why = await open(moreAbout(page, 'OHP'), 'Why');
+  await expect(reason).toBeVisible();
+  await expect(why.getByText('Appears met')).toBeVisible();
+  await open(moreAbout(page, 'SNAP'), 'Why');
+  await expect(moreAbout(page, 'SNAP').getByText('You are responsible for a child under 14 who lives with you.')).toBeVisible();
 
   // Act: fill in a name and make the letter.
   await page.getByLabel('Your name').fill('Maria Ortega');
@@ -211,17 +244,24 @@ test('a parent of a young child on both programs appears exempt and can download
   await expect(page.getByText('Your PDF is ready. Look in your downloads.')).toBeVisible();
 });
 
-test('a 30-year-old working 40 hours a month appears short, and the gap is stated', async ({ page }) => {
+test('a 30-year-old on SNAP working 40 hours a month appears short, and the gap is stated', async ({ page }) => {
   await reachResult(page, WORKER);
 
   const snap = programCard(page, 'The SNAP work rule appears to apply to you, and you appear to be short.');
+  await expect(page.getByRole('article')).toHaveCount(1);
   await expect(snap.getByText('Appears short')).toBeVisible();
   await expect(snap.getByText('40 of 80 hours a month')).toBeVisible();
   await expect(snap.getByText('40 hours short', { exact: true })).toBeVisible();
-  await expect(snap.getByText('You appear to be 40 hours short.')).toBeVisible();
-  await expect(snap.getByText('Work 40 more hours a month to reach 80.')).toBeVisible();
-  // The same pay meets the OHP rule, so the two programs get different outcomes.
-  await expect(programCard(page, 'You appear to meet the OHP work rule.')).toBeVisible();
+  await expect(snap.getByText('Call or visit ODHS soon.')).toBeVisible();
+  await expect(snap.getByRole('link', { name: '833-947-1694' })).toBeVisible();
+  await expect(page.getByText('For both programs')).toHaveCount(0);
+
+  const more = moreAbout(page, 'SNAP');
+  await open(more, 'Why');
+  await expect(more.getByText('You appear to be 40 hours short.')).toBeVisible();
+  await expect(more.getByText('Appears not met').first()).toBeVisible();
+  await open(more, 'Ways to meet the rule');
+  await expect(more.getByText('Work 40 more hours a month to reach 80.')).toBeVisible();
 });
 
 test('a short result offers an hours log for a chosen month and a next steps page', async ({ page }) => {
@@ -258,43 +298,128 @@ test('the standing line is on the result and beside every download button', asyn
 
   expect(count).toBe(2);
   await expect(page.getByRole('main').getByText(STANDING_LINE)).toHaveCount(count + 1);
+  await expect(page.getByRole('main').getByText(STANDING_LINE).first()).toBeInViewport();
   for (let i = 0; i < count; i += 1) {
     await expect(buttons.nth(i).locator('xpath=..')).toContainText(STANDING_LINE);
   }
 });
 
-test('unchecked law wording and unsettled rules are marked without opening anything', async ({ page }) => {
+test('on a phone, the first screen says where the person stands and what to do next, for each program', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: PHONE_HEIGHT });
   await reachResult(page, PARENT);
+  await settle(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  const ohp = programCard(page, 'You appear to be exempt from the OHP work rule.');
   const snap = programCard(page, 'You appear to be exempt from the SNAP work rule.');
 
-  // Closed rows already carry both warnings.
-  const closedRows = snap.locator('summary').filter({ hasText: 'The rule in the law’s words' });
-  await expect(closedRows.first()).toContainText('Not yet checked');
-  await expect(closedRows.nth(1)).toContainText('Not settled yet');
-  await expect(
-    snap.getByText('We have not confirmed which Oregon counties apply the SNAP time limit.').filter({ visible: true }),
-  ).toHaveCount(1);
-  await expect(page.getByText('The law quotes here are a working draft.')).toBeVisible();
+  await expect(page.getByText(STANDING_LINE).first()).toBeInViewport({ ratio: 1 });
+  await expect(ohp.getByRole('heading', { level: 2 })).toBeInViewport({ ratio: 1 });
+  await expect(ohp.getByText('Make sure ODHS has your child listed in your home')).toBeInViewport({ ratio: 1 });
+  await expect(snap.getByRole('heading', { level: 2 })).toBeInViewport({ ratio: 1 });
+  await expect(snap.getByText('Make sure ODHS has your child on your SNAP case')).toBeInViewport({ ratio: 1 });
+});
 
-  // Opened, a rule gives its quote, its citation, the warning in full and a link to the source.
-  await closedRows.first().click();
-  await expect(snap.getByText('7 U.S.C. 2015(o)(3)(C)')).toBeVisible();
-  await expect(snap.getByText('We have not checked this wording against the official text yet.').first()).toBeVisible();
-  await expect(snap.getByRole('link', { name: /Read the official text/ }).first()).toHaveAttribute(
+test('what both programs share is said once, in a block of its own', async ({ page }) => {
+  await reachResult(page, PARENT);
+
+  const both = page.getByRole('region', { name: 'For both programs' });
+
+  await expect(both.getByText('Confirm this result with ODHS. Only they can decide your case.')).toBeVisible();
+  await expect(page.getByText('Confirm this result with ODHS. Only they can decide your case.')).toHaveCount(1);
+  await open(both, 'Proof to keep');
+  await expect(both.getByText('Every letter ODHS sends you.')).toBeVisible();
+  await expect(page.getByText('Every letter ODHS sends you.')).toHaveCount(1);
+});
+
+test('Oregon\u2019s OHP dates are on the OHP result with their source, before anything is opened', async ({ page }) => {
+  await reachResult(page, PARENT);
+  const ohp = programCard(page, 'You appear to be exempt from the OHP work rule.');
+
+  await expect(ohp.getByText(OHP_DATES)).toBeVisible();
+  await expect(ohp.getByRole('link', { name: /Source: oregon\.gov, updated December 17, 2026/ })).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.oregon\.gov\/oha\//,
+  );
+  await expect(programCard(page, 'You appear to be exempt from the SNAP work rule.').getByText(/June 30, 2027/)).toHaveCount(0);
+});
+
+test('checked law wording carries its date, and unsettled rules are flagged without opening anything', async ({ page }) => {
+  await reachResult(page, PARENT);
+  const snap = moreAbout(page, 'SNAP');
+
+  // Closed: no draft warning anywhere, and the unsettled rules have a row of their own.
+  await expect(page.getByText('Not yet checked')).toHaveCount(0);
+  await expect(page.getByText(/working draft/)).toHaveCount(0);
+  await expect(expander(snap, 'Not settled yet').locator('summary').first()).toBeVisible();
+  await expect(expander(moreAbout(page, 'OHP'), 'Not settled yet').locator('summary').first()).toBeVisible();
+
+  // Opened, a rule gives its quote, its citation, the day it was checked and a link to the source.
+  const why = await open(snap, 'Why');
+  await why.locator('summary', { hasText: 'The rule in the law\u2019s words' }).click();
+  await expect(why.getByText('7 U.S.C. 2015(o)(3)(C)')).toBeVisible();
+  await expect(why.getByText(CHECKED_LINE).first()).toBeVisible();
+  await expect(why.getByText('We have not checked this wording against the official text yet.')).toHaveCount(0);
+  await expect(why.getByRole('link', { name: /Read the official text/ }).first()).toHaveAttribute(
     'href',
     /^https:\/\/uscode\.house\.gov\//,
   );
+
+  // The unsettled rule says what is not settled.
+  const unsettled = await open(snap, 'Not settled yet');
+  await expect(unsettled.getByText(/It has not published the list for 2027/).first()).toBeVisible();
 });
 
-test('the letter leaves unchecked citations off until the person adds them', async ({ page }) => {
+test('every expander opens and closes from the keyboard', async ({ page }) => {
+  await reachResult(page, WORKER);
+  const more = moreAbout(page, 'SNAP');
+  const labels = ['Why', 'Ways to meet the rule', 'What else to tell ODHS', 'Proof to keep', 'Timing', 'Not settled yet'];
+
+  await expect(more.locator(':scope > details > summary')).toHaveText(labels.map((label) => new RegExp(`^${label}`)));
+  for (const label of labels) {
+    const details = expander(more, label);
+    const summary = details.locator('summary').first();
+
+    await summary.focus();
+    await expect(summary).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(details).toHaveAttribute('open', '');
+    await page.keyboard.press('Space');
+    await expect(details).not.toHaveAttribute('open', '');
+  }
+
+  // Tab reaches the first one from the heading, so no expander needs a mouse.
+  await page.getByRole('heading', { level: 2, name: 'More about SNAP' }).evaluate((heading) => {
+    (heading as HTMLElement).tabIndex = -1;
+    (heading as HTMLElement).focus();
+  });
+  await page.keyboard.press('Tab');
+  await expect(expander(more, 'Why').locator('summary').first()).toBeFocused();
+});
+
+test('the letter adds the checked citations unless the person takes them off', async ({ page }) => {
   await reachResult(page, PARENT);
 
   const citations = page.getByRole('checkbox', { name: /Add the law citations to the letter/ });
 
+  await expect(citations).toBeChecked();
+  await expect(citations).toHaveAccessibleName(/We checked them against the official text on December 28, 2026/);
+  await expect(page.getByText('We have not confirmed this name.')).toHaveCount(0);
+  await expect(page.getByText('We have not confirmed this phone number.')).toHaveCount(0);
+  await citations.uncheck();
   await expect(citations).not.toBeChecked();
-  await expect(citations).toHaveAccessibleName(/We have not checked these citations against the official text yet/);
-  await expect(page.getByText('We have not confirmed this name.')).toBeVisible();
-  await expect(page.getByText('We have not confirmed this phone number.')).toBeVisible();
+});
+
+test('what to do next lists Oregon\u2019s phone lines, the online account and how to report', async ({ page }) => {
+  await reachResult(page, PARENT);
+  const ways = page.getByRole('heading', { name: 'How to report your hours or an exemption' }).locator('xpath=..');
+
+  await expect(ways.getByRole('link', { name: '800-699-9075' })).toHaveAttribute('href', 'tel:800-699-9075');
+  await expect(ways.getByRole('link', { name: '833-947-1694' })).toHaveAttribute('href', 'tel:833-947-1694');
+  await expect(ways.getByRole('link', { name: /benefits\.oregon\.gov/ })).toHaveAttribute('href', 'https://benefits.oregon.gov');
+  await expect(ways.getByText(/Log in to your ONE account/)).toBeVisible();
+  await expect(ways.getByText('Monday to Friday, 8 a.m. to 5 p.m. Pacific Time', { exact: false }).first()).toBeVisible();
+  await expect(ways.getByText('PO Box 14015')).toBeVisible();
 });
 
 /* ─────────────────────── Moving through the questions ─────────────────────── */
@@ -306,22 +431,24 @@ test('Back shows the earlier answer again, for every kind of question', async ({
   await page.getByRole('checkbox', { name: /I have a health problem/ }).check();
   await page.getByRole('checkbox', { name: /I get SSI/ }).check();
   await next(page);
-  await expect(page.getByText(`Question ${HEALTH_QUESTION + 1}`, { exact: true })).toBeVisible();
+  // SSI exempts a person from the SNAP rule, so the check ends here.
+  await expect(page.getByRole('heading', { level: 1, name: RESULT_HEADING })).toBeVisible();
 
   // Act and assert: each step back shows what was answered.
+  await page.getByRole('button', { name: 'Change my answers' }).click();
+  await expect(page.getByText(`Question ${HEALTH_QUESTION}`, { exact: true })).toBeVisible();
   const back = page.getByRole('button', { name: 'Back' });
-  await back.click();
   await expect(page.getByRole('checkbox', { name: /I have a health problem/ })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: /I get SSI/ })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'None of these' })).not.toBeChecked();
   await back.click();
   await expect(page.getByRole('radio', { name: 'No', exact: true })).toBeChecked();
-  for (let i = 0; i < 4; i += 1) await back.click();
+  for (let i = 0; i < 3; i += 1) await back.click();
   await expect(page.getByRole('combobox')).toHaveValue('Multnomah');
   await back.click();
   await expect(page.getByRole('textbox')).toHaveValue('30');
   await back.click();
-  await expect(page.getByRole('radio', { name: 'Both' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'SNAP food benefits' })).toBeChecked();
 
   // Going forward again keeps the later answers too.
   await next(page);
@@ -332,7 +459,7 @@ test('changing an answer from the result changes the result', async ({ page }) =
   await reachResult(page, PARENT);
 
   await page.getByRole('button', { name: 'Change my answers' }).click();
-  await expect(page.getByRole('textbox')).toHaveValue('4');
+  await expect(page.getByRole('textbox')).toHaveValue('5');
   await page.getByRole('textbox').fill('15');
   await next(page);
 
@@ -439,11 +566,13 @@ test('the whole check writes nothing to storage or cookies and sends nothing any
   await page.getByLabel('Your name').fill('Maria Ortega');
   await page.getByLabel('Case number or Oregon ID').fill('AB123456');
   await page.getByText('Add your birth date, phone or address').click();
+  await expect(page.getByLabel('Date of birth')).toBeVisible();
   await page.getByLabel('Date of birth').fill('1992-04-05');
   await page.getByLabel('Phone number').fill('503-555-0142');
   await page.getByLabel('Mailing address').fill('12 Main St\nPortland, OR 97202');
   await page.getByRole('checkbox', { name: /I will send proof with the letter/ }).check();
-  await page.getByRole('checkbox', { name: /Add the law citations to the letter/ }).check();
+  await expect(page.getByRole('checkbox', { name: /Add the law citations to the letter/ })).toBeChecked();
+  await openEverything(page);
   await downloadedBytes(page, 'Make my exemption letter');
   await downloadedBytes(page, 'Make my next steps page');
   await page.getByRole('button', { name: 'Start over' }).click();

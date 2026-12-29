@@ -3,6 +3,7 @@ import {
   OHP_LIMITS,
   RULES,
   SNAP_LIMITS,
+  UNCONFIRMED_FACTS,
   fill,
   type CoverageAnswers,
   type CoverageResult,
@@ -12,6 +13,7 @@ import {
   type ProgramOutcome,
   type Rule,
   type RuleId,
+  type UnconfirmedFacts,
 } from '@/lib/coverage';
 import { COVERAGE_CONTACTS, type CoverageContacts } from '@/lib/coverage/contacts';
 import type {
@@ -23,8 +25,9 @@ import type {
 } from '@/lib/coverage/documents';
 
 import { COVERAGE_COPY, type LetterGroundKey } from './copy';
+import { checkedOn, longDate, ohpDates } from './resultLayout';
 
-type Rules = Readonly<Record<RuleId, Pick<Rule, 'citation' | 'verified'>>>;
+type Rules = Readonly<Record<RuleId, Pick<Rule, 'citation' | 'verified' | 'lastChecked' | 'status'>>>;
 
 const LOCALE = COVERAGE_STRINGS_EN.locale;
 
@@ -62,9 +65,16 @@ export function joinPrograms(programs: readonly ProgramId[]): string {
 
 /* ─────────────────────── Exemption letter ─────────────────────── */
 
-const LETTER_VALUES: Partial<Record<LetterGroundKey, Record<string, number>>> = {
+/** A rule's plain name from the module, ready to follow "I am": "In a SNAP household" becomes "in a SNAP household". */
+function ruleNameInSentence(ruleId: RuleId): string {
+  const label = COVERAGE_STRINGS_EN.ruleLabels[ruleId];
+  return label.charAt(0).toLocaleLowerCase(LOCALE) + label.slice(1);
+}
+
+const LETTER_VALUES: Partial<Record<LetterGroundKey, Record<string, number | string>>> = {
   ohp_child: { maxAge: OHP_LIMITS.childMaxAge.value },
   ohp_foster: { underAge: OHP_LIMITS.fosterYouthMaxAge.value + 1 },
+  ohp_snap_work_rule: { rule: ruleNameInSentence('ohp.exempt.snap_work_rule') },
   snap_child: { underAge: SNAP_LIMITS.childUnderAge.value },
 };
 
@@ -86,6 +96,8 @@ export interface LetterReason {
   citation: string;
   /** False while any rule behind the citation is unchecked against the official text. */
   citationVerified: boolean;
+  /** ISO date the rules behind the citation were checked, or null while any is unchecked. */
+  citationChecked: string | null;
 }
 
 /**
@@ -107,6 +119,7 @@ export function letterReasons(outcome: ProgramOutcome, rules: Rules = RULES): Le
       proofHint: ground.proof,
       citation: citations.join('; '),
       citationVerified: ground.ruleIds.every((id) => rules[id].verified),
+      citationChecked: checkedOn(ground.ruleIds, rules),
     };
   });
 }
@@ -236,14 +249,103 @@ function mergeByText(outcomes: readonly ProgramOutcome[], pick: (outcome: Progra
   return [...programsByLine.entries()].map(([text, programs]) => ({ text, programs }));
 }
 
+/** One way to reach the agency: a phone line, the online account, an office, an address. */
+export interface ReportingWay {
+  id: string;
+  label: string;
+  value: string;
+  /** `tel:`, `mailto:` or `https:` link for the value, when it has one. */
+  href?: string;
+  note?: string;
+}
+
 /**
- * The page a person keeps: what to tell the agency, what to keep and who to
- * call. It carries no dates, because none is confirmed yet.
+ * How Oregon says to report hours or an exemption, for the programs a person
+ * is on. Every name, number and address comes from `lib/coverage/contacts.ts`,
+ * which names the oregon.gov page each was read on.
+ */
+export function reportingWays(
+  programs: readonly ProgramId[],
+  contacts: CoverageContacts = COVERAGE_CONTACTS
+): ReportingWay[] {
+  const copy = COVERAGE_COPY.papers.steps.ways;
+  const unverified = contacts.verified ? {} : { note: COVERAGE_COPY.papers.contactUnverified };
+  const ways: ReportingWay[] = [];
+
+  for (const program of programs) {
+    const { line, phone, hours } = contacts.programs[program];
+    ways.push({
+      id: `phone:${program}`,
+      label: fill(copy.phone[program].label, { line }),
+      value: phone,
+      href: `tel:${phone}`,
+      note: fill(copy.phone[program].note, { hours }),
+      ...unverified,
+    });
+  }
+  // ODHS takes other SNAP changes on the ONE line, which an OHP member already has above.
+  if (programs.includes('snap') && !programs.includes('ohp')) {
+    const { line, phone, hours } = contacts.programs.ohp;
+    ways.push({
+      id: 'phone:changes',
+      label: fill(copy.phoneChanges.label, { line }),
+      value: phone,
+      href: `tel:${phone}`,
+      note: fill(copy.phoneChanges.note, { hours }),
+      ...unverified,
+    });
+  }
+  if (!contacts.verified) return ways;
+
+  ways.push({
+    id: 'online',
+    label: fill(copy.online.label, { name: contacts.online.name }),
+    value: contacts.online.display,
+    href: contacts.online.url,
+    note: fill(copy.online.note, { app: contacts.online.app }),
+  });
+  ways.push({
+    id: 'in-person',
+    label: copy.inPerson.label,
+    value: contacts.inPerson.display,
+    href: contacts.inPerson.url,
+    note: copy.inPerson.note,
+  });
+  if (programs.includes(contacts.email.program)) {
+    ways.push({
+      id: 'email',
+      label: copy.email.label,
+      value: contacts.email.address,
+      href: `mailto:${contacts.email.address}`,
+      note: copy.email.note,
+    });
+  }
+  if (programs.includes(contacts.mail.program)) {
+    ways.push({ id: 'mail:ohp', label: copy.mail.label, value: contacts.mail.lines.join(', ') });
+  }
+  if (programs.includes('snap')) {
+    ways.push({ id: 'mail:snap', label: copy.mail.labelSnap, value: copy.mail.valueSnap });
+  }
+  if (programs.includes(contacts.help.program)) {
+    ways.push({ id: 'help', label: copy.help.label, value: contacts.help.display, href: contacts.help.url, note: copy.help.note });
+  }
+  return ways;
+}
+
+interface NextStepsOptions {
+  contacts?: CoverageContacts;
+  facts?: UnconfirmedFacts;
+}
+
+/**
+ * The page a person keeps: what to tell the agency, what to keep, how to
+ * report and who to call. The only dates on it are the ones Oregon has
+ * published for the OHP rule; it never prints a deadline of our own.
  */
 export function nextStepsInput(
   result: CoverageResult,
   person: PersonDetails,
-  contacts: CoverageContacts = COVERAGE_CONTACTS
+  { contacts = COVERAGE_CONTACTS, facts = UNCONFIRMED_FACTS }: NextStepsOptions = {}
 ): NextStepsInput {
   const copy = COVERAGE_COPY.papers;
   const several = result.programs.length > 1;
@@ -263,17 +365,26 @@ export function nextStepsInput(
 
   const input: NextStepsInput = {
     steps,
-    contacts: result.programs.map((outcome) => {
-      const { org, phone } = contacts.programs[outcome.program];
-      return {
-        label: fill(copy.steps.contactLabel, { org, programs: joinPrograms([outcome.program]) }),
-        value: phone,
-        ...(contacts.verified ? {} : { note: copy.contactUnverified }),
-      };
-    }),
+    contacts: reportingWays(
+      result.programs.map((outcome) => outcome.program),
+      contacts
+    ).map(({ label, value, note }) => ({ label, value, ...(note ? { note } : {}) })),
   };
+
+  const dates = result.programs.map((outcome) => ohpDates(outcome, facts)).find((found) => found !== null);
+  if (dates) {
+    input.dates = [
+      { label: copy.steps.dates.ohpStart, date: dates.start },
+      ...(dates.through ? [{ label: copy.steps.dates.ohpNoClosure, date: dates.through }] : []),
+    ];
+  }
   if (person.name || person.caseNumber) {
     input.person = { name: person.name, ...(person.caseNumber ? { caseNumber: person.caseNumber } : {}) };
   }
   return input;
+}
+
+/** "We read them on <date>", for the note under the ways to report. */
+export function contactsReadLine(contacts: CoverageContacts = COVERAGE_CONTACTS): string {
+  return fill(COVERAGE_COPY.papers.steps.waysSource, { date: longDate(contacts.read) });
 }

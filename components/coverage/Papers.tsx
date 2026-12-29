@@ -16,6 +16,7 @@ import {
 
 import { COVERAGE_COPY } from './copy';
 import {
+  contactsReadLine,
   currentMonthValue,
   exemptionLetterInputs,
   formatPay,
@@ -25,10 +26,12 @@ import {
   monthChoices,
   nextStepsInput,
   personDetails,
+  reportingWays,
   usualMonthlyPay,
   type LetterReason,
   type PersonForm,
 } from './documentInputs';
+import { longDate } from './resultLayout';
 
 const copy = COVERAGE_COPY.papers;
 
@@ -73,8 +76,12 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
   const reasons = useMemo(() => result.programs.flatMap((outcome) => letterReasons(outcome)), [result]);
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
   const [sendProof, setSendProof] = useState(false);
+  // Checked citations go on the letter unless the person takes them off;
+  // unchecked ones stay off unless the person adds them.
   const citationsVerified = reasons.every((reason) => reason.citationVerified);
+  const citationsChecked = reasons.map((reason) => reason.citationChecked).sort()[0] ?? null;
   const [addCitations, setAddCitations] = useState(citationsVerified);
+  const ways = useMemo(() => reportingWays(result.programs.map((outcome) => outcome.program)), [result]);
 
   const logOutcomes = useMemo(() => hoursOutcomes(result), [result]);
   const [months] = useState(() => monthChoices(new Date()));
@@ -103,6 +110,7 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
 
   const details = personDetails(person);
   const letterPrograms = [...new Set(reasons.map((reason) => reason.program))];
+  const letterOrgs = [...new Set(letterPrograms.map((program) => COVERAGE_CONTACTS.programs[program].org))];
   const month = months.find((choice) => choice.value === monthValue) ?? months[0];
   const pay = usualMonthlyPay(answers);
 
@@ -181,25 +189,32 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
                 />
                 <span>
                   <span style={{ fontWeight: 600 }}>{copy.letter.citations}</span>
-                  {!citationsVerified && (
-                    <span style={{ display: 'block', ...NOTE_STYLE }}>{copy.letter.citationsUnverified}</span>
-                  )}
+                  <span style={{ display: 'block', ...NOTE_STYLE }}>
+                    {citationsVerified && citationsChecked
+                      ? fill(copy.letter.citationsChecked, { date: longDate(citationsChecked) })
+                      : copy.letter.citationsUnverified}
+                  </span>
                 </span>
               </label>
             </div>
             <div>
-              {letterPrograms.map((program) => (
-                <p key={program} style={NOTE_STYLE}>
-                  {fill(copy.letter.addressedTo, {
-                    program: COVERAGE_COPY.programShort[program],
-                    org: COVERAGE_CONTACTS.programs[program].org,
-                  })}
-                </p>
-              ))}
+              {letterOrgs.length === 1 && letterPrograms.length > 1 ? (
+                <p style={NOTE_STYLE}>{fill(copy.letter.addressedToAll, { org: letterOrgs[0] })}</p>
+              ) : (
+                letterPrograms.map((program) => (
+                  <p key={program} style={NOTE_STYLE}>
+                    {fill(copy.letter.addressedTo, {
+                      program: COVERAGE_COPY.programShort[program],
+                      org: COVERAGE_CONTACTS.programs[program].org,
+                    })}
+                  </p>
+                ))
+              )}
               {!COVERAGE_CONTACTS.verified && (
                 <p style={{ ...NOTE_STYLE, fontWeight: 600 }}>{copy.letter.addresseeUnverified}</p>
               )}
               {letterPrograms.length > 1 && <p style={NOTE_STYLE}>{copy.letter.twoLetters}</p>}
+              <p style={NOTE_STYLE}>{copy.letter.howToSend}</p>
             </div>
           </PaperCard>
         )}
@@ -248,33 +263,31 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
           status={status.steps}
           onMake={makeSteps}
         >
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-            {result.programs.map((outcome) => {
-              const contact = COVERAGE_CONTACTS.programs[outcome.program];
-              return (
-                <li key={outcome.program} style={NOTE_STYLE}>
-                  {fill(copy.steps.contactLabel, {
-                    org: contact.org,
-                    programs: COVERAGE_COPY.programShort[outcome.program],
-                  })}
-                  {': '}
-                  <a
-                    href={`tel:${contact.phone}`}
-                    className="tabular"
-                    style={{
-                      fontWeight: 600,
-                      color: 'oklch(0.40 0.10 150)',
-                      textDecoration: 'underline',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {contact.phone}
-                  </a>
+          <div>
+            <h4 style={{ ...LABEL_STYLE, margin: '0 0 8px' }}>{copy.steps.waysTitle}</h4>
+            <ul className="flex flex-col" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 10 }}>
+              {ways.map((way) => (
+                <li key={way.id} style={NOTE_STYLE}>
+                  <span style={{ color: 'var(--ink)', fontWeight: 600 }}>{way.label}: </span>
+                  {way.href ? (
+                    <a
+                      href={way.href}
+                      className="tabular"
+                      style={{ fontWeight: 600, color: 'oklch(0.40 0.10 150)', textDecoration: 'underline', overflowWrap: 'anywhere' }}
+                      {...(way.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    >
+                      {way.value}
+                      {way.href.startsWith('http') && <span className="sr-only"> {COVERAGE_COPY.rule.newTab}</span>}
+                    </a>
+                  ) : (
+                    <span style={{ color: 'var(--ink)' }}>{way.value}</span>
+                  )}
+                  {way.note && <span style={{ display: 'block' }}>{way.note}</span>}
                 </li>
-              );
-            })}
-          </ul>
-          {!COVERAGE_CONTACTS.verified && <p style={{ ...NOTE_STYLE, fontWeight: 600 }}>{copy.contactUnverified}</p>}
+              ))}
+            </ul>
+            {COVERAGE_CONTACTS.verified && <p style={{ ...NOTE_STYLE, marginTop: 10 }}>{contactsReadLine()}</p>}
+          </div>
         </PaperCard>
       </div>
     </section>

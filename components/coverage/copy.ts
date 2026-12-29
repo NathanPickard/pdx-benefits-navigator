@@ -66,9 +66,11 @@ const letterGrounds: Record<LetterGroundKey, LetterGroundCopy> = {
     label: 'I was in foster care when I turned 18, and I am under {underAge}.',
     proof: 'A letter or record that shows I was in foster care at 18.',
   },
+  // The reason is the module's own name for the rule, so the letter claims
+  // what the rule says and no more: being under the SNAP work rules, not meeting them.
   ohp_snap_work_rule: {
-    label: 'I get SNAP, and I meet the SNAP work rule.',
-    proof: 'The same proof of hours I keep for SNAP.',
+    label: 'I am {rule}.',
+    proof: 'My latest SNAP notice, and the proof of hours I keep for SNAP.',
   },
   ohp_health_condition: {
     label:
@@ -161,7 +163,7 @@ export const COVERAGE_COPY = {
   intro: {
     eyebrow: 'Keep your coverage',
     title: 'Do the new work rules apply to you?',
-    lead: 'New federal rules ask some adults on the Oregon Health Plan (OHP) or SNAP to show 80 hours a month of work, school, service, or a work program. Other adults are exempt. Answer a few short questions to see where you appear to stand.',
+    lead: 'New federal work rules cover some adults on the Oregon Health Plan (OHP) or SNAP. They ask for 80 hours a month of work, school, service, or a work program. Other adults are exempt. Answer a few short questions to see where you appear to stand.',
     pills: ['About 2 minutes', 'No login, no key', 'Nothing stored'],
     points: [
       {
@@ -196,6 +198,7 @@ export const COVERAGE_COPY = {
       workProgramHours: 'hours a month',
       volunteerHours: 'hours a month',
       monthlyEarnings: 'a month',
+      householdMonthlyIncome: 'a month',
       earningsLast6Months: 'in 6 months',
     } satisfies Partial<Record<QuestionId, string>>,
     dollarSign: '$',
@@ -232,22 +235,38 @@ export const COVERAGE_COPY = {
     } satisfies Record<GroundCertainty, string>,
     hours: '{counted} of {required} hours a month',
     hoursShort: '{short} hours short',
+    /** Built from the dates in the module's facts. One sentence, shown at the top of the OHP result. */
+    ohpDates: {
+      both: 'The rule starts {start}, but Oregon says no one will lose OHP for it through {through}.',
+      startOnly: 'The rule starts {start}.',
+      sourceUpdated: 'Source: oregon.gov, updated {date}',
+      sourceRead: 'Source: oregon.gov, read {date}',
+    },
+    /** Printed before the phone number Oregon gives for the program's work rule. */
+    call: {
+      ohp: 'Call ONE Customer Service:',
+      snap: 'Call the SNAP work rules line:',
+    } satisfies Record<ProgramId, string>,
+    both: 'For both programs',
+    detailsTitle: 'More about {program}',
+    /** The labels of the result's parts. All but `next` and `deciders` open and close. */
     sections: {
+      next: 'Do this next',
       why: 'Why',
-      possible: 'What may also apply',
+      possible: 'What else may apply',
       options: 'Ways to meet the rule',
       deciders: 'What would settle it',
-      tell: 'What to tell {agency}',
-      keep: 'What proof to keep',
+      tell: 'What else to tell {agency}',
+      keep: 'Proof to keep',
       timing: 'Timing',
-      caveats: 'Still open',
+      caveats: 'Not settled yet',
     },
     proofLabel: 'Proof:',
     askLabel: 'Ask:',
     notFinal: 'Not settled yet',
     draft: {
       title: 'The law quotes here are a working draft.',
-      body: 'We have not checked this wording against the official text yet. Each quote marked \u201CNot yet checked\u201D has a link to the official text.',
+      body: 'We have not checked some of this wording against the official text yet. Each quote marked \u201CNot yet checked\u201D has a link to the official text.',
     },
     change: 'Change my answers',
     startOver: 'Start over',
@@ -259,6 +278,7 @@ export const COVERAGE_COPY = {
 
   rule: {
     summary: 'The rule in the law\u2019s words',
+    checked: 'Checked against the official text on {date}.',
     unverifiedTag: 'Not yet checked',
     unverified: 'We have not checked this wording against the official text yet.',
     notFinal: 'Not settled yet.',
@@ -289,11 +309,14 @@ export const COVERAGE_COPY = {
       sendProof: 'I will send proof with the letter',
       sendProofHint: 'The letter then lists the proof for each reason. Leave this off if you are not sending proof yet.',
       citations: 'Add the law citations to the letter',
+      citationsChecked: 'We checked them against the official text on {date}.',
       citationsUnverified:
         'We have not checked these citations against the official text yet. They stay off the letter unless you add them.',
       citationLabel: 'Law or rule:',
-      addressedTo: 'The {program} letter is addressed to {org}.',
+      addressedTo: 'The {program} letter goes to {org}.',
+      addressedToAll: 'Each letter goes to {org}.',
       addresseeUnverified: 'We have not confirmed this name. Check it on a letter from the agency.',
+      howToSend: 'Ways to send it are listed under \u201CWhat to do next\u201D.',
       twoLetters: 'You get one letter for each program, in one file.',
       button: 'Make my exemption letter',
       fileName: 'exemption-letters.pdf',
@@ -313,11 +336,55 @@ export const COVERAGE_COPY = {
     },
     steps: {
       title: 'What to do next',
-      body: 'One page with your steps and who to call. It is for you, not for the agency.',
+      body: 'One page with your steps, who to call, and how to report. It is for you, not for the agency.',
       button: 'Make my next steps page',
       keep: 'Keep: {item}',
       forPrograms: 'For {programs}',
-      contactLabel: '{org} ({programs})',
+      waysTitle: 'How to report your hours or an exemption',
+      waysSource: 'These are the ways Oregon lists on oregon.gov. We read them on {date}.',
+      /** One line for each way to reach the agency. `{name}` values come from `lib/coverage/contacts.ts`. */
+      ways: {
+        phone: {
+          ohp: {
+            label: 'Phone for OHP ({line})',
+            note: 'Call to report your hours or an exemption, or to ask a question. Open {hours}.',
+          },
+          snap: {
+            label: 'Phone for SNAP work rules ({line})',
+            note: 'Call to report an exemption, give proof, or ask a question. Open {hours}. You can ask for an interpreter.',
+          },
+        } satisfies Record<ProgramId, { label: string; note: string }>,
+        phoneChanges: {
+          label: 'Phone for other SNAP changes ({line})',
+          note: 'Call to report a change, like fewer work hours. Open {hours}.',
+        },
+        online: {
+          label: 'Online ({name})',
+          note: 'Log in to your ONE account. There you can report your hours, your activities, or an exemption. The {app} app works too.',
+        },
+        inPerson: {
+          label: 'In person',
+          note: 'Go to a local ODHS office. This site lists them.',
+        },
+        email: {
+          label: 'Email for SNAP work rules',
+          note: 'Put in your full name and your phone number. Say the best time to reach you. Add your SNAP case number if you have one. Say which exemption fits you, or how you meet the rule. Add proof, like a pay stub or a signed letter.',
+        },
+        mail: {
+          label: 'Mail for OHP',
+          labelSnap: 'Mail for SNAP',
+          valueSnap: 'Use the mailing address on your SNAP notices',
+        },
+        help: {
+          label: 'Help with OHP',
+          note: 'Find a certified OHP helper near you.',
+        },
+      },
+      /** Labels for the dates Oregon has confirmed, printed on the next steps page. */
+      dates: {
+        ohpStart: 'The OHP work rule starts',
+        ohpNoClosure: 'Oregon says no one loses OHP for the rule through',
+      },
     },
     contactUnverified: 'We have not confirmed this phone number. Check it on a letter from the agency.',
     working: 'Making your PDF\u2026',
