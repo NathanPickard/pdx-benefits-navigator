@@ -503,3 +503,30 @@ test('Preschool for All gives the application help line first', () => {
   // https://multco.us/programs/preschool-all
   assert.match(programOf('multco-preschool-for-all').contact_phone ?? '', /^503-988-7818/);
 });
+
+// ──── SUN Community Schools ────
+
+test('SUN is open to all ages', () => {
+  // https://multco.us/programs/sun-community-schools, "Who can participate?"
+  assert.equal(programOf('sun-service-system').eligibility.must_have_children_under, undefined);
+  const text = requirementsOf('sun-service-system');
+  assert.match(text, /open to people of all ages/);
+  assert.match(text, /Never mark a household no because it has no children/);
+  assert.match(text, /With no child that age, estimate \$0/);
+});
+
+test('SUN is valued at what the county spends for each child served', () => {
+  // https://multco.us/file/25145a-27_adopted.pdf/download
+  const perChild = Math.round(11861201 / 16000);
+  assert.deepEqual(programOf('sun-service-system').estimated_annual_value, {
+    min: perChild,
+    max: 3 * perChild,
+    median: perChild,
+  });
+  assert.deepEqual(officialRange(programOf('sun-service-system')), [perChild, 10 * perChild]);
+});
+
+test('SUN gives a phone number the county publishes', () => {
+  // https://multco.us/programs/sun-community-schools (page footer)
+  assert.match(programOf('sun-service-system').contact_phone ?? '', /^503-823-4000/);
+});

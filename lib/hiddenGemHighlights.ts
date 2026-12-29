@@ -39,11 +39,11 @@ export const HIDDEN_GEM_HIGHLIGHTS: readonly HiddenGemHighlight[] = [
   },
   {
     programId: 'sun-service-system',
-    name: 'SUN Service System',
-    value: '$1,000 – $6,000',
+    name: 'SUN Community Schools',
+    value: '$741 / yr per child',
     jurisdiction: 'multnomah',
     blurb:
-      'After-school, family meals, mental health, and basic-needs case management.',
+      'After-school programs, food pantries, health links, and adult classes, open to all ages.',
   },
   {
     programId: 'multco-eviction-prev',
@@ -74,7 +74,7 @@ export const HIDDEN_GEM_HIGHLIGHTS: readonly HiddenGemHighlight[] = [
 export const MARQUEE_ITEMS: readonly MarqueeItem[] = [
   { programId: 'pdx-renter-relocation', name: 'Portland Renter Relocation', value: '$4,500' },
   { programId: 'cep-weatherization', name: 'CEP Home Weatherization', value: 'up to $15,000' },
-  { programId: 'sun-service-system', name: 'SUN Service System', value: '$3,000' },
+  { programId: 'sun-service-system', name: 'SUN Community Schools', value: '$741 / child' },
   { programId: 'multco-eviction-prev', name: 'Multnomah Eviction Prevention', value: '$2,000' },
   { programId: 'pdx-water-fa', name: 'Water Bureau Discount', value: '80% off' },
   { programId: 'transportation-wallet', name: 'Transportation Wallet', value: '$308 / yr' },

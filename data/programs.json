@@ -1055,32 +1055,83 @@
     "jurisdiction": "multnomah",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "We ensure that the future is in good hands by making sure young people have access to a full range of opportunities throughout their childhood. SUN Community Schools offer after school programs, quality instruction, enrichment, and extra-curricular activities, links to food, shelter, and help with energy bills, connection to health and mental health services, and adult education and recreation.",
+    "description": "SUN Community Schools are neighborhood schools with programs beyond the school day: after-school activities, food pantries, links to shelter and help with energy bills, health and mental health connections, family events, and adult classes such as English and computer skills. Open to all ages.",
     "legal_basis": "Multnomah County program",
     "estimated_annual_value": {
-      "min": 1000,
-      "max": 6000,
-      "median": 3000
+      "min": 741,
+      "max": 2223,
+      "median": 741
     },
     "eligibility": {
-      "must_have_children_under": 18,
       "must_reside_in": [
         "multnomah"
       ],
       "other_requirements": [
-        "Child must attend or live near a SUN school"
+        "SUN Community Schools are open to people of all ages, with a focus on students in the immediate school community. Never mark a household no because it has no children: adults can use food pantries, English and computer classes, and recreation at many sites",
+        "Some services have their own eligibility rules, and not every school is a SUN Community School. The intake does not ask which school is nearby, so this is unknown for every household. With a child age 5 through 17, still estimate a value. With no child that age, estimate $0, because the county publishes a cost only for children, and name the adult programs in reasoning",
+        "The value is what the county spends for each child served: $741 a year for each child age 5 through 17"
       ]
     },
     "application_url": "https://multco.us/programs/sun-community-schools",
     "application_method": "in_person",
     "documents_required": [
-      "Child's school enrollment",
-      "Photo ID"
+      "None listed by the county. Ask the site manager what a program needs"
     ],
-    "processing_time": "Same day for most programs",
-    "contact_phone": "503-988-6295",
-    "contact_org": "Department of County Human Services",
-    "source_url": "https://multco.us/programs/sun-community-schools"
+    "processing_time": "Not published. Each school signs people up for its own programs",
+    "contact_phone": "503-823-4000 (county information line). Each school has its own site manager: see the SUN Community School Contact List",
+    "contact_org": "SUN site manager at your local school; Multnomah County Department of County Human Services",
+    "source_url": "https://multco.us/programs/sun-community-schools",
+    "benefit_schedule": {
+      "description": "What Multnomah County spends in a year for each child ages 5 through 18 served at a SUN Community School, fiscal year 2027 budget",
+      "unit": "usd_annual",
+      "amounts": [
+        {
+          "condition": "1 school-aged child",
+          "value": 741
+        },
+        {
+          "condition": "2 school-aged children",
+          "value": 1482
+        },
+        {
+          "condition": "3 school-aged children",
+          "value": 2223
+        },
+        {
+          "condition": "4 school-aged children",
+          "value": 2964
+        },
+        {
+          "condition": "5 school-aged children",
+          "value": 3705
+        },
+        {
+          "condition": "6 school-aged children",
+          "value": 4446
+        },
+        {
+          "condition": "7 school-aged children",
+          "value": 5187
+        },
+        {
+          "condition": "8 school-aged children",
+          "value": 5928
+        },
+        {
+          "condition": "9 school-aged children",
+          "value": 6669
+        },
+        {
+          "condition": "10 school-aged children",
+          "value": 7410
+        }
+      ]
+    },
+    "info_urls": [
+      "https://multco.us/file/sun_community_school_contact_list-0/download",
+      "https://multco.us/programs/sun-service-system"
+    ],
+    "last_verified": "2026-12-29"
   },
   {
     "id": "advsd",

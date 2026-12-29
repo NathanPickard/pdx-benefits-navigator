@@ -607,5 +607,37 @@
     "expect": ["$18,228", "$26,004"],
     "check": "auto",
     "method": "Fiscal year 2027 (July 2026 through June 2027) payment to providers: $18,228 for a school-day, school-year seat and $26,004 for a full-year seat. The median is the midpoint, $22,116. The schedule doubles both for two children."
+  },
+  {
+    "id": "sun-who-can-participate",
+    "covers": ["sun-service-system.eligibility", "sun-service-system.contact_phone"],
+    "url": "https://multco.us/programs/sun-community-schools",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "open to all ages, with a focus on students in the immediate school community",
+      "503-823-4000",
+      "English classes, computer skills"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "sun-open-to-everyone",
+    "covers": ["sun-service-system.eligibility"],
+    "url": "https://multco.us/programs/sun-service-system",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["open to everyone. Eligibility requirements may apply for some services"],
+    "check": "auto"
+  },
+  {
+    "id": "sun-cost-per-child",
+    "covers": ["sun-service-system.estimated_annual_value", "sun-service-system.benefit_schedule"],
+    "url": "https://multco.us/file/25145a-27_adopted.pdf/download",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["$11,861,201", "16,000"],
+    "check": "auto",
+    "method": "Fiscal year 2027 adopted budget, $11,861,201, divided by the target of 16,000 children ages 5 through 18 served = $741 a child. Minimum and median: one child. Maximum: three children, $2,223; the schedule goes to the 10 children the intake accepts. The county figure leaves out what schools and partners add, so it is a low estimate."
   }
 ]
