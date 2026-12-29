@@ -411,3 +411,62 @@ test('OHP is valued per covered person at the 2027 rates', () => {
     median: adult,
   });
 });
+
+// ──── ERDC child care ────
+
+test('ERDC does not require a job', () => {
+  // https://www.oregon.gov/delc/programs/pages/erdc.aspx
+  // https://www.oregon.gov/delc/programs/pages/copays-billing.aspx: "Students no longer need to work"
+  assert.equal(programOf('erdc').eligibility.employment_required, undefined);
+  const text = requirementsOf('erdc');
+  for (const activity of [/working/, /going to school/i, /TANF/, /medical leave/, /Child Welfare/]) {
+    assert.match(text, activity);
+  }
+  assert.match(text, /A job is not required/);
+  assert.match(text, /Any other answer is unknown, never no/);
+});
+
+test('ERDC takes a teenager only in special circumstances', () => {
+  // https://www.oregon.gov/delc/programs/pages/erdc.aspx
+  assert.equal(programOf('erdc').eligibility.must_have_children_under, 18);
+  assert.match(requirementsOf('erdc'), /under 13, or age 13 through 17.*special circumstances.*unknown: estimate \$0/);
+});
+
+test('ERDC gives the starting and the ongoing income limits', () => {
+  // OAR 414-175-0050, https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=7871
+  const { eligibility } = programOf('erdc');
+  assert.equal(eligibility.income_max_pct_fpl, 200);
+  const text = requirementsOf('erdc');
+  assert.match(text, /larger than 8 uses the limit for 8, which is \$9,287 a month/);
+  assert.match(text, /250% of the federal poverty level or 85% of state median income, whichever is higher/);
+  for (const limit of ['$5,926', '$7,321', '$8,715', '$10,109', '$11,504', '$11,765', '$12,026']) {
+    assert.ok(text.includes(limit), limit);
+  }
+});
+
+test('ERDC is open at any immigration status', () => {
+  // https://www.oregon.gov/delc/programs/pages/erdc.aspx
+  assert.equal(programOf('erdc').eligibility.citizenship_status, 'any');
+  assert.match(requirementsOf('erdc'), /not counted in a public charge test/);
+});
+
+test('ERDC says the waitlist is active and what changes on January 1, 2027', () => {
+  // https://www.oregon.gov/delc/programs/pages/erdc.aspx
+  const text = requirementsOf('erdc');
+  assert.match(text, /active waitlist/);
+  assert.match(text, /a place is not guaranteed/);
+  assert.match(text, /TA-DVS/);
+  assert.match(text, /Through December 31, 2026, families that get TANF.*starting January 1, 2027, they do not/);
+  assert.match(programOf('erdc').processing_time, /waitlist/);
+});
+
+test('the ERDC range comes from the Portland provider rates', () => {
+  // https://www.oregon.gov/delc/programs/pages/rates.aspx (Group Area A, registered family)
+  const preschool = 1033.33 * 12;
+  assert.deepEqual(programOf('erdc').estimated_annual_value, {
+    min: 700 * 12,
+    max: Math.round(preschool * 4),
+    median: Math.round(preschool),
+  });
+  assert.match(requirementsOf('erdc'), /Count at most four children/);
+});

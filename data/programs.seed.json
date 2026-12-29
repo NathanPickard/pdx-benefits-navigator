@@ -235,38 +235,44 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "A child care subsidy program that helps families pay for child care and registration fees. Families may qualify if they are working, attending school, receiving cash assistance (TANF), on medical leave, or participating in certain Child Welfare programs.",
+    "description": "Helps families pay for child care while the adults work, go to school or are on medical leave, or while the family gets TANF or takes part in certain Child Welfare programs. ERDC has a waitlist: most new families join it when they apply.",
     "legal_basis": "ORS 329A",
     "estimated_annual_value": {
-      "min": 8000,
-      "max": 18000,
-      "median": 12000
+      "min": 8400,
+      "max": 49600,
+      "median": 12400
     },
     "eligibility": {
       "income_max_pct_fpl": 200,
-      "must_have_children_under": 13,
-      "employment_required": true,
+      "must_have_children_under": 18,
       "must_reside_in": [
         "oregon"
       ],
+      "citizenship_status": "any",
       "other_requirements": [
-        "Income limit to newly qualify is 200% FPL; already-enrolled families may stay eligible up to 250% FPL (exit limit)",
-        "ERDC may have an active waitlist due to limited funding — confirm current status"
+        "Every parent or caretaker in the home needs ANY ONE of these activities: working (self-employment counts), going to school (college or job training, or high school or GED classes for a parent age 20 or younger), getting TANF, being on medical leave, or taking part in certain Child Welfare programs. A job is not required. An employed or self-employed answer is yes. Any other answer is unknown, never no, because the intake does not ask about school, TANF or medical leave: estimate $0 and say in reasoning, 'If you are in school, get TANF or are on medical leave, you can still qualify.' With two parents in the home, tell the family that both need an activity, unless one of them is physically or mentally unable to care for the child",
+        "The child must be under 13, or age 13 through 17 and in need of care because of special circumstances, such as a disability or a safety concern. When the only children are 13 through 17, this is unknown: estimate $0. It is no only when there is no child under 18",
+        "To start, household income must be under 200% of the federal poverty level. A family larger than 8 uses the limit for 8, which is $9,287 a month ($111,444 a year). A family that already gets ERDC keeps it up to 250% of the federal poverty level or 85% of state median income, whichever is higher: $5,926 a month for a family of 2, $7,321 for 3, $8,715 for 4, $10,109 for 5, $11,504 for 6, $11,765 for 7 and $12,026 for 8 or more. The intake does not ask whether a family already gets ERDC, so between the two limits the income requirement is unknown: estimate $0 and say that only a family already on ERDC can stay at this income. Above the higher limit it is no",
+        "Children qualify regardless of immigration status, and child care benefits are not counted in a public charge test. Oregon's Public Benefits Hotline for immigration questions is 800-520-5292",
+        "ERDC has an active waitlist (since November 2023). A family that applies now gets a place in line, not immediate help, and a place is not guaranteed. Two groups skip the waitlist when income is at or below 200% of the federal poverty level: families that get a TA-DVS (domestic violence) grant or got one in the last 3 months, and families referred by Child Welfare. Through December 31, 2026, families that get TANF or got it in the last 3 months, some families reapplying after their ERDC ended, and children in contracted slots with Baby Promise and certain Head Start programs also skip it; starting January 1, 2027, they do not. Monthly selections start in early 2027, and a selected family has 45 days to apply. Families must answer the yearly waitlist notice or they may be removed. Say in urgency_note that there is a waitlist and that applying now holds a place",
+        "The value is what ERDC can pay a licensed Portland provider for each child under 13, before the copay: use the median of estimated_annual_value for a child age 5 or younger and the minimum (part-time care) for a child age 6 through 12. Count at most four children"
       ]
     },
     "application_url": "https://www.oregon.gov/delc/programs/pages/erdc.aspx",
     "info_urls": [
-      "https://www.oregon.gov/delc/programs/pages/copays-billing.aspx"
+      "https://www.oregon.gov/delc/programs/pages/copays-billing.aspx",
+      "https://www.oregon.gov/delc/programs/pages/rates.aspx"
     ],
     "application_method": "online",
     "documents_required": [
-      "Pay stubs or proof of income"
+      "Pay stubs or other proof of income",
+      "Proof of your activity, such as work or school, if ODHS asks for it"
     ],
-    "processing_time": "30-45 days",
-    "renewal_cycle": "Annual",
-    "contact_phone": "800-699-9075",
-    "contact_org": "Department of Early Learning and Care (DELC)",
-    "source_url": "https://www.oregon.gov/delc/programs/pages/copays-billing.aspx",
+    "processing_time": "New families usually go on a waitlist, and wait times vary. An interview is required",
+    "renewal_cycle": "Once a year; start the renewal up to 45 days before your eligibility period ends",
+    "contact_phone": "1-800-699-9075",
+    "contact_org": "ONE Customer Service (Oregon Department of Human Services); Oregon Department of Early Learning and Care (DELC)",
+    "source_url": "https://www.oregon.gov/delc/programs/pages/erdc.aspx",
     "benefit_schedule": {
       "description": "Monthly copay amounts by family size and countable monthly income",
       "unit": "usd_monthly",
@@ -437,7 +443,8 @@
           "value": 130
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-29"
   },
   {
     "id": "oregon-eitc",

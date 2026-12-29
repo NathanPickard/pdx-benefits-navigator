@@ -497,5 +497,64 @@
     "expect": ["CHILD 01–05", "$266.45", "$1,078.96"],
     "check": "auto",
     "method": "Child row and minimum: the 2027 statewide rate for ages 1 through 5, $266.45 a month x 12 = $3,197. It is the lowest child rate (ages 6-18: $316.67; under age 1: $1,143.35), so the estimate for a child is a low one."
+  },
+  {
+    "id": "erdc-program-page",
+    "covers": [
+      "erdc.eligibility",
+      "erdc.renewal_cycle",
+      "erdc.documents_required",
+      "erdc.processing_time",
+      "erdc.contact_phone"
+    ],
+    "url": "https://www.oregon.gov/delc/programs/pages/erdc.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": [
+      "13 to 17 years old and needs care because of special circumstances",
+      "whichever is higher",
+      "ERDC currently has a waitlist",
+      "Starting January 1, 2027",
+      "not guaranteed to receive ERDC",
+      "regardless of their immigration status",
+      "800-520-5292"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "erdc-school-counts",
+    "covers": ["erdc.eligibility"],
+    "url": "https://www.oregon.gov/delc/programs/pages/copays-billing.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Students no longer need to work to qualify for child care assistance"],
+    "check": "auto"
+  },
+  {
+    "id": "erdc-rules",
+    "covers": ["erdc.eligibility", "erdc.benefit_schedule"],
+    "url": "https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=7871",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-01",
+    "expect": [
+      "every caretaker in the filing group must meet one of the following requirements",
+      "physically or mentally unable to provide adequate child care",
+      "applies to any need group larger than eight",
+      "$9,287",
+      "$8,715",
+      "incapable of self-care"
+    ],
+    "check": "auto",
+    "method": "OAR chapter 414, division 175: rules 0022 (children 13 through 17), 0023 (activities), 0025 (TANF and Child Welfare) and 0050 (income limits and copays). DELC also shows the charts on its copay page. All 41 copay rows were compared with DELC's own chart list on December 29, 2026."
+  },
+  {
+    "id": "erdc-rates",
+    "covers": ["erdc.estimated_annual_value"],
+    "url": "https://www.oregon.gov/delc/programs/pages/rates.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["effective as of January 1, 2026", "$1,033.33", "$700", "Group Area A: Portland"],
+    "check": "auto",
+    "method": "Maximum monthly rates for a registered family provider in Portland (Group Area A), before the copay. Minimum: one school-age child part time, $700 x 12 = $8,400. Median: one preschool child full time, $1,033.33 x 12 = $12,400. Maximum: four children at the median, $49,600; larger families are capped there. Child care centers can be paid more, up to $2,083 a month for an infant."
   }
 ]
