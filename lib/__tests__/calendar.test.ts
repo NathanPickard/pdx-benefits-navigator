@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { buildIcsCalendar, nextRenewalDate, renewalIntervalMonths } from '../calendar.js';
 import type { CalendarEntry } from '../calendar.js';
 import type { MatchResult, Program } from '../../types/program.js';
+import { PROGRAM_BY_ID } from '../programs.js';
 
 // ──── renewalIntervalMonths ────
 
@@ -33,6 +34,12 @@ test('renewalIntervalMonths: undefined → 12 (default)', () => {
 
 test('renewalIntervalMonths: unrecognized string → 12 (default)', () => {
   assert.equal(renewalIntervalMonths('Upon re-application'), 12);
+});
+
+test('renewalIntervalMonths: WIC is reminded at its shortest check, 6 months', () => {
+  // https://www.oregon.gov/oha/PH/HEALTHYPEOPLEFAMILIES/WIC/Documents/wic-coord/myth-busters-partners.pdf:
+  // infants and children "at 12 and 18 months, then once a year"
+  assert.equal(renewalIntervalMonths(PROGRAM_BY_ID.get('wic')?.renewal_cycle), 6);
 });
 
 // ──── nextRenewalDate ────

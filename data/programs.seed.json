@@ -693,7 +693,7 @@
     "legal_basis": "42 U.S.C. § 1786",
     "estimated_annual_value": {
       "min": 324,
-      "max": 1961,
+      "max": 7194,
       "median": 654
     },
     "eligibility": {
@@ -703,8 +703,8 @@
       ],
       "citizenship_status": "any",
       "other_requirements": [
-        "Someone in the household must be pregnant, breastfeeding (up to one year after the birth), recently postpartum (up to six months after the end of the pregnancy), or a child under age 5. The intake does not ask about breastfeeding or a recent birth, but it shows pregnancy and children's ages: a pregnancy or a child under 5 is yes; no pregnancy and no child under 5 is no",
-        "Qualifies by EITHER gross household income below 185% of the federal poverty level OR being enrolled in the Oregon Health Plan (OHP), SNAP, TANF or FDPIR (food distribution on Indian reservations) at any income. The intake does not show enrollment, so above 185% this requirement is unknown, not no. It is no only above 305% of the federal poverty level, the highest income limit for a child on OHP",
+        "Someone in the household must be pregnant, breastfeeding (up to one year after the birth), recently postpartum (up to six months after the end of the pregnancy), or a child under age 5. A pregnancy or a child under 5 is yes. The intake does not ask whether a pregnancy ended in the last 6 months, so with neither, this is unknown: estimate $0 and say in reasoning, 'If a pregnancy ended in the last 6 months, you can still get WIC. Call 211.' It is no only when the household is one person who is age 60 or older",
+        "Qualifies by EITHER gross household income below 185% of the federal poverty level OR being enrolled in the Oregon Health Plan (OHP), SNAP, TANF or FDPIR (food distribution on Indian reservations) at any income. The intake does not show enrollment, so above 185% this requirement is unknown at every income, never no. Up to 305% of the federal poverty level, a child under 5 can get OHP by income: still estimate a value for each child under 5, and tell the family to show proof of OHP enrollment or apply for OHP. Above 305%, or with no child under 5, estimate $0 and say in reasoning that a child in foster care or with a disability can be on OHP at any income",
         "A pregnant applicant who is over the income limit is measured again with one more household member for each expected baby. Use the limit for the household size plus one",
         "Citizenship and immigration status do not matter: WIC does not ask about them or about Social Security numbers",
         "WIC staff check for a nutritional need or risk at the first visit, and each person applies in person at a clinic. Put this in next_steps; do not list it as a requirement",
@@ -724,7 +724,7 @@
       "Proof of residence (Oregon ID, utility bill or rent receipt)"
     ],
     "processing_time": "Within 10 days for high-risk pregnant applicants, 20 days for everyone else (federal limits)",
-    "renewal_cycle": "Pregnancy: checked once at enrollment, then once after the birth. Infants and children: at enrollment, at 12 and 18 months, then once a year until age 5",
+    "renewal_cycle": "Every 6-12 months for infants and children (at 12 and 18 months, then once a year until age 5). Pregnancy: once at enrollment, then once after the birth",
     "contact_phone": "211 toll-free; TTY relay 711 or 1-800-735-2900",
     "contact_org": "Oregon Health Authority WIC Program",
     "last_verified": "2026-12-29",
@@ -732,6 +732,7 @@
     "benefit_schedule": {
       "description": "Fruit and vegetable part of the WIC food benefit, per participant, FY 2027 (October 1, 2026 through September 30, 2027). WIC also provides milk, eggs, cereal, infant formula and other foods, so the full benefit is worth more than these rows: use estimated_annual_value for the total.",
       "unit": "usd_monthly",
+      "kind": "partial_benefit",
       "amounts": [
         {
           "condition": "Child age 1 through 4",

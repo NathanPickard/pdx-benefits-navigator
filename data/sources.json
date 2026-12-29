@@ -165,6 +165,15 @@
     "check": "auto"
   },
   {
+    "id": "wic-ohp-any-income",
+    "covers": ["wic.eligibility"],
+    "url": "https://www.oregon.gov/odhs/providers-partners/idd/workerguides/odds-medicaid-guide-families.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["but may qualify based on their disability"],
+    "check": "auto"
+  },
+  {
     "id": "wic-ohp-child-limit",
     "covers": ["wic.eligibility"],
     "url": "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de5530.pdf",
@@ -190,7 +199,8 @@
     "checked_on": "2026-12-29",
     "changes_on": "2027-10-01",
     "expect": ["that currently receive $47, will increase by $1"],
-    "check": "auto"
+    "check": "auto",
+    "method": "The $48 row is inferred: this notice raises $47 to $48 for FY 2026, and the Montana notice in wic-produce-child-breastfeeding says the pregnant and postpartum amounts will not change for FY 2027. A person should confirm it in the USDA memo."
   },
   {
     "id": "wic-average-benefit",
@@ -200,7 +210,7 @@
     "changes_on": null,
     "expect": ["Data as of December 11, 2026", "54.47"],
     "check": "auto",
-    "method": "Median: Oregon's FY 2026 average of $54.47 a month per participant x 12 = $654. Maximum: three participants, $1,961."
+    "method": "Median: Oregon's FY 2026 average of $54.47 a month per participant x 12 = $654. Maximum: 11 participants at the median, $7,194: the 10 children the intake accepts plus one pregnant or postpartum person."
   },
   {
     "id": "school-meals-processing",

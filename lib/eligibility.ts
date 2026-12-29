@@ -105,7 +105,8 @@ ${JSON.stringify(programs, null, 2)}
      - percent_discount → estimate annual discount using the relevant base bill if you can reason about it; otherwise note the discount tier in reasoning and use a conservative midpoint
    Prefer benefit_schedule over the program's coarser "estimated_annual_value" range whenever both are present. If no schedule, fall back to estimated_annual_value, scaled by household composition.
 
-   A benefit_schedule's "kind" says what its numbers mean. Absent or "benefit" means the amounts above. Any other kind is NOT the benefit value — never report a row as estimated_annual_value, and never report $0 because a row is $0:
+   A benefit_schedule's "kind" says what its numbers mean. Absent or "benefit" means the amounts above. Any other kind is NOT the full benefit value — never report a row as estimated_annual_value, and never report $0 because a row is $0:
+     - kind "partial_benefit" → rows are only part of what the household receives (WIC's fruit and vegetable amounts). Take the dollar value from estimated_annual_value, scaled by household composition, even though the program has a schedule; mention a row only in reasoning.
      - kind "copay" → rows are what the household PAYS toward the service each period (ERDC child care copays). Take the dollar value from estimated_annual_value, scaled by household composition, and name the household's matching copay in reasoning (e.g. "your copay would likely be about $10/month").
      - kind "assessed_value_exemption" → rows are the home value exempt from property tax, not cash saved. Take the dollar value from estimated_annual_value and explain in reasoning that the exemption lowers the taxable value by the row amount.
 

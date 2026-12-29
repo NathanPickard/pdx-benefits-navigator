@@ -20,8 +20,8 @@ function largestHouseholdValue({ amounts, per_additional_person = 0 }: BenefitSc
 
 /**
  * The lowest and highest annual benefit a schedule publishes, or null when its
- * rows are not benefit dollars: percent discounts, copays the household pays,
- * or assessed value exempt from tax.
+ * rows are not the full benefit in dollars: percent discounts, one part of the
+ * benefit, copays the household pays, or assessed value exempt from tax.
  */
 export function annualizedBenefitRange(schedule: BenefitSchedule): DollarRange | null {
   if ((schedule.kind ?? 'benefit') !== 'benefit') return null;
@@ -63,6 +63,6 @@ export function scheduleRangeProblem(program: Program): string | null {
   return (
     `benefit_schedule annualizes to ${formatUsd(low)}–${formatUsd(high)}, outside ` +
     `estimated_annual_value ${formatUsd(min)}–${formatUsd(max)}. If the rows are not ` +
-    `benefit dollars, set benefit_schedule.kind ('copay' or 'assessed_value_exemption').`
+    `benefit dollars, set benefit_schedule.kind ('partial_benefit', 'copay' or 'assessed_value_exemption').`
   );
 }

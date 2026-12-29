@@ -97,12 +97,17 @@ export interface Program {
 
 /**
  * What a benefit schedule's numbers mean. Absent means 'benefit'.
- *   'benefit'                  = what the household receives (SNAP allotment, WIC value)
+ *   'benefit'                  = what the household receives (SNAP allotment)
+ *   'partial_benefit'          = one part of what it receives (WIC's fruit and vegetable amount)
  *   'copay'                    = what the household pays toward the service (ERDC)
  *   'assessed_value_exemption' = home value exempt from property tax, not cash saved
  * Only 'benefit' rows are dollar estimates; the others are context for the reasoning.
  */
-export type BenefitScheduleKind = 'benefit' | 'copay' | 'assessed_value_exemption';
+export type BenefitScheduleKind =
+  | 'benefit'
+  | 'partial_benefit'
+  | 'copay'
+  | 'assessed_value_exemption';
 
 export interface BenefitSchedule {
   description: string;

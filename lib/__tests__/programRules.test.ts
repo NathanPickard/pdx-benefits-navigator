@@ -105,6 +105,38 @@ test('WIC counts an expected baby in the household size', () => {
   assert.match(requirementsOf('wic'), /pregnant.*one more.*expected baby/i);
 });
 
+test('WIC stays unknown above 185% at every income, because enrollment is not in the intake', () => {
+  // myth-busters-partners.pdf: proof of enrollment in OHP, SNAP or TANF qualifies
+  // "regardless of household income"
+  // https://www.oregon.gov/odhs/providers-partners/idd/workerguides/odds-medicaid-guide-families.pdf:
+  // a child over the income limit "may qualify based on their disability"
+  const text = requirementsOf('wic');
+  assert.match(text, /above 185% this requirement is unknown at every income, never no/);
+  assert.match(text, /Above 305%.*estimate \$0.*foster care.*disability/);
+  assert.doesNotMatch(text, /is no only above/);
+});
+
+test('WIC leaves a recent pregnancy open when the household shows no pregnancy or young child', () => {
+  // https://www.fna.usda.gov/wic/eligibility: "postpartum (up to 6 months after the end of a pregnancy)"
+  const text = requirementsOf('wic');
+  assert.match(text, /with neither, this is unknown: estimate \$0/);
+  assert.match(text, /If a pregnancy ended in the last 6 months, you can still get WIC\. Call 211\./);
+  assert.doesNotMatch(text, /no child under 5 is no/);
+});
+
+test('the WIC range covers 11 participants at the average benefit', () => {
+  // https://www.fna.usda.gov/sites/default/files/resource-files/25wifyavgfd-costs-12.pdf:
+  // Oregon, $54.47 a month. The intake accepts 10 children and one pregnancy answer.
+  const { min, max, median } = programOf('wic').estimated_annual_value;
+  assert.deepEqual([min, median, max], [27 * 12, Math.round(54.47 * 12), 11 * median]);
+  assert.deepEqual(officialRange(programOf('wic')), [min, max]);
+});
+
+test('the WIC schedule is labeled as only part of the benefit', () => {
+  // The rows are the fruit and vegetable amount; WIC also provides other foods.
+  assert.equal(programOf('wic').benefit_schedule?.kind, 'partial_benefit');
+});
+
 // ──── School meals ────
 
 test('school meals use Oregon’s expanded income limit', () => {
