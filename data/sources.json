@@ -54,6 +54,24 @@
     "check": "auto"
   },
   {
+    "id": "zip-city-outline",
+    "covers": ["tables.zip"],
+    "url": "https://www.portlandmaps.com/arcgis/rest/services/Public/Boundaries/MapServer/0?f=json",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["City Boundaries", "CITYNAME"],
+    "check": "auto"
+  },
+  {
+    "id": "zip-county-outline",
+    "covers": ["tables.zip"],
+    "url": "https://www.portlandmaps.com/arcgis/rest/services/Public/Boundaries/MapServer/5?f=json",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["County Boundaries", "\"name\":\"COUNTY\""],
+    "check": "auto"
+  },
+  {
     "id": "zip-county-shares",
     "covers": ["tables.zip"],
     "url": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt",
