@@ -119,7 +119,7 @@ test('school meals ignore immigration status and point to the Oregon application
   const program = programOf('school-meals');
   assert.equal(program.eligibility.citizenship_status, 'any');
   assert.equal(program.application_url, 'https://www.ode.state.or.us/apps/frlapp');
-  assert.match(program.contact_org, /Oregon Department of Education/);
+  assert.match(program.contact_org ?? '', /Oregon Department of Education/);
 });
 
 // ──── Summer EBT ────
