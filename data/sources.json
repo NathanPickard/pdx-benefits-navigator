@@ -891,14 +891,14 @@
     "method": "Multnomah County row of the 2026 spreadsheet: under $771,360 for 5 to less than 17 years, $1,285,600 for 25 years or more. The lowest limit used in any county is $301,000."
   },
   {
-    "id": "portland-tax-rate",
-    "covers": ["senior-prop-tax-deferral.estimated_annual_value"],
+    "id": "portland-tax-rates",
+    "covers": ["senior-prop-tax-deferral.estimated_annual_value", "veterans-prop-tax-exempt.estimated_annual_value"],
     "url": "https://multco.us/file/2026-2027-levy-code-rates/download",
     "checked_on": "2026-12-29",
     "changes_on": "2027-07-01",
-    "expect": ["27.5984"],
+    "expect": ["27.5984", "23.6845"],
     "check": "auto",
-    "method": "Levy code 001 is the main Portland tax area: $27.5984 for each $1,000 of assessed value."
+    "method": "Levy code 001 is the main Portland tax area: $27.5984 for each $1,000 of assessed value. Code 006 is the lowest Portland rate, $23.6845; one small area (code 151) is slightly above the main rate. Veterans exemption saving = exempt value x tax rate / 1,000. Minimum: $27,092 at the lowest rate = $642. Median: $27,092 at the main rate = $748. Maximum: $32,512 at the main rate = $897."
   },
   {
     "id": "multnomah-assessed-value-ratio",
@@ -939,14 +939,22 @@
     "check": "auto"
   },
   {
-    "id": "veterans-exemption-tax-rates",
-    "covers": ["veterans-prop-tax-exempt.estimated_annual_value"],
-    "url": "https://multco.us/file/2026-2027-levy-code-rates/download",
+    "id": "veterans-exemption-county-disabled",
+    "covers": ["veterans-prop-tax-exempt.eligibility"],
+    "url": "https://multco.us/info/disabled-veteran-exemption",
     "checked_on": "2026-12-29",
-    "changes_on": "2027-07-01",
-    "expect": ["27.5984", "23.6845"],
-    "check": "auto",
-    "method": "Saving = exempt value x tax rate / 1,000. Minimum: $27,092 at the lowest Portland rate (levy code 006, $23.6845) = $642. Median: $27,092 at the main Portland rate (code 001, $27.5984) = $748. Maximum: $32,512 at the main rate = $897. One small Portland area (code 151) has a slightly higher rate."
+    "changes_on": null,
+    "expect": ["You must be certified as 40 percent or more disabled", "503-988-3278"],
+    "check": "auto"
+  },
+  {
+    "id": "veterans-exemption-county-list",
+    "covers": ["veterans-prop-tax-exempt.application_url"],
+    "url": "https://multco.us/info/exemptions-special-assessments-deferrals",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Disabled veterans may be entitled to a property tax exemption", "If you are the surviving spouse or partner of a veteran"],
+    "check": "auto"
   },
   {
     "id": "guard-reserve-exemption",

@@ -927,12 +927,30 @@ test('the veterans exemption stays open to a surviving spouse or partner', () =>
   assert.match(text, /own the home and live in it/);
 });
 
+test('the veterans exemption never reads the household citizenship answer as a no', () => {
+  // Same publication, "Who is a veteran?": the citizenship and service rules are about the veteran.
+  const text = requirementsOf('veterans-prop-tax-exempt');
+  assert.match(text, /rules are about the veteran, not a surviving spouse.*U\.S\. citizen/);
+  assert.match(text, /something to confirm, never no, and write no separate citizenship requirement/);
+});
+
+test('the veterans exemption links to a page that serves both groups', () => {
+  // https://multco.us/info/exemptions-special-assessments-deferrals links to each claim page
+  const { application_url, info_urls = [] } = programOf('veterans-prop-tax-exempt');
+  assert.equal(application_url, 'https://multco.us/info/exemptions-special-assessments-deferrals');
+  assert.ok(info_urls.includes('https://multco.us/info/disabled-veteran-exemption'));
+  assert.ok(info_urls.includes('https://multco.us/info/veterans-surviving-spouse-exemption'));
+});
+
 test('the veterans exemption amounts name who gets each one and the tax year', () => {
   // Same publication, January 2026: $27,092 or $32,512, up 3 percent each year
   const schedule = programOf('veterans-prop-tax-exempt').benefit_schedule;
   assert.deepEqual(scheduleValues('veterans-prop-tax-exempt'), [27092, 32512]);
   assert.match(schedule?.description ?? '', /2026-27.*3% each year/);
-  assert.match(schedule?.amounts[0].condition ?? '', /surviving spouse/);
+  assert.match(
+    schedule?.amounts[0].condition ?? '',
+    /any eligible surviving spouse or partner, even if the veteran was not disabled/,
+  );
   assert.doesNotMatch(JSON.stringify(schedule), /active duty|National Guard/);
 });
 

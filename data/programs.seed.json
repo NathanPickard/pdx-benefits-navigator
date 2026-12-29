@@ -1240,13 +1240,15 @@
         "Qualify by EITHER being a veteran certified as 40% or more disabled OR being a veteran's surviving spouse or registered domestic partner who has not remarried or entered a new partnership, even if the veteran was not disabled or never filed",
         "The intake asks about veterans and disability but not the rating or a deceased spouse. A veteran in a household with a disability: mark this unknown, name the rating to confirm, and still give the estimate. Every other homeowner, including one with no veteran in the household: mark it unknown, never no, estimate $0, and say it applies only to a surviving spouse or partner or a certified veteran",
         "The certification comes from the VA or a branch of the Armed Forces, with no income limit, or every year from a licensed physician, with the veteran's total gross income for the year before at or below 185% of the federal poverty level",
-        "The person must own the home and live in it. The veteran must be a U.S. citizen discharged under honorable conditions who meets a length or type of service rule, such as 179 days in a row or one day in a combat zone",
+        "The person must own the home and live in it. Three more rules are about the veteran, not a surviving spouse: U.S. citizen, discharged under honorable conditions, and a length or type of service, such as 179 days in a row or one day in a combat zone. The intake does not show them, and its citizenship answer covers the whole household: name them as something to confirm, never no, and write no separate citizenship requirement",
         "File the claim with your county assessor on or before April 1 for the tax year that starts July 1 (Multnomah County: 503-988-3278). For a home acquired after March 1 and before July 1, file within 30 days",
         "Also possible: a separate, larger exemption for Oregon National Guard and reserve members deployed for more than 178 days in a row"
       ]
     },
-    "application_url": "https://multco.us/info/veterans-surviving-spouse-exemption",
+    "application_url": "https://multco.us/info/exemptions-special-assessments-deferrals",
     "info_urls": [
+      "https://multco.us/info/disabled-veteran-exemption",
+      "https://multco.us/info/veterans-surviving-spouse-exemption",
       "https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf",
       "https://www.oregon.gov/odva/benefits/pages/taxes.aspx"
     ],
@@ -1269,7 +1271,7 @@
       "kind": "assessed_value_exemption",
       "amounts": [
         {
-          "condition": "Veteran certified as 40% or more disabled by the VA, a branch of the Armed Forces or (with income at or below 185% of the poverty level) a licensed physician; or any surviving spouse or partner of a qualifying veteran",
+          "condition": "Veteran certified as 40% or more disabled by the VA, a branch of the Armed Forces or (with income at or below 185% of the poverty level) a licensed physician; or any eligible surviving spouse or partner, even if the veteran was not disabled",
           "value": 27092
         },
         {
