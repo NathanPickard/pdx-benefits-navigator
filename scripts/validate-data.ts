@@ -71,6 +71,7 @@ const ProgramSchema = z.object({
       unit: z.enum(['usd_monthly', 'usd_annual', 'usd_one_time', 'percent_discount']),
       kind: z.enum(['benefit', 'copay', 'assessed_value_exemption']).optional(),
       amounts: z.array(z.object({ condition: z.string(), value: z.number().finite() })),
+      per_additional_person: z.number().positive().optional(),
     })
     .optional(),
   eligibility: Eligibility,

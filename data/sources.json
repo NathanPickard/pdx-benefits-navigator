@@ -61,5 +61,62 @@
     "changes_on": null,
     "expect": ["GEOID_COUNTY_20", "AREALAND_PART"],
     "check": "auto"
+  },
+  {
+    "id": "snap-allotments",
+    "covers": ["snap.benefit_schedule", "snap.estimated_annual_value"],
+    "url": "https://www.fna.usda.gov/snap/allotment/cola",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["Sept. 30, 2027", "$306", "$1,023", "$1,841", "$225 per"],
+    "check": "auto",
+    "method": "Maximum: the 4-person allotment, $1,023 x 12 = $12,276; the schedule carries larger households higher."
+  },
+  {
+    "id": "snap-average-benefit",
+    "covers": ["snap.estimated_annual_value"],
+    "url": "https://www.oregon.gov/odhs/data/Pages/snap-data.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [],
+    "check": "manual",
+    "method": "Median: statewide average for November 2026, $124.1 million / 382,239 households = $325 a month, about $3,900 a year. The page shows a new month each month."
+  },
+  {
+    "id": "snap-eligibility",
+    "covers": ["snap.eligibility"],
+    "url": "https://www.oregon.gov/odhs/food/Pages/snap.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-01",
+    "expect": ["$2,660", "$3,607", "February 2027", "You have lived in the U.S. for 5 years", "COFA citizens living in the U.S.", "under age 14"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-net-income",
+    "covers": ["snap.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["multiplied by 30 percent"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-resource-limit",
+    "covers": ["snap.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0015.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-29",
+    "expect": ["$4,750"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-minimum",
+    "covers": ["snap.eligibility", "snap.estimated_annual_value"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-165-0060.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-29",
+    "expect": ["minimum monthly allotment of $25"],
+    "check": "auto",
+    "method": "Minimum: $0, because a household of 3 or more can be approved for a $0 benefit."
   }
 ]

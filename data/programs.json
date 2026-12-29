@@ -10,81 +10,86 @@
     "description": "SNAP provides monthly food benefits to help individuals and families buy healthy food.",
     "legal_basis": "Food and Nutrition Act of 2008",
     "estimated_annual_value": {
-      "min": 1200,
-      "max": 9000,
-      "median": 3000
+      "min": 0,
+      "max": 12276,
+      "median": 3900
     },
     "eligibility": {
       "income_max_pct_fpl": 200,
       "must_reside_in": [
         "oregon"
       ],
-      "citizenship_status": "lpr_or_citizen",
       "other_requirements": [
-        "Oregon's gross income limit is 200% of the federal poverty level, not the federal 130%: $2,660/month for 1 person, $3,607 for 2, plus $947 per additional person (ODHS table, effective March 2026 through February 2027)",
-        "The income limit decides eligibility only. The benefit is the maximum allotment minus about 30% of net income, so it shrinks as income rises; for a household well above the poverty level, estimate at the low end of the range and say the benefit may be small",
-        "A household with a member who is age 60 or older or has a disability does not have to meet the gross income limit; it only has to meet the net income test (net income at or below 100% of the federal poverty level after deductions). The intake cannot compute net income, so above the gross limit treat such a household's income requirement as unknown, not no",
+        "Income: gross income must be below 200% of the federal poverty level for the household size (Oregon's limit, not the federal 130%). A household with a member who is age 60 or older or has a disability can be over that limit; it must instead pass a net income test (income after deductions below 100% of the federal poverty level) and a $4,750 resource limit. The intake cannot show net income or resources, so above the gross limit treat such a household's income requirement as unknown, not no",
+        "The income limit decides eligibility only. The benefit is the maximum allotment for the household size minus 30% of net income, so it shrinks as income rises. A household of 1 or 2 that qualifies gets at least $25 a month. A larger household can be approved and still get very little, or $0. For a household well above the poverty level, estimate a small amount and say the benefit may be small",
+        "Immigration status is checked for each person, not for the whole household. Eligible members, such as citizen children, can get SNAP even when the person applying cannot. The intake records one answer for the whole household, so only an answer of 'citizen' settles this requirement as yes",
+        "When the intake answer is 'lpr', the status requirement is unknown: a green card holder qualifies after 5 years in the U.S., or sooner when one of these is true: under age 18, 10 or more years of work in the U.S., blind or has a disability, a U.S. military connection, came as a refugee or was granted asylum, had a deportation withheld, an Afghan or Ukrainian parolee from the listed dates, a victim of severe trafficking, an American Indian born abroad, a Hmong or Highland Laotian tribal member, or age 65 or older and living legally in the U.S. on August 22, 1996",
+        "When the intake answer is 'other' or 'prefer_not_say', the status requirement is unknown, never no: Cuban or Haitian entrants, COFA citizens (Micronesia, the Marshall Islands and Palau), Amerasian immigrants, and Iraqi or Afghan special immigrants may qualify, and ODHS says a person whose status is not listed can still apply",
+        "Work rule: adults ages 18 through 64 with no child under age 14 on their SNAP case must do at least 80 hours a month of work or approved activities, or they get SNAP for only 3 months in a 3-year period. People who are pregnant, cannot work for a health reason, get disability or unemployment income, care for someone who cannot care for themselves, are in school at least half-time, or are American Indian or Alaska Native are among those exempt, but they must tell ODHS. The rule limits how long benefits last; it does not make a household ineligible when it applies, so put it in next_steps",
+        "College students ages 18 through 49 enrolled more than half-time must also meet a special condition, such as working more than 20 hours a week, work study, or caring for a young child. The intake does not ask about college, so mention this in next_steps and do not list it as a requirement",
         "Adults age 60 or older can have out-of-pocket medical costs counted to offset their income (proof required)",
-        "Able-bodied adults aged 18 through 64 without dependents face a 3-month time limit unless they meet SNAP work requirements (ABAWD; upper age raised from 54 to 64 by the July 2025 federal law)",
-        "Resource limit applies in some cases"
+        "As of September 18, 2026, SNAP may count in an immigrant's public charge test, though many immigrants are exempt. Before applying, a noncitizen can ask Oregon Legal Aid's Public Benefits Hotline: 800-520-5292"
       ]
     },
     "application_url": "https://www.oregon.gov/odhs/food/Pages/snap.aspx",
     "info_urls": [
-      "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf",
-      "https://www.fns.usda.gov/snap/eligibility/elderly-disabled-special-rules",
+      "https://www.oregon.gov/odhs/food/Pages/snap-time-limits.aspx",
+      "https://www.oregon.gov/odhs/food/Pages/snap-interviews.aspx",
+      "https://www.fna.usda.gov/snap/eligibility/elderly-disabled-special-rules",
       "https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf"
     ],
     "application_method": "online",
     "documents_required": [
-      "Photo ID",
-      "Proof of income (last 30 days)",
-      "Proof of housing costs",
-      "Social Security numbers for all household members"
+      "Proof of identity, such as a photo ID",
+      "Proof of income, such as pay stubs",
+      "Proof of what you pay for housing and utilities (required since November 21, 2026)",
+      "Social Security number for each person applying, if they have one",
+      "Proof of immigration status for each noncitizen who is applying"
     ],
     "processing_time": "30 days (7 days if expedited)",
     "renewal_cycle": "Renewal packets sent 45 days before renewal due date; periodic reports required halfway through benefit period",
-    "contact_phone": "211",
+    "contact_phone": "1-800-699-9075",
     "contact_org": "Oregon Department of Human Services (ODHS)",
-    "last_verified": "2026-12-02",
-    "source_url": "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf",
+    "last_verified": "2026-12-29",
+    "source_url": "https://www.fna.usda.gov/snap/allotment/cola",
     "benefit_schedule": {
-      "description": "Maximum monthly SNAP allotments for 48 States and D.C., FY 2026 (October 1, 2025 - September 30, 2026)",
+      "description": "Maximum monthly SNAP allotments for the 48 states and D.C., FY 2027 (October 1, 2026 through September 30, 2027). For a household larger than 8, add $225 per month for each additional person. These are maximums: subtract 30% of net income.",
       "unit": "usd_monthly",
       "amounts": [
         {
           "condition": "Household of 1",
-          "value": 298
+          "value": 306
         },
         {
           "condition": "Household of 2",
-          "value": 546
+          "value": 562
         },
         {
           "condition": "Household of 3",
-          "value": 785
+          "value": 808
         },
         {
           "condition": "Household of 4",
-          "value": 994
+          "value": 1023
         },
         {
           "condition": "Household of 5",
-          "value": 1183
+          "value": 1217
         },
         {
           "condition": "Household of 6",
-          "value": 1421
+          "value": 1463
         },
         {
           "condition": "Household of 7",
-          "value": 1571
+          "value": 1616
         },
         {
           "condition": "Household of 8",
-          "value": 1789
+          "value": 1841
         }
-      ]
+      ],
+      "per_additional_person": 225
     }
   },
   {

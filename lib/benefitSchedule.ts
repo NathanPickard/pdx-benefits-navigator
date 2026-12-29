@@ -1,5 +1,6 @@
 import type { BenefitSchedule, Program } from '../types/program';
 import { formatUsd } from './estimate';
+import { MAX_HOUSEHOLD } from './incomeTables';
 
 type ScheduleUnit = BenefitSchedule['unit'];
 export type DollarRange = [min: number, max: number];
@@ -11,6 +12,12 @@ const ANNUAL_MULTIPLIER: Partial<Record<ScheduleUnit, number>> = {
   usd_one_time: 1,
 };
 
+/** What a table by household size pays the largest household the intake accepts. */
+function largestHouseholdValue({ amounts, per_additional_person = 0 }: BenefitSchedule): number {
+  const extraPeople = Math.max(0, MAX_HOUSEHOLD - amounts.length);
+  return amounts[amounts.length - 1].value + per_additional_person * extraPeople;
+}
+
 /**
  * The lowest and highest annual benefit a schedule publishes, or null when its
  * rows are not benefit dollars: percent discounts, copays the household pays,
@@ -21,7 +28,8 @@ export function annualizedBenefitRange(schedule: BenefitSchedule): DollarRange |
   const multiplier = ANNUAL_MULTIPLIER[schedule.unit];
   if (multiplier === undefined || schedule.amounts.length === 0) return null;
 
-  const annual = schedule.amounts.map((row) => row.value * multiplier);
+  const values = schedule.amounts.map((row) => row.value);
+  const annual = [...values, largestHouseholdValue(schedule)].map((value) => value * multiplier);
   return [Math.min(...annual), Math.max(...annual)];
 }
 

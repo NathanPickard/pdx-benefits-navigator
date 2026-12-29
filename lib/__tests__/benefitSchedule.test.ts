@@ -66,6 +66,16 @@ test('officialRange: a benefit schedule widens the published range', () => {
   assert.deepEqual(officialRange(snap), [1200, 994 * 12]);
 });
 
+test('officialRange: per_additional_person carries the top row up to the largest household', () => {
+  // The intake allows 12 people, so an 8-row table is 4 people short.
+  const rows = [306, 562, 808, 1023, 1217, 1463, 1616, 1841];
+  const snap = prog(0, 9000, {
+    ...schedule('usd_monthly', rows),
+    per_additional_person: 225,
+  });
+  assert.deepEqual(officialRange(snap), [0, (1841 + 4 * 225) * 12]);
+});
+
 test('officialRange: a copay schedule leaves the published range alone', () => {
   const erdc = prog(8000, 18000, schedule('usd_monthly', [0, 5, 130], 'copay'));
   assert.deepEqual(officialRange(erdc), [8000, 18000]);

@@ -18,7 +18,8 @@ export interface IncomeTable {
   columns: Readonly<Record<number, readonly number[]>>;
 }
 
-const MAX_HOUSEHOLD = 12;
+/** The largest household the intake accepts (household_size in lib/intakeSchema.ts). */
+export const MAX_HOUSEHOLD = 12;
 
 const bySize = (limitFor: (size: number) => number): readonly number[] =>
   Array.from({ length: MAX_HOUSEHOLD }, (_, i) => limitFor(i + 1));

@@ -109,6 +109,11 @@ export interface BenefitSchedule {
   unit: 'usd_monthly' | 'usd_annual' | 'usd_one_time' | 'percent_discount';
   kind?: BenefitScheduleKind;
   amounts: Array<{ condition: string; value: number }>;
+  /**
+   * Added for each person beyond the last row. Set only when `amounts` has one
+   * row per household size, starting at 1.
+   */
+  per_additional_person?: number;
 }
 
 export interface IntakeData {
