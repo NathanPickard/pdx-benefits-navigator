@@ -337,7 +337,7 @@ test('TANF names an 18-year-old in school, or a young head of household, when no
   // https://www.oregon.gov/odhs/cash/pages/tanf.aspx: "18 or younger and head of their household"
   const text = requirementsOf('oregon-tanf');
   assert.match(text, /under 19 and in school full time/);
-  assert.match(text, /it is no, unless an 18-year-old at home is in school full time \(for a household of 1: unless they are 18 or younger\)/);
+  assert.match(text, /it is no, unless an 18-year-old at home is in school full time \(for one person under 60: unless they are 18 or younger\)/);
   assert.match(text, /18 or younger who heads/);
 });
 
@@ -1427,14 +1427,15 @@ const UNASKED_FACTS: readonly UnaskedFact[] = [
   ['veterans-prop-tax-exempt', 'no veteran, someone 60 or older', /no veteran but someone 60 or older: unknown, estimate \$0/],
   ['transportation-wallet', 'income that fits no listed program', /otherwise it is no, unless they get one of these benefits/],
   ['liheap-energy-trust', 'above 80% of area median', /Above 80% it is no, unless they want Energy Trust discounts .*150% of area median/],
+  ['liheap-energy-trust', 'someone without a home of their own', /home energy costs: unknown, estimate \$0, for someone unhoused or staying with others/],
   ['pge-iqbd', 'electric company not known', /does not say which company.*unknown/],
   ['pacific-power-lid', 'electric company not known', /does not say which company.*unknown/],
   ['nw-natural-bill-discount', 'gas service not known', /does not say whether the home uses gas.*unknown/],
   // The same three steps, for programs outside the owner's table
   ['snap', 'over the gross limit', /Otherwise it is no, unless the household gets TA-DVS/],
   ['erdc', 'only teenagers, no disability', /Only children 13 through 17: unknown, estimate \$0, when has_disability is true; otherwise no, unless/],
-  ['school-meals', 'no child listed', /With no child listed it is no, unless an 18-year-old at home is still in high school/],
-  ['summer-ebt', 'no child listed', /With no child listed it is no, unless an 18-year-old at home is still in high school/],
+  ['school-meals', 'no child listed', /With no child listed it is no, unless an 18-year-old at home is still in high school \(two or more people only\)/],
+  ['summer-ebt', 'no child listed', /With no child listed it is no, unless an 18-year-old at home is still in high school \(two or more people only\)/],
   ['multco-eviction-prev', 'a homeowner who reports no notice', /A homeowner is no, unless they are behind on the mortgage or could lose the home within 21 days: call 211/],
   ['multco-eviction-prev', 'a renter who reports no notice', /renter with no notice.*unknown.*behind on rent/],
   ['inclusionary-housing', 'above 80% of area median', /Above 80% it is no, unless they want to buy a home through the program/],
