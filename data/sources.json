@@ -861,5 +861,63 @@
     "expect": ["Sample budget", "Attic insulation", "Air sealing", "Ducted heat pump", "Will vary for each home"],
     "check": "auto",
     "method": "Community Energy Project publishes no dollar figure. These are the city clean energy fund's sample prices for the same kind of work on one house (April 2026): air sealing $2,500 (minimum), attic insulation $5,000 (median), ducted heat pump $18,000 (maximum). They are one job each; a full retrofit costs more ($61,000 in the sample)."
+  },
+  {
+    "id": "property-tax-deferral-page",
+    "covers": ["senior-prop-tax-deferral.eligibility", "senior-prop-tax-deferral.renewal_cycle", "senior-prop-tax-deferral.contact_phone"],
+    "url": "https://www.oregon.gov/dor/programs/property/pages/senior-and-disabled-property-tax-deferral-program.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["A lien will be placed on your property", "Deferral accounts accrue 6 percent interest yearly", "The household income limit for 2026 is $70,000", "minimum $20 and maximum $180 fee", "recertify for the deferral program every two years"],
+    "check": "auto"
+  },
+  {
+    "id": "property-tax-deferral-booklet",
+    "covers": ["senior-prop-tax-deferral.eligibility", "senior-prop-tax-deferral.documents_required", "senior-prop-tax-deferral.processing_time"],
+    "url": "https://www.oregon.gov/dor/forms/FormsPubs/deferral-disabled-senior_490-015-1.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["62 years old or older", "Your net worth is less than $500,000", "from April 16 and by December 1 with a late filing fee", "We will notify you in writing by September"],
+    "check": "auto"
+  },
+  {
+    "id": "property-tax-deferral-home-value",
+    "covers": ["senior-prop-tax-deferral.eligibility", "senior-prop-tax-deferral.estimated_annual_value"],
+    "url": "https://www.oregon.gov/dor/programs/property/Documents/%21%20WEB%20RMV%20Table%202026%20%282%29.xlsx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["771360", "1285600"],
+    "check": "manual",
+    "method": "Multnomah County row of the 2026 spreadsheet: under $771,360 for 5 to less than 17 years, $1,285,600 for 25 years or more. The lowest limit used in any county is $301,000."
+  },
+  {
+    "id": "portland-tax-rate",
+    "covers": ["senior-prop-tax-deferral.estimated_annual_value"],
+    "url": "https://multco.us/file/2026-2027-levy-code-rates/download",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["27.5984"],
+    "check": "auto",
+    "method": "Levy code 001 is the main Portland tax area: $27.5984 for each $1,000 of assessed value."
+  },
+  {
+    "id": "multnomah-assessed-value-ratio",
+    "covers": ["senior-prop-tax-deferral.estimated_annual_value"],
+    "url": "https://multco.us/file/2026-2027_changed_property_ratios.pdf/download",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["Changed Property Ratios by Property Class", "0.499"],
+    "check": "auto",
+    "method": "Average residential assessed value is 0.499 of market value (COUNTY row, 2026-2027). Yearly tax = market value x 0.499 x $27.5984 / 1,000. Minimum: a $301,000 home, the lowest home value limit the state uses, $4,145. Maximum: a $1,285,600 home, the highest limit in Multnomah County, $17,705. A home worth less than $301,000 would have a smaller bill."
+  },
+  {
+    "id": "portland-median-assessed-value",
+    "covers": ["senior-prop-tax-deferral.estimated_annual_value"],
+    "url": "https://www.portland.gov/parks/parks-levy",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["A median homeowner would pay about $310 per year", "$1.40 per $1,000"],
+    "check": "auto",
+    "method": "$310 a year at $1.40 for each $1,000 means a median assessed value of about $221,429. Median tax bill: $221,429 x $27.5984 / 1,000 = $6,111."
   }
 ]

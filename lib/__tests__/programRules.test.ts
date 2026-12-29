@@ -793,3 +793,58 @@ test('CEP is valued at the city sample prices for the same kind of work', () => 
     median: 5000,
   });
 });
+
+// ──── Property tax deferral ────
+
+const PORTLAND_TAX_RATE = 27.5984; // per $1,000, levy code 001, https://multco.us/file/2026-2027-levy-code-rates/download
+
+test('property tax deferral is described as a loan with a lien and 6% interest', () => {
+  // https://www.oregon.gov/dor/programs/property/pages/senior-and-disabled-property-tax-deferral-program.aspx
+  const program = programOf('senior-prop-tax-deferral');
+  assert.match(JSON.stringify(program), /loan.*6%/i);
+  assert.match(program.description, /loan/);
+  assert.match(requirementsOf('senior-prop-tax-deferral'), /lien.*6% simple interest.*repaid/);
+});
+
+test('property tax deferral needs five years of owning and living in the home', () => {
+  // https://www.oregon.gov/dor/forms/FormsPubs/deferral-disabled-senior_490-015-1.pdf:
+  // "owned and lived on the property for at least the last five full years ending April 15"
+  assert.match(requirementsOf('senior-prop-tax-deferral'), /last five full years.*unknown/);
+});
+
+test('property tax deferral caps the home value by county and years owned', () => {
+  // 2026 RMV table, Multnomah County, linked from the DOR deferral page
+  const text = requirementsOf('senior-prop-tax-deferral');
+  assert.match(text, /\$771,360/);
+  assert.match(text, /\$1,285,600/);
+});
+
+test('property tax deferral needs federal disability benefits or age 62, which the intake cannot show', () => {
+  // Same booklet: "62 years old or older, or Disabled and receiving or eligible to
+  // receive federal Social Security Disability benefits"
+  assert.match(
+    requirementsOf('senior-prop-tax-deferral'),
+    /EITHER.*62 or older.*OR.*Social Security Disability benefits.*60 or older.*unknown/,
+  );
+});
+
+test('property tax deferral dates its 2026 limits and lists the real paperwork', () => {
+  const program = programOf('senior-prop-tax-deferral');
+  assert.equal(program.eligibility.income_max_annual, 70000);
+  assert.match(requirementsOf('senior-prop-tax-deferral'), /2026.*\$70,000.*\$500,000.*unknown/);
+  const documents = program.documents_required.join(' | ');
+  assert.match(documents, /property tax statement/);
+  assert.match(documents, /award letter/);
+  assert.doesNotMatch(documents, /Online application/);
+});
+
+test('property tax deferral is valued at a Portland tax bill', () => {
+  // Assessed value is 49.9% of market value: https://multco.us/file/2026-2027_changed_property_ratios.pdf/download
+  // Median homeowner pays $310 on a $1.40 levy: https://www.portland.gov/parks/parks-levy
+  const taxOnMarketValue = (value: number) => Math.round((value * 0.499 * PORTLAND_TAX_RATE) / 1000);
+  assert.deepEqual(programOf('senior-prop-tax-deferral').estimated_annual_value, {
+    min: taxOnMarketValue(301_000),
+    max: taxOnMarketValue(1_285_600),
+    median: Math.round((310 / 1.4) * PORTLAND_TAX_RATE),
+  });
+});
