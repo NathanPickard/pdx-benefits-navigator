@@ -78,7 +78,7 @@ ${JSON.stringify(programs, null, 2)}
 
 ==== ANALYSIS INSTRUCTIONS ====
 
-1. For EVERY program, evaluate eligibility against intake data. Do not skip any. "matches" must contain exactly one entry for each of the ${(programs as Program[]).length} programs in the database, each program_id once — an output with fewer is rejected and re-run.
+1. For EVERY program, evaluate eligibility against intake data. Do not skip any. "matches" must contain exactly one entry for each of the ${(programs as Program[]).length} programs in the database, each program_id once — an output with fewer is rejected and re-run. Write the matches for these programs first, in this order: snap, ohp, erdc, oregon-tanf, wic, liheap-energy-trust, school-meals, summer-ebt, pdx-water-fa, trimet-low-income-fare. Then write the rest, because some of them depend on these.
 
 2. For EVERY program, populate a "requirements" array — one entry per hard requirement that program imposes, drawn from its eligibility object (income, residency, citizenship, household composition, age, disability/veteran/senior/pregnancy status, triggering event, or categorical enrollment). For each:
    - "key": one of income | residency | citizenship | household | age | status | event | enrollment
@@ -116,7 +116,7 @@ ${JSON.stringify(programs, null, 2)}
      - kind "copay" → rows are what the household PAYS toward the service each period (ERDC child care copays). Take the dollar value from estimated_annual_value, scaled by household composition, and name the household's matching copay in reasoning (e.g. "your copay would likely be about $10/month").
      - kind "assessed_value_exemption" → rows are the home value exempt from property tax, not cash saved. Take the dollar value from estimated_annual_value and explain in reasoning that the exemption lowers the taxable value by the row amount.
 
-   If any requirement has met="no", set estimated_annual_value to 0. If every requirement is "yes", report a nonzero estimate grounded in the program's estimated_annual_value, unless the program's estimated_annual_value is 0 to 0, in which case report 0. If a requirement is "unknown" and the benefit depends on it (for example, the program needs current SNAP enrollment that the intake does not confirm), you may report 0; say in reasoning exactly what must be confirmed first. Otherwise report a nonzero estimate.
+   If any requirement has met="no", set estimated_annual_value to 0. If every requirement is "yes", report a nonzero estimate grounded in the program's estimated_annual_value, unless the program's estimated_annual_value is 0 to 0, in which case report 0. Unknown residency from a split or mailing ZIP, or unknown immigration status, does not lower the estimate. For any other "unknown", report 0 only when the program says so or when an unconfirmed enrollment in another program is all that is left (for example, current SNAP enrollment), unless the program says to estimate; say in reasoning exactly what must be confirmed first. Otherwise report a nonzero estimate.
 
 6. PRIORITIZE hyperlocal Portland and Multnomah County programs (hidden_gem: true). These are our differentiator. Always evaluate them — never skip because the user didn't mention housing/utilities/etc.
 
@@ -129,7 +129,7 @@ ${JSON.stringify(programs, null, 2)}
    - Dates and deadlines must come from the program data. Set "application_deadline" only to a deadline the program data states; otherwise null. Never supply a date, fee or consequence from memory.
 
 8. For each match, generate 2-4 concrete next_steps starting with strong verbs ("Call 503-...", "Visit oregon.gov/...", "Gather your last 2 paystubs").
-   - Public charge: as of September 18, 2026, SNAP, OHP, ERDC, TANF and Summer EBT may count in an immigrant's public charge test, though many immigrants are exempt, including refugees and people seeking asylum. When citizenship is not "citizen", add to next_steps for each of these programs that is eligible: before applying, a noncitizen can ask Oregon Legal Aid's Public Benefits Hotline, 800-520-5292.
+   - Public charge: as of September 18, 2026, this covers SNAP, OHP, ERDC, TANF and Summer EBT. When citizenship is not "citizen", add to next_steps for each of them that is eligible: "This benefit may count in an immigrant's public charge test, though many immigrants are exempt, including refugees and people seeking asylum. Before applying, a noncitizen can ask Oregon Legal Aid's Public Benefits Hotline, 800-520-5292."
 
 9. List 2-5 required_documents per program.
 

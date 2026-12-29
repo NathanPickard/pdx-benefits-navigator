@@ -527,6 +527,41 @@ test('an unconfirmed enrollment above the income limit is worth $0', () => {
   );
 });
 
+test('an unknown ZIP or immigration status does not lower the estimate', () => {
+  // Every benefit depends on both, so without this rule the same household gets $0 or the full amount.
+  assert.match(
+    ELIGIBILITY_SYSTEM_PROMPT,
+    /Unknown residency from a split or mailing ZIP, or unknown immigration status, does not lower the estimate/,
+  );
+  assert.match(
+    ELIGIBILITY_SYSTEM_PROMPT,
+    /For any other "unknown", report 0 only when the program says so or when an unconfirmed enrollment in another program is all that is left/,
+  );
+  assert.doesNotMatch(ELIGIBILITY_SYSTEM_PROMPT, /you may report 0/);
+});
+
+test('the prompt puts each program after the programs it depends on', () => {
+  const line = /Write the matches for these programs first, in this order: (.*?)\. Then/.exec(ELIGIBILITY_SYSTEM_PROMPT)?.[1] ?? '';
+  const order = line.split(', ');
+  for (const id of order) assert.ok(programById(id));
+  const dependsOn: Record<string, string[]> = {
+    'wic': ['snap', 'ohp', 'oregon-tanf'],
+    'summer-ebt': ['snap', 'ohp', 'oregon-tanf'],
+    'trimet-low-income-fare': ['snap', 'ohp', 'oregon-tanf', 'wic', 'liheap-energy-trust', 'erdc', 'school-meals'],
+    // Not in the list, so written after all of it
+    'lifeline': ['snap', 'ohp'],
+    'double-up-food-bucks': ['snap', 'summer-ebt'],
+    'transportation-wallet': ['trimet-low-income-fare', 'pdx-water-fa'],
+    'pdx-garbage-discount': ['pdx-water-fa'],
+  };
+  for (const [id, needed] of Object.entries(dependsOn)) {
+    const position = order.includes(id) ? order.indexOf(id) : order.length;
+    for (const other of needed) {
+      assert.ok(order.includes(other) && order.indexOf(other) < position, `${other} must come before ${id}`);
+    }
+  }
+});
+
 test('the prompt says how to read the labels that programs use', () => {
   assert.match(ELIGIBILITY_SYSTEM_PROMPT, /starts with "Next step" goes in next_steps when it fits the household and is never a requirement/);
   assert.match(ELIGIBILITY_SYSTEM_PROMPT, /starts with "Confirm" .*name them in next_steps, .*do not lower the estimate/);
@@ -537,9 +572,11 @@ test('the prompt carries the public charge notice once, with the legal help line
   // https://www.oregon.gov/odhs/food/Pages/snap.aspx: "As of Sep. 18, 2026"
   // https://www.oregon.gov/odhs/cash/pages/tanf.aspx, "Public charge notice for immigrants"
   const notice = /Public charge:.*\n/.exec(ELIGIBILITY_SYSTEM_PROMPT)?.[0] ?? '';
-  assert.match(notice, /as of September 18, 2026, SNAP, OHP, ERDC, TANF and Summer EBT may count in an immigrant's public charge test/);
-  assert.match(notice, /many immigrants are exempt, including refugees and people seeking asylum/);
-  assert.match(notice, /When citizenship is not "citizen".*next_steps.*before applying.*800-520-5292/i);
+  assert.match(notice, /as of September 18, 2026, this covers SNAP, OHP, ERDC, TANF and Summer EBT/);
+  assert.match(
+    notice,
+    /When citizenship is not "citizen".*next_steps.*"This benefit may count in an immigrant's public charge test, though many immigrants are exempt, including refugees and people seeking asylum\. Before applying, .*800-520-5292\."/,
+  );
   assert.equal(ELIGIBILITY_SYSTEM_PROMPT.match(/800-520-5292/g)?.length, 1);
   assert.doesNotMatch(ELIGIBILITY_SYSTEM_PROMPT, /not counted in a public charge test/);
 });

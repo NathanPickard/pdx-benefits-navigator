@@ -90,7 +90,7 @@ test('the public charge notice for five programs lives once, in the prompt', () 
   // https://www.oregon.gov/odhs/news/Documents/public-charge-factsheet-sept-2026-en.pdf (hotline)
   // DELC's ERDC page still says child care is not counted; it predates September 18, 2026.
   const notice = /Public charge: as of September 18, 2026.*\n/.exec(ELIGIBILITY_SYSTEM_PROMPT)?.[0] ?? '';
-  assert.match(notice, /many immigrants are exempt.*next_steps.*800-520-5292/);
+  assert.match(notice, /next_steps.*many immigrants are exempt.*800-520-5292/);
   for (const id of ['snap', 'ohp', 'erdc', 'oregon-tanf', 'summer-ebt']) {
     assert.ok(notice.includes(programOf(id).short_name), `the notice does not name ${id}`);
     assert.doesNotMatch(requirementsOf(id), /public charge/, id);
