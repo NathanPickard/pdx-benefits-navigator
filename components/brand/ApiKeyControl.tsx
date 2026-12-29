@@ -7,7 +7,7 @@ import { Check, ExternalLink, KeyRound, X } from 'lucide-react';
 import { looksLikeAnthropicKey, useApiKey } from '@/lib/userKey';
 
 /**
- * Combined AppBar key indicator + modal. The indicator is a small pill that
+ * Combined AppBar API key button + modal. The button is a small pill that
  * shows "Key set" (filled green dot) or "No key" (hollow gray ring). Clicking
  * it opens the modal. The open state lives in the key context so other parts
  * of the page, such as the results key prompt, can open the same modal.

@@ -85,7 +85,7 @@ export function UrgencyBanner({
               color: isCritical ? 'var(--danger)' : 'oklch(0.42 0.12 70)',
             }}
           >
-            {isCritical ? 'Time-critical · today' : 'Time-sensitive · this week'}
+            {isCritical ? chrome.urgencyCriticalKicker : chrome.urgencyHighKicker}
           </div>
           <h3
             className="font-display"
@@ -100,6 +100,7 @@ export function UrgencyBanner({
             {event.title}
           </h3>
           <p
+            className="rc-measure"
             style={{
               margin: 0,
               fontSize: '0.94rem',

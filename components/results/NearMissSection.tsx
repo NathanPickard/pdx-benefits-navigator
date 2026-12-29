@@ -109,6 +109,7 @@ export function NearMissSection({ rows, chrome }: NearMissSectionProps) {
           }}
         >
           <p
+            className="rc-measure"
             style={{
               margin: '0 0 20px',
               fontSize: '0.94rem',
@@ -166,6 +167,7 @@ export function NearMissSection({ rows, chrome }: NearMissSectionProps) {
                         {chrome.nearMissWhyNotYet}
                       </div>
                       <p
+                        className="rc-measure"
                         style={{
                           margin: 0,
                           fontSize: '0.88rem',
@@ -194,6 +196,7 @@ export function NearMissSection({ rows, chrome }: NearMissSectionProps) {
             }}
           >
             <p
+              className="rc-measure"
               style={{
                 margin: 0,
                 fontSize: '0.86rem',
@@ -217,7 +220,7 @@ export function NearMissSection({ rows, chrome }: NearMissSectionProps) {
                 size={14}
                 style={{ flexShrink: 0, marginTop: 2, color: 'var(--moss-2)' }}
               />
-              <span>{chrome.nearMissReferral211}</span>
+              <span className="rc-measure">{chrome.nearMissReferral211}</span>
             </div>
           </div>
         </div>

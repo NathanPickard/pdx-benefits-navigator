@@ -13,10 +13,11 @@ import {
 
 import { JurisdictionPill } from '@/components/brand/JurisdictionPill';
 import type { AppStatus } from '@/lib/applicationStatus';
+import { fillTemplate } from '@/lib/chromeText';
 import { formatEstimate, hasEstimate } from '@/lib/estimate';
 import type { Chrome } from '@/lib/i18n';
 import { telHref } from '@/lib/phone';
-import { CATEGORY_LABEL } from '@/lib/programLabels';
+import { categoryLabel } from '@/lib/programLabels';
 import type { MatchResult, Program } from '@/types/program';
 
 function statusOptions(c: Chrome): { value: AppStatus; label: string }[] {
@@ -75,7 +76,9 @@ export function BenefitCard({
           <button
             type="button"
             aria-expanded={!collapsed}
-            aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${program.name}`}
+            aria-label={fillTemplate(collapsed ? chrome.expandTemplate : chrome.collapseTemplate, {
+              name: program.name,
+            })}
             onClick={onToggleCollapse}
             style={{
               position: 'absolute',
@@ -107,7 +110,7 @@ export function BenefitCard({
 
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-3" style={{ paddingRight: onToggleCollapse ? 36 : 0 }}>
-            <JurisdictionPill jurisdiction={program.jurisdiction} />
+            <JurisdictionPill jurisdiction={program.jurisdiction} chrome={chrome} />
             {program.hidden_gem && (
               <span className="pill pill-sun">
                 <Sparkles size={11} /> {chrome.hiddenGem}
@@ -115,10 +118,10 @@ export function BenefitCard({
             )}
             {match.urgency_note && (
               <span className="pill pill-sun-solid">
-                <AlertTriangle size={11} /> Time-sensitive
+                <AlertTriangle size={11} /> {chrome.timeSensitive}
               </span>
             )}
-            <span className="pill pill-clay">{CATEGORY_LABEL[program.category]}</span>
+            <span className="pill pill-clay">{categoryLabel(program.category, chrome)}</span>
           </div>
           <h3
             className="font-display"
@@ -147,6 +150,7 @@ export function BenefitCard({
               {chrome.whyYouQualify}
             </div>
             <p
+              className="rc-measure"
               style={{
                 margin: 0,
                 color: 'var(--ink-2)',
@@ -199,7 +203,7 @@ export function BenefitCard({
                               marginTop: 2,
                               color: 'var(--moss)',
                             }}
-                            aria-label="Met"
+                            aria-label={chrome.requirementMet}
                           />
                         ) : (
                           <HelpCircle
@@ -209,10 +213,10 @@ export function BenefitCard({
                               marginTop: 2,
                               color: 'var(--sun-2)',
                             }}
-                            aria-label="Unknown"
+                            aria-label={chrome.requirementUnknown}
                           />
                         )}
-                        <span>{r.detail}</span>
+                        <span className="rc-measure">{r.detail}</span>
                       </li>
                     ))}
                 </ul>
@@ -374,7 +378,10 @@ export function BenefitCard({
                           {i + 1}
                         </span>
                         {/* Steps can hold long URLs, which must wrap inside the card. */}
-                        <span style={{ paddingTop: 3, minWidth: 0, overflowWrap: 'anywhere' }}>
+                        <span
+                          className="rc-measure"
+                          style={{ paddingTop: 3, minWidth: 0, overflowWrap: 'anywhere' }}
+                        >
                           {step}
                         </span>
                       </li>
@@ -412,34 +419,44 @@ export function BenefitCard({
               }}
             >
               <div className="eyebrow mb-3" style={{ color: 'var(--moss-2)' }}>
-                About this program
+                {chrome.aboutProgram}
               </div>
               <div
                 className="grid"
                 style={{ gap: 12, fontSize: '0.9rem' }}
               >
-                {program.contact_org && <MetaRow label="Run by" value={program.contact_org} />}
+                {program.contact_org && (
+                  <MetaRow label={chrome.programRunBy} value={program.contact_org} />
+                )}
                 {program.contact_phone && (
                   <MetaRow
-                    label="Call"
+                    label={chrome.programCall}
                     value={program.contact_phone}
                     href={telHref(program.contact_phone)}
                     icon="phone"
                   />
                 )}
                 {program.processing_time && (
-                  <MetaRow label="Decision" value={program.processing_time} icon="clock" />
+                  <MetaRow
+                    label={chrome.programDecision}
+                    value={program.processing_time}
+                    icon="clock"
+                  />
                 )}
                 {program.renewal_cycle && (
-                  <MetaRow label="Renews" value={program.renewal_cycle} icon="calendar" />
+                  <MetaRow
+                    label={chrome.programRenews}
+                    value={program.renewal_cycle}
+                    icon="calendar"
+                  />
                 )}
                 {program.legal_basis && (
-                  <MetaRow label="Legal basis" value={program.legal_basis} />
+                  <MetaRow label={chrome.programLegalBasis} value={program.legal_basis} />
                 )}
               </div>
               {program.source_url && (
                 <a href={program.source_url} target="_blank" rel="noopener noreferrer" className="text-xs underline text-[var(--ink-3)]">
-                  Verified per official source
+                  {chrome.verifiedSource}
                 </a>
               )}
               <a

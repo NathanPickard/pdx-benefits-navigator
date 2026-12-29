@@ -412,6 +412,10 @@
 @media (min-width: 640px) { .rc-container { padding-left: 24px; padding-right: 24px; } }
 @media (min-width: 1024px) { .rc-container { padding-left: 32px; padding-right: 32px; } }
 
+/* Running text: caps the line at about 75 characters however wide its box is.
+   The body face's "0" is wide, so one ch holds about one and a half letters. */
+.rc-measure { max-width: 48ch; }
+
 /* Section vertical padding (between major sections of the landing) */
 .rc-section-pad {
   padding-top: 56px;
@@ -619,6 +623,13 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  /* A spinner is the only visible sign that work is under way, and it turns
+     in place, so it keeps running. */
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
   }
 }
 

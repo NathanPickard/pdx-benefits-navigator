@@ -7,10 +7,13 @@ import { LANGUAGES, type LanguageCode } from '@/lib/i18n';
 export function LanguageToggle({
   current,
   pendingLanguage,
+  groupLabel,
   translatedByAILabel,
   translatingLabel,
   onChange,
 }: {
+  /** Names the switch for screen readers. */
+  groupLabel: string;
   current: LanguageCode;
   pendingLanguage: LanguageCode | null;
   translatedByAILabel: string;
@@ -23,7 +26,7 @@ export function LanguageToggle({
     <div className="flex flex-col items-end" style={{ gap: 6 }}>
       <div
         role="group"
-        aria-label="Choose language"
+        aria-label={groupLabel}
         className="flex items-center"
         style={{
           border: '1px solid var(--rule-3)',

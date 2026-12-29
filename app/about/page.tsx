@@ -217,8 +217,12 @@ export default function AboutPage() {
             <p style={{ color: "var(--ink-2)", fontSize: "0.98rem", lineHeight: 1.7, margin: "0 0 14px" }}>
               Nathan is a Portland-based senior software engineer who likes pointing technology at
               problems in his own backyard. His through-line &mdash;{" "}
-              <em>&ldquo;building web experiences that connect great ideas to the people who need
-              them&rdquo;</em> &mdash; is exactly what this is.
+              {/* Set in the display face, which ships an italic; the body face has none. */}
+              <em style={{ fontFamily: "var(--font-display)", fontSize: "1.04em" }}>
+                &ldquo;building web experiences that connect great ideas to the people who need
+                them&rdquo;
+              </em>{" "}
+              &mdash; is exactly what this is.
             </p>
             <p style={{ color: "var(--ink-3)", fontSize: "0.95rem", lineHeight: 1.7, margin: "0 0 20px" }}>
               He built PDX Benefits Navigator for the 2026 AI Portland Build Challenge to help

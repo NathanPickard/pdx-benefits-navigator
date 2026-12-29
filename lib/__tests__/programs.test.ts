@@ -234,6 +234,6 @@ test('Lifeline points Oregon residents to Oregon Lifeline', () => {
 });
 
 test('every program category has a display label', async () => {
-  const { CATEGORY_LABEL } = await import('../programLabels.js');
-  for (const p of PROGRAMS) assert.ok(CATEGORY_LABEL[p.category], `${p.id}: ${p.category}`);
+  const { categoryLabel } = await import('../programLabels.js');
+  for (const p of PROGRAMS) assert.ok(categoryLabel(p.category), `${p.id}: ${p.category}`);
 });

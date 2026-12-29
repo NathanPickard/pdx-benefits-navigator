@@ -83,7 +83,7 @@ export function Household({ form }: { form: Form }) {
       {num_children > 0 && (
         <Field
           label="Ages of children"
-          hint="Type each child's age — we use this for school-age, WIC, and ERDC eligibility."
+          hint="Type each child's age — we use this for school-age programs, WIC, and child care help (ERDC)."
           error={agesError}
           errorId={agesErrorId}
         >
@@ -386,7 +386,7 @@ export function AboutYou({ form }: { form: Form }) {
               columns={4}
               options={[
                 { value: 'citizen', label: 'U.S. citizen' },
-                { value: 'lpr', label: 'LPR' },
+                { value: 'lpr', label: 'Green card holder' },
                 { value: 'other', label: 'Other' },
                 { value: 'prefer_not_say', label: 'Prefer not to say' },
               ]}

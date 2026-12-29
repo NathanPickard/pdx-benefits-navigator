@@ -1,13 +1,6 @@
 import type { Chrome } from '@/lib/i18n';
-import { CATEGORY_LABEL } from '@/lib/programLabels';
+import { categoryLabel, jurisdictionLabel } from '@/lib/programLabels';
 import type { Program } from '@/types/program';
-
-const JURISDICTION_LABEL: Record<Program['jurisdiction'], string> = {
-  federal: 'Federal',
-  oregon: 'Oregon',
-  multnomah: 'Multnomah Co.',
-  portland: 'Portland',
-};
 
 export function FilterChips({
   rows,
@@ -41,19 +34,21 @@ export function FilterChips({
 
   return (
     <div
+      // A group, so the name is announced: a plain div's label is ignored.
+      role="group"
+      aria-label={chrome.filterGroupLabel}
       style={{
         display: 'flex',
         flexDirection: 'column',
         gap: 8,
         marginBottom: 12,
       }}
-      aria-label="Filter benefits"
     >
       {categories.length > 1 && (
         <ChipRow
           label={chrome.filterCategory}
           allLabel={chrome.filterAll}
-          options={categories.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))}
+          options={categories.map((c) => ({ value: c, label: categoryLabel(c, chrome) }))}
           active={activeCategory}
           onSelect={(v) => onCategory(v as Program['category'] | null)}
         />
@@ -62,7 +57,7 @@ export function FilterChips({
         <ChipRow
           label={chrome.filterJurisdiction}
           allLabel={chrome.filterAll}
-          options={jurisdictions.map((j) => ({ value: j, label: JURISDICTION_LABEL[j] }))}
+          options={jurisdictions.map((j) => ({ value: j, label: jurisdictionLabel(j, chrome) }))}
           active={activeJurisdiction}
           onSelect={(v) => onJurisdiction(v as Program['jurisdiction'] | null)}
         />

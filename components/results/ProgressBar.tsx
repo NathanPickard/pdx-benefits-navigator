@@ -1,3 +1,4 @@
+import { fillTemplate } from '@/lib/chromeText';
 import type { Chrome } from '@/lib/i18n';
 
 export function ProgressBar({
@@ -11,9 +12,7 @@ export function ProgressBar({
 }) {
   if (total === 0) return null;
   const pct = Math.round((applied / total) * 100);
-  const appliedLabel = chrome.appliedOfTotalTemplate
-    .replace('{applied}', String(applied))
-    .replace('{total}', String(total));
+  const appliedLabel = fillTemplate(chrome.appliedOfTotalTemplate, { applied, total });
 
   return (
     <div
@@ -50,7 +49,9 @@ export function ProgressBar({
         aria-valuenow={applied}
         aria-valuemin={0}
         aria-valuemax={total}
-        aria-label={`${applied} of ${total} programs applied for`}
+        // Named for what it measures; the value text says how far along it is.
+        aria-label={chrome.applicationProgress}
+        aria-valuetext={appliedLabel}
         style={{
           height: 7,
           borderRadius: 999,

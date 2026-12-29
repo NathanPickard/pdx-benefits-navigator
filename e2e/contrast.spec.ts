@@ -270,10 +270,10 @@ test.describe('control boundaries', () => {
 
     const controls = [
       page.getByRole('group', { name: 'Choose language' }),
-      page.getByRole('group', { name: 'Sort benefits' }),
+      page.getByRole('group', { name: 'Sort programs' }),
       page.getByRole('button', { name: /^Collapse / }).first(),
       page.locator('[role="group"][aria-labelledby^="status-label-"]').first(),
-      page.getByLabel('Filter benefits').locator('button[aria-pressed="false"]').first(),
+      page.getByLabel('Filter programs').locator('button[aria-pressed="false"]').first(),
     ];
     for (const control of controls) {
       expect(await borderRatio(control)).toBeGreaterThanOrEqual(GRAPHIC_MIN_RATIO);
@@ -286,7 +286,7 @@ test.describe('control boundaries', () => {
 
     const selected = [
       page.getByRole('group', { name: 'Choose language' }).locator('button[aria-pressed="true"]'),
-      page.getByRole('group', { name: 'Sort benefits' }).locator('button[aria-pressed="true"]'),
+      page.getByRole('group', { name: 'Sort programs' }).locator('button[aria-pressed="true"]'),
       page.locator('[role="group"][aria-labelledby^="status-label-"]').first().locator('button[aria-pressed="true"]'),
     ];
     for (const option of selected) {
@@ -326,7 +326,7 @@ test.describe('control boundaries', () => {
   test('a selected filter chip can be told from an unselected one by its edge', async ({ page }) => {
     await seedDemoResults(page, 'maria');
     await page.goto('/results');
-    const chips = page.getByLabel('Filter benefits');
+    const chips = page.getByLabel('Filter programs');
 
     const difference = await borderDifference(
       chips.locator('button[aria-pressed="true"]').first(),

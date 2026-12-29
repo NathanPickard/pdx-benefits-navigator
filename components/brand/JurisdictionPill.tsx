@@ -1,11 +1,6 @@
+import type { Chrome } from "@/lib/i18n";
+import { jurisdictionLabel } from "@/lib/programLabels";
 import type { Program } from "@/types/program";
-
-const LABEL: Record<Program["jurisdiction"], string> = {
-  federal: "Federal",
-  oregon: "Oregon",
-  multnomah: "Multnomah County",
-  portland: "Portland",
-};
 
 const CLASS: Record<Program["jurisdiction"], string> = {
   federal: "pill-clay",
@@ -16,10 +11,13 @@ const CLASS: Record<Program["jurisdiction"], string> = {
 
 export function JurisdictionPill({
   jurisdiction,
+  chrome,
 }: {
   jurisdiction: Program["jurisdiction"];
+  /** The bundle to take the label from; English when left out. */
+  chrome?: Chrome;
 }) {
   return (
-    <span className={`pill ${CLASS[jurisdiction]}`}>{LABEL[jurisdiction]}</span>
+    <span className={`pill ${CLASS[jurisdiction]}`}>{jurisdictionLabel(jurisdiction, chrome)}</span>
   );
 }
