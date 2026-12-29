@@ -944,3 +944,12 @@ test('Oregon Kids Credit gives the reduction so a partial credit can be worked o
   const partial = Math.round(1050 * (1 - (30_000 - 26_550) / 5000));
   assert.ok(requirementsOf('oregon-kids-credit').includes(`$${partial} per child`));
 });
+
+// ──── Prompt rule for programs with several routes ────
+
+test('the prompt lets one listed route satisfy the income requirement above the structured ceiling', () => {
+  assert.match(
+    ELIGIBILITY_SYSTEM_PROMPT,
+    /Alternative routes:.*meeting any one listed route satisfies the income requirement, even when the household's income is above the program's structured income ceiling/,
+  );
+});
