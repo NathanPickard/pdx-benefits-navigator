@@ -101,6 +101,15 @@
     "check": "auto"
   },
   {
+    "id": "snap-categorical-eligibility",
+    "covers": ["snap.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-135-0505.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Employment Related Day Care (ERDC)", "Of ERDC and TA-DVS programs are considered"],
+    "check": "auto"
+  },
+  {
     "id": "snap-resource-limit",
     "covers": ["snap.eligibility"],
     "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0015.pdf",

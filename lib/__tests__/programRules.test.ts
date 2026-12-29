@@ -60,6 +60,22 @@ test('SNAP carries the public charge notice and the legal help line', () => {
   assert.match(requirementsOf('snap'), /800-520-5292/);
 });
 
+test('a household that gets ERDC or TA-DVS can be over the SNAP gross limit', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-135-0505.pdf (1)(a)(B)(ii), (1)(b)(A):
+  // members of an ERDC or TA-DVS group are categorically eligible
+  // https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf (1): such a group "need not pass this step"
+  const text = requirementsOf('snap');
+  assert.match(text, /ERDC.*TA-DVS.*skips the gross limit/);
+  assert.match(text, /unknown, not no: estimate \$0/);
+});
+
+test('SNAP states the resource limit for older and disabled members and the ODHS phone number', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-160-0015.pdf (6)(a): $4,750
+  // https://www.oregon.gov/odhs/food/Pages/snap.aspx: benefits.oregon.gov, 800-699-9075
+  assert.match(requirementsOf('snap'), /\$4,750 resource limit/);
+  assert.equal(programOf('snap').contact_phone, '1-800-699-9075');
+});
+
 // ──── WIC ────
 
 test('WIC lists the FY 2027 monthly fruit and vegetable amounts', () => {
