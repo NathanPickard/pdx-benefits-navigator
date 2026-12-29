@@ -26,7 +26,10 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 | BYOK localStorage + provider | `lib/userKey.tsx` |
 | Programs database (source of truth) | `data/programs.seed.json` |
 | Programs database (live build artifact) | `data/programs.json` |
+| Source of each program figure (page, date checked) | `data/sources.json` |
 | Program list, lookup by id, counts | `lib/programs.ts` |
+| Income tables (FPL, SMI, AMI, Water Bureau) | `lib/incomeTables.ts` |
+| ZIP code residency rules | `lib/zip.ts` (shares in `data/zip-residency.json`, built by `scripts/build-zip-table.ts`) |
 | Intake zod schema | `lib/intakeSchema.ts` |
 | sessionStorage keys + validated readers | `lib/sessionState.ts` |
 | Money formatting (`formatUsd`) | `lib/estimate.ts` |
@@ -52,7 +55,7 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 
 ## Common tasks
 
-**Adding a new program.** Edit `data/programs.seed.json` following the schema in `types/program.ts`. Include a citation to the official program page. Mark `hidden_gem: true` if it's locally-funded and unlikely to be on national screening tools. Run `npm run merge` to write it to `data/programs.json`; never edit that file by hand. Program counts in site copy are derived from `lib/programs.ts`, so they update on their own; never hard-code them.
+**Adding a new program.** Edit `data/programs.seed.json` following the schema in `types/program.ts`. Include a citation to the official program page, and add a source record to `data/sources.json` for each rule and amount (`npm run validate:data` checks the records). Mark `hidden_gem: true` if it's locally-funded and unlikely to be on national screening tools. Run `npm run merge` to write it to `data/programs.json`; never edit that file by hand. Program counts in site copy are derived from `lib/programs.ts`, so they update on their own; never hard-code them.
 
 **Adding an intake question.** Update `IntakeData` in `types/program.ts` and `IntakeSchema` in `lib/intakeSchema.ts` together (a compile-time check fails if they drift), add the step UI in `components/intake/steps.tsx`, then update `lib/scenarios.ts` and the matching eval personas (`npm test` checks they agree) and re-bake.
 

@@ -42,6 +42,7 @@ Shared modules (use these instead of re-deriving):
 | translation merge (strings only) | `lib/results/translation.ts` (`mergeTranslatedStrings`) |
 | Income tables (FPL, SMI, AMI, Water Bureau) | `lib/incomeTables.ts` (`incomeLimit`, `renderIncomeTables`) |
 | 2026 FPL for UI hints | `lib/fpl.ts` (`fplFor`) |
+| ZIP code residency: inside, split, mailing or outside, for the city and the county | `lib/zip.ts` (`zipResidency`, `renderZipRules`) |
 | site URL, name, description | `lib/site.ts` |
 | landing hidden-gem and marquee copy | `lib/hiddenGemHighlights.ts` (drift-tested against programs.json) |
 | demo fixture registry | `lib/demoFixtures.ts` (`DEMO_FIXTURES`, `isDemoSlug`) |
@@ -91,6 +92,7 @@ messages.stream(model, system=[PROMPT w/ cache_control ephemeral], user=JSON(int
 ```
 
 Post-processing contract (`lib/eligibility.ts`):
+- ZIP residency (in the prompt, from `lib/zip.ts`): a split or mailing ZIP is "unknown", so it never excludes anyone. A mostly inside ZIP keeps the estimate; a mostly outside one gets $0 until the person confirms the address.
 - Facts the intake does not ask: the prompt decides them in three steps (the answers settle it: yes or no; common or hinted at: "unknown"; rare: "no" with "unless ..." in `detail`). A program's `other_requirements` gives only the outcome, not the reason. `UNASKED_FACTS` in `lib/__tests__/programRules.test.ts` pins them.
 - `deriveEligibility`: `eligible = requirements.every(r => r.met !== 'no')`; ineligible ⇒ value 0. Eligible ⇒ the value is kept inside `officialRange` (published range widened by any benefit-kind schedule); an eligible value at or below $0 becomes the published median only when every requirement is "yes" and the published range starts above $0; with an "unknown" requirement it stays $0 (the model's "waits on an unconfirmed fact"). A changed value keeps the model's original in `adjusted_from` (code-only, not in `MatchSchema`), which the eval's dollar scorer reads. Requirements are the audit trail; the model's own `eligible` flag is overridden when requirements exist. Without requirements the model's verdict stands, but an eligible value is still clamped.
 - `recomputeTotals`: total / federal_only (federal+oregon) / pdx_specific (portland+multnomah) are recomputed from matches. Never trust model-supplied totals.
@@ -136,10 +138,16 @@ programs.scraped.json (+_provenance)  ◀──  scripts/scrape-programs.ts (Fir
 scripts/validate-data.ts  (npm run validate:data, in CI)
    asserts: zod schema on BOTH files · programs.json is exactly the seed, field for field ·
             SMI/AMI percentages never stored in income_max_pct_fpl ·
-            benefit-kind schedules overlap the published range (else label kind)
+            benefit-kind schedules overlap the published range (else label kind) ·
+            data/sources.json matches its schema, has unique ids and names real program fields or tables
+
+data/sources.json          where each figure came from: page, date checked, date it may change, text to find there.
+                           Never sent to Claude or the browser.
+data/zip-residency.json    share of each ZIP inside Portland and Multnomah County; rebuild with
+                           npx tsx scripts/build-zip-table.ts
 ```
 
-Edit programs in the seed, run `npm run merge` then `npm run validate:data`, then re-bake fixtures. Scraped values are suggestions ([`adr/0003`](adr/0003-seed-is-the-only-source.md)): check one against the official page before copying it into the seed. `data/programs.report.md` records what the last scrape could and could not support with a quote.
+Edit programs in the seed, add or update the source record for each figure in `data/sources.json`, run `npm run merge` then `npm run validate:data`, then re-bake fixtures. Scraped values are suggestions ([`adr/0003`](adr/0003-seed-is-the-only-source.md)): check one against the official page before copying it into the seed. `data/programs.report.md` records what the last scrape could and could not support with a quote.
 
 Program schema essentials (`types/program.ts`): `id`, `jurisdiction` (federal|oregon|multnomah|portland), `hidden_gem`, `urgency`, `estimated_annual_value{min,max,median}`, optional `benefit_schedule` (authoritative when its `kind` is `benefit`, the default; `partial_benefit`, `copay` and `assessed_value_exemption` rows are context, not dollar values; `per_additional_person` extends a table by household size beyond its last row), `eligibility.*` (income by `income_basis` fpl|smi|ami; boolean status gates; `triggered_by_event`).
 
@@ -188,7 +196,7 @@ Run it after any prompt or model change. The scoreboard in `evals/REPORT.md` is 
 | change | touch | then |
 |---|---|---|
 | eligibility rule or wording | `lib/eligibility.ts` (prompt) | `npm test`, `npm run eval`, `npm run bake` |
-| add/edit program | `data/programs.seed.json` | `npm run merge && npm run validate:data && npm run bake` |
+| add/edit program | `data/programs.seed.json`, `data/sources.json` | `npm run merge && npm run validate:data && npm run bake` |
 | output shape | `types/program.ts` + `lib/eligibilitySchema.ts` + prompt schema block | tests in `lib/__tests__` |
 | results UI | `app/results/page.tsx`, `components/results/*`; data shaping in `lib/results/derive.ts`; loading in `app/results/useAnalysisLoader.ts` | `/demo/maria` for keyless visual check |
 | intake question | `components/intake/steps.tsx` (+ `fields.tsx`), `IntakeData` type, `lib/intakeSchema.ts`, `lib/scenarios.ts`, matching eval persona in `scripts/eval/cases/` | `npm test` (drift checks), re-bake |
