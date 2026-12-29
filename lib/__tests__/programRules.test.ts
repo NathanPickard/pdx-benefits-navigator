@@ -1262,6 +1262,10 @@ test('extra garbage service for incontinence supplies has the income limits too'
   assert.match(requirementsOf('pdx-garbage-discount'), /incontinence supplies, with income within the program's limits/);
 });
 
+test('the garbage discount keeps its estimate while Tier 2 enrollment is unconfirmed', () => {
+  assert.match(requirementsOf('pdx-garbage-discount'), /Enrollment is unknown: still estimate \$271/);
+});
+
 // ──── Transportation Wallet ────
 
 test('partner groups choose who gets a Transportation Wallet, so it stays unknown with no estimate', () => {

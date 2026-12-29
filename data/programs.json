@@ -582,7 +582,7 @@
         "Qualify EITHER for bill help, with gross household income at or below 60% of Oregon state median income, OR for free home energy upgrades, with income up to 80% of area median income from Energy Trust (1-866-368-7878) or up to 200% of the federal poverty level from Multnomah County, for owners and for renters whose landlord agrees (503-988-7423)",
         "Above 60% of state median income there is no bill help: estimate $0, and never count LIHEAP as a possible enrollment for another program. From there up to 80% of area median income only the upgrade route is left, and it depends on the home, which the intake does not ask about: mark income unknown and name Energy Trust. Above 80% it is no, unless they want Energy Trust discounts on heat pumps or insulation, for income up to 150% of area median income",
         "The household must have home energy costs: unknown, estimate $0, for someone unhoused or staying with others. Subsidized housing with energy included in the rent does not usually qualify",
-        "LIHEAP leaves an adult without a Social Security number out of the household size but counts their income. OEAP, for PGE and Pacific Power customers, does not require one, so a missing number is not a reason for no",
+        "LIHEAP leaves an adult without a Social Security number out of the household size but counts their income. OEAP, for PGE and Pacific Power customers, does not require one",
         "Crisis payments (up to $1,000 from LIHEAP or $2,500 from OEAP) need an emergency such as a shutoff notice and are never part of the estimate",
         "First come, first served. No official page says whether money is left, so call 211"
       ]
@@ -842,8 +842,7 @@
         "Write ONE event requirement for two programs. (1) Emergency rent assistance is for renters who have an eviction notice; the county also lists a written notice to vacate and a high risk of losing housing within the next 21 days. (2) Short-Term Rent Assistance (STRA) is for households that are homeless or at risk of homelessness, whether they rent, own or have no home. A renter who reports an eviction notice is yes. An unhoused household fits the STRA description, but help is limited and the county publishes no STRA amount: unknown, estimate $0. A renter with no notice, or someone staying with others, is unknown, estimate $0: say, 'If you are behind on rent or could lose your housing within 21 days, call 211 now.' A homeowner is no, unless they are behind on the mortgage or could lose the home within 21 days: call 211",
         "Next step for a 10-day termination notice for unpaid rent: call 211 right away. The county does not say it counts as an eviction notice, but 211info may connect the renter to rapid response rent assistance, though funds are limited and not guaranteed. The renter has 10 days to pay the rent before the landlord can go to court",
         "Next step for anyone with a court date: go to court, and call the Eviction Defense Project, 888-585-9638",
-        "Money is limited and help is not guaranteed. 211info pauses referrals when the weekly limit is reached: call again the next week. Say this in urgency_note. Emergency rent assistance is funded from July 2026 through June 2027",
-        "Citizenship and immigration status do not matter for emergency rent assistance"
+        "Money is limited and help is not guaranteed. 211info pauses referrals when the weekly limit is reached: call again the next week. Say this in urgency_note. Emergency rent assistance is funded through June 2027"
       ]
     },
     "application_url": "https://multco.us/info/eviction-prevention",
@@ -971,10 +970,9 @@
       ],
       "other_requirements": [
         "Not open to the public: partner community groups choose people from a fixed number of wallets and contact them, and the city does not publish the list of groups. The intake cannot confirm being chosen: mark it unknown and estimate $0",
-        "Low income means qualifying for any ONE of these: SNAP, OHP, TANF, WIC, LIHEAP, ERDC, free or reduced-price school meals by income, a housing voucher, the TriMet income fare, Water Bureau financial assistance, living in affordable housing, unemployment benefits, a Social Security Disability award letter, BIKETOWN for All, or Oregon Promise. Mark it yes when, on these answers, the household qualifies for one of them; unknown when one is only unknown, or someone is unemployed or has a disability; otherwise it is no, unless they get one of these benefits",
+        "Low income means qualifying for any ONE of these: SNAP, OHP, TANF, WIC, LIHEAP, ERDC, free or reduced-price school meals by income, a housing voucher, the TriMet income fare, Water Bureau financial assistance, living in affordable housing, unemployment benefits, a Social Security Disability award letter, BIKETOWN for All, or Oregon Promise. Mark it yes when, on these answers, the household qualifies for one of them; unknown when one is only unknown, or someone is unemployed or has a disability; otherwise it is no, unless they get one of these benefits. Here the veterans' dental-only program does not count as OHP",
         "One wallet each calendar year. In 2026 it held a TriMet yearly pass ($308 at the Honored Citizen price, $1,100 at the adult price), or $275 in fares and prepaid travel funds for one person, or $325 to $475 for a household. It does not pay for gas or parking",
-        "The groups for 2027 and 2028 had not been announced on December 29, 2026",
-        "A separate Parking District wallet is for people who live or work in the Northwest or Central Eastside parking districts"
+        "The groups for 2027 and 2028 had not been announced on December 29, 2026"
       ]
     },
     "application_url": "https://www.portland.gov/transportation/wallet/access-all",
@@ -1072,7 +1070,7 @@
       ],
       "other_requirements": [
         "SUN Community Schools are open to people of all ages, with a focus on students. Never mark a household no because it has no children: adults can use food pantries, English and computer classes, and recreation at many sites",
-        "Some services have their own rules, and not every school is a SUN Community School. The intake does not ask which school is nearby, so this is unknown for every household. With a child age 5 through 17, still estimate a value: $741 a year, what the county spends, for each one. With no child that age, estimate $0 and name the adult programs in reasoning"
+        "Not every school is a SUN Community School, and the intake does not ask which one is nearby, so this is unknown for every household. With a child age 5 through 17, still estimate a value: $741 a year, what the county spends, for each one. With no child that age, estimate $0 and name the adult programs in reasoning"
       ]
     },
     "application_url": "https://multco.us/programs/sun-community-schools",
@@ -1123,7 +1121,7 @@
         "multnomah"
       ],
       "other_requirements": [
-        "The helpline is open to people of all ages, incomes and abilities, including family caregivers. There is no other requirement",
+        "The helpline is open to people of all ages, incomes and abilities, including family caregivers",
         "A phone line has no dollar value, so always estimate $0. The programs staff help people enroll in have their own rules. For a household with someone age 60 or older or with a disability, put calling 855-673-2372 or 503-988-3646 in next_steps"
       ]
     },
@@ -1218,8 +1216,8 @@
     "eligibility": {
       "income_max_pct_fpl": 135,
       "other_requirements": [
-        "Qualify EITHER by household income at or below 135% of the federal poverty level OR by someone in the household being enrolled in SNAP, OHP (Medicaid), SSI, federal public housing assistance (including Section 8), a Veterans or Survivors Pension, or a Tribal program. Above 135% it is unknown, estimate $0, only when you found SNAP or OHP eligible; otherwise it is no, unless someone gets SSI or federal housing assistance",
-        "Apply through Oregon Lifeline at the Public Utility Commission (800-848-4442), not the federal site. One benefit per household: up to $24.25 a month off high-speed internet, up to $20.25 off phone service, or up to $15 off slower internet, with a participating company; or free wireless service instead. On federally recognized Tribal lands, up to $25 more a month",
+        "Qualify EITHER by household income at or below 135% of the federal poverty level OR by someone in the household being enrolled in SNAP, OHP (Medicaid), SSI, federal public housing assistance (including Section 8), a Veterans or Survivors Pension, or a Tribal program. Above 135% it is unknown, estimate $0, only when you found SNAP or OHP eligible; otherwise it is no, unless someone gets SSI or federal housing assistance. Here the veterans' dental-only program does not count as OHP",
+        "Apply through Oregon Lifeline at the Public Utility Commission (800-848-4442), not the federal site. Up to $24.25 a month off high-speed internet, up to $20.25 off phone service, or up to $15 off slower internet, with a participating company; or free wireless service instead. On federally recognized Tribal lands, up to $25 more a month",
         "The intake does not ask which service the home has: estimate the phone discount, and say high-speed internet gets more"
       ]
     },
@@ -1350,7 +1348,7 @@
         "oregon"
       ],
       "other_requirements": [
-        "Qualify through any ONE of these, and write them as one requirement: income below 200% of the federal poverty level; enrollment in OHP, SNAP, TANF, WIC, LIHEAP bill help, ERDC, free or reduced-price school meals by income, or a housing voucher; age 65 or older, or Medicare; a disability; being a veteran, on active duty, or a reservist. The first two are for Oregon residents ages 18 to 64. The others have no income limit",
+        "Qualify through any ONE of these: income below 200% of the federal poverty level; enrollment in OHP, SNAP, TANF, WIC, LIHEAP bill help, ERDC, free or reduced-price school meals by income, or a housing voucher; age 65 or older, or Medicare; a disability; being a veteran, on active duty, or a reservist. The first two are for Oregon residents ages 18 to 64. The others have no income limit",
         "A yes to the disability or veteran question meets this. Above 200%, it is unknown when someone is 60 or older, because the intake asks about age 60, not 65, and unknown, estimate $0, when you found one of the listed programs eligible; otherwise it is no, unless someone is on active duty or a reservist",
         "People 65 or older or on Medicare show an ID or Medicare card and do not apply. Everyone else applies for a photo ID Hop card first. Youth ages 7 to 17 and high school or GED students pay the same fare without applying",
         "Estimate one ride each weekday, which saves $364 a year, and say a monthly pass saves $864"
@@ -1708,8 +1706,8 @@
         "portland"
       ],
       "other_requirements": [
-        "Must be enrolled in Portland Water Bureau financial assistance at Tier 2: income at or below the 30% column of the Water Bureau's own table. Tier 1 households do not qualify",
-        "Must own and live in a single-family house and be the account holder for both the garbage bill and the sewer, stormwater, and water bill. Not available to renters or to homes with more than one unit (duplexes, triplexes, accessory dwelling units)",
+        "Must be enrolled in Portland Water Bureau financial assistance at Tier 2: income at or below the 30% column of the Water Bureau's own table. Tier 1 households do not qualify. Enrollment is unknown: still estimate $271",
+        "Must own and live in a single-family house and be the account holder for both the garbage bill and the sewer, stormwater, and water bill. Not for homes with more than one unit (duplexes, triplexes, accessory dwelling units)",
         "Enrollment is automatic when the Water Bureau application authorizes sharing contact information; otherwise submit the short garbage bill assistance form",
         "Households that use adult incontinence supplies, with income within the program's limits, can also apply for extra garbage service at no cost"
       ]
@@ -1812,7 +1810,7 @@
           "value": 75
         },
         {
-          "condition": "Highest discount level, for the greatest financial need",
+          "condition": "Highest discount level",
           "value": 90
         }
       ]
@@ -1825,7 +1823,7 @@
         "There is no income limit and no proof of income: any City of Portland resident may choose a discount of 25, 50, 75, or 90%. Write no income requirement and never mark income as a no",
         "The city suggests the discount for incomes up to $49,000 for a single adult, $58,000 for a family of 2 or 3, $66,000 for 4, $74,000 for 5, $83,000 for 6, and more for larger families, with a larger discount for lower income or a larger family. Use these figures only to suggest a level",
         "Savings depend on what the household signs up for: a $106 adult 20-visit pass costs $53 at 50% off; a $200 youth camp costs $50 at 75% off. Base the estimate on one such purchase",
-        "Each person who will use the discount registers; it lasts 12 months"
+        "Each person who will use the discount registers"
       ]
     },
     "application_url": "https://www.portland.gov/parks/discount",
