@@ -1354,12 +1354,12 @@
     "description": "Monthly cash assistance for Oregon families with children (or pregnant individuals) who have little or no income. State-administered, federally funded; benefits load onto an Oregon Trail EBT card, plus a clothing allowance three times a year.",
     "legal_basis": "42 U.S.C. § 601 et seq.; ORS 412; OAR 461-155-0030",
     "estimated_annual_value": {
-      "min": 2028,
+      "min": 120,
       "max": 12360,
       "median": 6072
     },
     "benefit_schedule": {
-      "description": "Maximum monthly TANF cash payment by household size (OAR 461-155-0030 payment standard). Actual benefit = payment standard minus net countable income. Family-of-3 figure ($506) is officially confirmed by ODHS; other sizes per the OAR table.",
+      "description": "Maximum monthly TANF payment by household size, for a household that includes an adult (OAR 461-155-0030 payment standard). For a household larger than 10, add $110 per month for each additional person. The payment is this amount minus income after the 50% earnings deduction; a household with no income gets the full amount.",
       "unit": "usd_monthly",
       "amounts": [
         {
@@ -1393,28 +1393,41 @@
         {
           "condition": "Household of 8",
           "value": 1030
+        },
+        {
+          "condition": "Household of 9",
+          "value": 1093
+        },
+        {
+          "condition": "Household of 10",
+          "value": 1204
         }
-      ]
+      ],
+      "per_additional_person": 110
     },
     "eligibility": {
-      "must_have_children_under": 18,
       "must_reside_in": [
         "oregon"
       ],
-      "citizenship_status": "lpr_or_citizen",
       "other_requirements": [
-        "Must have a dependent child under 18 in the home, or be pregnant",
-        "Countable income must be at or below the monthly payment standard for the household size (≈$506/mo for a family of 3)",
-        "Resource/asset limit: $2,500 for new applicants, $10,000 for ongoing recipients",
-        "Qualified noncitizens (LPRs, refugees, asylees, VAWA/T-visa, certain parolees) are eligible with no 5-year waiting period",
-        "60-month lifetime limit on federally funded TANF; JOBS participation usually required",
-        "Includes a clothing allowance of ~$270/year (paid 3× via EBT)"
+        "The household must have EITHER a dependent child (under 18, or under 19 and in school full time) living with a parent or other relative who cares for them OR a pregnant member. A child under 18 is yes. A pregnant person with no other children qualifies only from the calendar month before the month the baby is due, and the intake does not ask the due date, so that is unknown. With no child under 18 and no pregnancy it is no",
+        "Income must pass two monthly tests; divide annual_income by 12 to compare. First, countable income before deductions must be below the first limit for the household size: $345 for 1, $499 for 2, $616 for 3, $795 for 4, $932 for 5, $1,060 for 6, $1,206 for 7, $1,346 for 8, $1,450 for 9, $1,622 for 10, plus $172 for each additional person. Second, income after subtracting 50% of gross earnings (wages and self-employment) must be below the second limit: $326 for 1, $416 for 2, $485 for 3, $595 for 4, $695 for 5, $796 for 6, $886 for 7, $976 for 8, $1,039 for 9, $1,150 for 10, plus $110 for each additional person. An income equal to a limit fails",
+        "Reading the income tests from the intake: at or above the first limit is no. Below the first limit, when employment_status shows the income is from work, halve it and compare it with the second limit. When the source of the income is not clear and only the full amount would fail the second test, the requirement is unknown",
+        "Three cases can qualify above those limits, so treat an over-limit income as unknown, not no, when the intake points to one of them: a member with a disability and an employment_status that shows no work, because the income may be SSI (SSI does not count when the person who gets it is left out of the TANF group); a relative other than a parent, such as a grandparent in a household with a senior and children, who can apply for the child alone with income below 185% of the federal poverty level; and a family already on TANF, whose earnings are tested against higher limits",
+        "The payment standard in benefit_schedule sets the amount, not eligibility. The monthly payment is the payment standard minus income after the 50% earnings deduction, and nothing is paid when that is under $10",
+        "Resource limit: $10,000 for new and current recipients. The rule that sets it is temporary and runs through March 28, 2027; after that date, confirm the limit with ODHS. The intake does not ask about savings, so mention the limit in next_steps and do not mark it no",
+        "Immigration status: a citizen or a green card holder ('lpr') is yes, with no 5-year wait. When the intake answer is 'other' or 'prefer_not_say', the requirement is unknown, never no: refugees, people granted asylum or withholding of removal, Cuban or Haitian entrants, trafficking victims and their families, people granted parole for at least one year, certain Afghan and Ukrainian parolees, battered spouses and children, COFA citizens (Micronesia, the Marshall Islands and Palau), and noncitizens facing domestic violence can qualify. Status is checked for each person, so citizen children can qualify when a parent does not",
+        "An adult can get TANF for 60 months in total, counting months in other states. After that the adult is removed, but the rest of the family can continue. Most adults must take part in the JOBS program",
+        "Families who stay eligible may also get a clothing allowance totaling $270 a year, paid in May, August and November",
+        "TANF can count in an immigrant's public charge test, though many immigrants are exempt, including refugees and people seeking asylum. Before applying, a noncitizen can ask Oregon Legal Aid's Public Benefits Hotline: 800-520-5292"
       ]
     },
     "application_url": "https://benefits.oregon.gov",
     "info_urls": [
       "https://www.oregon.gov/odhs/cash/pages/tanf.aspx",
-      "https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf"
+      "https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf",
+      "https://ch461rules.odhs.oregon.gov/rules/461-160-0015.pdf",
+      "https://ch461rules.odhs.oregon.gov/rules/461-120-0125.pdf"
     ],
     "application_method": "online",
     "documents_required": [
@@ -1424,12 +1437,12 @@
       "Children's birth certificates/SSNs",
       "Immigration documents if applicable"
     ],
-    "processing_time": "30 days (up to 45 if incomplete)",
-    "renewal_cycle": "Periodic eligibility review",
+    "processing_time": "Up to 30 days (can be extended to 45)",
+    "renewal_cycle": "ODHS sends a renewal packet 45 days before the renewal is due",
     "contact_phone": "1-800-699-9075",
     "contact_org": "Oregon Department of Human Services (ODHS)",
     "source_url": "https://www.oregon.gov/odhs/cash/pages/tanf.aspx",
-    "last_verified": "2026-06-22"
+    "last_verified": "2026-12-29"
   },
   {
     "id": "oregon-kids-credit",

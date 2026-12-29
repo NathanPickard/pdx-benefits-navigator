@@ -125,7 +125,7 @@
     "url": "https://www.fna.usda.gov/wic/eligibility",
     "checked_on": "2026-12-29",
     "changes_on": null,
-    "expect": ["up to 6 months after the end of a pregnancy", "up to their fifth birthday"],
+    "expect": ["postpartum (up to 6 months after the", "fifth birthday"],
     "check": "auto"
   },
   {
@@ -267,5 +267,106 @@
     "expect": ["Summer EBT benefits", "up to $20 each day", "$20 per transaction"],
     "check": "auto",
     "method": "The full $20 match times an assumed number of visits: 6 a year for the minimum ($120), one a week through the May to October market season for the median (26 weeks, $520), and one a week all year for the maximum ($1,040)."
+  },
+  {
+    "id": "tanf-income-and-payment",
+    "covers": ["oregon-tanf.eligibility", "oregon-tanf.benefit_schedule", "oregon-tanf.estimated_annual_value"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["616", "485", "506", "1,204"],
+    "check": "auto",
+    "method": "Median: the 3-person payment, $506 x 12 = $6,072. Maximum: the 8-person payment, $1,030 x 12 = $12,360; the schedule carries larger households higher."
+  },
+  {
+    "id": "tanf-minimum",
+    "covers": ["oregon-tanf.estimated_annual_value"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-165-0060.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-29",
+    "expect": ["if the monthly benefit is less than"],
+    "check": "auto",
+    "method": "Minimum: benefits are paid from $10 a month, $120 a year."
+  },
+  {
+    "id": "tanf-earnings-deduction",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0160.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["The earned income deduction is 50 percent"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-ssi",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-145-0510.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["payments are excluded if the recipient will be removed from the financial group"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-processing",
+    "covers": ["oregon-tanf.processing_time"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-115-0190.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["the 30th day after the filing date", "45th day"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-resource-limit",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0015.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-29",
+    "expect": ["the resource limit is $10,000", "3-28-27"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-child-age",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-120-0510.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["under 18 years of age; or under 19 years of age"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-pregnancy",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-135-0070.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["the calendar month before the month in which the due date falls"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-immigration-status",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-120-0125.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Compacts of Free Association", "domestic violence"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-time-limit",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-135-0071.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["excess of 60 months"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-program-page",
+    "covers": ["oregon-tanf.eligibility", "oregon-tanf.renewal_cycle"],
+    "url": "https://www.oregon.gov/odhs/cash/pages/tanf.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["public charge test", "800-520-5292", "$270"],
+    "check": "auto"
   }
 ]

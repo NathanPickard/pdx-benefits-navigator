@@ -147,3 +147,62 @@ test('Double Up Food Bucks matches SNAP or Summer EBT', () => {
   assert.match(requirementsOf('double-up-food-bucks'), /EITHER.*SNAP.*OR.*Summer EBT/);
   assert.doesNotMatch(requirementsOf('double-up-food-bucks'), /sole eligibility/);
 });
+
+// ──── TANF ────
+
+test('TANF uses the $10,000 resource limit for everyone', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-160-0015.pdf (5): "the resource
+  // limit is $10,000". The rule is temporary, October 1, 2026 – March 28, 2027.
+  assert.match(requirementsOf('oregon-tanf'), /\$10,000/);
+  assert.match(requirementsOf('oregon-tanf'), /March 28, 2027/);
+  assert.doesNotMatch(requirementsOf('oregon-tanf'), /\$2,500/);
+});
+
+test('TANF states both income tests and the 50% earnings deduction', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf, need group of 3:
+  // countable income limit $616, adjusted income limit $485
+  // https://ch461rules.odhs.oregon.gov/rules/461-160-0160.pdf: 50 percent deduction
+  const text = requirementsOf('oregon-tanf');
+  assert.match(text, /\$616 for 3/);
+  assert.match(text, /\$485 for 3/);
+  assert.match(text, /50%/);
+});
+
+test('TANF pays the published payment standard by household size', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf (5): sizes 1 to 10,
+  // then $110 for each additional person
+  assert.deepEqual(
+    scheduleValues('oregon-tanf'),
+    [339, 432, 506, 621, 721, 833, 923, 1030, 1093, 1204],
+  );
+  assert.equal(programOf('oregon-tanf').benefit_schedule?.per_additional_person, 110);
+});
+
+test('the TANF range does not raise a small benefit', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-165-0060.pdf (2): paid from $10 a month
+  assert.ok(officialRange(programOf('oregon-tanf'))[0] <= 10 * 12);
+});
+
+test('TANF takes a child or a pregnancy', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-120-0510.pdf (2)(a): under 18, or
+  // under 19 and in school full time
+  // https://ch461rules.odhs.oregon.gov/rules/461-135-0070.pdf (1)(a)(D): an unborn only
+  // child counts from the calendar month before the due month
+  assert.equal(programOf('oregon-tanf').eligibility.must_have_children_under, undefined);
+  assert.match(requirementsOf('oregon-tanf'), /EITHER.*under 19.*OR.*pregnant/);
+});
+
+test('TANF names the noncitizens who qualify and leaves other answers open', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-120-0125.pdf (1) and (2)
+  assert.equal(programOf('oregon-tanf').eligibility.citizenship_status, undefined);
+  const text = requirementsOf('oregon-tanf');
+  for (const group of [/refugee/, /asylum/, /trafficking/, /parole/, /COFA/, /domestic violence/]) {
+    assert.match(text, group);
+  }
+  assert.match(text, /'other'.*unknown/);
+});
+
+test('TANF carries the public charge notice and the legal help line', () => {
+  // https://www.oregon.gov/odhs/cash/pages/tanf.aspx, "Public charge notice for immigrants"
+  assert.match(requirementsOf('oregon-tanf'), /public charge.*800-520-5292/);
+});
