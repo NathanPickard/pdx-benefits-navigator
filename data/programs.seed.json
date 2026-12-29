@@ -176,39 +176,41 @@
     "jurisdiction": "portland",
     "hidden_gem": true,
     "urgency": "event_triggered",
-    "description": "Renters in Portland who are served a no-cause eviction or encounter triggering events may have the right to be paid relocation assistance from their landlord.",
+    "description": "Portland landlords must pay renters a one-time $2,900 to $4,500 when they raise the rent by 10% or more in a year, end a tenancy without cause, or make certain other changes.",
     "legal_basis": "Portland City Code 30.01.085",
     "estimated_annual_value": {
       "min": 2900,
       "max": 4500,
-      "median": 4500
+      "median": 3750
     },
     "eligibility": {
       "must_reside_in": [
         "portland"
       ],
       "must_be_renter": true,
-      "triggered_by_event": "rent_increase_10pct",
       "other_requirements": [
-        "Landlord owns 2+ rental units in Portland",
-        "Rent increase >10% in 12 months OR no-cause termination",
-        "Tenant must demand payment in writing within 45 days"
+        "The landlord must pay after ANY ONE of five events: a no-cause eviction; not renewing a fixed-term lease; a qualified landlord reason for ending the tenancy (such as demolition, major repairs, or a sale to a buyer who will live there); a rent increase of 10% or more over 12 months; or a substantial change of lease terms. A reported rent increase of 10% or more is yes. A reported eviction notice is unknown, because an eviction for cause (such as unpaid rent) does not count. If neither is reported, mark the event no and name all five events in reasoning",
+        "Rent increase or lease change: ask the landlord for the payment in writing within 45 days of receiving the notice; the landlord must pay within 31 days of the request. Hand over the request or send it by first-class mail, not certified mail; email counts only if the written lease allows it",
+        "The other three events need no request: the landlord must pay at least 45 days before the tenancy ends",
+        "Before taking the money for a rent increase: within six months of the date the increase starts, the renter must either pay it back and stay at the new rent, or give notice and move out",
+        "The renter must not live with the landlord or rent week to week. Some landlords are exempt, such as one who lives in the other half of a duplex; most exemptions need a city acknowledgment letter that the landlord gave the renter. The number of homes a landlord owns is not an exemption. The intake does not ask about these: name them as something to confirm and do not lower the estimate",
+        "The amount is per home and depends on bedrooms, which the intake does not ask: estimate the median and give the amounts by size. Someone who rents a single bedroom gets the studio amount"
       ]
     },
-    "application_url": "https://www.portland.gov/phb/rental-services/mandatory-renter-relocation-assistance",
+    "application_url": "https://www.portland.gov/phb/rental-services/renter-relocation-assistance",
     "info_urls": [
       "https://www.portland.gov/code/30/01/085"
     ],
     "application_method": "mail",
     "documents_required": [
       "Lease agreement",
-      "Rent increase notice or termination notice",
-      "Written demand letter to landlord"
+      "Rent increase, lease change or termination notice",
+      "Written request for payment (rent increase or lease change)"
     ],
-    "processing_time": "Payment due within 45 days of demand",
+    "processing_time": "Within 31 days of the written request for a rent increase or lease change; at least 45 days before the tenancy ends for the other events",
     "contact_phone": "503-823-1303",
     "contact_org": "City of Portland Rental Services Helpdesk",
-    "source_url": "https://www.portland.gov/phb/rental-services/mandatory-renter-relocation-assistance",
+    "source_url": "https://www.portland.gov/phb/rental-services/renter-relocation-assistance",
     "benefit_schedule": {
       "description": "Relocation assistance amounts by rental unit size (one-time payment)",
       "unit": "usd_one_time",
@@ -230,7 +232,8 @@
           "value": 4500
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-29"
   },
   {
     "id": "erdc",

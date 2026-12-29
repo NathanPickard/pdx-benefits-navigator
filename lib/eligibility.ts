@@ -116,7 +116,7 @@ ${JSON.stringify(programs, null, 2)}
 
 7. Urgency handling:
    - If user has eviction notice → Multnomah Eviction Prevention is URGENT
-   - If user had rent increase >10% → Portland Renter Relocation Assistance is event-triggered
+   - If user had a rent increase of 10% or more → Portland Renter Relocation Assistance is event-triggered
    - If user has school-age children → SUN Schools is high-priority
    - Surface these in "warnings" array
    - For each eligible match whose program data states a filing deadline, an application window, limited funding or a waitlist, put it in "urgency_note" as one short sentence that says what to do and by when, plus what happens otherwise if the program data states it. Address it to the resident; do not write "the data says". Keep it short; do not pad other fields.

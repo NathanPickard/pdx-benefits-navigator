@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { officialRange } from '../benefitSchedule.js';
+import { ELIGIBILITY_SYSTEM_PROMPT } from '../eligibility.js';
 import { PROGRAM_BY_ID } from '../programs.js';
 import type { Program } from '../../types/program';
 
@@ -673,4 +674,44 @@ test('eviction prevention is valued at the published average payment', () => {
     max: average,
     median: average,
   });
+});
+
+// ──── Portland renter relocation assistance ────
+
+test('renter relocation starts at a 10% increase and has no landlord size rule', () => {
+  // https://www.portland.gov/phb/rental-services/renter-relocation-assistance:
+  // "Rent increase of 10% or more over a 12-month period"
+  assert.match(requirementsOf('pdx-renter-relocation'), /10% or more/);
+  assert.doesNotMatch(requirementsOf('pdx-renter-relocation'), /2 or more|two or more|2\+/i);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /rent increase of 10% or more/);
+  assert.doesNotMatch(ELIGIBILITY_SYSTEM_PROMPT, /rent increase >10%/);
+});
+
+test('renter relocation names all five events and leaves an eviction notice open', () => {
+  // https://www.portland.gov/phb/rental-services/renter-relocation-assistance
+  assert.equal(programOf('pdx-renter-relocation').eligibility.triggered_by_event, undefined);
+  const text = requirementsOf('pdx-renter-relocation');
+  assert.match(text, /no-cause eviction/);
+  assert.match(text, /not renewing a fixed-term lease/);
+  assert.match(text, /qualified landlord reason/);
+  assert.match(text, /substantial change of lease terms/);
+  assert.match(text, /eviction notice is unknown.*for cause/);
+});
+
+test('renter relocation gives the request and payment deadlines for each kind of event', () => {
+  // https://www.portland.gov/code/30/01/085, subsections B and D
+  const text = requirementsOf('pdx-renter-relocation');
+  assert.match(text, /within 45 days of receiving the notice/);
+  assert.match(text, /within 31 days of the request/);
+  assert.match(text, /at least 45 days before the tenancy ends/);
+  assert.match(text, /six months.*pay it back.*or give notice/);
+  assert.match(text, /not certified mail/);
+  assert.match(programOf('pdx-renter-relocation').processing_time, /31 days/);
+});
+
+test('renter relocation uses the middle of the four amounts when bedrooms are unknown', () => {
+  // https://www.portland.gov/code/30/01/085: $2,900, $3,300, $4,200 and $4,500
+  assert.deepEqual(scheduleValues('pdx-renter-relocation'), [2900, 3300, 4200, 4500]);
+  const { min, max, median } = programOf('pdx-renter-relocation').estimated_annual_value;
+  assert.deepEqual([min, median, max], [2900, (3300 + 4200) / 2, 4500]);
 });
