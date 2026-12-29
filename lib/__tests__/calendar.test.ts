@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildIcsCalendar, nextRenewalDate, renewalIntervalMonths } from '../calendar.js';
+import { buildIcsCalendar, nextRenewalDate, renewalIntervalMonths, withRenewalCycle } from '../calendar.js';
 import type { CalendarEntry } from '../calendar.js';
 import type { MatchResult, Program } from '../../types/program.js';
 import { PROGRAM_BY_ID } from '../programs.js';
@@ -26,6 +26,14 @@ test('renewalIntervalMonths: 6-month keywords map to 6', () => {
   assert.equal(renewalIntervalMonths('Every 6 months'), 6);
   assert.equal(renewalIntervalMonths('Biannual renewal'), 6);
   assert.equal(renewalIntervalMonths('Twice a year'), 6);
+});
+
+test('renewalIntervalMonths: two-year cycles map to 24, and a shorter period in the same text wins', () => {
+  assert.equal(renewalIntervalMonths('Every two years'), 24);
+  assert.equal(renewalIntervalMonths('Every 2 years'), 24);
+  assert.equal(renewalIntervalMonths(PROGRAM_BY_ID.get('pge-iqbd')?.renewal_cycle), 24);
+  // OHP: two years now, but once a year or every six months from late 2027
+  assert.equal(renewalIntervalMonths(PROGRAM_BY_ID.get('ohp')?.renewal_cycle), 12);
 });
 
 test('renewalIntervalMonths: undefined → 12 (default)', () => {
@@ -111,6 +119,14 @@ test('buildIcsCalendar: emits a VEVENT for each entry', () => {
   const endCount = (ics.match(/END:VEVENT/g) ?? []).length;
   assert.equal(beginCount, 2);
   assert.equal(endCount, 2);
+});
+
+test('a program with no renewal cycle gets no reminder', () => {
+  const entries = [makeEntry(), makeEntry({}, { id: 'trimet', name: 'TriMet', renewal_cycle: undefined })];
+  assert.deepEqual(withRenewalCycle(entries), [entries[0]]);
+  const ics = buildIcsCalendar(entries);
+  assert.equal((ics.match(/BEGIN:VEVENT/g) ?? []).length, 1);
+  assert.doesNotMatch(ics, /TriMet/);
 });
 
 test('buildIcsCalendar: VEVENT contains DTSTART, SUMMARY, DTSTAMP, UID', () => {

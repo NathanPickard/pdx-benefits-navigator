@@ -56,7 +56,15 @@ export function renewalIntervalMonths(cycle: string | undefined): number {
   if (/quarterly/.test(lower)) return 3;
   if (/6.{0,6}month|biannual|twice a year/.test(lower)) return 6;
   if (/annual|yearly|every year|year\b/.test(lower)) return 12;
+  if (/(two|2) years/.test(lower)) return 24;
   return 12;
+}
+
+/** Entries whose program publishes a renewal cycle. The rest get no reminder, because any date would be a guess. */
+export function withRenewalCycle<T extends { program: Pick<Program, 'renewal_cycle'> }>(
+  entries: readonly T[]
+): T[] {
+  return entries.filter(({ program }) => Boolean(program.renewal_cycle));
 }
 
 /** The next renewal date for a program, one renewal interval after `from`. */
@@ -70,7 +78,7 @@ export function buildIcsCalendar(entries: CalendarEntry[]): string {
   const now = new Date();
   const stamp = formatDateTime(now);
 
-  const events = entries.map(({ match, program }) => {
+  const events = withRenewalCycle(entries).map(({ match, program }) => {
     const start = nextRenewalDate(program, now);
 
     const descParts: string[] = [];

@@ -41,7 +41,6 @@ export interface Chrome {
   renewalCalendarTitle: string;
   renewalCalendarSubtitle: string;
   renewalUpcoming: string;
-  renewalAnnual: string; // shown when a program lists no renewal cycle
   countRenewalsSingular: string; // exactly "1 renewal"
   countRenewalsTemplate: string; // contains "{count}"
   urgencyCriticalKicker: string;
@@ -204,7 +203,6 @@ export const CHROME_EN: Chrome = {
   renewalCalendarSubtitle:
     'When each benefit needs to be renewed so you never lose coverage.',
   renewalUpcoming: 'Upcoming renewals',
-  renewalAnnual: 'Annual',
   countRenewalsSingular: '1 renewal',
   countRenewalsTemplate: '{count} renewals',
   urgencyCriticalKicker: 'Time-critical · today',
