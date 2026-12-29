@@ -916,3 +916,31 @@ test('Oregon EITC is open to people who file with an ITIN', () => {
   assert.match(requirementsOf('oregon-eitc'), /ITIN.*OR-EIC-ITIN/);
   assert.match(programOf('oregon-eitc').documents_required.join(' | '), /ITIN/);
 });
+
+// ──── Oregon Kids Credit ────
+
+test('Oregon Kids Credit labels its amounts 2025 and leaves income just over the limit open', () => {
+  // https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx gives only 2025 figures.
+  // ORS 315.273(5) raises them each year; no official 2026 page existed on December 29, 2026.
+  const text = requirementsOf('oregon-kids-credit');
+  assert.match(text, /2025 figures.*\$26,550.*\$31,550/);
+  assert.match(text, /2026 figures were not published.*a little over \$31,550 is unknown, not no/);
+  assert.match(programOf('oregon-kids-credit').description, /2025/);
+  assert.match(programOf('oregon-kids-credit').benefit_schedule?.description ?? '', /2025/);
+});
+
+test('Oregon Kids Credit goes by age on December 31 of the tax year', () => {
+  // https://www.oregonlegislature.gov/bills_laws/ors/ors315.html, ORS 315.273(1)(a):
+  // "under the age of six years at the close of the tax year"
+  assert.match(
+    requirementsOf('oregon-kids-credit'),
+    /December 31 of the tax year.*turned 6 after December 31, 2026 still counts on a 2026 return/,
+  );
+});
+
+test('Oregon Kids Credit gives the reduction so a partial credit can be worked out', () => {
+  // ORS 315.273(4): divide the income over the threshold by 5,000
+  assert.match(requirementsOf('oregon-kids-credit'), /\$5,000/);
+  const partial = Math.round(1050 * (1 - (30_000 - 26_550) / 5000));
+  assert.ok(requirementsOf('oregon-kids-credit').includes(`$${partial} per child`));
+});

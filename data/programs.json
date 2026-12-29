@@ -1606,7 +1606,7 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Refundable Oregon tax credit of $1,050 per child age 5 or younger, for up to five children. Families with no income or no tax owed still get it as a refund by filing an Oregon return.",
+    "description": "Refundable Oregon tax credit for families with children age 5 or younger: $1,050 per child for 2025, for up to five children. Families with no income or no tax owed still get it as a refund by filing an Oregon return.",
     "estimated_annual_value": {
       "min": 10,
       "max": 5250,
@@ -1645,8 +1645,9 @@
         "oregon"
       ],
       "other_requirements": [
-        "Tax year 2025 figures: the full credit is $1,050 per child at modified adjusted gross income of $26,550 or less; above that the credit shrinks, and it is $0 at $31,550. The limit is the same for every filing status and household size — NOT a percent of the federal poverty level",
-        "Count only children who are age 5 or younger at the end of the tax year and lived with the filer for more than half the year, up to five children",
+        "Tax year 2025 figures: the full credit is $1,050 per child at modified adjusted gross income of $26,550 or less, and $0 at $31,550. In between, it shrinks by the share of $5,000 that the income is over $26,550 (at $30,000: $326 per child). The limit is the same for every filing status and household size — NOT a percent of the federal poverty level",
+        "Oregon raises these amounts for inflation, and 2026 figures were not published as of December 29, 2026: use the 2025 ones and say so; income a little over $31,550 is unknown, not no, with an estimate of $0",
+        "Count only children who are age 5 or younger on December 31 of the tax year and lived with the filer for more than half the year, up to five children. A child who turned 6 after December 31, 2026 still counts on a 2026 return, so in 2027 a child who is 6 is unknown, not no",
         "No earned income is required: a household with no income still qualifies",
         "Must file an Oregon personal income tax return; married filing separately does not qualify",
         "Filers and children with an ITIN qualify"
@@ -1654,7 +1655,7 @@
     },
     "application_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
     "info_urls": [
-      "https://www.oregon.gov/dor/programs/individuals/Pages/okc-faq.aspx"
+      "https://www.oregonlegislature.gov/bills_laws/ors/ors315.html"
     ],
     "application_method": "online",
     "documents_required": [
@@ -1665,7 +1666,9 @@
     "renewal_cycle": "Annual (with tax filing)",
     "contact_phone": "503-378-4988",
     "contact_org": "Oregon Department of Revenue",
-    "last_verified": "2026-12-04"
+    "last_verified": "2026-12-29",
+    "legal_basis": "ORS 315.273",
+    "source_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx"
   },
   {
     "id": "summer-ebt",
