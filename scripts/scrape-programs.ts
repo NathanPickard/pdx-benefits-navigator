@@ -145,7 +145,7 @@ Output format (one JSON object, no prose, no markdown fences):
     "benefit_schedule": {
       "description": "<short label, e.g. Max monthly SNAP allotment by household size, FY 2026>",
       "unit": "usd_monthly" | "usd_annual" | "usd_one_time" | "percent_discount",
-      "kind": "benefit" | "copay" | "assessed_value_exemption",
+      "kind": "benefit" | "partial_benefit" | "copay" | "assessed_value_exemption",
       "amounts": [
         { "condition": "<e.g. Household of 1, Tribal lands, Tier I (<=60% MFI)>", "value": <num> }
       ]
