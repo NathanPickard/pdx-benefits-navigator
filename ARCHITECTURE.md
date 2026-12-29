@@ -40,6 +40,7 @@ Shared modules (use these instead of re-deriving):
 | intake zod schema | `lib/intakeSchema.ts` (`IntakeSchema`, `parseStoredIntakeFields`) |
 | results joins, filters, sorts, likely range, text summary | `lib/results/derive.ts` |
 | translation merge (strings only) | `lib/results/translation.ts` (`mergeTranslatedStrings`) |
+| Income tables (FPL, SMI, AMI, Water Bureau) | `lib/incomeTables.ts` (`incomeLimit`, `renderIncomeTables`) |
 | 2026 FPL for UI hints | `lib/fpl.ts` (`fplFor`) |
 | site URL, name, description | `lib/site.ts` |
 | landing hidden-gem and marquee copy | `lib/hiddenGemHighlights.ts` (drift-tested against programs.json) |
@@ -171,7 +172,7 @@ Run it after any prompt or model change. The scoreboard in `evals/REPORT.md` is 
 - Progress events come from regex-sniffing `"program_id"` in the partial stream, so progress order equals model output order, not program order. Because progress is yielded from inside the stream loop, leaving the results page stops the analysis at the next streamed event (the loader returns from its `for await`, which closes the SDK stream).
 - The loader effect in `app/results/useAnalysisLoader.ts` is guarded against React StrictMode double-invocation; `pdx_demo_simulate` is removed only after the fake stream finishes.
 - `translatePayload` returns whatever the model sends back. Never store it directly: `mergeTranslatedStrings` starts from the English analysis and copies only string fields, so totals, `eligible`, estimates and program ids can't drift. `LanguageToggle` keeps the English original and swaps views.
-- `lib/fpl.ts` duplicates the 2026 FPL table in the system prompt (for the intake hint only). When the prompt's FPL year changes, update `FPL_2026` and `lib/__tests__/fpl.test.ts` with it.
+- Income tables live only in `lib/incomeTables.ts`; the system prompt renders them and `lib/fpl.ts` reads the FPL one. For a new year, update the table and `CURRENT_TABLE` there, and the tests with it.
 - `IntakeData` (`types/program.ts`) and `IntakeSchema` (`lib/intakeSchema.ts`) are kept in sync by a compile-time equality check; adding an intake field means editing both.
 - The `npm test` script lists test globs explicitly. A test in a new `__tests__` directory won't run until its glob is added to `package.json`.
 - ES/VI chrome strings are AI-generated at runtime via the same key. `lib/i18n.ts` only ships English.

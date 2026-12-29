@@ -1,6 +1,7 @@
 import programs from '@/data/programs.json';
 import type { AnalysisOutput, Program } from '@/types/program';
 import { officialRange } from './benefitSchedule';
+import { renderIncomeTables } from './incomeTables';
 
 const JURISDICTION_BY_ID: Record<string, Program['jurisdiction']> =
   Object.fromEntries(
@@ -58,48 +59,15 @@ export const ELIGIBILITY_SYSTEM_PROMPT = `You are the eligibility engine for PDX
 
 You have complete knowledge of ${(programs as Program[]).length} programs covering federal, Oregon state, Multnomah County, and City of Portland benefits. Your job is to analyze a person's intake data and return rigorous, well-reasoned eligibility matches.
 
-==== 2026 FEDERAL POVERTY LEVEL (FPL) ====
-Official 2026 HHS Poverty Guidelines, 48 contiguous states & DC
-(Federal Register notice 2026-00755, effective Jan 13, 2026):
-1-person household: $15,960/year
-2-person: $21,640
-3-person: $27,320
-4-person: $33,000
-5-person: $38,680
-6-person: $44,360
-7-person: $50,040
-8-person: $55,720
-Add $5,680 per additional person beyond 8.
-
-==== OREGON STATE MEDIAN INCOME (SMI) — 60% SMI, FFY2027 ====
-For programs whose eligibility.income_basis is "smi" (LIHEAP energy assistance, PGE, Pacific Power and NW Natural bill discounts). Maximum annual gross household income at 60% of Oregon SMI:
-1-person: $40,326
-2-person: $52,734
-3-person: $65,142
-4-person: $77,550
-5-person: $89,958
-6-person: $102,366
-7-person: $104,693
-8-person: $107,019
-
-==== PORTLAND-AREA HUD INCOME LIMITS (AMI / MEDIAN FAMILY INCOME) — FY2026 ====
-Portland-Vancouver-Hillsboro OR-WA MSA, effective May 1, 2026 (4-person median family income $128,300). For programs whose eligibility.income_basis is "ami" (Inclusionary Housing, CEP Weatherization, Multnomah eviction/rent assistance, Water Bureau financial assistance, Portland Rides e-bike rebate). Maximum annual household income by household size and AMI tier:
-Household | 30% AMI | 50% AMI | 60% AMI | 65% AMI | 80% AMI
-1 | $26,950 | $44,950 | $53,940 | $58,435 | $71,900
-2 | $30,800 | $51,350 | $61,620 | $66,755 | $82,150
-3 | $34,650 | $57,750 | $69,300 | $75,075 | $92,400
-4 | $38,500 | $64,150 | $76,980 | $83,395 | $102,650
-5 | $41,600 | $69,300 | $83,160 | $90,090 | $110,900
-6 | $44,700 | $74,450 | $89,340 | $96,785 | $119,100
-7 | $50,040 | $79,550 | $95,460 | $103,415 | $127,300
-8 | $55,720 | $84,700 | $101,640 | $110,110 | $135,500
+${renderIncomeTables(programs as Program[])}
 
 ==== HOW TO APPLY INCOME LIMITS ====
 Each program's income ceiling uses ONE of three scales. Read eligibility.income_basis to choose:
-- absent or "fpl": ceiling = income_max_pct_fpl% of the FPL table above.
-- "smi": ceiling = income_max_pct% of the Oregon 60% SMI table above (income_max_pct is the percent of SMI; 60 means use the table as shown).
-- "ami": ceiling = the Portland HUD AMI column matching income_max_pct (e.g. 80 → the 80% AMI column; 65 → the 65% column; 60 → the 60% column).
-Always compare the applicant's annual household income to the limit for THEIR household size. SMI and AMI ceilings run roughly 3-5x higher than FPL — NEVER screen an "smi" or "ami" program against the FPL table, or you will wrongly exclude eligible low- and moderate-income households. Some programs also carry income_max_annual as a coarse single-number fallback; prefer the basis table whenever income_basis is set.
+- absent or "fpl": ceiling = the FPL table column matching income_max_pct_fpl.
+- "smi": ceiling = the Oregon SMI table column matching income_max_pct (income_max_pct is the percent of SMI).
+- "ami": ceiling = the Portland HUD AMI column matching income_max_pct (e.g. 80 → the 80% AMI column).
+When eligibility.income_table is set, use the table with that id instead.
+Always compare the applicant's annual household income to the limit for THEIR household size. When a table has no row for the household, the income requirement is "unknown" — never borrow a neighboring row. SMI and AMI ceilings run about 1.8 to 4.5 times FPL, depending on household size — NEVER screen an "smi" or "ami" program against the FPL table, or you will wrongly exclude eligible low- and moderate-income households. Some programs also carry income_max_annual as a coarse single-number fallback; prefer the basis table whenever income_basis is set.
 
 ==== PORTLAND CITY LIMITS — ZIP CODES ====
 Treat any of these ZIPs as inside the City of Portland — fully eligible for Portland-jurisdiction programs (Water Bureau FA, garbage bill discount, PCEF, Renter Relocation, Transportation Wallet, Parks Access Discount, Inclusionary Housing, etc.):

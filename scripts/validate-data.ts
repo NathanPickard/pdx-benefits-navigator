@@ -10,17 +10,21 @@ import path from 'node:path';
 import { z } from 'zod';
 import type { Program as ProgramType } from '../types/program';
 import { scheduleRangeProblem } from '../lib/benefitSchedule';
+import { INCOME_TABLES, incomeTableProblem, type IncomeTableId } from '../lib/incomeTables';
 import { canonical } from './lib/canonical';
 
 const ROOT = process.cwd();
 const SEED_PATH = path.join(ROOT, 'data', 'programs.seed.json');
 const MERGED_PATH = path.join(ROOT, 'data', 'programs.json');
 
+const INCOME_TABLE_IDS = Object.keys(INCOME_TABLES) as [IncomeTableId, ...IncomeTableId[]];
+
 const Eligibility = z.object({
   income_max_pct_fpl: z.number().optional(),
   income_basis: z.enum(['fpl', 'smi', 'ami']).optional(),
   income_max_pct: z.number().optional(),
   income_max_annual: z.number().optional(),
+  income_table: z.enum(INCOME_TABLE_IDS).optional(),
   household_size_min: z.number().optional(),
   household_size_max: z.number().optional(),
   age_min: z.number().optional(),
@@ -121,6 +125,9 @@ function checkInvariants(label: string, programs: ValidatedProgram[]): void {
     }
     if (e.income_max_pct !== undefined && e.income_basis !== 'smi' && e.income_basis !== 'ami')
       fail(p.id, `${label}: income_max_pct set without an 'smi'/'ami' income_basis`);
+
+    const tableProblem = incomeTableProblem(e);
+    if (tableProblem) fail(p.id, `${label}: ${tableProblem}`);
 
     // OR-logic guard: both status flags explicitly false is the contradictory bug.
     if (e.must_be_disabled === false && e.must_be_senior === false)

@@ -1,8 +1,11 @@
-// 2026 HHS Poverty Guidelines, 48 contiguous states & DC. Keep in sync with the
-// FPL table in ELIGIBILITY_SYSTEM_PROMPT (lib/eligibility.ts).
-export const FPL_2026 = { base: 15960, perPerson: 5680 } as const;
+import { CURRENT_TABLE, INCOME_TABLES } from './incomeTables';
 
-/** Annual 2026 Federal Poverty Level for a household of `size` people. */
+const [ONE_PERSON, TWO_PEOPLE] = INCOME_TABLES[CURRENT_TABLE.fpl].columns[100];
+
+/**
+ * Annual Federal Poverty Level for a household of `size` people. Unlike
+ * incomeLimit, this keeps applying the per-person increment past the last row.
+ */
 export function fplFor(size: number): number {
-  return FPL_2026.base + Math.max(0, size - 1) * FPL_2026.perPerson;
+  return ONE_PERSON + Math.max(0, size - 1) * (TWO_PEOPLE - ONE_PERSON);
 }

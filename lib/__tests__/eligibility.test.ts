@@ -424,8 +424,8 @@ test('the prompt lists requirements and reasoning before eligible and the estima
 // ──── income tables in the prompt ────
 
 test('the prompt carries the FFY 2027 state median income table', () => {
-  assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes('1-person: $40,326'));
-  assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes('8-person: $107,019'));
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /^1 \| .*\| \$40,326$/m);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /^8 \| .*\| \$107,019$/m);
   assert.ok(!ELIGIBILITY_SYSTEM_PROMPT.includes('$38,384'));
 });
 
@@ -443,4 +443,10 @@ test('the prompt shows each requirement as key, detail, then met', () => {
 
 test('the prompt does not tell the model to quote "the data" to the resident', () => {
   assert.ok(!ELIGIBILITY_SYSTEM_PROMPT.includes('what the data says happens otherwise'));
+});
+
+test('the prompt says a household with no table row is unknown', () => {
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /no row for the household.*"unknown"/);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /1\.8 to 4\.5 times FPL/);
+  assert.doesNotMatch(ELIGIBILITY_SYSTEM_PROMPT, /3-5x/);
 });

@@ -1,0 +1,85 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  CURRENT_TABLE,
+  INCOME_TABLES,
+  incomeLimit,
+  incomeTableProblem,
+  renderIncomeTables,
+} from '../incomeTables.js';
+import { ELIGIBILITY_SYSTEM_PROMPT } from '../eligibility.js';
+import type { Program } from '../../types/program.js';
+import programs from '../../data/programs.json';
+
+const limit = (e: object, n: number) => incomeLimit(e as Program['eligibility'], n);
+
+test('FPL limits scale by the program percent', () => {
+  assert.equal(limit({ income_max_pct_fpl: 200 }, 3), 54640);
+  assert.equal(limit({ income_max_pct_fpl: 135 }, 3), 36882);
+  assert.equal(limit({ income_max_pct_fpl: 100 }, 12), 78440);
+});
+
+test('SMI limits run to 12 people and split into the utility discount bands', () => {
+  const smi = (pct: number, n: number) => limit({ income_basis: 'smi', income_max_pct: pct }, n);
+  assert.deepEqual([9, 10, 11, 12].map((n) => smi(60, n)), [109346, 111672, 113999, 116325]);
+  assert.deepEqual([15, 30, 45, 60].map((p) => smi(p, 4)), [19388, 38775, 58163, 77550]);
+});
+
+test('AMI limits run to 12 people', () => {
+  const ami = (pct: number, n: number) => limit({ income_basis: 'ami', income_max_pct: pct }, n);
+  const at = (n: number) => [30, 50, 60, 65, 80].map((p) => ami(p, n));
+  assert.deepEqual(at(9), [61400, 89810, 107772, 116753, 143710]);
+  assert.deepEqual(at(10), [67080, 94950, 113940, 123435, 151950]);
+  assert.deepEqual(at(11), [72760, 100100, 120120, 130130, 160150]);
+  assert.deepEqual(at(12), [78440, 105250, 126300, 136825, 168350]);
+});
+
+test('the Water Bureau uses its own table', () => {
+  const water = { income_basis: 'ami', income_max_pct: 60, income_table: 'water-2026' };
+  assert.deepEqual([1, 4, 7, 12].map((n) => limit(water, n)), [53928, 77004, 100080, 138540]);
+});
+
+test('no table row means null, never a neighboring row', () => {
+  assert.equal(limit({ income_basis: 'ami', income_max_pct: 60 }, 13), null);
+  assert.equal(limit({ income_basis: 'ami', income_max_pct: 70 }, 2), null);
+  assert.equal(limit({ income_max_pct_fpl: 200 }, 13), null);
+  assert.equal(limit({ income_max_pct_fpl: 200 }, 0), null);
+  assert.equal(limit({}, 2), null);
+});
+
+test('every table has 12 rows in every column', () => {
+  for (const table of Object.values(INCOME_TABLES))
+    for (const [pct, rows] of Object.entries(table.columns))
+      assert.equal(rows.length, 12, `${table.id} ${pct}%`);
+});
+
+test('the current tables match their basis', () => {
+  for (const [basis, id] of Object.entries(CURRENT_TABLE))
+    assert.equal(INCOME_TABLES[id].basis, basis);
+});
+
+test('incomeTableProblem flags an unknown table or a basis mismatch', () => {
+  const problem = (e: object) => incomeTableProblem(e as Program['eligibility']);
+  assert.match(problem({ income_table: 'water-1999' }) ?? '', /unknown/);
+  assert.match(problem({ income_basis: 'smi', income_table: 'water-2026' }) ?? '', /basis/);
+  assert.match(problem({ income_table: 'water-2026' }) ?? '', /basis/);
+  assert.equal(problem({ income_basis: 'ami', income_table: 'water-2026' }), null);
+  assert.equal(problem({}), null);
+});
+
+test('the prompt prints every table a program uses', () => {
+  for (const text of ['$15,960', '$40,326', '$116,325', '$53,928', '$123,435'])
+    assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes(text), text);
+});
+
+test('only tables a program uses are rendered, plus FPL', () => {
+  const none = renderIncomeTables([]);
+  assert.ok(none.startsWith('==== 2026 FEDERAL POVERTY LEVEL'));
+  assert.ok(!none.includes('$53,928'));
+  assert.ok(!none.includes('$40,326'));
+});
+
+test('the FPL table prints a column for each percent a program uses', () => {
+  const rendered = renderIncomeTables(programs as Program[]);
+  assert.ok(rendered.includes('Household | 100% | 135% | 185% | 200%'));
+});

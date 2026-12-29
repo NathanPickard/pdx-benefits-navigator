@@ -521,6 +521,7 @@
       "income_max_annual": 53000,
       "income_basis": "ami",
       "income_max_pct": 60,
+      "income_table": "water-2026",
       "must_reside_in": [
         "portland"
       ],
