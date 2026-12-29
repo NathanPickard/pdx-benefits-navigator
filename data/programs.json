@@ -1539,7 +1539,7 @@
       "median": 614
     },
     "benefit_schedule": {
-      "description": "Reduced fares vs regular adult fares for income-qualified Honored Citizen cardholders.",
+      "description": "Honored Citizen fares compared with regular adult fares",
       "unit": "percent_discount",
       "amounts": [
         {
@@ -1559,10 +1559,10 @@
         "oregon"
       ],
       "other_requirements": [
-        "Qualify through any ONE of these, and write them as one requirement: income below 200% of the federal poverty level; enrollment in OHP, SNAP, TANF, WIC, LIHEAP, ERDC, free or reduced-price school meals, or a housing voucher; age 65 or older, or Medicare; a disability; being a veteran, on active duty, or a reservist. The first two are for Oregon residents ages 18 to 64. The others have no income limit",
+        "Qualify through any ONE of these, and write them as one requirement: income below 200% of the federal poverty level; enrollment in OHP, SNAP, TANF, WIC, LIHEAP bill help, ERDC, free or reduced-price school meals, or a housing voucher; age 65 or older, or Medicare; a disability; being a veteran, on active duty, or a reservist. The first two are for Oregon residents ages 18 to 64. The others have no income limit",
         "A yes to the intake's disability or veteran question meets this. The intake asks about age 60, not 65: when that is the only route left, mark it unknown",
         "People 65 or older or on Medicare show an ID or Medicare card and do not apply. Everyone else applies for a photo ID Hop card before riding at this fare",
-        "The savings depend on how often the person rides, which the intake does not ask: one ride each weekday saves $364 a year, and a monthly pass saves $864",
+        "The intake does not ask how often the person rides: estimate one ride each weekday, which saves $364 a year, and say a monthly pass saves $864",
         "Also possible: youth ages 7 to 17 and high school or GED students pay the same reduced fare without applying"
       ]
     },

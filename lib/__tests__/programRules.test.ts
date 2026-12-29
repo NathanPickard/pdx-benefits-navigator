@@ -1340,6 +1340,18 @@ test('the TriMet range runs from one ride each weekday to a monthly pass', () =>
   });
 });
 
+test('TriMet names one savings figure to report', () => {
+  assert.match(requirementsOf('trimet-low-income-fare'), /estimate one ride each weekday, which saves \$364 a year, and say a monthly pass saves \$864/);
+});
+
+test('the TriMet routes and fares agree: LIHEAP means bill help, and the fares are not only for low income', () => {
+  assert.match(requirementsOf('trimet-low-income-fare'), /WIC, LIHEAP bill help, ERDC/);
+  assert.equal(
+    programOf('trimet-low-income-fare').benefit_schedule?.description,
+    'Honored Citizen fares compared with regular adult fares',
+  );
+});
+
 test('no TriMet renewal period is claimed, because no current page gives one', () => {
   assert.equal(programOf('trimet-low-income-fare').renewal_cycle, undefined);
 });
