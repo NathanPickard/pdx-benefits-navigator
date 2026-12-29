@@ -302,7 +302,7 @@
     "url": "https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf",
     "checked_on": "2026-12-29",
     "changes_on": null,
-    "expect": ["616", "485", "506", "1,204"],
+    "expect": ["616", "485", "506", "1,204", "$228 $180 $167", "set at 185 percent of the federal"],
     "check": "auto",
     "method": "Median: the 3-person payment, $506 x 12 = $6,072. Maximum: the 8-person payment, $1,030 x 12 = $12,360; the schedule carries larger households higher."
   },
@@ -367,7 +367,7 @@
     "url": "https://ch461rules.odhs.oregon.gov/rules/461-135-0070.pdf",
     "checked_on": "2026-12-29",
     "changes_on": null,
-    "expect": ["the calendar month before the month in which the due date falls"],
+    "expect": ["the calendar month before the month in which the due date falls", "Confederated Tribes of Siletz Indians of Oregon and lives in"],
     "check": "auto"
   },
   {
@@ -394,7 +394,7 @@
     "url": "https://www.oregon.gov/odhs/cash/pages/tanf.aspx",
     "checked_on": "2026-12-29",
     "changes_on": null,
-    "expect": ["public charge test", "800-520-5292", "$270"],
+    "expect": ["public charge test", "800-520-5292", "$270", "18 or younger and head of their household"],
     "check": "auto"
   }
 ]

@@ -256,12 +256,16 @@ test('TANF uses the $10,000 resource limit for everyone', () => {
 });
 
 test('TANF states both income tests and the 50% earnings deduction', () => {
-  // https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf, need group of 3:
-  // countable income limit $616, adjusted income limit $485
+  // https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf (2)(a) countable income
+  // limits and (4)(a) adjusted income limits, for 1 to 10 people
   // https://ch461rules.odhs.oregon.gov/rules/461-160-0160.pdf: 50 percent deduction
   const text = requirementsOf('oregon-tanf');
-  assert.match(text, /\$616 for 3/);
-  assert.match(text, /\$485 for 3/);
+  const limits = (amounts: number[]): string =>
+    amounts.map((amount, i) => `$${amount.toLocaleString('en-US')} for ${i + 1}`).join(', ');
+  const countable = [345, 499, 616, 795, 932, 1060, 1206, 1346, 1450, 1622];
+  const adjusted = [326, 416, 485, 595, 695, 796, 886, 976, 1039, 1150];
+  assert.ok(text.includes(`${limits(countable)}, plus $172 for each additional person`));
+  assert.ok(text.includes(`${limits(adjusted)}, plus $110 for each additional person`));
   assert.match(text, /50%/);
 });
 
@@ -287,6 +291,39 @@ test('TANF takes a child or a pregnancy', () => {
   // child counts from the calendar month before the due month
   assert.equal(programOf('oregon-tanf').eligibility.must_have_children_under, undefined);
   assert.match(requirementsOf('oregon-tanf'), /EITHER.*under 19.*OR.*pregnant/);
+});
+
+test('TANF says no to a household without a child only when it is one person', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-120-0510.pdf (2)(a)(B): an 18-year-old in
+  // school full time counts, but the intake accepts child ages only through 17
+  // https://www.oregon.gov/odhs/cash/pages/tanf.aspx: "18 or younger and head of their household"
+  const text = requirementsOf('oregon-tanf');
+  assert.match(text, /household of 2 or more.*unknown: estimate \$0.*18-year-old.*school full time/);
+  assert.match(text, /18 or younger who heads/);
+  assert.doesNotMatch(text, /no child under 18 and no pregnancy it is no/);
+});
+
+test('TANF keeps an over-limit income open below 185% of the poverty level', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf (2)(c): a caretaker relative other
+  // than a parent is held to 185 percent of the federal poverty level
+  // https://ch461rules.odhs.oregon.gov/rules/461-120-0510.pdf (2)(b): "may be any age"
+  const text = requirementsOf('oregon-tanf');
+  assert.match(text, /household of 2 or more.*below 185% of the federal poverty level.*unknown, not no: estimate \$0/);
+  assert.match(text, /If you are raising a relative's child and are not the parent, you can apply for the child alone/);
+  assert.doesNotMatch(text, /grandparent in a household with a senior/);
+});
+
+test('TANF gives the smaller payment for a group with only the child', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf (5)(b): benefit group with no adult
+  const text = requirementsOf('oregon-tanf');
+  assert.match(text, /1 child gets \$228 a month in a household of 2, \$180 in a household of 3 or \$167 in a household of 4/);
+  assert.match(text, /2 children get \$348 in a household of 3 or \$322 in a household of 4/);
+  assert.match(text, /benefit_schedule does not apply/);
+});
+
+test('TANF sends Siletz families to their own program first', () => {
+  // https://ch461rules.odhs.oregon.gov/rules/461-135-0070.pdf (3) and (5)
+  assert.match(requirementsOf('oregon-tanf'), /Confederated Tribes of Siletz Indians.*safety concern/);
 });
 
 test('TANF names the noncitizens who qualify and leaves other answers open', () => {
