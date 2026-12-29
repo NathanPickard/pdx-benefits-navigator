@@ -1360,5 +1360,15 @@
     "expect": [],
     "check": "manual",
     "method": "Read on December 29, 2026: income at or below 80% of area median income, up to $8,500 or $2,800, 120 days to redeem, all 2026 rebates distributed, 503-563-0624."
+  },
+  {
+    "id": "parks-access-discount",
+    "covers": ["pdx-parks-access-discount.eligibility", "pdx-parks-access-discount.benefit_schedule", "pdx-parks-access-discount.estimated_annual_value", "pdx-parks-access-discount.renewal_cycle"],
+    "url": "https://www.portland.gov/parks/discount",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["No proof of income is required", "The suggested income guideline below", "up to $49,000 per year", "valid for 12 months", "costs $106 for Portland residents"],
+    "check": "auto",
+    "method": "How much a household buys is an assumption: one purchase from the city's examples. Minimum: 25% off $60 swim lessons = $15. Median: 50% off a $106 pass = $53. Maximum: 90% off a $200 camp = $180."
   }
 ]

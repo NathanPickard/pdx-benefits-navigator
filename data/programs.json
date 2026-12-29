@@ -2090,9 +2090,10 @@
         "portland"
       ],
       "other_requirements": [
-        "No proof of income is required; residents choose their own discount level. Use the suggested annual income guideline as the income test: single adult up to $49,000; family of 2 or 3 up to $58,000; family of 4 up to $66,000; family of 5 up to $74,000; family of 6 up to $83,000 — NOT the federal poverty level",
-        "Savings depend on what the household signs up for. Official examples: a $106 adult 20-visit community center pass costs $53 at 50% off; $60 swim lessons cost $30 at 50% off; a $200 youth camp costs $50 at 75% off. Base the estimate on one such purchase",
-        "Each household member who will use the discount registers for it; it lasts 12 months"
+        "There is no income limit and no proof of income: any City of Portland resident may choose a discount of 25, 50, 75, or 90%. Write no income requirement and never mark income as a no",
+        "The city suggests the discount for incomes up to $49,000 for a single adult, $58,000 for a family of 2 or 3, $66,000 for 4, $74,000 for 5, $83,000 for 6, and more for larger families, with a larger discount for lower income or a larger family. Use these figures only to suggest a level",
+        "Savings depend on what the household signs up for. City examples: a $106 adult 20-visit pass costs $53 at 50% off; $60 swim lessons cost $30 at 50% off; a $200 youth camp costs $50 at 75% off. Base the estimate on one such purchase",
+        "Each person who will use the discount registers; it lasts 12 months"
       ]
     },
     "application_url": "https://www.portland.gov/parks/discount",
@@ -2104,6 +2105,6 @@
     "renewal_cycle": "Every 12 months",
     "contact_phone": "503-823-2525",
     "contact_org": "Portland Parks & Recreation",
-    "last_verified": "2026-12-04"
+    "last_verified": "2026-12-29"
   }
 ]

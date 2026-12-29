@@ -1299,6 +1299,17 @@ test('the e-bike rebate names the income proof it takes and the deadlines after 
   assert.match(requirementsOf('portland-rides-ebike'), /8 calendar days.*60 days/);
 });
 
+// ──── Parks Access Discount ────
+
+test('the Parks Access Discount has no income limit', () => {
+  // https://www.portland.gov/parks/discount: "No proof of income is required. City of
+  // Portland residents may choose the discount that works for them"; "suggested income guideline"
+  const text = requirementsOf('pdx-parks-access-discount');
+  assert.match(text, /no income limit.*never mark income/i);
+  assert.match(text, /suggest/);
+  assert.doesNotMatch(text, /as the income test/);
+});
+
 // ──── Prompt rule for programs with several routes ────
 
 test('the prompt lets one listed route satisfy the income requirement above the structured ceiling', () => {
