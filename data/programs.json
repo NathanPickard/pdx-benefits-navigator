@@ -1313,33 +1313,35 @@
     "jurisdiction": "oregon",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "Oregon SNAP/EBT shoppers get a dollar-for-dollar match (up to $20 per day or per transaction) on fresh fruits and vegetables at 100+ participating farmers markets, farm stands, CSA farms, and grocery stores. No separate application — use your Oregon Trail Card at a participating location.",
+    "description": "Shoppers who use SNAP or Summer EBT get a dollar-for-dollar match (up to $20 per day or per transaction) on fresh fruits and vegetables at participating Oregon farmers markets, farm stands, CSA farms, and grocery stores. No separate application: use your Oregon EBT card at a participating location.",
     "estimated_annual_value": {
       "min": 120,
-      "max": 1440,
-      "median": 480
+      "max": 1040,
+      "median": 520
     },
     "eligibility": {
       "must_reside_in": [
         "oregon"
       ],
       "other_requirements": [
-        "Must be a current SNAP/EBT-food recipient (Oregon Trail Card); EBT Cash does not qualify",
-        "Dollar-for-dollar produce match, up to $20 per day (markets) or per transaction (grocery)",
-        "No separate income test — SNAP enrollment is the sole eligibility gate",
-        "Shop at a participating Oregon farmers market, farm stand, CSA, or grocery store"
+        "The household must have EITHER SNAP (food benefits on an Oregon Trail Card) OR Summer EBT benefits to spend. There is no separate income test or application. The intake does not confirm either one, so this is unknown when the household looks eligible for SNAP or Summer EBT, and no only when it is ineligible for both",
+        "EBT Cash (such as TANF) and WIC do not earn the match. About 20 farmers markets match EBT Cash through a separate program, Produce Match, from May through October",
+        "The match is dollar for dollar, up to $20 per day at farmers markets (the daily limit varies by market) or $20 per transaction at grocery stores. Farmers market Double Up currency expires December 31 each year"
       ]
     },
     "application_url": "https://doubleuporegon.org/how-it-works/",
     "application_method": "in_person",
     "documents_required": [
-      "Oregon Trail Card (SNAP/EBT-food)"
+      "Oregon EBT card with SNAP or Summer EBT benefits"
     ],
     "processing_time": "Immediate at point of sale; no advance application",
     "contact_org": "Farmers Market Fund",
     "contact_phone": "503-208-4495",
     "source_url": "https://doubleuporegon.org/",
-    "last_verified": "2026-06-22"
+    "last_verified": "2026-12-29",
+    "info_urls": [
+      "https://doubleuporegon.org/faq/"
+    ]
   },
   {
     "id": "oregon-tanf",

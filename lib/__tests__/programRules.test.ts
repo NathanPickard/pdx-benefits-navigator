@@ -138,3 +138,12 @@ test('Summer EBT pays $120 for each child, up to the 10 children the intake acce
   const [min, max] = officialRange(programOf('summer-ebt'));
   assert.deepEqual([min, max], [120, 1200]);
 });
+
+// ──── Double Up Food Bucks ────
+
+test('Double Up Food Bucks matches SNAP or Summer EBT', () => {
+  // https://doubleuporegon.org/faq/: "If you receive SNAP/EBT-food, P-EBT food and
+  // Summer EBT benefits you can use it to get a Double Up match"
+  assert.match(requirementsOf('double-up-food-bucks'), /EITHER.*SNAP.*OR.*Summer EBT/);
+  assert.doesNotMatch(requirementsOf('double-up-food-bucks'), /sole eligibility/);
+});

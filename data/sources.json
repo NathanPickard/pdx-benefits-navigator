@@ -257,5 +257,15 @@
     "expect": ["$120 for each eligible child", "under 185% of the Federal Poverty Level", "Experiencing houselessness", "on or after July 1, 2025", "122 calendar days"],
     "check": "auto",
     "method": "$120 for each school-aged child: one child is the minimum, two the median, five the maximum. The schedule carries it to 10 children, the most the intake accepts."
+  },
+  {
+    "id": "double-up-rules",
+    "covers": ["double-up-food-bucks.eligibility", "double-up-food-bucks.estimated_annual_value"],
+    "url": "https://doubleuporegon.org/faq/",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Summer EBT benefits", "up to $20 each day", "$20 per transaction"],
+    "check": "auto",
+    "method": "The full $20 match times an assumed number of visits: 6 a year for the minimum ($120), one a week through the May to October market season for the median (26 weeks, $520), and one a week all year for the maximum ($1,040)."
   }
 ]
