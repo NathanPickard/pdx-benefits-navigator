@@ -113,6 +113,9 @@ function validateList(label: string, list: unknown[]): ValidatedProgram[] {
   return parsed;
 }
 
+/** Local programs that also serve residents outside their jurisdiction: TriMet serves three counties. */
+const WIDER_RESIDENCE: ReadonlySet<string> = new Set(['trimet-low-income-fare']);
+
 function checkInvariants(label: string, programs: ValidatedProgram[]): void {
   for (const p of programs) {
     const e = p.eligibility;
@@ -134,7 +137,7 @@ function checkInvariants(label: string, programs: ValidatedProgram[]): void {
       fail(p.id, `${label}: both must_be_disabled and must_be_senior are explicitly false (use undefined for OR-style rules)`);
 
     // Jurisdiction vs residence: a local program must not be widened past its own jurisdiction.
-    if ((p.jurisdiction === 'portland' || p.jurisdiction === 'multnomah') && e.must_reside_in)
+    if ((p.jurisdiction === 'portland' || p.jurisdiction === 'multnomah') && e.must_reside_in && !WIDER_RESIDENCE.has(p.id))
       if (!e.must_reside_in.includes(p.jurisdiction))
         fail(p.id, `${label}: jurisdiction='${p.jurisdiction}' but must_reside_in=${JSON.stringify(e.must_reside_in)} omits it`);
 

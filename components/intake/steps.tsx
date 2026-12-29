@@ -219,6 +219,7 @@ export function Housing({ form }: { form: Form }) {
         <Field
           label="ZIP code"
           htmlFor={zipInputId}
+          hint="Use the ZIP where you live or sleep, not a PO box."
           error={errors.zip_code?.message}
           errorId={zipErrorId}
         >

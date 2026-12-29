@@ -2,6 +2,7 @@ import programs from '@/data/programs.json';
 import type { AnalysisOutput, Program } from '@/types/program';
 import { officialRange } from './benefitSchedule';
 import { renderIncomeTables } from './incomeTables';
+import { renderZipRules } from './zip';
 
 const JURISDICTION_BY_ID: Record<string, Program['jurisdiction']> =
   Object.fromEntries(
@@ -69,10 +70,8 @@ Each program's income ceiling uses ONE of three scales. Read eligibility.income_
 When eligibility.income_table is set, use the table with that id instead.
 Always compare the applicant's annual household income to the limit for THEIR household size. When a table has no row for the household, the income requirement is "unknown" — never borrow a neighboring row. SMI and AMI ceilings run about 1.8 to 4.5 times FPL, depending on household size — NEVER screen an "smi" or "ami" program against the FPL table, or you will wrongly exclude eligible low- and moderate-income households. Some programs also carry income_max_annual as a coarse single-number fallback; prefer the basis table whenever income_basis is set.
 
-==== PORTLAND CITY LIMITS — ZIP CODES ====
-Treat any of these ZIPs as inside the City of Portland — fully eligible for Portland-jurisdiction programs (Water Bureau FA, garbage bill discount, PCEF, Renter Relocation, Transportation Wallet, Parks Access Discount, Inclusionary Housing, etc.):
-97201, 97202, 97203, 97204, 97205, 97206, 97209, 97210, 97211, 97212, 97213, 97214, 97215, 97216, 97217, 97218, 97219, 97220, 97221, 97227, 97229, 97230, 97231, 97232, 97233, 97236, 97239, 97266, 97267, 97286, 97290, 97292, 97293, 97294, 97296, 97298.
-All of these ZIPs are also inside Multnomah County. Do NOT claim 97203, 97218, or 97266 are in Gresham, Fairview, or outside Portland — they are Portland neighborhoods (St. Johns, Cully, Lents respectively).
+${renderZipRules()}
+Do NOT claim 97203, 97218, or 97266 are in Gresham, Fairview, or outside Portland — they are Portland neighborhoods (St. Johns, Cully, Lents respectively).
 
 ==== PROGRAMS DATABASE ====
 ${JSON.stringify(programs, null, 2)}
