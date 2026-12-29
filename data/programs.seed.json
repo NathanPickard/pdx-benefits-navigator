@@ -1525,17 +1525,17 @@
   },
   {
     "id": "trimet-low-income-fare",
-    "name": "TriMet Reduced Fare for Low-Income Riders",
-    "short_name": "TriMet Low-Income Fare",
+    "name": "TriMet Reduced Fare (Honored Citizen)",
+    "short_name": "TriMet Reduced Fare",
     "category": "transportation",
     "jurisdiction": "multnomah",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "Income-qualified Oregon residents ages 18–64 pay up to 72% less on TriMet buses and MAX ($1.40 per trip vs $2.80, or $28/month vs $100) via a personalized Honored Citizen Hop card. Enrollment in SNAP, OHP/Medicaid, TANF, WIC, LIHEAP, or a HUD voucher qualifies you automatically.",
+    "description": "Pay $1.40 instead of $2.80 for 2½ hours on TriMet buses and MAX, or $28 instead of $100 a month, with an Honored Citizen Hop card. Open to people with lower incomes, people 65 or older or on Medicare, people with disabilities, and veterans and military members.",
     "estimated_annual_value": {
       "min": 364,
       "max": 864,
-      "median": 720
+      "median": 614
     },
     "benefit_schedule": {
       "description": "Reduced fares vs regular adult fares for income-qualified Honored Citizen cardholders.",
@@ -1554,29 +1554,29 @@
     "eligibility": {
       "income_max_pct_fpl": 200,
       "age_min": 18,
-      "age_max": 64,
       "must_reside_in": [
-        "multnomah"
+        "oregon"
       ],
       "other_requirements": [
-        "Serves the full TriMet district (Multnomah, Washington, and Clackamas counties)",
-        "Must be an Oregon resident; no citizenship/immigration requirement",
-        "Seniors 65+ and Medicare recipients qualify separately without income verification",
-        "Active enrollment in OHP/Medicaid, SNAP, TANF, WIC, LIHEAP, free/reduced lunch, or a HUD Housing Choice Voucher satisfies income verification without income documents"
+        "Qualify through any ONE of these, and write them as one requirement: income below 200% of the federal poverty level; enrollment in OHP, SNAP, TANF, WIC, LIHEAP, ERDC, free or reduced-price school meals, or a housing voucher; age 65 or older, or Medicare; a disability; being a veteran, on active duty, or a reservist. The first two are for Oregon residents ages 18 to 64. The others have no income limit",
+        "A yes to the intake's disability or veteran question meets this. The intake asks about age 60, not 65: when that is the only route left, mark it unknown",
+        "People 65 or older or on Medicare show an ID or Medicare card and do not apply. Everyone else applies for a photo ID Hop card before riding at this fare",
+        "The savings depend on how often the person rides, which the intake does not ask: one ride each weekday saves $364 a year, and a monthly pass saves $864",
+        "Also possible: youth ages 7 to 17 and high school or GED students pay the same reduced fare without applying"
       ]
     },
     "application_url": "https://trimet.org/income/",
     "application_method": "online",
     "documents_required": [
-      "Valid photo ID",
-      "Proof of income (paystubs/1040/benefit letter) OR a qualifying-program benefit letter"
+      "Photo ID, plus proof of an Oregon address if the ID is not from Oregon",
+      "Income: pay stubs for the last 30 days, a benefit letter, or the latest tax return, or proof of enrollment in a listed program",
+      "Disability or military service: the verification listed on TriMet's page"
     ],
     "processing_time": "Same day if applied in person",
-    "renewal_cycle": "Annual",
     "contact_phone": "503-962-2455",
     "contact_org": "TriMet",
     "source_url": "https://trimet.org/income/",
-    "last_verified": "2026-06-22"
+    "last_verified": "2026-12-29"
   },
   {
     "id": "double-up-food-bucks",

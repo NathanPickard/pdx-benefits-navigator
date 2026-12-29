@@ -1246,6 +1246,38 @@ test('the Transportation Wallet range covers its 2026 options and pays for no pa
   assert.match(blurb, /community groups/);
 });
 
+// ──── TriMet reduced fare ────
+
+test('the TriMet income fare is for Oregon residents in any county', () => {
+  // https://trimet.org/income/: "between 18 and 64 years old, an Oregon resident"
+  assert.deepEqual(programOf('trimet-low-income-fare').eligibility.must_reside_in, ['oregon']);
+  assert.match(requirementsOf('trimet-low-income-fare'), /ERDC/);
+});
+
+test('TriMet gives the same fare for age, disability or military service at any income', () => {
+  // https://trimet.org/fares/honoredcitizen.htm
+  const { eligibility } = programOf('trimet-low-income-fare');
+  assert.equal(eligibility.age_max, undefined);
+  const text = requirementsOf('trimet-low-income-fare');
+  assert.match(text, /any ONE of these.*age 65 or older.*Medicare.*disability.*veteran.*no income limit/);
+  assert.match(text, /asks about age 60, not 65.*unknown/);
+});
+
+test('the TriMet range runs from one ride each weekday to a monthly pass', () => {
+  // https://trimet.org/fares/: $1.40 vs $2.80 a ride, $28 vs $100 a month
+  const min = Math.round(260 * (2.8 - 1.4));
+  const max = 12 * (100 - 28);
+  assert.deepEqual(programOf('trimet-low-income-fare').estimated_annual_value, {
+    min,
+    max,
+    median: (min + max) / 2,
+  });
+});
+
+test('no TriMet renewal period is claimed, because no current page gives one', () => {
+  assert.equal(programOf('trimet-low-income-fare').renewal_cycle, undefined);
+});
+
 // ──── Prompt rule for programs with several routes ────
 
 test('the prompt lets one listed route satisfy the income requirement above the structured ceiling', () => {

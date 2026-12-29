@@ -1285,5 +1285,51 @@
     "changes_on": null,
     "expect": ["$1,100", "$308"],
     "check": "auto"
+  },
+  {
+    "id": "trimet-income-fare",
+    "covers": ["trimet-low-income-fare.eligibility", "trimet-low-income-fare.documents_required"],
+    "url": "https://trimet.org/income/",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["You must also be between 18 and 64 years old, an Oregon resident", "less than double the federal poverty level", "Paystubs for the last 30 days"],
+    "check": "auto"
+  },
+  {
+    "id": "trimet-honored-citizen",
+    "covers": ["trimet-low-income-fare.eligibility"],
+    "url": "https://trimet.org/fares/honoredcitizen.htm",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["age 65 or older or on Medicare", "If you have a verifiable mental or physical disability", "veterans and active-duty military"],
+    "check": "auto"
+  },
+  {
+    "id": "trimet-fares",
+    "covers": ["trimet-low-income-fare.estimated_annual_value", "trimet-low-income-fare.benefit_schedule"],
+    "url": "https://trimet.org/fares/",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["$2.80", "$1.40", "$100", "$28"],
+    "check": "auto",
+    "method": "How often people ride is an assumption. Minimum: one ride each weekday, 260 x $1.40 saved = $364. Maximum: a monthly pass all year, $72 saved x 12 = $864. Median: the midpoint, $614."
+  },
+  {
+    "id": "trimet-youth-fare",
+    "covers": ["trimet-low-income-fare.eligibility"],
+    "url": "https://trimet.org/fares/youth.htm",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["youth ages 7–17 and students in high school"],
+    "check": "auto"
+  },
+  {
+    "id": "trimet-help-line",
+    "covers": ["trimet-low-income-fare.contact_phone"],
+    "url": "https://trimet.org/fares/military.htm",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["503-962-2455"],
+    "check": "auto"
   }
 ]
