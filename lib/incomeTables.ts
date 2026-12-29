@@ -18,6 +18,13 @@ export interface IncomeTable {
   columns: Readonly<Record<number, readonly number[]>>;
 }
 
+/**
+ * FPL percents that program rules name in their text rather than in
+ * income_max_pct_fpl (OHP's adult, pregnancy, special-needs, cancer and veteran
+ * routes). Printed so the model never borrows the 135% or 185% column for them.
+ */
+const RULE_TEXT_FPL_PERCENTS = [138, 190, 205, 250, 400] as const;
+
 /** The largest household the intake accepts (household_size in lib/intakeSchema.ts). */
 export const MAX_HOUSEHOLD = 12;
 
@@ -163,11 +170,11 @@ function renderTable(table: IncomeTable, programs: readonly Program[]): string {
     const found = tableFor(p.eligibility);
     return found?.table.id === table.id ? [{ id: p.id, pct: found.pct }] : [];
   });
-  // FPL publishes one column; print the percents programs use next to it.
+  // FPL publishes one column; print the percents programs and their rules use next to it.
   const percents = [
     ...new Set([
       ...Object.keys(table.columns).map(Number),
-      ...(table.basis === 'fpl' ? users.map((u) => u.pct) : []),
+      ...(table.basis === 'fpl' ? [...RULE_TEXT_FPL_PERCENTS, ...users.map((u) => u.pct)] : []),
     ]),
   ].sort((a, b) => a - b);
   const rows = bySize((size) => size).map((size) =>

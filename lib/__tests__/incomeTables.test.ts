@@ -101,5 +101,19 @@ test('only tables a program uses are rendered, plus FPL', () => {
 
 test('the FPL table prints a column for each percent a program uses', () => {
   const rendered = renderIncomeTables(programs as Program[]);
-  assert.ok(rendered.includes('Household | 100% | 135% | 185% | 200%'));
+  const header = rendered.split('\n').find((line) => line.startsWith('Household |')) ?? '';
+  const printed = header.split(' | ').slice(1).map((cell) => parseInt(cell, 10));
+  for (const pct of [100, 135, 185, 200, 300, 305]) assert.ok(printed.includes(pct), `${pct}%`);
+});
+
+test('the FPL table prints the percents that OHP routes name in their text', () => {
+  // The model borrows a neighboring column when the one a rule names is missing.
+  const ohp = (programs as Program[]).find((p) => p.id === 'ohp');
+  const named = (ohp?.eligibility.other_requirements ?? [])
+    .flatMap((rule) => [...rule.matchAll(/(\d+)%/g)].map((m) => Number(m[1])));
+  const rendered = renderIncomeTables(programs as Program[]);
+  const header = rendered.split('\n').find((line) => line.startsWith('Household |')) ?? '';
+  assert.ok(named.includes(138));
+  for (const pct of new Set(named)) assert.ok(header.includes(` ${pct}%`), `no ${pct}% column`);
+  assert.ok(rendered.includes('$22,025'), '138% for one person');
 });
