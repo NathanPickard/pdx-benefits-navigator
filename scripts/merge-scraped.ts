@@ -30,7 +30,31 @@ function isEmpty(value: unknown): boolean {
   return typeof value === 'object' && Object.values(value).every(isEmpty);
 }
 
-/** Top-level fields where the scrape found a value the seed does not have. */
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Compares one value leaf by leaf, so a nested value the scrape did not find is
+ * not a difference. Arrays count as one value.
+ */
+function valueDifferences(
+  id: string,
+  field: string,
+  seed: unknown,
+  scraped: unknown,
+): ScrapeDifference[] {
+  if (isEmpty(scraped)) return [];
+  if (isPlainObject(scraped)) {
+    const seedObject = isPlainObject(seed) ? seed : {};
+    return Object.entries(scraped).flatMap(([key, value]) =>
+      valueDifferences(id, `${field}.${key}`, seedObject[key], value),
+    );
+  }
+  return canonical(seed) === canonical(scraped) ? [] : [{ id, field, seed, scraped }];
+}
+
+/** Fields, as dotted paths, where the scrape found a value the seed does not have. */
 export function scrapeDifferences(
   seed: readonly Program[],
   scraped: readonly ScrapedProgram[],
@@ -38,14 +62,10 @@ export function scrapeDifferences(
   const scrapedById = new Map(scraped.map((p) => [p.id, p]));
   return seed.flatMap((program) =>
     Object.entries(scrapedById.get(program.id) ?? {})
-      .filter(([field, value]) => field !== '_provenance' && !isEmpty(value))
-      .map(([field, value]) => ({
-        id: program.id,
-        field,
-        seed: program[field as keyof Program],
-        scraped: value,
-      }))
-      .filter((d) => canonical(d.seed) !== canonical(d.scraped)),
+      .filter(([field]) => field !== '_provenance')
+      .flatMap(([field, value]) =>
+        valueDifferences(program.id, field, program[field as keyof Program], value),
+      ),
   );
 }
 

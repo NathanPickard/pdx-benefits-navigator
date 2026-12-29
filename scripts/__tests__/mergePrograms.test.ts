@@ -32,3 +32,23 @@ test('scrapeDifferences ignores empty values and key order', () => {
   ] as never;
   assert.deepEqual(scrapeDifferences(stub, scraped), []);
 });
+
+const nestedStub = [
+  { id: 'x', eligibility: { must_reside_in: 'multnomah', min_age: 60, flags: ['a'] } },
+] as unknown as Program[];
+
+test('scrapeDifferences ignores a nested value the scrape did not find', () => {
+  const scraped = [
+    { id: 'x', eligibility: { must_reside_in: 'multnomah', min_age: null, flags: [] } },
+  ] as never;
+  assert.deepEqual(scrapeDifferences(nestedStub, scraped), []);
+});
+
+test('scrapeDifferences names a nested difference by its dotted path', () => {
+  const scraped = [
+    { id: 'x', eligibility: { must_reside_in: 'oregon', min_age: null, flags: ['a'] } },
+  ] as never;
+  assert.deepEqual(scrapeDifferences(nestedStub, scraped), [
+    { id: 'x', field: 'eligibility.must_reside_in', seed: 'multnomah', scraped: 'oregon' },
+  ]);
+});
