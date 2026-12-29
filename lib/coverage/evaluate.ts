@@ -908,13 +908,11 @@ function evaluateOhp(answers: CoverageAnswers, ctx: Context, snapRule: SnapRule 
   // SSI and SSDI go further. A person who gets SSI is in a mandatory group
   // (42 U.S.C. 1396a(a)(10)(A)(i)(II)), which 42 CFR 435.553(a)(3) puts outside
   // the rule, and Oregon says the rule covers people who "Don't get" SSI.
-  // Oregon also lists "Receiving ... SSDI or ... SSI" in its exemption table.
-  // The answer does not say which payment it is, so the result is never
-  // "short" on this answer alone: that one fact, and the agency, decide it.
+  // Oregon also lists "Receiving ... SSDI or ... SSI" under its health
+  // exemption with "Tell us this applies" and no provider statement in 2027.
+  // The answer matches Oregon's own words, so it is a direct ground.
   if (has(answers.health, 'ssi_ssdi')) {
-    const rules: RuleId[] = ['ohp.exempt.medically_frail', 'ohp.auto.other_group'];
-    possible.push(write.ground('ohp_disability_benefits', 'may_apply', rules));
-    deciders.push(write.decider('ohp_ssi_ssdi', rules));
+    direct.push(write.ground('ohp_disability_benefits', 'direct', ['ohp.exempt.medically_frail', 'ohp.auto.other_group']));
   } else if (has(answers.health, 'other_disability_pay')) {
     possible.push(
       write.ground('ohp_disability_benefits', 'may_apply', ['ohp.exempt.medically_frail'], undefined, undefined, 'ohp_other_disability_pay')

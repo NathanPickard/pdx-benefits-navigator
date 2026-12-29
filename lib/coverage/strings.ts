@@ -347,7 +347,7 @@ const grounds = {
       proof: 'A letter from your treatment program that says you take part.',
     },
     ohp_disability_benefits: {
-      text: 'You get SSI or SSDI. The OHP work rule does not appear to cover people who get SSI. Oregon lists SSDI and SSI as a health exemption. {agency} decides if it fits you. So you may be exempt.',
+      text: 'You get SSI or SSDI. Oregon lists getting SSDI or SSI as a health exemption. The OHP work rule also does not appear to cover people who get SSI. This appears to exempt you.',
       claim: 'Tell {agency} you get SSI or SSDI. Ask to be marked as exempt. In 2027 Oregon does not ask for a note from a doctor.',
       proof: 'Your award letter from Social Security.',
     },
@@ -624,8 +624,6 @@ export const COVERAGE_STRINGS_EN = {
       'Whether {agency} counts your pay of {earnings} a month as meeting the rule. The {agency} website says pay of at least {threshold} a month may meet it. The federal rule counts hours. Ask {agency} to count your pay.',
     ohp_postpartum:
       'Whether you had OHP while you were pregnant. If you did, the OHP work rule does not appear to apply to you for now. That lasts until 12 months after the pregnancy ended. Tell {agency}.',
-    ohp_ssi_ssdi:
-      'Which payment you get, and what {agency} decides. With SSI, the OHP work rule does not appear to apply to you. Oregon lists SSDI as a health exemption. Tell {agency} you get SSI or SSDI.',
     ohp_snap_rule:
       'Whether the SNAP work rule applies to you. If it does, you appear to be exempt from the OHP work rule while you get SNAP. If {agency} exempts you from the SNAP rule, the OHP rule applies on its own.',
     ohp_snap_county:

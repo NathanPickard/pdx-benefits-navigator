@@ -219,22 +219,19 @@ test('ohp: a recent pregnancy leaves the result open on one fact, never short an
 });
 
 // 42 CFR 435.554(c)(5), 435.553(a)(3) and Oregon's table ("Receiving ... SSDI or ... SSI").
-test('ohp: SSI or SSDI leaves the result open, and says to tell ODHS', () => {
+test('ohp: SSI or SSDI appears exempt in Oregon\'s own words, and says to tell ODHS', () => {
   const outcome = ohp({ health: ['ssi_ssdi'] });
 
-  assert.equal(outcome.kind, 'cannot_tell');
-  assert.deepEqual(deciderKeys(outcome), ['ohp_ssi_ssdi']);
-  if (outcome.kind === 'cannot_tell') {
-    assert.match(outcome.deciders[0].text, /With SSI, the OHP work rule does not appear to apply to you/);
-    assert.match(outcome.deciders[0].text, /Tell ODHS you get SSI or SSDI/);
-    assert.deepEqual(outcome.deciders[0].ruleIds, ['ohp.exempt.medically_frail', 'ohp.auto.other_group']);
-    assert.equal(outcome.activity?.hoursShort, 80);
-  }
-  assert.deepEqual(possibleKeys(outcome), ['ohp_disability_benefits']);
+  assert.equal(outcome.kind, 'exempt');
+  assert.deepEqual(directKeys(outcome), ['ohp_disability_benefits']);
+  assert.deepEqual(possibleKeys(outcome), []);
+  assert.deepEqual(directGrounds(outcome)[0].ruleIds, ['ohp.exempt.medically_frail', 'ohp.auto.other_group']);
+  assert.match(directGrounds(outcome)[0].text, /Oregon lists getting SSDI or SSI as a health exemption/);
   assert.ok(outcome.tell.some((line) => /Tell ODHS you get SSI or SSDI/.test(line)));
-  assert.ok(outcome.tell.some((line) => /plan as if the rule applies to you/.test(line)));
-  // With both kinds of disability pay ticked, SSI or SSDI still decides.
-  assert.equal(ohp({ health: ['ssi_ssdi', 'other_disability_pay'] }).kind, 'cannot_tell');
+  assert.ok(outcome.keep.includes('Your award letter from Social Security.'));
+  // Other disability pay alone is still for the agency to judge.
+  assert.equal(ohp({ health: ['other_disability_pay'] }).kind, 'short');
+  assert.equal(ohp({ health: ['ssi_ssdi', 'other_disability_pay'] }).kind, 'exempt');
 });
 
 test('ohp: a recent release from jail is a short-term ground only', () => {

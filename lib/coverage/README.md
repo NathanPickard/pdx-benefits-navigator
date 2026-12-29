@@ -116,8 +116,10 @@ must appear in order) and exits 1 on any miss. A rule whose quote is no longer f
   1614") and that it "significantly impairs" meeting the rule. But a person on SSI is in a
   mandatory group and outside the rule (435.553(a)(3); Oregon: the rule covers people who "Don't
   get" SSI), and Oregon's table lists "Receiving ... SSDI or ... SSI" with "Tell us this applies".
-  The answer does not say which payment, so: `cannot_tell`, decider "which payment, and what ODHS
-  decides", and "tell ODHS you get SSI or SSDI". Other disability pay stays a judgment ground.
+  The answer matches Oregon's own words, so it is a direct ground: `exempt`, with "tell ODHS you
+  get SSI or SSDI" and the award letter as proof. This was the owner's call; it was `cannot_tell`
+  before, on the reading that the list sits under conditions that "may qualify". Other
+  disability pay stays a judgment ground.
 - OHP income is MAGI-based household income (42 CFR 435.552(f)(2)), so `householdMonthlyIncome` is
   asked when own pay is under $580 and either figure reaching $580 meets the rule. Whose income
   counts is for ODHS; the question lists what Oregon leaves out (SSI, SNAP, child support, tax
@@ -205,11 +207,10 @@ must appear in order) and exits 1 on any miss. A rule whose quote is no longer f
   "not sure" for OHP. It only decides a result that would otherwise be short.
 - Less-than-half-time school credit (OHP) still does not change `short`: it is pointed out in
   the reasons, and how many credit hours a person has is not asked.
-- Two places stay cautious where a second independent set of test cases, written from the law,
-  wanted more: SSI or SSDI for OHP (`cannot_tell`, where that set read Oregon's list as a plain
-  exemption; the list sits under conditions that "may qualify") and caring for a person who
-  cannot care for themselves for SNAP (`short` with "a reason you gave may exempt you", where
-  that set wanted `cannot_tell`; whether the person is "incapacitated" is ODHS's judgment).
+- One place stays cautious where a second independent set of test cases, written from the law,
+  wanted more: caring for a person who cannot care for themselves for SNAP (`short` with "a
+  reason you gave may exempt you", where that set wanted `cannot_tell`; whether the person is
+  "incapacitated" is ODHS's judgment).
 - Child ground needs parent, guardian or caretaker relative; SNAP's wider "other household member"
   and OHP's "family caregiver" are under-claimed.
 - Seasonal work with a high 6-month average gives `cannot_tell`.

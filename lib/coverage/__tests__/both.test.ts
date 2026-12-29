@@ -63,13 +63,13 @@ test('both: a veteran with a total rating is exempt for OHP and not for SNAP', (
   assert.equal(reasonState(outcome.snap, 'snap_veteran_not_exempt'), 'unmet');
 });
 
-test('both: SSI or SSDI exempts for SNAP by its own words, and leaves OHP open on one fact', () => {
+test('both: SSI or SSDI exempts for SNAP and for OHP, each by its own words', () => {
   const outcome = both({ health: ['ssi_ssdi'] });
 
   assert.equal(outcome.snap.kind, 'exempt');
-  assert.equal(outcome.ohp.kind, 'cannot_tell');
-  assert.deepEqual(deciderKeys(outcome.ohp), ['ohp_ssi_ssdi']);
-  assert.deepEqual(possibleKeys(outcome.ohp), ['ohp_disability_benefits']);
+  assert.equal(outcome.ohp.kind, 'exempt');
+  assert.deepEqual(directKeys(outcome.ohp), ['ohp_disability_benefits']);
+  assert.deepEqual(possibleKeys(outcome.ohp), []);
 });
 
 test('both: care from Indian health services exempts for OHP and leaves SNAP open on what ODHS applies', () => {

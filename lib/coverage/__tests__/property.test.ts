@@ -206,7 +206,7 @@ const JUDGED_HEALTH: HealthFact[] = ['health_condition', 'cares_for_disabled'];
 const HARD_MONTHS: OtherFact[] = ['hospital_stay', 'medical_travel', 'disaster'];
 
 /** Grounds that turn on one fact the questions do not capture. Each comes with a decider. */
-const FACT_GROUNDS = ['ohp_disability_benefits', 'ohp_postpartum', 'snap_tribal_ihs'];
+const FACT_GROUNDS = ['ohp_postpartum', 'snap_tribal_ihs'];
 
 function drop<T>(list: T[] | undefined, items: T[]): T[] | undefined {
   return list?.filter((item) => !items.includes(item));
