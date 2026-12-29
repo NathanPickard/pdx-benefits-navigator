@@ -197,6 +197,20 @@ test('hours log: without rows it is a blank form to fill in by hand', () => {
   }
 });
 
+test('hours log: school is named only where school hours count', () => {
+  const text = (schoolHours?: HoursLogInput['schoolHours']) => documentToText(buildHoursLog(input({ schoolHours })));
+
+  assert.match(text(), /80 hours a month of work, school, community service or a work program\./);
+  assert.equal(text('count'), text());
+  assert.match(text('count_for_ohp_only'), /School hours count for OHP only\./);
+
+  const without = buildHoursLog(input({ schoolHours: 'do_not_count' }));
+  assert.match(documentToText(without), /80 hours a month of work, community service or a work program\./);
+  assert.equal(table(without).columns[1].hint, 'Work, community service or work program');
+  assert.match(documentToText(without), /Proof to keep with this log: pay stubs, a work schedule, or a letter/);
+  assert.doesNotMatch(documentToText(without), /school|class/i);
+});
+
 test('hours log: a log whose rows were all left out falls back to the blank form', () => {
   const model = buildHoursLog(input({ rows: [row({ date: '2027-04-01' })] }));
   assert.equal(table(model).rows.length, BLANK_LOG_ROWS);

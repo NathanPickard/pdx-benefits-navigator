@@ -221,7 +221,7 @@ test('letter: at 26 the foster youth reason asks, and does not say "under 26"', 
   assert.doesNotMatch(reason.label, /under 26/);
 });
 
-test('letter: a veteran with a total rating states the rating, not disability pay they did not report', () => {
+test('letter: a veteran with a VA rating states the rating, not disability pay they did not report', () => {
   const ground: Ground = {
     key: 'snap_disability_benefits',
     certainty: 'may_apply',
@@ -236,7 +236,8 @@ test('letter: a veteran with a total rating states the rating, not disability pa
   const [asked] = letterReasons({ ...snap, possibleGrounds: [ground] });
   const [stated] = letterReasons({ ...snap, possibleGrounds: [{ ...ground, certainty: 'direct' }] });
 
-  assert.equal(asked.label, 'I am a veteran. The VA rates my disability as total. I ask if that exempts me.');
+  // The same ground covers a total rating and a lower one, so the letter names neither.
+  assert.equal(asked.label, 'I am a veteran with a VA disability rating. I ask if that exempts me.');
   assert.match(asked.proof, /VA benefits letter/);
   assert.equal(stated.label, 'I get disability pay.');
 });
@@ -266,13 +267,37 @@ test('letter: a reason the person unticks is left out, and the letter still buil
   });
   const text = documentToText(buildExemptionLetter(inputs[0], TODAY));
 
-  assert.deepEqual(inputs[0].grounds, []);
-  assert.equal(inputs[1].grounds.length, 1);
+  // The OHP reason is unticked, so there is no OHP letter: it would claim an exemption and give no reason.
+  assert.deepEqual(inputs.map((input) => input.program), ['snap']);
+  assert.equal(inputs[0].grounds.length, 1);
   assert.equal(inputs[0].person.name, 'Maria Ortega');
-  assert.equal(inputs[0].agency?.name, COVERAGE_CONTACTS.programs.ohp.org);
-  assert.match(COVERAGE_CONTACTS.programs.ohp.org, /Oregon Department of Human Services/);
+  assert.equal(inputs[0].agency?.name, COVERAGE_CONTACTS.programs.snap.org);
+  assert.match(COVERAGE_CONTACTS.programs.snap.org, /Oregon Department of Human Services/);
   assert.equal(inputs[0].agency?.lines, undefined);
   assert.match(text, /Maria Ortega/);
+});
+
+test('letter: with nothing changed, a person whose OHP reasons start unticked gets the SNAP letter only', () => {
+  const programs = outcomes({ ...THROUGH_SNAP, health: ['health_condition'] });
+  const reasons = programs.flatMap((outcome) => letterReasons(outcome));
+  const excluded = initiallyExcluded(reasons);
+
+  const inputs = exemptionLetterInputs(reasons, NOBODY, {
+    included: new Set(reasons.filter((reason) => !excluded.has(reason.id)).map((reason) => reason.id)),
+    sendProof: false,
+    addCitations: false,
+  });
+
+  assert.deepEqual(programs.map((outcome) => outcome.kind), ['cannot_tell', 'short']);
+  assert.deepEqual(inputs.map((input) => [input.program, input.grounds.length]), [['snap', 1]]);
+});
+
+test('letter: the SNAP tribal reason claims no more than the answer, which also covers Alaska Native people', () => {
+  const [snap] = outcomes({ ...SNAP_WORKER, tribal: 'member' });
+  const [reason] = letterReasons(snap);
+
+  assert.equal(reason.label, 'I am an enrolled member of a federally recognized tribe, or I am Alaska Native.');
+  assert.match(reason.proof, /or a record that shows I am Alaska Native/);
 });
 
 test('letter: grounds that only cover a short time are never offered', () => {
@@ -342,7 +367,44 @@ test('hours log: the blank form carries the month and nothing from the answers',
     prefilled: false,
   });
 
-  assert.deepEqual(input, { person: { name: '' }, month: { year: 2027, month: 1 } });
+  assert.deepEqual(input, { person: { name: '' }, month: { year: 2027, month: 1 }, schoolHours: 'do_not_count' });
+});
+
+test('hours log: school hours are offered for OHP, marked OHP-only for both, and left out for SNAP alone', () => {
+  const log = (answers: CoverageAnswers, prefilled: boolean) =>
+    hoursLogInput({
+      outcomes: hoursOutcomes(evaluateCoverage(answers)),
+      answers,
+      person: NOBODY,
+      month: { year: 2027, month: 1 },
+      prefilled,
+    });
+
+  for (const prefilled of [true, false]) {
+    assert.equal(log({ ...THROUGH_SNAP, benefits: 'ohp' }, prefilled).schoolHours, 'count');
+    assert.equal(log(THROUGH_SNAP, prefilled).schoolHours, 'count_for_ohp_only');
+    assert.equal(log(SNAP_WORKER, prefilled).schoolHours, 'do_not_count');
+    assert.doesNotMatch(documentToText(buildHoursLog(log(SNAP_WORKER, prefilled))), /school|class/i);
+  }
+});
+
+test('hours log: no pay target is printed for both programs unless each of them has one', () => {
+  const answers: CoverageAnswers = { ...THROUGH_SNAP, county: 'Wheeler' };
+  const result = evaluateCoverage(answers, { today: '2026-12-31' });
+  const input = hoursLogInput({
+    outcomes: hoursOutcomes(result),
+    answers,
+    person: NOBODY,
+    month: { year: 2027, month: 1 },
+    prefilled: true,
+  });
+
+  // SNAP is outside the rule through 2026, so only OHP has a target. $580 does not settle SNAP in 2027.
+  assert.deepEqual(result.programs.map((outcome) => outcome.kind), ['cannot_tell', 'not_applicable']);
+  assert.deepEqual(input.programs, ['ohp', 'snap']);
+  assert.equal(input.payTarget, undefined);
+  assert.equal(input.requiredHours, 80);
+  assert.doesNotMatch(documentToText(buildHoursLog(input)), /can also be met with pay/);
 });
 
 test('hours log: the filled form adds the program, its targets and usual pay, but never day rows', () => {
@@ -395,11 +457,23 @@ test('hours log: pay is left off for a person who does not work for pay', () => 
   assert.equal(input.monthlyPay, undefined);
 });
 
-test('hours log: the month picker runs from last month to four months ahead, across the year end', () => {
+test('hours log: the month picker covers the six months an OHP renewal looks back on, and four ahead', () => {
   const months = monthChoices(TODAY);
 
-  assert.deepEqual(months.map((month) => month.value), ['2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-04']);
-  assert.equal(months[2].label, 'January 2027');
+  assert.deepEqual(months.map((month) => month.value), [
+    '2026-06',
+    '2026-07',
+    '2026-08',
+    '2026-09',
+    '2026-10',
+    '2026-11',
+    '2026-12',
+    '2027-01',
+    '2027-02',
+    '2027-03',
+    '2027-04',
+  ]);
+  assert.equal(months[7].label, 'January 2027');
   assert.equal(currentMonthValue(TODAY), '2026-12');
 });
 
@@ -412,6 +486,32 @@ test('next steps: a line both programs give is listed once, for both', () => {
   assert.equal(input.steps.filter((step) => step.text === confirm).length, 1);
   assert.equal(input.steps.find((step) => step.text === confirm)?.detail, 'For OHP and SNAP');
   assert.ok(input.steps.some((step) => step.text.startsWith('Keep: ')));
+});
+
+test('next steps: a result we cannot tell names each open question, not only that there is one', () => {
+  const [snap] = outcomes(PAID_WORKER);
+  if (snap.kind !== 'cannot_tell') throw new Error('the paid worker is expected to be an open result');
+
+  const input = nextStepsInput(evaluateCoverage(PAID_WORKER), NOBODY);
+
+  assert.equal(input.steps[0].text, `Open question: ${snap.deciders[0].text}`);
+  assert.match(input.steps[0].text, /Whether ODHS counts your pay of \$640 a month/);
+  assert.match(input.steps[1].text, /^Ask ODHS about the open question\./);
+});
+
+test('next steps: with two programs, an open question says which one it is for', () => {
+  const answers: CoverageAnswers = { ...THROUGH_SNAP, monthlyEarnings: 640, workHours: 40, householdMonthlyIncome: undefined };
+  const input = nextStepsInput(evaluateCoverage(answers), NOBODY);
+
+  const open = input.steps.filter((step) => step.text.startsWith('Open question: '));
+  assert.deepEqual(open.map((step) => step.detail), ['For SNAP']);
+});
+
+test('next steps: a question the person skipped is not listed as one for the agency', () => {
+  const input = nextStepsInput(evaluateCoverage({ ...SNAP_WORKER, workHours: undefined, monthlyEarnings: undefined }), NOBODY);
+
+  assert.ok(input.steps.every((step) => !step.text.startsWith('Open question: ')));
+  assert.ok(input.steps.some((step) => step.text === COVERAGE_STRINGS_EN.tell.missing_answer));
 });
 
 test('next steps: a person on one program gets no "for" line', () => {

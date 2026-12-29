@@ -19,7 +19,7 @@ const model = await downloadExemptionLetter(input); // saves exemption-letter-oh
 
 - `PersonDetails`: `name` (empty prints a blank line), optional `dateOfBirth`, `caseNumber`, `addressLines`, `phone`.
 - `ExemptionLetterInput`: `person`, `program: 'ohp' | 'snap'`, `grounds: { label, citation?, proof? }[]` (empty prints write-in lines), optional `agency: { name, lines? }` and `date`.
-- `HoursLogInput`: `person`, `month: { year, month }`, optional `programs`, `rows: { date, activity, where, hours, contact? }[]`, `requiredHours` (default 80), `monthlyPay`, `payTarget`.
+- `HoursLogInput`: `person`, `month: { year, month }`, optional `programs`, `rows: { date, activity, where, hours, contact? }[]`, `schoolHours` (default `count`; SNAP does not count them), `requiredHours` (default 80), `monthlyPay`, `payTarget`.
 - `NextStepsInput`: `steps: { text, detail?, by? }[]`, optional `person`, `contacts`, `dates`.
 
 Dates are `YYYY-MM-DD` strings. Agency lines, citations, phone numbers and targets are inputs; nothing here knows the rules. Map the rules output onto these types in the UI.

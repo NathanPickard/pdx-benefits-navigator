@@ -243,11 +243,34 @@ test('both, SNAP has only grounds that may apply: OHP cannot tell, and names the
   // On OHP alone the same person is short, with the ground to claim.
   assert.equal(ohp(answers).kind, 'short');
 
-  for (const situations of [['veteran_total'], ['recent_release']] as const) {
+  for (const situations of [['veteran_total'], ['veteran_partial'], ['recent_release']] as const) {
     const other = both({ situations: [...situations] });
     assert.notEqual(other.ohp.kind, 'short', situations[0]);
   }
   assert.equal(both({ health: ['cares_for_disabled'] }).ohp.kind, 'cannot_tell');
+});
+
+test('both: a VA rating below 100% is not an OHP ground, and leaves the SNAP question open', () => {
+  assert.equal(ohp({ situations: ['veteran_partial'] }).kind, 'short');
+  assert.deepEqual(possibleKeys(ohp({ situations: ['veteran_partial'] })), []);
+  assert.deepEqual(deciderKeys(both({ situations: ['veteran_partial'] }).ohp), ['ohp_snap_rule']);
+});
+
+test('both: decimal hours that add up to exactly 80 meet both rules', () => {
+  // Added as floating point, 0.1 + 64.1 + 15.8 is 79.99999999999999.
+  const hours: CoverageAnswers[] = [
+    { workHours: 0.1, workProgramHours: 64.1, volunteerHours: 15.8 },
+    { workHours: 64.1, workProgramHours: 0.1, volunteerHours: 15.8 },
+    { workHours: 15.8, workProgramHours: 0.1, volunteerHours: 64.1 },
+  ];
+  for (const answers of hours) {
+    const outcome = both({ ...answers, otherActivities: ['work_program', 'volunteer'], monthlyEarnings: 1 });
+    assert.equal(outcome.ohp.kind, 'meeting', JSON.stringify(answers));
+    assert.equal(outcome.snap.kind, 'meeting', JSON.stringify(answers));
+  }
+  const under = both({ workHours: 79.9, monthlyEarnings: 1 });
+  assert.equal(under.snap.kind, 'short');
+  assert.notEqual(under.ohp.kind, 'meeting');
 });
 
 test('both, ages 60 to 64: the SNAP time limit still applies, so the SNAP ground does too', () => {

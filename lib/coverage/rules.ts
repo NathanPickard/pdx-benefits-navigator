@@ -402,20 +402,75 @@ export interface Rule extends RuleSource {
 
 export const RULE_IDS = Object.keys(RULE_SOURCES) as RuleId[];
 
-/** The day every quote and citation in the table was read against the official text. */
-const LAST_FULL_CHECK = '2026-12-28';
-
 /**
  * The ISO date each rule's quote and citation were last checked against the
- * official text. A rule counts as verified once it is listed here. After
- * changing a quote, run `scripts/coverage/check-quotes.ts` before dating it.
+ * official text. A rule counts as verified only while it is listed here, so
+ * each rule is written out: a new rule starts unchecked, and taking a line out
+ * marks that rule as unchecked again. After changing a quote, run
+ * `scripts/coverage/check-quotes.ts` before dating it.
  */
 const CHECKED: Partial<Record<RuleId, string>> = {
-  ...Object.fromEntries((Object.keys(RULE_SOURCES) as RuleId[]).map((id) => [id, LAST_FULL_CHECK])),
-  // Added after the full check, and read against the official text on the day given.
+  'ohp.covered.adult_group': '2026-12-28',
+  'ohp.auto.under_19': '2026-12-28',
+  'ohp.auto.medicare': '2026-12-28',
+  'ohp.auto.other_group': '2026-12-28',
+  'ohp.auto.recent_release': '2026-12-28',
+  'ohp.exempt.former_foster_youth': '2026-12-28',
   'ohp.exempt.former_foster_youth_group': '2026-12-29',
+  'ohp.exempt.tribal': '2026-12-28',
+  'ohp.exempt.caregiver_child': '2026-12-28',
+  'ohp.exempt.caregiver_disabled': '2026-12-28',
+  'ohp.exempt.veteran_total': '2026-12-28',
+  'ohp.exempt.medically_frail': '2026-12-28',
+  'ohp.exempt.tanf': '2026-12-28',
+  'ohp.exempt.snap_work_rule': '2026-12-28',
   'ohp.exempt.snap_work_rule_reading': '2026-12-29',
+  'ohp.exempt.treatment': '2026-12-28',
+  'ohp.exempt.pregnant': '2026-12-28',
   'ohp.exempt.postpartum': '2026-12-29',
+  'ohp.activity.work': '2026-12-28',
+  'ohp.activity.community_service': '2026-12-28',
+  'ohp.activity.work_program': '2026-12-28',
+  'ohp.activity.school': '2026-12-28',
+  'ohp.activity.combination': '2026-12-28',
+  'ohp.activity.income': '2026-12-28',
+  'ohp.activity.seasonal': '2026-12-28',
+  'ohp.hardship.optional': '2026-12-28',
+  'ohp.timing.lookback': '2026-12-28',
+  'ohp.timing.six_month_renewal': '2026-12-28',
+  'ohp.reporting.data_first': '2026-12-28',
+  'ohp.reporting.notice_30_days': '2026-12-28',
+  'ohp.timing.federal_start': '2026-12-28',
+  'ohp.timing.oregon_start': '2026-12-28',
+  'ohp.consequence.marketplace': '2026-12-28',
+  'snap.covered.age': '2026-12-28',
+  'snap.limit.three_in_36': '2026-12-28',
+  'snap.exempt.unfit': '2026-12-28',
+  'snap.exempt.unfit_proof': '2026-12-28',
+  'snap.exempt.child_under_14': '2026-12-28',
+  'snap.exempt.general_work_rules': '2026-12-28',
+  'snap.exempt.pregnant': '2026-12-28',
+  'snap.exempt.tribal': '2026-12-28',
+  'snap.exempt.removed_2023': '2026-12-28',
+  'snap.exempt.unemployment_benefits': '2026-12-28',
+  'snap.exempt.tanf_work_rules': '2026-12-28',
+  'snap.exempt.child_under_6': '2026-12-28',
+  'snap.exempt.care_incapacitated': '2026-12-28',
+  'snap.exempt.student': '2026-12-28',
+  'snap.exempt.treatment': '2026-12-28',
+  'snap.exempt.thirty_hours_or_wages': '2026-12-28',
+  'snap.exempt.discretionary': '2026-12-28',
+  'snap.activity.work': '2026-12-28',
+  'snap.activity.work_types': '2026-12-28',
+  'snap.activity.unpaid_work': '2026-12-28',
+  'snap.activity.work_program': '2026-12-28',
+  'snap.activity.workfare': '2026-12-28',
+  'snap.activity.combination': '2026-12-28',
+  'snap.activity.oregon_earnings': '2026-12-28',
+  'snap.reporting.good_cause': '2026-12-28',
+  'snap.reporting.hours_drop': '2026-12-28',
+  'snap.timing.regain': '2026-12-28',
+  'snap.timing.area_waiver': '2026-12-28',
 };
 
 const NOTES: Partial<Record<RuleId, string>> = COVERAGE_STRINGS_EN.ruleNotes;

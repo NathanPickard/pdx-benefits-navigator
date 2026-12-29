@@ -228,7 +228,7 @@ export function citedRuleIds(outcome: ProgramOutcome): RuleId[] {
   const cited: { ruleIds: RuleId[] }[] = [...outcome.reasons, ...outcome.possibleGrounds, ...outcome.timing];
   if (outcome.kind === 'exempt') cited.push(...outcome.grounds, ...(outcome.options ?? []));
   if (outcome.kind === 'short') cited.push(...outcome.options);
-  if (outcome.kind === 'cannot_tell') cited.push(...outcome.deciders);
+  if (outcome.kind === 'cannot_tell') cited.push(...outcome.deciders, ...(outcome.options ?? []));
   return [...new Set(cited.flatMap((item) => item.ruleIds))];
 }
 
@@ -304,7 +304,8 @@ function ohpActivity(answers: CoverageAnswers, write: Writer): Activity {
   const threshold = limits.monthlyIncome.value;
   const reported = reportedHours(answers);
   const work = reported.work ?? 0;
-  const total = work + reported.workProgram + reported.volunteer;
+  // Rounded so that decimal hours adding up to exactly 80 are not a hair under it.
+  const total = round2(work + reported.workProgram + reported.volunteer);
   const earnings = amount(answers.monthlyEarnings);
   const household = amount(answers.householdMonthlyIncome);
   // The income route counts the household. A person's own pay is part of it,
@@ -445,7 +446,7 @@ function snapActivity(answers: CoverageAnswers, write: Writer, facts: Unconfirme
 
   const hoursIf = (countVolunteer: boolean, addProgram: boolean): number => {
     const workLike = work + (countVolunteer ? volunteer : 0);
-    return addProgram ? workLike + workProgram : Math.max(workLike, workProgram);
+    return round2(addProgram ? workLike + workProgram : Math.max(workLike, workProgram));
   };
   const counted = hoursIf(volunteerCounts === true, adds === true);
   const possible = hoursIf(volunteerCounts !== false, adds !== false);
@@ -1282,7 +1283,7 @@ function evaluateSnap(answers: CoverageAnswers, ctx: Context): { outcome: Progra
     possible.push(write.ground('snap_care_disabled', 'may_apply', ['snap.exempt.care_incapacitated', general]));
   }
   const disabilityPay = has(answers.health, 'ssi_ssdi') || has(answers.health, 'other_disability_pay');
-  if (has(answers.situations, 'veteran_total')) {
+  if (has(answers.situations, 'veteran_total') || has(answers.situations, 'veteran_partial')) {
     standing.push(write.reason('snap_veteran_not_exempt', 'unmet', ['snap.exempt.removed_2023']));
     // A rating is not the rule's own words ("receiving ... disability
     // benefits"), so it may apply; an answer that says disability pay is direct.

@@ -68,6 +68,8 @@ export interface HoursLogInput {
   programs?: CoverageProgram[];
   /** Omit or pass an empty list for a blank form to print and fill in by hand. */
   rows?: HoursLogRow[];
+  /** Whether school hours go toward the total, for the programs the log is for. Defaults to `count`. */
+  schoolHours?: 'count' | 'count_for_ohp_only' | 'do_not_count';
   /** Hours the rule asks for in a month. Defaults to 80. */
   requiredHours?: number;
   /** Pay before taxes for the month, when the person wants it printed. */

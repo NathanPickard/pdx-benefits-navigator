@@ -33,13 +33,26 @@ export const ACTIVITY_LABEL: Record<HoursActivity, string> = {
   work_program: 'Work program',
 };
 
-const ACTIVITY_HINT = 'Work, school, community service or work program';
+/** What the page says counts, by whether school hours do. */
+const WORDING = {
+  withSchool: {
+    hint: 'Work, school, community service or work program',
+    counts: 'work, school, community service or a work program',
+    schedule: 'a work or class schedule',
+  },
+  withoutSchool: {
+    hint: 'Work, community service or work program',
+    counts: 'work, community service or a work program',
+    schedule: 'a work schedule',
+  },
+} as const;
+const SCHOOL_FOR_OHP_ONLY = ' School hours count for OHP only.';
 
 /** The activity hint is only printed on the blank form, where the person picks one by hand. */
-function columns(blank: boolean): TableColumn[] {
+function columns(blank: boolean, activityHint: string): TableColumn[] {
   return [
     { label: 'Date', width: 11 },
-    { label: 'What I did', ...(blank ? { hint: ACTIVITY_HINT } : {}), width: 18 },
+    { label: 'What I did', ...(blank ? { hint: activityHint } : {}), width: 18 },
     { label: 'Where', hint: 'Employer or organization', width: 28 },
     { label: 'Hours', width: 7, align: 'right' },
     { label: 'Total so far', width: 11, align: 'right' },
@@ -77,6 +90,10 @@ export function buildHoursLog(input: HoursLogInput): DocumentModel {
     typeof input.requiredHours === 'number' && input.requiredHours > 0
       ? input.requiredHours
       : DEFAULT_REQUIRED_HOURS;
+  const wording = input.schoolHours === 'do_not_count' ? WORDING.withoutSchool : WORDING.withSchool;
+  const rule = `The work rule asks for ${formatHours(required)} hours a month of ${wording.counts}.${
+    input.schoolHours === 'count_for_ohp_only' ? SCHOOL_FOR_OHP_ONLY : ''
+  }`;
   const { person } = input;
   const name = notices.text(person.name, 'your name');
 
@@ -92,6 +109,7 @@ export function buildHoursLog(input: HoursLogInput): DocumentModel {
     });
   }
   const filled = usable.length > 0;
+  const tableColumns = columns(!filled, wording.hint);
 
   // Totals are kept in hundredths of an hour so 0.1 + 0.2 style sums stay exact.
   let totalHundredths = 0;
@@ -108,7 +126,7 @@ export function buildHoursLog(input: HoursLogInput): DocumentModel {
           notices.text(row.contact, `the contact for ${label}`),
         ];
       })
-    : Array.from({ length: BLANK_LOG_ROWS }, () => columns(true).map(() => ''));
+    : Array.from({ length: BLANK_LOG_ROWS }, () => tableColumns.map(() => ''));
 
   const idFields: Field[] = [
     { label: 'Name', value: name },
@@ -143,12 +161,12 @@ export function buildHoursLog(input: HoursLogInput): DocumentModel {
     {
       type: 'paragraph',
       text: filled
-        ? `The work rule asks for ${formatHours(required)} hours a month of work, school, community service or a work program. These are my hours for ${monthName}.`
-        : `The work rule asks for ${formatHours(required)} hours a month of work, school, community service or a work program. I use one line for each day I have hours in ${monthName}.`,
+        ? `${rule} These are my hours for ${monthName}.`
+        : `${rule} I use one line for each day I have hours in ${monthName}.`,
     },
     {
       type: 'table',
-      columns: columns(!filled),
+      columns: tableColumns,
       rows,
       density: rows.length > ROOMY_ROW_LIMIT ? 'compact' : 'roomy',
     },
@@ -171,7 +189,7 @@ export function buildHoursLog(input: HoursLogInput): DocumentModel {
     { type: 'signature', printedName: name },
     {
       type: 'note',
-      text: 'Proof to keep with this log: pay stubs, a work or class schedule, or a letter from the organization. The agency may ask to see it.',
+      text: `Proof to keep with this log: pay stubs, ${wording.schedule}, or a letter from the organization. The agency may ask to see it.`,
     },
   ];
 

@@ -110,6 +110,24 @@ const RECENTLY_PREGNANT: Step[] = [
   { tick: 'None of these' },
 ];
 
+/** On both programs, 30, not working, with a health problem: open for OHP, short for SNAP, a reason to claim on each. */
+const ON_BOTH_WITH_HEALTH_PROBLEM: Step[] = [
+  { pick: 'Both' },
+  { type: '30' },
+  { select: 'Multnomah' },
+  { pick: 'No' },
+  { pick: 'No' },
+  { pick: 'No' },
+  { pick: 'No' },
+  { tick: 'I have a health problem, of the body or mind, that makes it hard to work or do daily tasks' },
+  { tick: 'None of these' },
+  { pick: 'No' },
+  { type: '0' },
+  { type: '0' },
+  { tick: 'None of these' },
+  { tick: 'None of these' },
+];
+
 const HEALTH_QUESTION = 7;
 const WORK_HOURS_QUESTION = 10;
 
@@ -437,6 +455,20 @@ test('a result we cannot tell puts the fact that would settle it, and who to ask
   expect(made.bytes.subarray(0, PDF_MAGIC.length).toString('latin1')).toBe(PDF_MAGIC);
 });
 
+test('a letter is made only for a program with a reason ticked', async ({ page }) => {
+  await reachResult(page, ON_BOTH_WITH_HEALTH_PROBLEM);
+
+  // OHP is an open result, so its reasons wait to be ticked. SNAP is short, so its reason starts ticked.
+  await expect(page.getByRole('checkbox', { name: /^I have a health problem that makes work or daily tasks hard/ })).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: /^I have a health problem that makes work hard/ })).toBeChecked();
+  const snapOnly = await downloadedBytes(page, 'Make my exemption letter');
+  expect(snapOnly.name).toBe('exemption-letter-snap.pdf');
+
+  await page.getByRole('checkbox', { name: /^I have a health problem that makes work or daily tasks hard/ }).check();
+  const forBoth = await downloadedBytes(page, 'Make my exemption letter');
+  expect(forBoth.name).toBe('exemption-letters.pdf');
+});
+
 test('pay that ODHS may count is an open result: "ask ODHS to count your pay" sits by the headline, with the hours gap', async ({ page }) => {
   await reachResult(page, PAID_WORKER);
 
@@ -455,6 +487,8 @@ test('pay that ODHS may count is an open result: "ask ODHS to count your pay" si
 });
 
 test('a short result offers an hours log for a chosen month and a next steps page', async ({ page }) => {
+  // The month picker follows today's date, so the month this test picks needs a fixed day.
+  await page.clock.install({ time: new Date(LAST_LISTED_EVENING) });
   await reachResult(page, WORKER);
   await expect(page.getByRole('button', { name: 'Make my exemption letter' })).toHaveCount(0);
 

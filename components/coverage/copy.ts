@@ -118,16 +118,16 @@ const letterGrounds: Record<LetterGroundKey, LetterGroundCopy> = {
     proof: 'My unemployment award letter or payment record.',
   },
   snap_tribal: {
-    label: 'I am an enrolled member of a tribe.',
-    proof: 'My tribal ID or enrollment letter.',
+    label: 'I am an enrolled member of a federally recognized tribe, or I am Alaska Native.',
+    proof: 'My tribal ID or enrollment letter, or a record that shows I am Alaska Native.',
   },
-  // This ground only may apply for a veteran with a total rating who did not
-  // say they get disability pay, so the letter states the rating and asks.
+  // This ground only may apply for a veteran with a VA rating, total or lower,
+  // who did not say they get disability pay, so the letter states the rating and asks.
   snap_disability_benefits: {
     label: 'I get disability pay.',
     proof: DISABILITY_PAY_PROOF,
     mayApply: {
-      label: 'I am a veteran. The VA rates my disability as total. I ask if that exempts me.',
+      label: 'I am a veteran with a VA disability rating. I ask if that exempts me.',
       proof: 'My VA benefits letter that shows my rating and my pay.',
     },
   },
@@ -374,7 +374,7 @@ export const COVERAGE_COPY = {
       addressedToAll: 'Each letter goes to {org}.',
       addresseeUnverified: 'We have not confirmed this name. Check it on a letter from the agency.',
       howToSend: 'Ways to send it are listed under \u201CWhat to do next\u201D.',
-      twoLetters: 'You get one letter for each program, in one file.',
+      twoLetters: 'You get one letter for each program with a reason ticked, in one file.',
       button: 'Make my exemption letter',
       fileName: 'exemption-letters.pdf',
     },
@@ -386,7 +386,7 @@ export const COVERAGE_COPY = {
       blank: 'A blank form',
       blankHint: 'You fill in everything by hand.',
       prefilled: 'Fill in what I told you',
-      prefilledHint: 'Adds your programs and the pay that also meets the rule.',
+      prefilledHint: 'Adds your programs. If we know the pay that also meets the rule, it adds that too.',
       prefilledPay: 'It also adds your usual pay of {pay} a month. Check that it is right for this month before you sign.',
       rowsStayEmpty: 'The day lines stay empty. We do not know which days you worked.',
       button: 'Make my hours log',
@@ -396,6 +396,7 @@ export const COVERAGE_COPY = {
       body: 'One page with your steps, who to call, and how to report. It is for you, not for the agency.',
       button: 'Make my next steps page',
       keep: 'Keep: {item}',
+      openQuestion: 'Open question: {item}',
       forPrograms: 'For {programs}',
       waysTitle: 'How to report your hours or an exemption',
       waysSource: 'These are the ways Oregon lists on oregon.gov. We read them on {date}.',

@@ -39,7 +39,7 @@ function arbitrary(random: () => number) {
     caresForChild: maybe(() => random() < 0.3),
     youngestChildAge: maybe(() => pick([0, 5, 6, 13, 14, 17, number(20)]), 0.6),
     health: maybe(() => subset<HealthFact>(['ssi_ssdi', 'other_disability_pay', 'health_condition', 'in_treatment', 'cares_for_disabled'])),
-    situations: maybe(() => subset<SituationFact>(['veteran_total', 'foster_care_at_18', 'tanf_jobs', 'unemployment_benefits', 'recent_release'])),
+    situations: maybe(() => subset<SituationFact>(['veteran_total', 'veteran_partial', 'foster_care_at_18', 'tanf_jobs', 'unemployment_benefits', 'recent_release'])),
     school: maybe(() => pick(['half_time_or_more', 'less_than_half_time', 'none', 'none', 'none'] as const)),
     workHours: maybe(hours),
     monthlyEarnings: maybe(() => pick([0, 300, 579.99, 580, 935.24, 935.25, 942.49, 942.5, number(3000)]), 0.7),
@@ -231,7 +231,7 @@ function withoutJudgedGrounds(answers: CoverageAnswers, program: 'ohp' | 'snap')
     ...answers,
     benefits: 'snap',
     health: drop(answers.health, JUDGED_HEALTH),
-    situations: drop(answers.situations, ['veteran_total']),
+    situations: drop(answers.situations, ['veteran_total', 'veteran_partial']),
   };
 }
 

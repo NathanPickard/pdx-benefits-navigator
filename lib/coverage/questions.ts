@@ -106,9 +106,10 @@ function listed<T>(list: readonly T[] | undefined, item: T): boolean {
 }
 
 function situationOptions(prior: CoverageAnswers, standing: Standing): string[] {
-  const options: string[] = [];
+  // The OHP rule needs a total VA rating. Oregon's SNAP page lists one "at any percent".
+  const options: string[] = ['veteran_total'];
+  if (standing.open('snap')) options.push('veteran_partial');
   if (standing.open('ohp')) {
-    options.push('veteran_total');
     // Offered through the top age on Oregon's OHP page; the law itself stops a year earlier.
     if (prior.age !== undefined && prior.age <= OREGON_DETAILS.ohpFosterYouthPageMaxAge) {
       options.push('foster_care_at_18');

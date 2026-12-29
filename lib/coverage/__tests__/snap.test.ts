@@ -305,6 +305,33 @@ test('snap: a total VA rating only may apply, as disability pay; an answer that 
   assert.deepEqual(possibleKeys(paid), []);
 });
 
+test('snap: a VA rating below 100% is a ground to ask about, with the same wording as a total one', () => {
+  const partial = snap({ situations: ['veteran_partial'] });
+
+  assert.equal(partial.kind, 'short');
+  assert.deepEqual(possibleKeys(partial), ['snap_disability_benefits']);
+  assert.equal(partial.possibleGrounds[0].certainty, 'may_apply');
+  assert.match(partial.possibleGrounds[0].text, /at any percent/);
+  assert.doesNotMatch(partial.possibleGrounds[0].text, /total/);
+  assert.equal(partial.possibleGrounds[0].text, snap({ situations: ['veteran_total'] }).possibleGrounds[0].text);
+  assert.equal(reasonState(partial, 'snap_veteran_not_exempt'), 'unmet');
+  assert.equal(snap({ situations: ['veteran_partial'], health: ['other_disability_pay'] }).kind, 'exempt');
+});
+
+test('snap: tribal wording covers both halves of the answer, enrolled or Alaska Native', () => {
+  const [ground] = directGrounds(snap({ tribal: 'member' }));
+
+  for (const line of [ground.text, ground.claim, ground.proof]) assert.match(line, /Alaska Native/);
+});
+
+test('snap: a result we cannot tell carries the caveats of the ways to meet the rule it shows', () => {
+  const outcome = snap({ county: 'not_sure' });
+
+  assert.equal(outcome.kind, 'cannot_tell');
+  assert.ok(outcome.kind === 'cannot_tell' && noteKeys(outcome.options ?? []).includes('snap_oregon_pay_route'));
+  assert.ok(outcome.caveats.some((caveat) => caveat.ruleId === 'snap.activity.oregon_earnings'));
+});
+
 test('snap: recent release from jail and hard months are OHP grounds only', () => {
   const outcome = snap({ situations: ['recent_release'], otherFacts: ['hospital_stay', 'disaster'] });
 

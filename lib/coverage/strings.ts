@@ -83,6 +83,7 @@ const questions = {
     help: 'Did you apply for unemployment, and are you still waiting? Does the VA pay you at the 100% rate? If so, tell ODHS. That may count too. In Oregon, children in foster care get OHP. OHP is Medicaid.',
     options: {
       veteran_total: 'I am a veteran. The VA rates my disability as total (100%)',
+      veteran_partial: 'I am a veteran. The VA rates my disability at less than 100%',
       foster_care_at_18: 'I was in foster care when I turned 18. I had OHP or Medicaid while I was in foster care',
       tanf_jobs: 'I get TANF cash help, and I am meeting its work rules (my JOBS plan)',
       unemployment_benefits: 'I get unemployment benefits now',
@@ -104,11 +105,11 @@ const questions = {
   },
   monthlyEarnings: {
     text: 'In a usual month, how much do you earn from work before taxes?',
-    help: 'Add up the pay from all your jobs. Use the amount before taxes come out. A close guess is okay.',
+    help: 'Add up the pay from all your jobs. Use the amount before taxes come out. If you work for yourself, subtract your work costs. A close guess is okay.',
   },
   householdMonthlyIncome: {
     text: 'In a usual month, how much income does your household get in all, before taxes?',
-    help: 'For OHP, the income of your household can meet the rule. Count your pay and the pay of a spouse who lives with you. ODHS decides who else counts. Count unemployment pay and Social Security too. Do not count SSI, SNAP, child support, tax refunds, or most VA benefits. A close guess is okay.',
+    help: 'For OHP, the income of your household can meet the rule. Count your pay and the pay of a spouse who lives with you. If you work for yourself, subtract your work costs. ODHS decides who else counts. Count unemployment pay and Social Security too. Do not count SSI, SNAP, child support, tax refunds, or most VA benefits. A close guess is okay.',
   },
   otherActivities: {
     text: 'Do you do any of these? Pick all that fit.',
@@ -118,12 +119,12 @@ const questions = {
     },
   },
   workProgramHours: {
-    text: 'In a usual month, how many hours do you spend in the work or training program?',
-    help: 'Time spent only looking for a job may not count. In most programs, job search has to be less than half of your hours.',
+    text: 'In a usual month, how many hours do you spend in the work or training program? Leave out time you spend only looking for a job.',
+    help: 'Time spent only looking for a job may not count. In most programs, it has to be less than half of your hours. If yours is, ask ODHS to count it too.',
   },
   volunteerHours: {
     text: 'In a usual month, how many hours do you volunteer?',
-    help: 'For OHP, the hours must be with a public agency or a nonprofit that keeps track of them. Political work does not count. For SNAP, you need a signed letter that shows your hours.',
+    help: 'For OHP, count only hours with a public agency or a nonprofit that keeps track of them, and leave out political work. For SNAP, you need a signed letter that shows your hours.',
   },
   otherFacts: {
     text: 'Last few things. Are any of these true for you? Pick all that fit.',
@@ -137,7 +138,7 @@ const questions = {
   },
   earningsLast6Months: {
     text: 'How much did you earn from work in the last 6 months, in total, before taxes?',
-    help: 'Add up all 6 months. A close guess is okay.',
+    help: 'Add up all 6 months. If you work for yourself, subtract your work costs. A close guess is okay.',
   },
 } satisfies Record<QuestionId, QuestionStrings>;
 
@@ -265,7 +266,7 @@ const reasons = {
   ohp_hours_short:
     'You reported {hours} hours a month of work, volunteering and work programs. The rule asks for {required}. You appear to be {short} hours short.',
   ohp_income_met:
-    'You reported {earnings} a month from work. That is at least {threshold}, so your pay appears to meet the rule.',
+    'You reported {earnings} a month from work. That is at least {threshold}, so your pay appears to meet the rule. {agency} decides what counts as income.',
   ohp_household_income_met:
     'You reported {income} a month in household income. That is at least {threshold}, so it appears to meet the rule. {agency} decides whose income counts.',
   ohp_income_short:
@@ -358,7 +359,7 @@ const grounds = {
     },
     ohp_postpartum: {
       text: 'You were pregnant in the last 12 months. If you had OHP while you were pregnant, the OHP work rule may not apply to you for 12 months after the pregnancy ended.',
-      claim: 'Tell {agency} the date your pregnancy ended, and that you had OHP then.',
+      claim: 'Tell {agency} the date your pregnancy ended. Ask {agency} to check if you had OHP then.',
       proof: 'A record of the birth, or of the date the pregnancy ended.',
     },
     ohp_foster: {
@@ -414,9 +415,9 @@ const grounds = {
       proof: 'Your unemployment award letter or payment record.',
     },
     snap_tribal: {
-      text: 'You are an enrolled member of a tribe. This appears to exempt you.',
-      claim: 'Tell {agency} that you are a tribal member.',
-      proof: 'Your tribal ID or enrollment letter.',
+      text: 'You are an enrolled member of a tribe, or you are Alaska Native. This appears to exempt you.',
+      claim: 'Tell {agency} that you are a tribal member or Alaska Native.',
+      proof: 'Your tribal ID or enrollment letter, or a record that shows you are Alaska Native.',
     },
     snap_disability_benefits: {
       text: 'You get disability pay. That appears to show you are exempt for health reasons.',
@@ -480,9 +481,9 @@ export const COVERAGE_STRINGS_EN = {
    * ground keeps its key; only the sentences change.
    */
   groundVariants: {
-    /** `snap_disability_benefits`, reached through a total VA rating instead of an answer about disability pay. */
+    /** `snap_disability_benefits`, reached through a VA rating, total or lower, instead of an answer about disability pay. */
     snap_veteran_rating: {
-      text: 'The VA rates your disability as total. If you get VA disability pay, that may exempt you for health reasons. Oregon lists veterans with a disability rating as exempt. {agency} decides this.',
+      text: 'You are a veteran with a VA disability rating. If you get VA disability pay, that may exempt you for health reasons. Oregon lists veterans with a rating at any percent as exempt. {agency} decides this.',
       claim: 'Tell {agency} you are a veteran with a VA rating. Say if you get VA pay.',
       proof: 'Your VA benefits letter that shows your rating and your pay.',
     },

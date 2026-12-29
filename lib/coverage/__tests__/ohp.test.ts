@@ -213,6 +213,11 @@ test('ohp: a recent pregnancy leaves the result open on one fact, never short an
   assert.deepEqual(possibleKeys(outcome), ['ohp_postpartum']);
   assert.equal(outcome.possibleGrounds[0].certainty, 'may_apply');
   assert.ok(outcome.tell.includes(outcome.possibleGrounds[0].claim));
+  // The person never said they had OHP then, so they are told to ask, not to state it.
+  assert.equal(
+    outcome.possibleGrounds[0].claim,
+    'Tell ODHS the date your pregnancy ended. Ask ODHS to check if you had OHP then.'
+  );
   assert.equal(reasonState(outcome, 'ohp_hours_short'), 'unmet');
   // Enough hours still settle it.
   assert.equal(ohp({ pregnancy: 'recent', workHours: 80, monthlyEarnings: 100 }).kind, 'meeting');
@@ -454,6 +459,8 @@ test('ohp: the income route counts the household, not only the pay of the person
   const own = ohp({ workHours: 40, monthlyEarnings: 580 });
   assert.equal(own.kind, 'meeting');
   assert.equal(reasonState(own, 'ohp_income_met'), 'met');
+  // The rule counts MAGI-based income, which can be less than the pay a person reports.
+  assert.match(own.reasons.find((reason) => reason.key === 'ohp_income_met')?.text ?? '', /ODHS decides what counts as income\.$/);
 
   const household = ohp({ workHours: 0, householdMonthlyIncome: 580 });
   assert.equal(household.kind, 'meeting');

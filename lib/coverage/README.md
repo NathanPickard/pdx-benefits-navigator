@@ -47,7 +47,7 @@ For a person on both programs, OHP is never `exempt` on the SNAP ground when the
 ## Sources and verification
 
 Every rule in `rules.ts` was read against the official text on 2026-12-28 (`CHECKED`; three rules
-added on 2026-12-29 carry that date). A rule's
+added on 2026-12-29 carry that date). `CHECKED` lists each rule by hand: one that is not in it is unverified. A rule's
 `quote` is verbatim (`…` marks an omission), `citation` names the statute paragraph and the
 regulation that gives the operative definition, and `url` is the page the quote is on:
 
@@ -122,7 +122,9 @@ must appear in order) and exits 1 on any miss. A rule whose quote is no longer f
   disability pay stays a judgment ground.
 - OHP income is MAGI-based household income (42 CFR 435.552(f)(2)), so `householdMonthlyIncome` is
   asked when own pay is under $580 and either figure reaching $580 meets the rule. Whose income
-  counts is for ODHS; the question lists what Oregon leaves out (SSI, SNAP, child support, tax
+  counts is for ODHS, and MAGI can be lower than reported pay, so the result says ODHS decides what
+  counts and the pay questions ask people who work for themselves to subtract their costs (Oregon:
+  "before taxes/after costs"). The question lists what Oregon leaves out (SSI, SNAP, child support, tax
   refunds, most VA benefits). With the question not answered (or not an amount) and nothing else
   meeting the rule, the result is `cannot_tell` with that question as the decider, never `short`.
 - OHP notice: 30 calendar days from receipt, received 5 days after the notice date (435.558).
@@ -134,13 +136,15 @@ must appear in order) and exits 1 on any miss. A rule whose quote is no longer f
 - OHP school means high school, GED, college or a career and technical program (435.552(d)); the
   question was narrowed. Below half-time, class time counts as hours (3 a week per credit hour);
   credit hours are not asked, so this is pointed out and not counted.
+- Hours are asked for as the rules count them, since the engine counts what it is given: work-program
+  hours without job search alone, and for OHP only volunteer hours with a public agency or nonprofit.
 - SNAP work, volunteer and work-program hours add up (7 CFR 273.24(a)(1)(iii), (a)(2)(iii);
   Oregon: "Any mix of the above").
 - SNAP exemptions follow the amended statute, not 7 CFR 273.24(c), which still says "55 years of
   age or older" and still lists homeless people, veterans and former foster youth. Top age: the
   statute says "over 65 ... years of age" and ODHS applies the rule to ages 18-64, so a person
   who has turned 65 is outside it.
-- SNAP total VA rating: 273.24(c)(2)(i) asks for "receiving ... disability benefits". The answer
+- SNAP VA rating: 273.24(c)(2)(i) asks for "receiving ... disability benefits". The answer
   "I get ... VA disability" is direct; a rating alone is `may_apply` (ground key
   `snap_disability_benefits`, wording from `groundVariants.snap_veteran_rating`).
 
@@ -180,10 +184,11 @@ must appear in order) and exits 1 on any miss. A rule whose quote is no longer f
 
 - Pregnant is `not_applicable` for both programs. "Pregnant in the last 12 months" is `cannot_tell`
   for OHP (above) and nothing for SNAP.
-- Tribal: enrolled member is direct for both; "eligible for care as an Indian, not enrolled" is
+- Tribal: enrolled member or Alaska Native (one answer, so the wording always says both) is direct for both; "eligible for care as an Indian, not enrolled" is
   direct for OHP (the statute names IHS eligibility). For SNAP the statute does not name it and
   Oregon lists it, so whether ODHS applies it is the decider: `cannot_tell`, never `short`.
-- SNAP total VA rating with no disability pay stays `short` with the ground to claim. Oregon lists
+- SNAP VA rating, total or lower, with no disability pay stays `short` with the ground to claim. A
+  rating below 100% (`veteran_partial`) is asked for SNAP only; OHP needs a total one. Oregon lists
   "a rating at any percent", which reads as the disability-pay ground, and the health question
   has already asked about disability pay; the answer to it was no. Changing this to `cannot_tell`
   is one decider in `evaluateSnap`.

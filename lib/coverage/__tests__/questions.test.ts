@@ -59,6 +59,18 @@ test('questions: nobody is asked for a program group or an acronym they would no
   assert.doesNotMatch(text, /ABAWD|eligibility group|expansion|MAGI|category/i);
 });
 
+test('questions: hours and pay are asked for as the rules count them, so a total never holds more', () => {
+  const { workProgramHours, volunteerHours, monthlyEarnings, householdMonthlyIncome, earningsLast6Months } =
+    COVERAGE_STRINGS_EN.questions;
+
+  assert.match(workProgramHours.text, /Leave out time you spend only looking for a job\./);
+  assert.match(volunteerHours.help, /For OHP, count only hours with a public agency or a nonprofit that keeps track of them, and leave out political work\./);
+  // Oregon's own words for the $580 test: "before taxes/after costs".
+  for (const question of [monthlyEarnings, householdMonthlyIncome, earningsLast6Months]) {
+    assert.match(question.help, /If you work for yourself, subtract your work costs\./);
+  }
+});
+
 test('questions: the first question is which benefits, then age', () => {
   assert.equal(questionPath({}).next?.id, 'benefits');
   assert.equal(questionPath({ benefits: 'ohp' }).next?.id, 'age');
@@ -199,10 +211,17 @@ test('questions: the situations list offers only choices that matter for the ope
   const options = (answers: CoverageAnswers) =>
     questionPath({ ...NO_GROUNDS, ...answers, situations: undefined }).next?.options?.map((option) => option.value);
 
-  assert.deepEqual(options({ benefits: 'snap', age: 30 }), ['tanf_jobs', 'unemployment_benefits']);
+  // Oregon's SNAP page lists a VA rating "at any percent"; the OHP rule needs a total one.
+  assert.deepEqual(options({ benefits: 'snap', age: 30 }), [
+    'veteran_total',
+    'veteran_partial',
+    'tanf_jobs',
+    'unemployment_benefits',
+  ]);
   assert.deepEqual(options({ benefits: 'ohp', age: 30 }), ['veteran_total', 'tanf_jobs', 'recent_release']);
   assert.deepEqual(options({ benefits: 'both', age: 22 }), [
     'veteran_total',
+    'veteran_partial',
     'foster_care_at_18',
     'tanf_jobs',
     'unemployment_benefits',
@@ -252,7 +271,7 @@ test('questions: a choice that is not offered is not carried into the answers', 
     ...NO_GROUNDS,
     benefits: 'snap',
     age: 30,
-    situations: ['veteran_total', 'tanf_jobs'],
+    situations: ['recent_release', 'tanf_jobs'],
     workHours: 0,
   });
 

@@ -11,6 +11,7 @@ export type HealthFact =
 
 export type SituationFact =
   | 'veteran_total'
+  | 'veteran_partial'
   | 'foster_care_at_18'
   | 'tanf_jobs'
   | 'unemployment_benefits'

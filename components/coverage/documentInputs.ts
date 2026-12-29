@@ -143,20 +143,24 @@ export function initiallyExcluded(reasons: readonly LetterReason[]): Set<string>
   return new Set(reasons.filter((reason) => !reason.preselected).map((reason) => reason.id));
 }
 
-/** One letter per program that offers a reason, OHP first, with only the chosen reasons. */
+/**
+ * One letter per program with a chosen reason, OHP first. A program with none
+ * gets no letter: it would claim an exemption and give no reason for it.
+ */
 export function exemptionLetterInputs(
   reasons: readonly LetterReason[],
   person: PersonDetails,
   choices: LetterChoices,
   contacts: CoverageContacts = COVERAGE_CONTACTS
 ): ExemptionLetterInput[] {
-  const programs = [...new Set(reasons.map((reason) => reason.program))];
+  const chosen = reasons.filter((reason) => choices.included.has(reason.id));
+  const programs = [...new Set(chosen.map((reason) => reason.program))];
   return programs.map((program) => ({
     person,
     program,
     agency: { name: contacts.programs[program].org },
-    grounds: reasons
-      .filter((reason) => reason.program === program && choices.included.has(reason.id))
+    grounds: chosen
+      .filter((reason) => reason.program === program)
       .map((reason) => ({
         label: reason.label,
         ...(choices.addCitations && reason.citation ? { citation: reason.citation } : {}),
@@ -176,10 +180,11 @@ export interface MonthChoice {
   label: string;
 }
 
-const MONTHS_BACK = 1;
+/** An OHP renewal looks at the six months before it, so a log can be made for any of them. */
+const MONTHS_BACK = OREGON_DETAILS.ohpRenewalWindowMonths;
 const MONTHS_AHEAD = 4;
 
-/** Last month, this month and the next few, for the log's month picker. */
+/** The months an OHP renewal looks back on, this month and the next few, for the log's month picker. */
 export function monthChoices(today: Date): MonthChoice[] {
   const format = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const choices: MonthChoice[] = [];
@@ -236,20 +241,34 @@ interface HoursLogOptions {
   prefilled: boolean;
 }
 
+/** School is a way to meet the OHP rule. For SNAP it can exempt a person, but its hours never count. */
+function schoolHoursFor(programs: readonly ProgramId[]): HoursLogInput['schoolHours'] {
+  if (!programs.includes('snap')) return 'count';
+  return programs.includes('ohp') ? 'count_for_ohp_only' : 'do_not_count';
+}
+
 /**
  * The log never gets day rows from the answers: a person reports a usual
  * month, not the days they worked, and the log is signed as true. With two
  * programs the targets are the higher ones, so a month that meets the log
- * meets both rules.
+ * meets both rules. When one of the programs has no hours picture, its pay
+ * target is not known, so no pay target is printed.
  */
 export function hoursLogInput({ outcomes, answers, person, month, prefilled }: HoursLogOptions): HoursLogInput {
-  const input: HoursLogInput = { person, month: { year: month.year, month: month.month } };
+  const programs = outcomes.map((outcome) => outcome.program);
+  const input: HoursLogInput = {
+    person,
+    month: { year: month.year, month: month.month },
+    schoolHours: schoolHoursFor(programs),
+  };
   if (!prefilled) return input;
 
   const pictures = outcomes.flatMap((outcome) => ('activity' in outcome && outcome.activity ? [outcome.activity] : []));
-  input.programs = outcomes.map((outcome) => outcome.program);
+  input.programs = programs;
   if (pictures.length > 0) {
     input.requiredHours = Math.max(...pictures.map((picture) => picture.requiredHours));
+  }
+  if (pictures.length > 0 && pictures.length === outcomes.length) {
     input.payTarget = Math.max(...pictures.map((picture) => picture.income.monthlyThreshold));
   }
   const pay = usualMonthlyPay(answers);
@@ -353,13 +372,19 @@ export function reportingWays(
   return ways;
 }
 
+/** What only the agency can settle. A question the person skipped is theirs to answer, so it is not one of these. */
+function openQuestions(outcome: ProgramOutcome): string[] {
+  if (outcome.kind !== 'cannot_tell') return [];
+  return outcome.deciders.filter((decider) => decider.questionId === undefined).map((decider) => decider.text);
+}
+
 interface NextStepsOptions {
   contacts?: CoverageContacts;
   facts?: UnconfirmedFacts;
 }
 
 /**
- * The page a person keeps: what to tell the agency, what to keep, how to
+ * The page a person keeps: what is still open, what to tell the agency, what to keep, how to
  * report and who to call. The only dates on it are the ones Oregon has
  * published for the OHP rule; it never prints a deadline of our own.
  */
@@ -374,6 +399,10 @@ export function nextStepsInput(
     several ? { detail: fill(copy.steps.forPrograms, { programs: joinPrograms(programs) }) } : {};
 
   const steps: NextStep[] = [
+    ...mergeByText(result.programs, openQuestions).map(({ text, programs }) => ({
+      text: fill(copy.steps.openQuestion, { item: text }),
+      ...forPrograms(programs),
+    })),
     ...mergeByText(result.programs, (outcome) => outcome.tell).map(({ text, programs }) => ({
       text,
       ...forPrograms(programs),
