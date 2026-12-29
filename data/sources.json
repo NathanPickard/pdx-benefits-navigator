@@ -833,5 +833,33 @@
     "changes_on": "2027-10-01",
     "expect": ["Portland-Vancouver-Hillsboro, OR-WA MSA"],
     "check": "auto"
+  },
+  {
+    "id": "cep-home-repairs",
+    "covers": ["cep-weatherization.eligibility", "cep-weatherization.contact_phone"],
+    "url": "https://www.communityenergyproject.org/home-and-energy-repairs",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-05-01",
+    "expect": ["Own and occupy their homes in the City of Portland", "Earn 50% of median income or less (situationally up to 80% MFI)", "Are 55 or older and/or have a disability", "Have homeowners insurance", "503-284-6827"],
+    "check": "auto"
+  },
+  {
+    "id": "cep-home-retrofits",
+    "covers": ["cep-weatherization.eligibility"],
+    "url": "https://www.communityenergyproject.org/portland-home-retrofits",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["at no cost to homeowners", "Depending on funding and eligibility", "quick screening to determine eligibility", "971-544-8710"],
+    "check": "auto"
+  },
+  {
+    "id": "cep-work-prices",
+    "covers": ["cep-weatherization.estimated_annual_value"],
+    "url": "https://www.portland.gov/bps/cleanenergy/documents/single-unit-housing-presentation/download",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Sample budget", "Attic insulation", "Air sealing", "Ducted heat pump", "Will vary for each home"],
+    "check": "auto",
+    "method": "Community Energy Project publishes no dollar figure. These are the city clean energy fund's sample prices for the same kind of work on one house (April 2026): air sealing $2,500 (minimum), attic insulation $5,000 (median), ducted heat pump $18,000 (maximum). They are one job each; a full retrofit costs more ($61,000 in the sample)."
   }
 ]

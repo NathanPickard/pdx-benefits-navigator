@@ -901,39 +901,43 @@
     "jurisdiction": "portland",
     "hidden_gem": true,
     "urgency": "standard",
-    "description": "Community Energy Project partners with low-income communities on the frontlines of climate change to create more resilient, efficient, and healthy homes.",
+    "description": "Free weatherization, safety repairs and energy upgrades for Portland homeowners with lower incomes, from the nonprofit Community Energy Project.",
     "legal_basis": "Portland City Code 7.07 (PCEF funding source)",
     "estimated_annual_value": {
-      "min": 2000,
-      "max": 15000,
+      "min": 2500,
+      "max": 18000,
       "median": 5000
     },
     "eligibility": {
       "income_basis": "ami",
-      "income_max_pct": 80,
+      "income_max_pct": 50,
+      "must_be_homeowner": true,
       "must_reside_in": [
         "portland"
       ],
       "other_requirements": [
-        "Free home and energy repairs: income at or below 50% of median income (situationally up to 80%) — NOT the federal poverty level",
-        "The free home repair/weatherization program requires owning and occupying the home in the City of Portland, having homeowners insurance, and being 55 or older and/or having a disability"
+        "The household must own the home and live in it, in the City of Portland, and have homeowners insurance. The intake does not ask about insurance: name it as something to confirm",
+        "Income at or below 50% of median income — NOT the federal poverty level. Some households up to 80% are accepted, so income between 50% and 80% is unknown, not no: estimate $0 and tell the resident to call. Above 80% is no",
+        "The home repair program takes households that qualify by EITHER someone age 55 or older OR someone with a disability. The intake asks only about people 60 or older, so when no one is 60 or older and no one has a disability, mark this unknown, never no, and estimate $0",
+        "Portland Home Retrofits, a separate program at the same nonprofit, lists no age or disability rule: insulation, heating and cooling, and air sealing at no cost to homeowners, depending on funding and a short screening. Call 971-544-8710",
+        "Also possible: free leak repair for people who qualify through the Water Bureau, at 971-544-8702"
       ]
     },
-    "application_url": "https://www.communityenergyproject.org/",
+    "application_url": "https://www.communityenergyproject.org/home-and-energy-repairs",
     "info_urls": [
-      "https://www.communityenergyproject.org/home-and-energy-repairs"
+      "https://www.communityenergyproject.org/portland-home-retrofits"
     ],
     "application_method": "phone",
     "documents_required": [
       "Proof of income",
-      "Proof of Portland residency",
-      "Utility bill"
+      "Proof that you own the home and live in it",
+      "Homeowners insurance policy"
     ],
-    "processing_time": "2-6 months for project completion",
+    "processing_time": "Not published; ask when you call",
     "contact_phone": "503-284-6827",
     "contact_org": "Community Energy Project",
-    "last_verified": "2026-12-02",
-    "source_url": "https://www.communityenergyproject.org/"
+    "last_verified": "2026-12-29",
+    "source_url": "https://www.communityenergyproject.org/home-and-energy-repairs"
   },
   {
     "id": "senior-prop-tax-deferral",
