@@ -650,7 +650,7 @@
       "income_max_pct": 60,
       "other_requirements": [
         "Household income at or below 60% of Oregon state median income for the household's size — NOT the federal poverty level. The lower the income, the larger the discount",
-        "Must be an NW Natural customer. The discount applies only to the main home",
+        "Must be an NW Natural customer; the discount applies only to the main home. The intake does not say whether the home uses gas: mark this unknown but still estimate, and say it counts only for a home with gas. For someone unhoused or staying with others, estimate $0",
         "Past-due balance: grants totaling up to $1,500 over two years for Oregon customers with income at or below 15% of state median income, on top of the discount. Call 800-422-4012"
       ]
     },

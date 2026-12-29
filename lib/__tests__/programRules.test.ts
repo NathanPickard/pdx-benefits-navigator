@@ -1124,6 +1124,11 @@ test('the NW Natural range is each discount applied to a typical bill', () => {
   assertDiscountRange('nw-natural-bill-discount', 6.3 / 0.073 + 6.3);
 });
 
+test('NW Natural names its company and says how to treat gas service the intake never asks about', () => {
+  assert.equal(programOf('nw-natural-bill-discount').short_name, 'NW Natural Bill Discount');
+  assert.match(requirementsOf('nw-natural-bill-discount'), /does not say whether the home uses gas.*unknown but still estimate.*unhoused or staying with others, estimate \$0/);
+});
+
 test('NW Natural asks for no photo ID or proof of income to apply', () => {
   // The Oregon application form asks for name, address, account, household size and income
   const documents = programOf('nw-natural-bill-discount').documents_required.join(' | ');
