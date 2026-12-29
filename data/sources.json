@@ -240,6 +240,15 @@
     "check": "manual"
   },
   {
+    "id": "school-meals-pps",
+    "covers": ["school-meals.eligibility"],
+    "url": "https://www.pps.net/about/back-to-school",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": [],
+    "check": "manual"
+  },
+  {
     "id": "school-meals-private-schools",
     "covers": ["school-meals.eligibility"],
     "url": "https://www.oregon.gov/ode/students-and-family/childnutrition/snp/pages/meal-access-and-reimbursement-.aspx",
@@ -435,7 +444,7 @@
   },
   {
     "id": "public-charge-rule",
-    "covers": ["ohp.eligibility", "erdc.eligibility"],
+    "covers": ["ohp.eligibility", "erdc.eligibility", "snap.eligibility", "oregon-tanf.eligibility", "summer-ebt.eligibility"],
     "url": "https://www.oregon.gov/oha/ERD/Pages/public-charge.aspx",
     "checked_on": "2026-12-29",
     "changes_on": null,
@@ -447,7 +456,7 @@
   },
   {
     "id": "public-charge-hotline",
-    "covers": ["ohp.eligibility", "erdc.eligibility"],
+    "covers": ["ohp.eligibility", "erdc.eligibility", "snap.eligibility", "oregon-tanf.eligibility", "summer-ebt.eligibility"],
     "url": "https://www.oregon.gov/odhs/news/Documents/public-charge-factsheet-sept-2026-en.pdf",
     "checked_on": "2026-12-29",
     "changes_on": null,
@@ -472,7 +481,7 @@
   },
   {
     "id": "ohp-children-in-foster-care",
-    "covers": ["ohp.eligibility"],
+    "covers": ["ohp.eligibility", "wic.eligibility"],
     "url": "https://www.oregon.gov/odhs/rules-policy/cwrules/413-100-en.pdf",
     "checked_on": "2026-12-29",
     "changes_on": null,

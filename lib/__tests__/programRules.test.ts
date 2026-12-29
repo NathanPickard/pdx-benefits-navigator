@@ -100,8 +100,8 @@ test('a household that gets ERDC or TA-DVS can be over the SNAP gross limit', ()
   // members of an ERDC or TA-DVS group are categorically eligible
   // https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf (1): such a group "need not pass this step"
   const text = requirementsOf('snap');
-  assert.match(text, /ERDC.*TA-DVS.*skips the gross limit/);
-  assert.match(text, /unknown, not no: estimate \$0/);
+  assert.match(text, /members all get ERDC skips the gross limit.*TA-DVS.*also skips it/);
+  assert.match(text, /Over it, unknown, estimate \$0, when.*a child is under 13 and income is below erdc's exit limit for the family size/);
 });
 
 test('SNAP states the resource limit for older and disabled members and the ODHS phone number', () => {
@@ -140,22 +140,23 @@ test('WIC counts an expected baby in the household size', () => {
   assert.match(requirementsOf('wic'), /pregnant.*one more.*expected baby/i);
 });
 
-test('WIC stays unknown above 185% at every income, because enrollment is not in the intake', () => {
+test('WIC takes enrollment in OHP, SNAP or TANF above 185%, and a disability keeps it open above 305%', () => {
   // myth-busters-partners.pdf: proof of enrollment in OHP, SNAP or TANF qualifies
   // "regardless of household income"
   // https://www.oregon.gov/odhs/providers-partners/idd/workerguides/odds-medicaid-guide-families.pdf:
   // a child over the income limit "may qualify based on their disability"
   const text = requirementsOf('wic');
-  assert.match(text, /above 185% this requirement is unknown at every income, never no/);
-  assert.match(text, /Above 305%.*estimate \$0.*foster care.*disability/);
+  assert.match(text, /enrollment in OHP, SNAP, TANF or FDPIR .*at any income/);
+  assert.match(text, /From 185% to 305% it is unknown.*still estimate a value for each child under 5/);
+  assert.match(text, /Above 305%.*estimate \$0.*disability.*foster care/);
   assert.doesNotMatch(text, /is no only above/);
 });
 
-test('WIC leaves a recent pregnancy open when the household shows no pregnancy or young child', () => {
+test('WIC names a recent pregnancy when the household shows no pregnancy or young child', () => {
   // https://www.fna.usda.gov/wic/eligibility: "postpartum (up to 6 months after the end of a pregnancy)"
   const text = requirementsOf('wic');
-  assert.match(text, /with neither, this is unknown: estimate \$0/);
-  assert.match(text, /If a pregnancy ended in the last 6 months, you can still get WIC\. Call 211\./);
+  assert.match(text, /within six months after the end of a pregnancy/);
+  assert.match(text, /With neither it is no, unless a pregnancy ended in the last 6 months: call 211/);
   assert.doesNotMatch(text, /no child under 5 is no/);
 });
 
@@ -205,13 +206,13 @@ test('school meals ignore immigration status and point to the Oregon application
   assert.match(program.contact_org ?? '', /Oregon Department of Education/);
 });
 
-test('school meals above 300% stay unknown at $0, except that homelessness meets its route', () => {
+test('school meals above 300% outside Portland stay unknown at $0, except that homelessness meets its route', () => {
   // Same family FAQ: "Children who meet the definition of homeless, runaway, or migrant
   // are eligible for free meals". The intake records housing_status.
   const text = requirementsOf('school-meals');
-  assert.match(text, /every other household above 300% this requirement is unknown, not no: estimate \$0/);
+  assert.match(text, /ZIP outside Portland, income above 300% is unknown, estimate \$0/);
   assert.match(text, /unhoused household meets the homeless route at any income/);
-  assert.match(text, /'staying_with_others', which meets the homeless route only if it lost its housing/);
+  assert.match(text, /'staying_with_others' meets it only if it lost its housing/);
 });
 
 test('the school meals range covers the 10 children the intake accepts', () => {
@@ -243,7 +244,7 @@ test('Summer EBT is open for a child age 3 or 4 in Head Start or a participating
   // https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-A/part-292 § 292.6(b):
   // a child enrolled in a participating school has no minimum age
   const text = requirementsOf('summer-ebt');
-  assert.match(text, /only children ages 3 or 4.*unknown.*Head Start.*estimate \$0/);
+  assert.match(text, /only children ages 3 or 4.*unknown, estimate \$0, because.*Head Start/);
   assert.match(text, /every child is under age 3, it is no/);
   assert.doesNotMatch(text, /younger than school age does not qualify/);
 });
@@ -266,8 +267,8 @@ test('Double Up Food Bucks matches SNAP or Summer EBT', () => {
 test('Double Up is worth no more than the benefits the household has to spend', () => {
   // Same FAQ: "a $1 to $1 match", so $120 of Summer EBT earns at most $120
   const text = requirementsOf('double-up-food-bucks');
-  assert.match(text, /looks eligible for SNAP and its SNAP estimate is above \$0, use the median/);
-  assert.match(text, /only Summer EBT.*at most \$120 a year for each school-aged child/);
+  assert.match(text, /When the SNAP estimate is above \$0, use the median/);
+  assert.match(text, /With only a Summer EBT estimate above \$0, use \$120 a year for each school-aged child/);
   assert.match(text, /When both estimates are \$0, estimate \$0/);
 });
 
@@ -386,41 +387,38 @@ test('OHP gives each group of people its own income limit', () => {
 test('OHP counts an expected baby in the household size on every route', () => {
   // https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1742, OAR 410-200-0015(42)
   const text = requirementsOf('ohp');
-  const rule = /when is_pregnant is true, compare every route with the limits for the household size plus one/;
+  const rule = /When is_pregnant is true, compare every route with the limits for the household size plus one/;
   assert.match(text, rule);
-  assert.ok(text.search(rule) < text.indexOf('When no route above is met'), 'the rule comes before the fallback');
-  assert.match(text, /Do not add a row for an expected baby/);
+  assert.ok(text.search(rule) < text.indexOf('When no route above fits'), 'the rule comes before the fallback');
+  assert.match(text, /An expected baby adds no row/);
 });
 
-test('OHP is never no because of income, and names the routes the intake cannot show', () => {
+test('OHP names the routes the intake cannot show', () => {
   // https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1742 (former foster youth, 410-200-0407)
   // https://www.oregon.gov/odhs/rules-policy/cwrules/413-100-en.pdf (children in foster care, 413-100-0430)
   // https://www.oregon.gov/oha/hsd/ohp/pages/bcctp.aspx
   // https://www.oregon.gov/OHA/HSD/OHP/Pages/Dental-Programs.aspx
   const text = requirementsOf('ohp');
-  assert.match(text, /When no route above is met, the requirement is unknown, never no, at any income/);
-  assert.doesNotMatch(text, /Otherwise it is no/);
-  assert.match(text, /age 18 through 25 who was in foster care at 18/);
-  assert.match(text, /a child in foster care/);
-  assert.match(text, /Under 250%:.*under 65 who needs treatment for breast or cervical cancer/);
-  assert.match(text, /Up to 305%: someone who is 18/);
-  assert.match(text, /Up to 400%, when is_veteran is true: a dental-only program/);
+  assert.match(text, /When no route above fits, decide in this order/);
+  assert.match(text, /in foster care at 18 and are under 26/);
+  assert.match(text, /a child is in foster care/);
+  assert.match(text, /under 250%, someone under 65 who needs treatment for breast or cervical cancer/);
+  assert.match(text, /up to 305%, name instead someone who is 18/);
+  assert.match(text, /is_veteran is true, up to 400%, for a dental-only program/);
 });
 
 test('OHP counts a person 60 or older under the 65+ limit wherever it says whom to value', () => {
   const rule = /a person age 60 or older whose income is at or below the limit for 65 and older/;
-  const { benefit_schedule: schedule, eligibility } = programOf('ohp');
-  const valueRule = eligibility.other_requirements?.find((r) => r.startsWith('The value is')) ?? '';
+  const valueRule = programOf('ohp').eligibility.other_requirements?.find((r) => r.startsWith('The value is')) ?? '';
   assert.match(valueRule, rule);
-  assert.match(schedule?.description ?? '', rule);
-  assert.match(requirementsOf('ohp'), /at or below the limit for 65 and older, estimate a value for that person/);
+  assert.match(requirementsOf('ohp'), /at or below these limits, estimate a value for that person/);
 });
 
 test('OHP Bridge lists its three conditions and stays unknown', () => {
   // https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx
   // https://www.oregon.gov/oha/HSD/OHP/Tools/Bridge-FAQ-EN.pdf (immigration status)
   const text = requirementsOf('ohp');
-  assert.match(text, /OHP Bridge, for an adult age 19 through 64 above 138% and up to 200%/);
+  assert.match(text, /OHP Bridge covers an adult age 19 through 64 above 138% and up to 200%/);
   assert.match(text, /no access to affordable health insurance/);
   assert.match(text, /U\.S\. citizen, U\.S\. national or lawfully present immigrant/);
   assert.match(text, /DACA recipients cannot get Bridge/);
@@ -441,7 +439,7 @@ test('OHP treats people 65 and older separately, with both years of limits', () 
   assert.match(text, /\$994 a month for one person or \$1,491 for two through December 31, 2026/);
   assert.match(text, /\$1,029 or \$1,544 from January 1, 2027/);
   assert.match(text, /resources up to \$2,000 or \$3,000/);
-  assert.match(text, /never no because of income/);
+  assert.match(text, /someone 60 or older is unknown at any income/);
   assert.match(text, /855-673-2372/);
 });
 
@@ -459,7 +457,7 @@ test('OHP sends people to the application line, not the member line', () => {
   // https://www.oregon.gov/oha/hsd/ohp/pages/apply.aspx
   assert.equal(programOf('ohp').contact_phone, '1-800-699-9075');
   assert.match(programOf('ohp').application_url, /\/ohp\/pages\/apply\.aspx$/);
-  assert.match(requirementsOf('ohp'), /benefits\.oregon\.gov/);
+  assert.ok(programOf('ohp').info_urls?.includes('https://benefits.oregon.gov/'));
 });
 
 test('OHP is valued per covered person at the 2027 rates', () => {
@@ -1386,4 +1384,50 @@ test('the prompt lets one listed route satisfy the income requirement above the 
     ELIGIBILITY_SYSTEM_PROMPT,
     /Alternative routes:.*meeting any one listed route satisfies the income requirement, even when the household's income is above the program's structured income ceiling/,
   );
+});
+
+// ──── Rare exceptions are "no, unless ...", common ones "unknown" ────
+// Owner's decision, December 29, 2026. The exceptions themselves are sourced in each program's section.
+
+type UnaskedFact = readonly [id: string, situation: string, rule: RegExp];
+
+const UNASKED_FACTS: readonly UnaskedFact[] = [
+  ['ohp', 'no route met, no child listed', /Otherwise it is no\..*With no child listed: unless you were in foster care at 18 .*or need long-term care/],
+  ['ohp', 'child listed above 305%', /Otherwise it is no\. With a child listed: unless a child is in foster care or has a disability/],
+  ['ohp', 'a disability, at any income', /Unknown, estimate \$0: has_disability is true, at any income/],
+  ['ohp', 'someone 60 or older', /someone 60 or older is unknown at any income/],
+  ['ohp', 'a veteran up to 400%', /is_veteran is true, up to 400%, for a dental-only program/],
+  ['wic', 'no pregnancy and no child under 5', /With neither it is no, unless a pregnancy ended in the last 6 months: call 211/],
+  ['wic', '185% to 305%', /From 185% to 305% .*unknown.*a child under 5 can get OHP/],
+  ['wic', 'above 305% without a disability', /Above 305% .*otherwise it is no, unless a child is in foster care or gets OHP or SNAP/],
+  ['wic', 'above 305% with a disability', /Above 305% it is unknown, estimate \$0, when has_disability is true/],
+  ['summer-ebt', 'above 185%, not unhoused', /Above 185% .*otherwise it is no, unless the child gets SNAP, TANF or FDPIR, or is in foster care/],
+  ['double-up-food-bucks', 'neither SNAP nor Summer EBT', /unknown when you found either one eligible, and no when both are no/],
+  // The same three steps, for programs outside the owner's table
+  ['snap', 'over the gross limit', /Otherwise it is no, unless the household gets TA-DVS/],
+  ['school-meals', 'no child listed', /With no child listed it is no, unless an 18-year-old at home is still in high school/],
+  ['summer-ebt', 'no child listed', /With no child listed it is no, unless an 18-year-old at home is still in high school/],
+];
+
+for (const [id, situation, rule] of UNASKED_FACTS) {
+  test(`${id}: ${situation}`, () => {
+    assert.match(requirementsOf(id), rule);
+  });
+}
+
+test('Portland Public Schools students eat free at any income in 2026-27, except charter and CBO students', () => {
+  // https://www.pps.net/about/back-to-school, opened by a person on December 29, 2026: "All PPS students –
+  // with the exception of charter school and CBO students – are automatically eligible for free
+  // breakfast and lunch for the 2026-27 school year."
+  const rule = programOf('school-meals').eligibility.other_requirements?.find((r) => r.startsWith('Portland Public Schools')) ?? '';
+  assert.match(rule, /every student.*free.*any income.*2026-27.*no application/);
+  assert.match(rule, /except.*charter schools.*community-based organization \(CBO\)/);
+  assert.match(rule, /does not ask the district.*unknown.*still estimate/);
+  assert.match(rule, /next_steps.*confirm the district/);
+});
+
+test('the Portland Public Schools rule is only for homes that may be in the district', () => {
+  const text = requirementsOf('school-meals');
+  assert.match(text, /only when Portland residency from the ZIP is "yes" or "unknown"/);
+  assert.match(text, /ZIP outside Portland.*above 300%.*unknown.*estimate \$0/);
 });

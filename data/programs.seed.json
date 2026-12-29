@@ -20,39 +20,36 @@
         "oregon"
       ],
       "other_requirements": [
-        "Income: gross income must be below 200% of the federal poverty level for the household size (Oregon's limit, not the federal 130%). A household with a member who is age 60 or older or has a disability can be over that limit; it must instead pass a net income test (income after deductions below 100% of the federal poverty level) and a $4,750 resource limit. The intake cannot show net income or resources, so above the gross limit treat such a household's income requirement as unknown, not no. A household whose members all get ERDC child care help or TA-DVS (cash help for domestic violence survivors) also skips the gross limit. The intake does not show either one, so for a household with a child under 13, an income above the gross limit but below the top monthly income for the family size in erdc's benefit_schedule is unknown, not no: estimate $0, because SNAP at that income is usually $0 or very small. Name both programs in next_steps for any family with children that is over the limit",
-        "The income limit decides eligibility only. The benefit is the maximum allotment for the household size minus 30% of net income, so it shrinks as income rises. A household of 1 or 2 that qualifies gets at least $25 a month. A larger household can be approved and still get very little, or $0. For a household well above the poverty level, estimate a small amount and say the benefit may be small",
-        "Immigration status is checked for each person, not for the whole household. Eligible members, such as citizen children, can get SNAP even when the person applying cannot. The intake records one answer for the whole household, so only an answer of 'citizen' settles this requirement as yes",
-        "When the intake answer is 'lpr', the status requirement is unknown: a green card holder qualifies after 5 years in the U.S., or sooner when one of these is true: under age 18, 10 or more years of work in the U.S., blind or has a disability, a U.S. military connection, came as a refugee or was granted asylum, had a deportation withheld, an Afghan or Ukrainian parolee from the listed dates, a victim of severe trafficking, an American Indian born abroad, a Hmong or Highland Laotian tribal member, or age 65 or older and living legally in the U.S. on August 22, 1996",
-        "When the intake answer is 'other' or 'prefer_not_say', the status requirement is unknown, never no: Cuban or Haitian entrants, COFA citizens (Micronesia, the Marshall Islands and Palau), Amerasian immigrants, and Iraqi or Afghan special immigrants may qualify, and ODHS says a person whose status is not listed can still apply",
-        "Work rule: adults ages 18 through 64 with no child under age 14 on their SNAP case must do at least 80 hours a month of work or approved activities, or they get SNAP for only 3 months in a 3-year period. People who are pregnant, cannot work for a health reason, get disability or unemployment income, care for someone who cannot care for themselves, are in school at least half-time, or are American Indian or Alaska Native are among those exempt, but they must tell ODHS. The rule limits how long benefits last; it does not make a household ineligible when it applies, so put it in next_steps",
-        "College students ages 18 through 49 enrolled more than half-time must also meet a special condition, such as working more than 20 hours a week, work study, or caring for a young child. The intake does not ask about college, so mention this in next_steps and do not list it as a requirement",
-        "Adults age 60 or older can have out-of-pocket medical costs counted to offset their income (proof required)"
+        "Gross income must be below 200% of the federal poverty level (Oregon's limit, not the federal 130%). Over it, unknown, estimate $0, when (1) someone is 60 or older or has a disability, because that household instead passes a net income test (income after deductions below 100% of the federal poverty level) and a $4,750 resource limit; or (2) a child is under 13 and income is below erdc's exit limit for the family size, because a household whose members all get ERDC skips the gross limit. Otherwise it is no, unless the household gets TA-DVS (cash help for domestic violence survivors), which also skips it",
+        "The benefit is the maximum allotment for the household size minus 30% of net income. A household of 1 or 2 that qualifies gets at least $25 a month; a larger one can get very little, or $0. Well above the poverty level, estimate a small amount and say so",
+        "Immigration status is checked for each person: citizen children can get SNAP even when the person applying cannot. Only 'citizen' is yes. 'lpr' is unknown: a green card holder needs 5 years in the U.S., or less if under 18, blind or disabled, with 10 years of U.S. work or a military connection, or admitted as a refugee, for asylum or for similar reasons. 'other' or 'prefer_not_say' is unknown: Cuban or Haitian entrants, COFA citizens (Micronesia, the Marshall Islands and Palau) and some others qualify, and anyone can apply",
+        "Next step: adults ages 18 through 64 with no child under age 14 on their case get SNAP for only 3 months in 3 years unless they work or do approved activities 80 hours a month. Exempt people must tell ODHS: anyone pregnant, unable to work for a health reason, getting disability or unemployment income, caring for someone who needs it, in school at least half-time, or American Indian or Alaska Native",
+        "Next step: college students ages 18 through 49 enrolled more than half-time must also meet a special condition, such as working more than 20 hours a week, work study or caring for a young child",
+        "People 60 or older can have out-of-pocket medical costs counted against their income"
       ]
     },
     "application_url": "https://www.oregon.gov/odhs/food/Pages/snap.aspx",
     "info_urls": [
       "https://www.oregon.gov/odhs/food/Pages/snap-time-limits.aspx",
       "https://www.oregon.gov/odhs/food/Pages/snap-interviews.aspx",
-      "https://www.fna.usda.gov/snap/eligibility/elderly-disabled-special-rules",
-      "https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf"
+      "https://www.fna.usda.gov/snap/eligibility/elderly-disabled-special-rules"
     ],
     "application_method": "online",
     "documents_required": [
       "Proof of identity, such as a photo ID",
       "Proof of income, such as pay stubs",
-      "Proof of what you pay for housing and utilities (required since November 21, 2026)",
+      "Proof of housing and utility costs",
       "Social Security number for each person applying, if they have one",
-      "Proof of immigration status for each noncitizen who is applying"
+      "Proof of immigration status for each noncitizen applying"
     ],
     "processing_time": "30 days (7 days if expedited)",
-    "renewal_cycle": "Renewal packets sent 45 days before renewal due date; periodic reports required halfway through benefit period",
+    "renewal_cycle": "Renewal packet 45 days before the due date; a report is due halfway through the benefit period",
     "contact_phone": "1-800-699-9075",
     "contact_org": "Oregon Department of Human Services (ODHS)",
     "last_verified": "2026-12-29",
     "source_url": "https://www.fna.usda.gov/snap/allotment/cola",
     "benefit_schedule": {
-      "description": "Maximum monthly SNAP allotments for the 48 states and D.C., FY 2027 (October 1, 2026 through September 30, 2027). For a household larger than 8, add $225 per month for each additional person. These are maximums: subtract 30% of net income.",
+      "description": "Maximum monthly SNAP allotments, October 2026 through September 2027. Add $225 for each person above 8. Subtract 30% of net income.",
       "unit": "usd_monthly",
       "amounts": [
         {
@@ -99,7 +96,7 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Free medical, dental, prescription and behavioral health coverage for Oregon residents who meet income limits. Includes OHP Plus, OHP Bridge for adults with somewhat higher incomes, and Healthier Oregon, which covers people regardless of immigration status.",
+    "description": "Free medical, dental, prescription and behavioral health coverage for Oregon residents who meet income limits, regardless of immigration status. Includes OHP Plus, OHP Bridge for adults with somewhat higher incomes, and Healthier Oregon.",
     "legal_basis": "ORS 414.025 et seq.",
     "estimated_annual_value": {
       "min": 3197,
@@ -113,14 +110,14 @@
       ],
       "citizenship_status": "any",
       "other_requirements": [
-        "Each person qualifies by ANY ONE route, so write ONE income requirement for the whole household. OHP counts each expected baby as a household member: when is_pregnant is true, compare every route with the limits for the household size plus one. The routes: a child under 19 at or below 305% of the federal poverty level; OR a pregnant person at or below 190%; OR an adult age 19 through 64 at or below 138%; OR OHP Bridge, for an adult age 19 through 64 above 138% and up to 200%. The requirement is yes when any person meets a route. The 305% in income_max_pct_fpl is the limit for children only: never apply it to an adult",
-        "OHP Bridge has two more conditions: no access to affordable health insurance, and being a U.S. citizen, U.S. national or lawfully present immigrant. The intake does not ask about insurance, so Bridge is unknown, never yes: estimate $0 for that adult and tell them to apply if a job or family member's plan does not offer affordable coverage. People without immigration documents and, since August 25, 2025, DACA recipients cannot get Bridge. With citizenship 'other' or 'prefer_not_say', it stays unknown. Bridge limits apply through February 2027",
-        "The child, pregnancy and 138% routes are open regardless of immigration status, and lawful permanent residents do not wait five years",
-        "The 138% and Bridge limits are for adults under 65. At 65 or older, the usual limit is adjusted income of $994 a month for one person or $1,491 for two through December 31, 2026, and $1,029 or $1,544 from January 1, 2027, with resources up to $2,000 or $3,000. Long-term care and working people with disabilities have other limits. The intake asks only whether someone is 60 or older, so that person is unknown unless a different route is met, never no because of income. When income is at or below the limit for 65 and older, estimate a value for that person and mention the resource limit; above it, estimate $0 for them. Put the Aging and Disability Resource Connection, 855-673-2372, in next_steps; it can also check Medicare Savings Programs, which help pay Medicare costs",
-        "When no route above is met, the requirement is unknown, never no, at any income, because the intake does not ask about the other routes. Estimate $0, except for a person age 60 or older as described above. In reasoning, name only the routes that could fit this household. At any income: someone age 18 through 25 who was in foster care at 18; a child in foster care; someone with a disability or a need for long-term care (these routes have their own limits). Up to 205%: American Indian and Alaska Native adults, and some young adults with special health care needs. Under 250%: someone under 65 who needs treatment for breast or cervical cancer and has no coverage for it (a health care provider refers them). Up to 305%: someone who is 18, which counts as a child. Up to 400%, when is_veteran is true: a dental-only program for veterans who do not qualify for full OHP, reached through the regular OHP application",
-        "Starting in 2027, some adults ages 19 through 64 must meet work or activity rules when they apply or renew: 80 hours a month of work, school, volunteering or caregiving, or school at least half-time, or more than $580 a month in household income. Exemptions include pregnancy, caring for a child under 14, a serious health condition, Medicare, and being American Indian or Alaska Native. In 2027 people can report an exemption without proof, and nobody loses coverage over these rules through June 30, 2027. For an adult without a job, put this in next_steps; do not list it as a requirement",
-        "People can apply at any time of year at benefits.oregon.gov or by phone at 1-800-699-9075. Put this in next_steps; do not list it as a requirement",
-        "The value is what the state pays for coverage, per person: use benefit_schedule and count only the people whose route is met, plus a person age 60 or older whose income is at or below the limit for 65 and older. If neither applies to anyone, estimate $0. Do not add a row for an expected baby. People who have private insurance can often keep it and still get OHP"
+        "Write ONE income requirement for the household. It is yes when any person meets a route: a child under 19 at or below 305% of the federal poverty level; a pregnant person at or below 190%; an adult age 19 through 64 at or below 138%. The 305% in income_max_pct_fpl is the limit for children only: never apply it to an adult. When is_pregnant is true, compare every route with the limits for the household size plus one",
+        "OHP Bridge covers an adult age 19 through 64 above 138% and up to 200% who has no access to affordable health insurance and is a U.S. citizen, U.S. national or lawfully present immigrant (DACA recipients cannot get Bridge). The intake does not ask about insurance, so Bridge is unknown, never yes: estimate $0 for that adult",
+        "The child, pregnancy and 138% routes are open regardless of immigration status, with no five-year wait, and often to people who have private insurance",
+        "At 65 the adult routes end. The usual limit is then adjusted income of $994 a month for one person or $1,491 for two through December 31, 2026, and $1,029 or $1,544 from January 1, 2027, with resources up to $2,000 or $3,000. The intake asks only about age 60, so unless another route is met, someone 60 or older is unknown at any income: at or below these limits, estimate a value for that person and mention the resource limit; above them, estimate $0. Next step: the Aging and Disability Resource Connection, 855-673-2372, which also checks Medicare Savings Programs",
+        "When no route above fits, decide in this order. Unknown, estimate $0: has_disability is true, at any income (disability and long-term care routes have their own limits); is_pregnant is true, up to 305%, because the baby can get OHP after the birth; is_veteran is true, up to 400%, for a dental-only program for veterans reached through the OHP application. Otherwise it is no. With a child listed: unless a child is in foster care or has a disability. With no child listed: unless you were in foster care at 18 and are under 26, or need long-term care; for two or more people up to 305%, name instead someone who is 18, who counts as a child",
+        "Rarer routes, to name only when they fit: up to 205%, American Indian and Alaska Native adults and some young adults with special health care needs; under 250%, someone under 65 who needs treatment for breast or cervical cancer and has no coverage for it",
+        "Next step for an adult without a job: starting in 2027, some adults ages 19 through 64 must show 80 hours a month of work, school, volunteering or caregiving, half-time school, or more than $580 a month in household income. Exempt: pregnancy, caring for a child under 14, a serious health condition, Medicare, and American Indian or Alaska Native people. Nobody loses coverage over this through June 30, 2027",
+        "The value is what the state pays for coverage: use benefit_schedule for each person whose route is met, plus a person age 60 or older whose income is at or below the limit for 65 and older. If that is nobody, estimate $0. An expected baby adds no row"
       ]
     },
     "application_url": "https://www.oregon.gov/oha/hsd/ohp/pages/apply.aspx",
@@ -137,7 +134,7 @@
     "contact_org": "ONE Customer Service (Oregon Health Authority and Oregon Department of Human Services)",
     "source_url": "https://www.oregon.gov/oha/hsd/ohp/pages/apply.aspx",
     "benefit_schedule": {
-      "description": "What Oregon pays a health plan each year for one covered person, 2027 statewide rates. The adult figure is the average for all members, children included. Add one row for each person whose route is met, and for a person age 60 or older whose income is at or below the limit for 65 and older: the adult row for each adult, the row for the child's age for each child.",
+      "description": "What Oregon pays a health plan each year for one covered person, 2027 rates. The adult figure is the average for all members, children included.",
       "unit": "usd_annual",
       "amounts": [
         {
@@ -159,10 +156,7 @@
       ]
     },
     "info_urls": [
-      "https://benefits.oregon.gov/",
-      "https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx",
-      "https://www.oregon.gov/oha/hsd/ohp/pages/healthier-oregon.aspx",
-      "https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx"
+      "https://benefits.oregon.gov/"
     ],
     "last_verified": "2026-12-29"
   },
@@ -861,34 +855,31 @@
       ],
       "citizenship_status": "any",
       "other_requirements": [
-        "Someone in the household must be pregnant, breastfeeding (up to one year after the birth), recently postpartum (up to six months after the end of the pregnancy), or a child under age 5. A pregnancy or a child under 5 is yes. The intake does not ask whether a pregnancy ended in the last 6 months, so with neither, this is unknown: estimate $0 and say in reasoning, 'If a pregnancy ended in the last 6 months, you can still get WIC. Call 211.' It is no only when the household is one person who is age 60 or older",
-        "Qualifies by EITHER gross household income below 185% of the federal poverty level OR being enrolled in the Oregon Health Plan (OHP), SNAP, TANF or FDPIR (food distribution on Indian reservations) at any income. The intake does not show enrollment, so above 185% this requirement is unknown at every income, never no. Up to 305% of the federal poverty level, a child under 5 can get OHP by income: still estimate a value for each child under 5, and tell the family to show proof of OHP enrollment or apply for OHP. Above 305%, or with no child under 5, estimate $0 and say in reasoning that a child in foster care or with a disability can be on OHP at any income",
-        "A pregnant applicant who is over the income limit is measured again with one more household member for each expected baby. Use the limit for the household size plus one",
-        "Citizenship and immigration status do not matter: WIC does not ask about them or about Social Security numbers",
-        "WIC staff check for a nutritional need or risk at the first visit, and each person applies in person at a clinic. Put this in next_steps; do not list it as a requirement",
-        "The value is per participant: count each pregnant or postpartum person and each child under 5, and use the median of estimated_annual_value (Oregon's average food benefit) for each one"
+        "Someone must be pregnant, breastfeeding (up to one year after the birth), within six months after the end of a pregnancy, or a child under age 5. A pregnancy or a child under 5 is yes. With neither it is no, unless a pregnancy ended in the last 6 months: call 211 (for one person age 60 or older, just no)",
+        "Qualifies by EITHER gross household income below 185% of the federal poverty level OR enrollment in OHP, SNAP, TANF or FDPIR (food distribution on Indian reservations) at any income. A pregnant applicant over the limit is measured again with one more household member for each expected baby. From 185% to 305% it is unknown: a child under 5 can get OHP at that income, so still estimate a value for each child under 5 ($0 for a pregnancy alone), and say to show proof of OHP or apply for it. Above 305% it is unknown, estimate $0, when has_disability is true, because a child with a disability can get OHP at any income; otherwise it is no, unless a child is in foster care or gets OHP or SNAP",
+        "Citizenship and immigration status do not matter, and WIC does not ask for Social Security numbers",
+        "Next step: each person applies in person at a clinic, where staff check for a nutritional need or risk",
+        "The value is per participant: use the median of estimated_annual_value for each pregnant or postpartum person and each child under 5"
       ]
     },
     "application_url": "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/income.aspx",
     "info_urls": [
-      "https://www.fna.usda.gov/wic/eligibility",
-      "https://www.fna.usda.gov/wic/food-packages",
-      "https://www.oregon.gov/oha/PH/HEALTHYPEOPLEFAMILIES/WIC/Documents/wic-coord/myth-busters-partners.pdf"
+      "https://www.fna.usda.gov/wic/food-packages"
     ],
     "application_method": "in_person",
     "documents_required": [
       "Proof of income (pay stubs for 30 days or a W-2), or a letter showing you are enrolled in OHP, SNAP or TANF",
-      "Proof of identity for each person applying (a driver's license, or a birth certificate or immunization record for a child)",
+      "Proof of identity for each person applying (for a child, a birth certificate or immunization record)",
       "Proof of residence (Oregon ID, utility bill or rent receipt)"
     ],
     "processing_time": "Within 10 days for high-risk pregnant applicants, 20 days for everyone else (federal limits)",
-    "renewal_cycle": "Every 6-12 months for infants and children (at 12 and 18 months, then once a year until age 5). Pregnancy: once at enrollment, then once after the birth",
+    "renewal_cycle": "Every 6-12 months for infants and children (at 12 and 18 months, then once a year until age 5). Pregnancy: at enrollment, then after the birth",
     "contact_phone": "211 toll-free; TTY relay 711 or 1-800-735-2900",
     "contact_org": "Oregon Health Authority WIC Program",
     "last_verified": "2026-12-29",
     "source_url": "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/income.aspx",
     "benefit_schedule": {
-      "description": "Fruit and vegetable part of the WIC food benefit, per participant, FY 2027 (October 1, 2026 through September 30, 2027). WIC also provides milk, eggs, cereal, infant formula and other foods, so the full benefit is worth more than these rows: use estimated_annual_value for the total.",
+      "description": "Fruit and vegetable part of the WIC food benefit, per participant, October 2026 through September 2027. WIC also provides milk, eggs, cereal, infant formula and other foods: use estimated_annual_value for the total.",
       "unit": "usd_monthly",
       "kind": "partial_benefit",
       "amounts": [
@@ -915,7 +906,7 @@
     "jurisdiction": "federal",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Breakfast and lunch at school at no charge or a reduced price. Oregon public schools also serve no-charge meals to families with incomes up to three times the federal poverty level.",
+    "description": "Breakfast and lunch at school at no charge or a reduced price. Oregon public schools also serve no-charge meals to families with incomes up to three times the federal poverty level, and Portland Public Schools to every student.",
     "legal_basis": "Richard B. Russell National School Lunch Act (42 U.S.C. § 1751 et seq.)",
     "estimated_annual_value": {
       "min": 785,
@@ -930,19 +921,15 @@
       ],
       "citizenship_status": "any",
       "other_requirements": [
-        "A child in the household must attend a school that takes part in the National School Lunch or School Breakfast Program. The intake does not ask which school a child attends. With a child age 5 through 17, this is unknown, but still estimate a dollar value and tell the family to confirm with the school. With only children ages 3 or 4, it is unknown, because some schools serve preschool or Head Start classes. When every child is under age 3, it is no",
-        "Qualifies by EITHER income (free at or below 130% of the federal poverty level, reduced price at or below 185%, and no charge at or below 300% at Oregon public and public charter schools) OR a free-meal route at any income: the household gets SNAP, TANF or FDPIR, or the child is in foster care, homeless, migrant, a runaway, or in the school's Head Start program, or the school serves free meals to all of its students. The intake shows homelessness but not the other routes. An unhoused household meets the homeless route at any income when the child attends a participating school, so estimate a value. For every other household above 300% this requirement is unknown, not no: estimate $0 and tell the family to ask the school. That includes a household 'staying_with_others', which meets the homeless route only if it lost its housing",
-        "Private schools use only the federal limits, so at a private school the income limit is 185%, not 300%",
-        "Children can get school meals regardless of immigration status",
-        "Children in SNAP or TANF households are usually approved without an application. Other families send one application for all of their children to the school or district, or use the state's online form, at any time in the school year, and apply again each school year",
-        "The value is per child who attends school: use the median of estimated_annual_value for each one"
+        "A child must attend a school that takes part in the National School Lunch or School Breakfast Program. The intake does not ask which school. With a child age 5 through 17 this is unknown, but still estimate a value and say to confirm with the school. With only children ages 3 or 4 it is unknown, estimate $0, because some schools serve preschool or Head Start classes. When every child is under age 3 it is no. With no child listed it is no, unless an 18-year-old at home is still in high school",
+        "Portland Public Schools: every student eats free at any income in 2026-27 with no application, except students at charter schools and in community-based organization (CBO) programs. Use this rule only when Portland residency from the ZIP is \"yes\" or \"unknown\". The intake does not ask the district, and other districts serve parts of Portland, so income above 300% of the federal poverty level is unknown there: still estimate a value, and say in next_steps to confirm the district",
+        "Other schools: qualify by EITHER income (free at or below 130% of the federal poverty level, reduced price at or below 185%, no charge at or below 300% at Oregon public and public charter schools; private schools stop at 185%) OR a free-meal route at any income: the household gets SNAP, TANF or FDPIR; the child is in foster care, homeless, migrant, a runaway, or in the school's Head Start program; or the school serves free meals to all of its students. An unhoused household meets the homeless route at any income, so estimate a value; one 'staying_with_others' meets it only if it lost its housing. For a ZIP outside Portland, income above 300% is unknown, estimate $0: say to ask whether the school serves free meals to all",
+        "Children qualify regardless of immigration status",
+        "Next step outside Portland Public Schools: send one application for all of the children to the school, the district or the state's online form, at any time in the year, and again each school year. Children in SNAP or TANF households are usually approved without one",
+        "The value is per child age 5 through 17: use the median of estimated_annual_value for each one"
       ]
     },
     "application_url": "https://www.ode.state.or.us/apps/frlapp",
-    "info_urls": [
-      "https://content.govdelivery.com/accounts/ORED/bulletins/4340891",
-      "https://www.oregon.gov/ode/students-and-family/childnutrition/SNP/Documents/Oregon%20EIG%20Application%20FAQ%20for%20Parents%20and%20Guardians%20%28English%29.docx"
-    ],
     "application_method": "online",
     "documents_required": [
       "Names of everyone in the household",
@@ -1595,10 +1582,10 @@
         "oregon"
       ],
       "other_requirements": [
-        "The household must have EITHER SNAP (food benefits on an Oregon Trail Card) OR Summer EBT benefits to spend. There is no separate income test or application. The intake does not confirm either one, so this is unknown when the household looks eligible for SNAP or Summer EBT, and no only when it is ineligible for both",
-        "Dollar value: the match equals what the household spends from its benefits, so it cannot be more than those benefits. When the household looks eligible for SNAP and its SNAP estimate is above $0, use the median of estimated_annual_value, or the SNAP estimate if that is smaller. A household with only Summer EBT, and a Summer EBT estimate above $0, can be matched at most $120 a year for each school-aged child: use that. When both estimates are $0, estimate $0 and say in reasoning what must be confirmed",
+        "The household must have EITHER SNAP OR Summer EBT benefits to spend. There is no separate income test or application. It is unknown when you found either one eligible, and no when both are no",
+        "The match equals what the household spends, so it cannot be more than those benefits. When the SNAP estimate is above $0, use the median of estimated_annual_value, or the SNAP estimate if that is smaller. With only a Summer EBT estimate above $0, use $120 a year for each school-aged child. When both estimates are $0, estimate $0 and say what must be confirmed",
         "EBT Cash (such as TANF) and WIC do not earn the match. About 20 farmers markets match EBT Cash through a separate program, Produce Match, from May through October",
-        "The match is dollar for dollar, up to $20 per day at farmers markets (the daily limit varies by market) or $20 per transaction at grocery stores. Farmers market Double Up currency expires December 31 each year"
+        "The daily limit varies by farmers market. Farmers market Double Up currency expires December 31 each year"
       ]
     },
     "application_url": "https://doubleuporegon.org/how-it-works/",
@@ -1610,10 +1597,7 @@
     "contact_org": "Farmers Market Fund",
     "contact_phone": "503-208-4495",
     "source_url": "https://doubleuporegon.org/",
-    "last_verified": "2026-12-29",
-    "info_urls": [
-      "https://doubleuporegon.org/faq/"
-    ]
+    "last_verified": "2026-12-29"
   },
   {
     "id": "oregon-tanf",
@@ -1808,43 +1792,11 @@
       "unit": "usd_annual",
       "amounts": [
         {
-          "condition": "1 school-aged child",
+          "condition": "Each school-aged child",
           "value": 120
         },
         {
-          "condition": "2 school-aged children",
-          "value": 240
-        },
-        {
-          "condition": "3 school-aged children",
-          "value": 360
-        },
-        {
-          "condition": "4 school-aged children",
-          "value": 480
-        },
-        {
-          "condition": "5 school-aged children",
-          "value": 600
-        },
-        {
-          "condition": "6 school-aged children",
-          "value": 720
-        },
-        {
-          "condition": "7 school-aged children",
-          "value": 840
-        },
-        {
-          "condition": "8 school-aged children",
-          "value": 960
-        },
-        {
-          "condition": "9 school-aged children",
-          "value": 1080
-        },
-        {
-          "condition": "10 school-aged children",
+          "condition": "10 school-aged children (the most the intake accepts)",
           "value": 1200
         }
       ]
@@ -1856,11 +1808,10 @@
         "oregon"
       ],
       "other_requirements": [
-        "Each school-aged child qualifies by EITHER an automatic route (the household received more than $0 in SNAP, or received TANF; a member received Oregon Health Plan with income under 185% of the federal poverty level; or the child was in foster care) OR a school route (the child attended a National School Lunch or School Breakfast Program school in the previous school year, and the household meets the free or reduced-price meal limit of 185% of the federal poverty level, or the child was in a migrant program, experiencing houselessness, in FDPIR, or in a Head Start that takes part in those meal programs) OR approval on an application received on or after July 1, 2025, if the income still qualifies and the child still attends a participating school. One route is enough",
-        "The intake shows income, housing and children's ages, but not foster care, migrant or FDPIR status, Head Start, or program enrollment. Above 185% of the federal poverty level the requirement is therefore unknown, not no: estimate $0 until the family confirms one of the other routes. An unhoused household with a school-aged child meets the houselessness route at any income if the child attended a participating school",
-        "Children ages 5 through 17 count as school-aged: multiply $120 by the number of them. With only children ages 3 or 4 (and any younger siblings), this is unknown, because a child in Head Start or a preschool class at a participating school can qualify: estimate $0 until the family confirms. When every child is under age 3, it is no",
-        "The 2026 application period closed September 1, 2026. Paper applications for 2027 are accepted now by email to summerebtinfo@odhs.oregon.gov; the online application is open June through September each year. Benefits return in spring 2027. Put the email address in next_steps",
-        "Benefits expire 122 days after they are added to the Oregon EBT card"
+        "Each school-aged child qualifies by EITHER an automatic route (the household received more than $0 in SNAP, or received TANF; a member received Oregon Health Plan with income under 185% of the federal poverty level; or the child was in foster care) OR a school route (the child attended a National School Lunch or School Breakfast Program school in the previous school year, and income is at or below 185% of the federal poverty level, or the child was in a migrant program, experiencing houselessness, in FDPIR, or in a Head Start that takes part in those meal programs) OR approval on an application received on or after July 1, 2025, if the income still qualifies and the child still attends a participating school",
+        "Above 185% of the federal poverty level, an unhoused household meets the houselessness route if the child attended a participating school, so use $120 for each school-aged child; otherwise it is no, unless the child gets SNAP, TANF or FDPIR, or is in foster care",
+        "Children ages 5 through 17 count as school-aged: multiply $120 by the number of them. With only children ages 3 or 4 (and any younger), this is unknown, estimate $0, because a child in Head Start or a preschool class at a participating school can qualify. When every child is under age 3, it is no. With no child listed it is no, unless an 18-year-old at home is still in high school",
+        "The 2026 application period closed September 1, 2026. Paper applications for 2027 are accepted now by email to summerebtinfo@odhs.oregon.gov (put it in next_steps); the online application is open June through September each year. Benefits return in spring 2027 and expire 122 days after they are added to the card"
       ]
     },
     "application_url": "https://www.oregon.gov/odhs/food/pages/sebt.aspx",
