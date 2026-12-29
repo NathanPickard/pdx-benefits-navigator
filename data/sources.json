@@ -23,7 +23,7 @@
     "url": "https://www.portland.gov/phb/documents/2026-income-and-rent-limits-phb/download",
     "checked_on": "2026-12-29",
     "changes_on": "2027-05-01",
-    "expect": ["$128,300", "$53,940", "$101,640", "$113,940", "May 1, 2026"],
+    "expect": ["$128,300", "$53,940", "$101,640", "$113,940", "$148,828", "May 1, 2026"],
     "check": "auto"
   },
   {
@@ -840,7 +840,7 @@
     "url": "https://www.portland.gov/policies/housing/program-specific-administrative-rules/hou-304-inclusionary-housing-program",
     "checked_on": "2026-12-29",
     "changes_on": null,
-    "expect": ["Owner must verify renter income prior to move-in"],
+    "expect": ["Owner must verify renter income prior to move-in", "100 percent MFI for an 80 percent MFI IH Program option", "Not hold liquid assets after closing that total more than $20,000"],
     "check": "auto",
     "method": "Read for a rule on where renters live before they apply; there is none. Only homes bought through the program have a residence rule."
   },

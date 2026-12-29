@@ -42,6 +42,14 @@ test('AMI limits run to 12 people', () => {
   assert.deepEqual(at(12), [78440, 105250, 126300, 136825, 168350]);
 });
 
+test('the AMI table has the 100% column that home buyers are held to', () => {
+  // https://www.portland.gov/phb/documents/2026-income-and-rent-limits-phb/download; 11 and 12
+  // people follow its 8% per person rule
+  const ami = (n: number) => limit({ income_basis: 'ami', income_max_pct: 100 }, n);
+  assert.deepEqual([1, 2, 4, 5, 10].map(ami), [89810, 102640, 128300, 138564, 189884]);
+  assert.deepEqual([11, 12].map(ami), [1.56, 1.64].map((share) => Math.round(128300 * share)));
+});
+
 test('the Water Bureau uses its own table', () => {
   const water = { income_basis: 'ami', income_max_pct: 60, income_table: 'water-2026' };
   assert.deepEqual([1, 4, 7, 12].map((n) => limit(water, n)), [53928, 77004, 100080, 138540]);

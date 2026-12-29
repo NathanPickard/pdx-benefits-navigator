@@ -777,8 +777,20 @@ test('inclusionary housing is open to people who live outside Portland now', () 
   );
 });
 
-test('inclusionary housing shows a homeowner no saving, because they pay no market rent', () => {
-  assert.match(requirementsOf('inclusionary-housing'), /owns its home can qualify, but estimate \$0/);
+test('inclusionary housing shows no saving to a household that pays no market rent', () => {
+  assert.match(
+    requirementsOf('inclusionary-housing'),
+    /owns its home, is unhoused or is staying with others can qualify, but estimate \$0/,
+  );
+});
+
+test('inclusionary housing offers the purchase route only up to 100% of median, with its savings limit', () => {
+  // https://www.portland.gov/policies/housing/program-specific-administrative-rules/hou-304-inclusionary-housing-program:
+  // "100 percent MFI for an 80 percent MFI IH Program option"; "Not hold liquid assets after
+  // closing that total more than $20,000"
+  const text = requirementsOf('inclusionary-housing');
+  assert.match(text, /Above 80% and up to 100% it is no, unless they want to buy a home.*\$20,000 in savings after closing/);
+  assert.match(text, /Above 100% it is just no/);
 });
 
 test('inclusionary housing treats an open unit as unknown and still gives an estimate', () => {
@@ -864,7 +876,7 @@ test('property tax deferral is described as a loan with a lien and 6% interest',
   const program = programOf('senior-prop-tax-deferral');
   assert.match(JSON.stringify(program), /loan.*6%/i);
   assert.match(program.description, /loan/);
-  assert.match(requirementsOf('senior-prop-tax-deferral'), /lien.*6% simple interest.*repaid/);
+  assert.match(requirementsOf('senior-prop-tax-deferral'), /lien.*6% simple interest.*The taxes, interest and lien fees must be repaid/);
 });
 
 test('property tax deferral needs five years of owning and living in the home', () => {
@@ -905,7 +917,8 @@ test('property tax deferral counts only the income of the applicants and their s
   const text = requirementsOf('senior-prop-tax-deferral');
   assert.match(text, /Only the income of the owners who apply and their spouses counts/);
   assert.match(text, /Over \$70,000 with another adult in the home is unknown, estimate \$0/);
-  assert.match(text, /only adult.*well over it is no/);
+  // The 5% margin is ours: the state has not published a 2027 limit.
+  assert.match(text, /only adult, income above \$70,000 and up to \$73,500 \(5% over\) is unknown, estimate \$0.*above that it is no/);
 });
 
 test('property tax deferral covers co-owners, the deed, fire insurance and reverse mortgages', () => {
@@ -944,7 +957,9 @@ test('the veterans exemption stays open to a surviving spouse or partner', () =>
   assert.match(text, /EITHER.*40% or more.*OR.*surviving spouse or registered domestic partner/);
   assert.match(text, /even if the veteran was not disabled/);
   assert.match(text, /no veteran but someone 60 or older: unknown/);
-  assert.match(text, /owns the home and lives in it/);
+  assert.match(text, /^Qualify.* \| Must own the home: any other housing answer is no/);
+  assert.match(text, /Confirm: the person lives in the home/);
+  assert.doesNotMatch(text, /Confirm: the person owns/);
 });
 
 test('the veterans exemption never reads the household citizenship answer as a no', () => {
@@ -1452,7 +1467,7 @@ const UNASKED_FACTS: readonly UnaskedFact[] = [
   ['summer-ebt', 'no child listed', /With no child listed it is no, unless an 18-year-old at home is still in high school \(two or more people only\)/],
   ['multco-eviction-prev', 'a homeowner who reports no notice', /A homeowner is no, unless they are behind on the mortgage or could lose the home within 21 days: call 211/],
   ['multco-eviction-prev', 'a renter who reports no notice', /renter with no notice.*unknown.*behind on rent/],
-  ['inclusionary-housing', 'above 80% of area median', /Above 80% it is no, unless they want to buy a home through the program/],
+  ['inclusionary-housing', 'above 80% of area median', /Above 80% and up to 100% it is no, unless they want to buy a home through the program/],
   ['trimet-low-income-fare', 'above 200%', /otherwise it is no, unless someone is on active duty or a reservist/],
 ];
 
