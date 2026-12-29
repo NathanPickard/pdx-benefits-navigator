@@ -170,6 +170,22 @@ test('school meals ignore immigration status and point to the Oregon application
   assert.match(program.contact_org ?? '', /Oregon Department of Education/);
 });
 
+test('school meals above 300% stay unknown at $0, except that homelessness meets its route', () => {
+  // Same family FAQ: "Children who meet the definition of homeless, runaway, or migrant
+  // are eligible for free meals". The intake records housing_status.
+  const text = requirementsOf('school-meals');
+  assert.match(text, /every other household above 300% this requirement is unknown, not no: estimate \$0/);
+  assert.match(text, /unhoused household meets the homeless route at any income/);
+  assert.match(text, /'staying_with_others', which meets the homeless route only if it lost its housing/);
+});
+
+test('the school meals range covers the 10 children the intake accepts', () => {
+  // https://www.govinfo.gov/content/pkg/FR-2026-07-16/html/2026-14252.htm: lunch $4.76, breakfast $2.54
+  const { min, max, median } = programOf('school-meals').estimated_annual_value;
+  assert.deepEqual([min, median], [Math.round(4.76 * 165), Math.round(7.3 * 165)]);
+  assert.equal(max, 10 * median);
+});
+
 // ──── Summer EBT ────
 
 test('Summer EBT lists every route the state publishes', () => {

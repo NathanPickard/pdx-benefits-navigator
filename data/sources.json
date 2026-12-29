@@ -265,7 +265,7 @@
     "changes_on": "2027-07-01",
     "expect": ["free lunch--4 dollars and 31 cents", "free breakfast--2 dollars and 54 cents"],
     "check": "auto",
-    "method": "Value per meal is what USDA pays the school for a free meal in 2026-27: lunch $4.76 ($4.31 + $0.45), breakfast $2.54. School days are an assumption, 165 a year, because Oregon sets hours, not days. Minimum: lunch for one child, $785. Median: lunch and breakfast for one child, $1,205. Maximum: both for three children, $3,614."
+    "method": "Value per meal is what USDA pays the school for a free meal in 2026-27: lunch $4.76 ($4.31 + $0.45), breakfast $2.54. School days are an assumption, 165 a year, because Oregon sets hours, not days. Minimum: lunch for one child, $785. Median: lunch and breakfast for one child, $1,205. Maximum: the median for 10 children, the most the intake accepts, $12,050."
   },
   {
     "id": "summer-ebt",
