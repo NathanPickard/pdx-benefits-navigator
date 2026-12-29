@@ -1239,6 +1239,23 @@ test('Water Bureau help is for single-family homes, so renters are unknown', () 
   assert.doesNotMatch(text, /landlord/);
 });
 
+test('Water Bureau proof covers at least 30 days and takes no tax forms or bank statements', () => {
+  // Same page, the rules on proof of income
+  const documents = programOf('pdx-water-fa').documents_required;
+  assert.match(documents.join(' | '), /at least 30 days/);
+  assert.match(documents.join(' | '), /Self-employment:.*tax forms are not accepted/);
+  for (const item of documents.filter((d) => /bank statement/i.test(d))) {
+    assert.match(item, /bank statements.*not accepted/);
+  }
+});
+
+test('Water Bureau help cites the rate ordinance, because city code has no chapter 21.03', () => {
+  // https://www.portland.gov/code/21
+  const { legal_basis = '' } = programOf('pdx-water-fa');
+  assert.match(legal_basis, /Ordinance 192183/);
+  assert.doesNotMatch(legal_basis, /21\.03/);
+});
+
 test('the landing page ties 80% off water to the lowest incomes', () => {
   // City ordinance 192183: 80% is Tier 2, for income up to 30% of state median
   const blurb = HIDDEN_GEM_HIGHLIGHTS.find((h) => h.programId === 'pdx-water-fa')?.blurb ?? '';
