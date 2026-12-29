@@ -1,4 +1,5 @@
-import type { IncomeTableId } from '../lib/incomeTables';
+/** The income tables in lib/incomeTables.ts. */
+export type IncomeTableId = 'fpl-2026' | 'smi-ffy2027' | 'ami-2026' | 'water-2026';
 
 export interface Program {
   id: string;
@@ -44,8 +45,9 @@ export interface Program {
      *   'smi' = Oregon State Median Income (LIHEAP + OPUC utility bill discounts)
      *   'ami' = Portland-area HUD Area/Median Family Income (housing, weatherization)
      * Absent ⇒ FPL: use income_max_pct_fpl. When set, use income_max_pct against the
-     * matching table in lib/incomeTables.ts. These ceilings run about 1.8 to 4.5 times
-     * FPL, so never store an SMI/AMI percentage in income_max_pct_fpl.
+     * matching table in lib/incomeTables.ts. These ceilings run about 1.5 to 4.5 times
+     * FPL, depending on household size, so never store an SMI/AMI percentage in
+     * income_max_pct_fpl.
      */
     income_basis?: 'fpl' | 'smi' | 'ami';
     /** Income ceiling as a percent of `income_basis` (used when income_basis is 'smi' or 'ami'). */

@@ -68,7 +68,7 @@ Each program's income ceiling uses ONE of three scales. Read eligibility.income_
 - "smi": ceiling = the Oregon SMI table column matching income_max_pct (income_max_pct is the percent of SMI).
 - "ami": ceiling = the Portland HUD AMI column matching income_max_pct (e.g. 80 → the 80% AMI column).
 When eligibility.income_table is set, use the table with that id instead.
-Always compare the applicant's annual household income to the limit for THEIR household size. When a table has no row for the household, the income requirement is "unknown" — never borrow a neighboring row. SMI and AMI ceilings run about 1.8 to 4.5 times FPL, depending on household size — NEVER screen an "smi" or "ami" program against the FPL table, or you will wrongly exclude eligible low- and moderate-income households. Some programs also carry income_max_annual as a coarse single-number fallback; prefer the basis table whenever income_basis is set.
+Always compare the applicant's annual household income to the limit for THEIR household size. When a table has no row for the household, the income requirement is "unknown" — never borrow a neighboring row. SMI and AMI ceilings run about 1.5 to 4.5 times FPL, depending on household size — NEVER screen an "smi" or "ami" program against the FPL table, or you will wrongly exclude eligible low- and moderate-income households. Some programs also carry income_max_annual as a coarse single-number fallback; prefer the basis table whenever income_basis is set.
 
 ${renderZipRules()}
 Do NOT claim 97203, 97218, or 97266 are in Gresham, Fairview, or outside Portland — they are Portland neighborhoods (St. Johns, Cully, Lents respectively).

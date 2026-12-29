@@ -447,6 +447,6 @@ test('the prompt does not tell the model to quote "the data" to the resident', (
 
 test('the prompt says a household with no table row is unknown', () => {
   assert.match(ELIGIBILITY_SYSTEM_PROMPT, /no row for the household.*"unknown"/);
-  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /1\.8 to 4\.5 times FPL/);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /1\.5 to 4\.5 times FPL, depending on household size/);
   assert.doesNotMatch(ELIGIBILITY_SYSTEM_PROMPT, /3-5x/);
 });

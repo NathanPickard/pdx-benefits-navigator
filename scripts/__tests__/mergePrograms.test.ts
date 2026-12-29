@@ -1,5 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import live from '../../data/programs.json';
 import seed from '../../data/programs.seed.json';
 import type { Program } from '../../types/program';
@@ -51,4 +55,37 @@ test('scrapeDifferences names a nested difference by its dotted path', () => {
   assert.deepEqual(scrapeDifferences(nestedStub, scraped), [
     { id: 'x', field: 'eligibility.must_reside_in', seed: 'multnomah', scraped: 'oregon' },
   ]);
+});
+
+/** Runs the merge script in a throwaway root holding the given data files. */
+function runMerge(files: Record<string, string>) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-'));
+  fs.mkdirSync(path.join(root, 'data'));
+  for (const [name, text] of Object.entries(files))
+    fs.writeFileSync(path.join(root, 'data', name), text);
+  const run = spawnSync(
+    path.resolve('node_modules/.bin/tsx'),
+    [path.resolve('scripts/merge-scraped.ts')],
+    { cwd: root, encoding: 'utf8' },
+  );
+  const out = path.join(root, 'data', 'programs.json');
+  const written = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : null;
+  fs.rmSync(root, { recursive: true, force: true });
+  return { ...run, written };
+}
+
+const SEED_TEXT = '[{"id":"x"}]\n';
+
+test('merge writes programs.json when there is no scrape file', () => {
+  const run = runMerge({ 'programs.seed.json': SEED_TEXT });
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.written, SEED_TEXT);
+  assert.match(run.stdout, /nothing to compare/);
+});
+
+test('merge writes programs.json, then fails loudly on a malformed scrape file', () => {
+  const run = runMerge({ 'programs.seed.json': SEED_TEXT, 'programs.scraped.json': '{oops' });
+  assert.equal(run.status, 1);
+  assert.equal(run.written, SEED_TEXT);
+  assert.match(run.stderr, /JSON/);
 });

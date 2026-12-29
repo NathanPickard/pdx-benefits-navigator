@@ -113,8 +113,8 @@ property values instead. Re-scoring the earlier run cut dollar violations from
 
 The same discipline applies to the data underneath the model. A Zod schema and
 invariant gate ([`npm run validate:data`](scripts/validate-data.ts)) validates
-both the hand-curated seed and the merged runtime database, and fails CI if the
-merge ever alters curated eligibility policy. Fixture regression tests pin each
+both the hand-curated seed and the runtime database, and fails CI if the two
+differ in any field. Fixture regression tests pin each
 demo persona's totals and signature programs. Every dollar figure in the
 README's persona table is rewritten by a script from the baked fixtures — never
 hand-typed. Lint, typecheck, data validation, tests, and a production build run

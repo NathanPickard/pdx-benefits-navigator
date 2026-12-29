@@ -25,6 +25,14 @@ test('SMI limits run to 12 people and split into the utility discount bands', ()
   assert.deepEqual([15, 30, 45, 60].map((p) => smi(p, 4)), [19388, 38775, 58163, 77550]);
 });
 
+test('SMI 15, 30 and 45% columns are the published OHCS matrix values', () => {
+  const smi = (pct: number, n: number) => limit({ income_basis: 'smi', income_max_pct: pct }, n);
+  assert.equal(smi(15, 7), 26174);
+  assert.equal(smi(45, 8), 80265);
+  assert.equal(smi(15, 12), 29082);
+  assert.deepEqual([30, 45].map((p) => smi(p, 12)), [58163, 87244]);
+});
+
 test('AMI limits run to 12 people', () => {
   const ami = (pct: number, n: number) => limit({ income_basis: 'ami', income_max_pct: pct }, n);
   const at = (n: number) => [30, 50, 60, 65, 80].map((p) => ami(p, n));
@@ -65,6 +73,18 @@ test('incomeTableProblem flags an unknown table or a basis mismatch', () => {
   assert.match(problem({ income_table: 'water-2026' }) ?? '', /basis/);
   assert.equal(problem({ income_basis: 'ami', income_table: 'water-2026' }), null);
   assert.equal(problem({}), null);
+});
+
+test('incomeTableProblem flags a percent its table has no column for', () => {
+  const problem = (e: object) => incomeTableProblem(e as Program['eligibility']);
+  assert.match(problem({ income_basis: 'smi', income_max_pct: 70 }) ?? '', /no 70% column/);
+  assert.match(problem({ income_basis: 'ami', income_max_pct: 45 }) ?? '', /no 45% column/);
+  assert.match(
+    problem({ income_basis: 'ami', income_max_pct: 80, income_table: 'water-2026' }) ?? '',
+    /no 80% column/,
+  );
+  assert.equal(problem({ income_basis: 'smi', income_max_pct: 60 }), null);
+  assert.equal(problem({ income_max_pct_fpl: 137 }), null);
 });
 
 test('the prompt prints every table a program uses', () => {

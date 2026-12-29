@@ -1,7 +1,7 @@
 /**
  * Evidence-based scrape of program data from live government sources.
  *
- * For every non-locked field, Claude must either:
+ * For every field it extracts, Claude must either:
  *   - Provide a value AND a verbatim quote from the scraped page (`quote`), OR
  *   - Set the value to null AND provide a reason (`reason`).
  *

@@ -10,12 +10,12 @@ const SourceRecordSchema = z.strictObject({
   id: z.string().min(1),
   /** '<program-id>.<field>', 'tables.<income-table-id>' or 'tables.zip'. */
   covers: z.array(z.string()).min(1),
-  url: z.url(),
+  url: z.url({ protocol: /^https?$/ }),
   checked_on: z.iso.date(),
   /** First day the figure may be wrong; null when no date is published. */
   changes_on: z.iso.date().nullable(),
   /** Text that must be on the page; empty only when check is 'manual'. */
-  expect: z.array(z.string().min(1)),
+  expect: z.array(z.string().regex(/\S/, 'expect text must not be blank')),
   check: z.enum(['auto', 'manual']),
   /** How a derived dollar range was worked out. */
   method: z.string().min(1).optional(),

@@ -3,9 +3,9 @@
  * for a program and household size. The system prompt renders these tables and
  * lib/fpl.ts reads the FPL one, so a new year is edited here only.
  */
-import type { Program } from '../types/program';
+import type { IncomeTableId, Program } from '../types/program';
 
-export type IncomeTableId = 'fpl-2026' | 'smi-ffy2027' | 'ami-2026' | 'water-2026';
+export type { IncomeTableId };
 
 type IncomeBasis = 'fpl' | 'smi' | 'ami';
 
@@ -32,7 +32,19 @@ const SMI_60 = [
   40326, 52734, 65142, 77550, 89958, 102366, 104693, 107019, 109346, 111672, 113999, 116325,
 ];
 
-/** The other utility discount bands, scaled from the published 60% column. */
+// The 15, 30 and 45% columns are the income band limits in the same manual's
+// benefit matrix, which differ from scaling the 60% column by $1 in places.
+const SMI_15 = [
+  10082, 13184, 16286, 19388, 22490, 25592, 26174, 26755, 27337, 27918, 28500, 29082,
+];
+const SMI_30 = [
+  20163, 26367, 32571, 38775, 44979, 51183, 52347, 53510, 54673, 55836, 57000, 58163,
+];
+const SMI_45 = [
+  30245, 39551, 48857, 58163, 67469, 76775, 78520, 80265, 82010, 83754, 85499, 87244,
+];
+
+/** The bands the manual does not publish, scaled from its 60% column. */
 const smiColumn = (pct: number): readonly number[] =>
   SMI_60.map((limit) => Math.round((limit * pct) / 60));
 
@@ -61,10 +73,10 @@ export const INCOME_TABLES: Readonly<Record<IncomeTableId, IncomeTable>> = {
     columns: {
       5: smiColumn(5),
       10: smiColumn(10),
-      15: smiColumn(15),
+      15: SMI_15,
       20: smiColumn(20),
-      30: smiColumn(30),
-      45: smiColumn(45),
+      30: SMI_30,
+      45: SMI_45,
       60: SMI_60,
     },
   },
@@ -128,16 +140,21 @@ export function incomeLimit(e: Program['eligibility'], householdSize: number): n
   return found && limitAt(found.table, found.pct, householdSize);
 }
 
-/** Why a program's income_table cannot be used, or null when it can. */
+/** Why a program's income table or percent cannot be used, or null when it can. */
 export function incomeTableProblem(e: Program['eligibility']): string | null {
-  if (e.income_table === undefined) return null;
-  if (!Object.hasOwn(INCOME_TABLES, e.income_table))
-    return `unknown income_table '${e.income_table}'`;
-  const { basis } = INCOME_TABLES[e.income_table];
   const programBasis = e.income_basis ?? 'fpl';
-  return basis === programBasis
-    ? null
-    : `income_table '${e.income_table}' has basis '${basis}' but the program's is '${programBasis}'`;
+  if (e.income_table !== undefined) {
+    if (!Object.hasOwn(INCOME_TABLES, e.income_table))
+      return `unknown income_table '${e.income_table}'`;
+    const { basis } = INCOME_TABLES[e.income_table];
+    if (basis !== programBasis)
+      return `income_table '${e.income_table}' has basis '${basis}' but the program's is '${programBasis}'`;
+  }
+  // FPL percents scale one column, so any percent works there.
+  const found = programBasis === 'fpl' ? null : tableFor(e);
+  return found && !Object.hasOwn(found.table.columns, found.pct)
+    ? `income table '${found.table.id}' has no ${found.pct}% column`
+    : null;
 }
 
 function renderTable(table: IncomeTable, programs: readonly Program[]): string {

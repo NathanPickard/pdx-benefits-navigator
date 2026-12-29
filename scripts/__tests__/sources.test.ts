@@ -51,6 +51,8 @@ const invalid: [string, Record<string, unknown>][] = [
   ['a non-URL', { url: 'see the county site' }],
   ['an empty covers list', { covers: [] }],
   ['an empty expected string', { expect: [''] }],
+  ['a whitespace-only expected string', { expect: ['  '] }],
+  ['a non-web URL', { url: 'ftp://example.org/limits.pdf' }],
   ['a misspelled key', { change_on: '2027-01-13' }],
 ];
 for (const [name, over] of invalid) {

@@ -69,13 +69,28 @@ export function scrapeDifferences(
   );
 }
 
+/** The last scrape, or null when there is none. A file that will not parse throws. */
+async function readScrape(): Promise<ScrapedProgram[] | null> {
+  try {
+    return JSON.parse(await fs.readFile(SCRAPED_PATH, 'utf8')) as ScrapedProgram[];
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
 async function main() {
   const seedText = await fs.readFile(SEED_PATH, 'utf8');
   const seed = JSON.parse(seedText) as Program[];
-  const scraped = JSON.parse(await fs.readFile(SCRAPED_PATH, 'utf8')) as ScrapedProgram[];
 
   await fs.writeFile(OUT_PATH, seedText);
   console.log(`Wrote data/programs.json from the seed (${seed.length} programs).`);
+
+  const scraped = await readScrape();
+  if (!scraped) {
+    console.log('There is no data/programs.scraped.json, so there is nothing to compare.');
+    return;
+  }
 
   const differences = scrapeDifferences(seed, scraped);
   console.log(`\nThe last scrape differs from the seed in ${differences.length} field(s):`);
