@@ -1,7 +1,7 @@
 /**
  * Schema + invariant gate for the programs database.
  * Validates BOTH the curated seed and the runtime artifact, and asserts that
- * programs.json is exactly the seed (adr/0003).
+ * programs.json is exactly the seed (adr/0003), and checks data/sources.json.
  *
  * Run: npm run validate:data   (exits non-zero on any violation)
  */
@@ -12,10 +12,12 @@ import type { Program as ProgramType } from '../types/program';
 import { scheduleRangeProblem } from '../lib/benefitSchedule';
 import { INCOME_TABLES, incomeTableProblem, type IncomeTableId } from '../lib/incomeTables';
 import { canonical } from './lib/canonical';
+import { SourceRecords, sourceProblems } from './lib/sources';
 
 const ROOT = process.cwd();
 const SEED_PATH = path.join(ROOT, 'data', 'programs.seed.json');
 const MERGED_PATH = path.join(ROOT, 'data', 'programs.json');
+const SOURCES_PATH = path.join(ROOT, 'data', 'sources.json');
 
 const INCOME_TABLE_IDS = Object.keys(INCOME_TABLES) as [IncomeTableId, ...IncomeTableId[]];
 
@@ -173,6 +175,16 @@ function checkMatchesSeed(seedList: unknown[], liveList: unknown[]): void {
   }
 }
 
+function checkSources(list: unknown[], programs: ValidatedProgram[]): void {
+  const parsed = SourceRecords.safeParse(list);
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues)
+      fail('sources', `schema: ${issue.path.join('.')} ${issue.message}`);
+    return;
+  }
+  for (const problem of sourceProblems(parsed.data, programs)) fail('sources', problem);
+}
+
 // Raw JSON for the comparison, because parsing drops unknown keys.
 const rawSeed = load(SEED_PATH);
 const rawMerged = load(MERGED_PATH);
@@ -181,6 +193,7 @@ const merged = validateList('merged', rawMerged);
 checkInvariants('seed', seed);
 checkInvariants('merged', merged);
 checkMatchesSeed(rawSeed, rawMerged);
+checkSources(load(SOURCES_PATH), merged);
 
 if (errors.length) {
   console.error(`\n✗ validate:data found ${errors.length} violation(s):\n`);

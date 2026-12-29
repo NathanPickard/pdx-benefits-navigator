@@ -1,0 +1,65 @@
+[
+  {
+    "id": "fpl-guidelines",
+    "covers": ["tables.fpl-2026"],
+    "url": "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-13",
+    "expect": ["$15,960", "$5,680"],
+    "check": "auto"
+  },
+  {
+    "id": "oregon-smi",
+    "covers": ["tables.smi-ffy2027"],
+    "url": "https://www.pacificpower.net/my-account/payments/bill-payment-assistance/oregon-low-income-discount-program.html",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["$40,326", "$107,019", "$116,325", "$2,327"],
+    "check": "auto"
+  },
+  {
+    "id": "portland-ami",
+    "covers": ["tables.ami-2026"],
+    "url": "https://www.portland.gov/phb/documents/2026-income-and-rent-limits-phb/download",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-05-01",
+    "expect": ["$128,300", "$53,940", "$101,640", "$113,940", "May 1, 2026"],
+    "check": "auto"
+  },
+  {
+    "id": "water-bureau-limits",
+    "covers": ["tables.water-2026"],
+    "url": "https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["$4,494", "$641", "July 2027"],
+    "check": "auto"
+  },
+  {
+    "id": "zip-portland-addresses",
+    "covers": ["tables.zip"],
+    "url": "https://www.portlandmaps.com/arcgis/rest/services/Public/CGIS_Layers/MapServer/12?f=json",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Active Addresses", "ZIP_CODE", "JURISDICTION_NAME"],
+    "check": "auto"
+  },
+  {
+    "id": "zip-mailing-types",
+    "covers": ["tables.zip"],
+    "url": "https://www.portlandmaps.com/arcgis/rest/services/Public/CGIS_Layers/MapServer/22?f=json",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Zipcode Boundaries", "ZIPCODE"],
+    "check": "auto"
+  },
+  {
+    "id": "zip-county-shares",
+    "covers": ["tables.zip"],
+    "url": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["GEOID_COUNTY_20", "AREALAND_PART"],
+    "check": "auto"
+  }
+]
