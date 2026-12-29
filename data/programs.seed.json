@@ -1326,6 +1326,7 @@
       ],
       "other_requirements": [
         "The household must have EITHER SNAP (food benefits on an Oregon Trail Card) OR Summer EBT benefits to spend. There is no separate income test or application. The intake does not confirm either one, so this is unknown when the household looks eligible for SNAP or Summer EBT, and no only when it is ineligible for both",
+        "Dollar value: the match equals what the household spends from its benefits, so it cannot be more than those benefits. When the household looks eligible for SNAP and its SNAP estimate is above $0, use the median of estimated_annual_value, or the SNAP estimate if that is smaller. A household with only Summer EBT, and a Summer EBT estimate above $0, can be matched at most $120 a year for each school-aged child: use that. When both estimates are $0, estimate $0 and say in reasoning what must be confirmed",
         "EBT Cash (such as TANF) and WIC do not earn the match. About 20 farmers markets match EBT Cash through a separate program, Produce Match, from May through October",
         "The match is dollar for dollar, up to $20 per day at farmers markets (the daily limit varies by market) or $20 per transaction at grocery stores. Farmers market Double Up currency expires December 31 each year"
       ]

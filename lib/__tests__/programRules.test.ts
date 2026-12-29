@@ -228,6 +228,23 @@ test('Double Up Food Bucks matches SNAP or Summer EBT', () => {
   assert.doesNotMatch(requirementsOf('double-up-food-bucks'), /sole eligibility/);
 });
 
+test('Double Up is worth no more than the benefits the household has to spend', () => {
+  // Same FAQ: "a $1 to $1 match", so $120 of Summer EBT earns at most $120
+  const text = requirementsOf('double-up-food-bucks');
+  assert.match(text, /looks eligible for SNAP and its SNAP estimate is above \$0, use the median/);
+  assert.match(text, /only Summer EBT.*at most \$120 a year for each school-aged child/);
+  assert.match(text, /When both estimates are \$0, estimate \$0/);
+});
+
+test('the Double Up range is $20 matches, from 6 to 52 a year', () => {
+  // Same FAQ: "up to $20 each day" and "$20 per transaction"; the visit counts are our assumption
+  assert.deepEqual(programOf('double-up-food-bucks').estimated_annual_value, {
+    min: 6 * 20,
+    max: 52 * 20,
+    median: 26 * 20,
+  });
+});
+
 // ──── TANF ────
 
 test('TANF uses the $10,000 resource limit for everyone', () => {
