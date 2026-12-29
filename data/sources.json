@@ -273,9 +273,18 @@
     "url": "https://www.oregon.gov/odhs/food/pages/sebt.aspx",
     "checked_on": "2026-12-29",
     "changes_on": "2027-06-01",
-    "expect": ["$120 for each eligible child", "under 185% of the Federal Poverty Level", "Experiencing houselessness", "on or after July 1, 2025", "122 calendar days"],
+    "expect": ["$120 for each eligible child", "under 185% of the Federal Poverty Level", "Experiencing houselessness", "Attending a Head Start that participates in NSLP or SBP", "on or after July 1, 2025", "122 calendar days"],
     "check": "auto",
     "method": "$120 for each school-aged child: one child is the minimum, two the median, five the maximum. The schedule carries it to 10 children, the most the intake accepts."
+  },
+  {
+    "id": "summer-ebt-school-age",
+    "covers": ["summer-ebt.eligibility"],
+    "url": "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-A/part-292",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Enrolled in an NSLP/SBP-participating school, except for special provision schools"],
+    "check": "auto"
   },
   {
     "id": "double-up-rules",
