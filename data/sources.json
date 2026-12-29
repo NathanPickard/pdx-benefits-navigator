@@ -639,5 +639,14 @@
     "expect": ["$11,861,201", "16,000"],
     "check": "auto",
     "method": "Fiscal year 2027 adopted budget, $11,861,201, divided by the target of 16,000 children ages 5 through 18 served = $741 a child. Minimum and median: one child. Maximum: three children, $2,223; the schedule goes to the 10 children the intake accepts. The county figure leaves out what schools and partners add, so it is a low estimate."
+  },
+  {
+    "id": "adrc-helpline",
+    "covers": ["advsd.eligibility", "advsd.contact_phone", "advsd.processing_time"],
+    "url": "https://multco.us/info/aging-and-disability-resource-connection-helpline",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["people of all ages, incomes and abilities", "24/7 support", "855-673-2372", "503-988-3646"],
+    "check": "auto"
   }
 ]

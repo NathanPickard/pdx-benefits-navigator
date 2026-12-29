@@ -1145,28 +1145,28 @@
     "legal_basis": "Older Americans Act + Multnomah County",
     "estimated_annual_value": {
       "min": 0,
-      "max": 12000,
-      "median": 2400
+      "max": 0,
+      "median": 0
     },
     "eligibility": {
       "must_reside_in": [
         "multnomah"
       ],
       "other_requirements": [
-        "The ADRC information & referral helpline is open to people of all ages, incomes, and abilities (including family caregivers); OAA-funded direct services (case management, in-home care, meals) prioritize adults 60+, adults with disabilities, and veterans"
+        "The helpline is open to people of all ages, incomes and abilities, including family caregivers. There is no other requirement",
+        "A phone line has no dollar value, so always estimate $0. Staff can help people search for resources, enroll in government programs, find adult care homes and get support for unpaid family caregivers; those services have their own rules. For a household with someone age 60 or older or with a disability, put calling 855-673-2372 or 503-988-3646 in next_steps"
       ]
     },
     "application_url": "https://multco.us/info/aging-and-disability-resource-connection-helpline",
     "application_method": "phone",
     "documents_required": [
-      "Photo ID",
-      "Insurance cards",
-      "Medication list"
+      "None listed for calling the helpline"
     ],
-    "processing_time": "1-2 weeks for initial assessment",
-    "contact_phone": "503-988-3646",
+    "processing_time": "Phone support 24 hours a day, 7 days a week",
+    "contact_phone": "503-988-3646 or 855-673-2372",
     "contact_org": "Multnomah County Aging and Disability Resource Connection",
-    "source_url": "https://multco.us/info/aging-and-disability-resource-connection-helpline"
+    "source_url": "https://multco.us/info/aging-and-disability-resource-connection-helpline",
+    "last_verified": "2026-12-29"
   },
   {
     "id": "veterans-prop-tax-exempt",

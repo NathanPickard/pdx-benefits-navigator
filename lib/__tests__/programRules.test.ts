@@ -530,3 +530,17 @@ test('SUN gives a phone number the county publishes', () => {
   // https://multco.us/programs/sun-community-schools (page footer)
   assert.match(programOf('sun-service-system').contact_phone ?? '', /^503-823-4000/);
 });
+
+// ──── ADRC Helpline ────
+
+test('the ADRC Helpline has no dollar value', () => {
+  // https://multco.us/info/aging-and-disability-resource-connection-helpline: a phone line, no amounts
+  assert.deepEqual(programOf('advsd').estimated_annual_value, { min: 0, max: 0, median: 0 });
+  assert.match(requirementsOf('advsd'), /always estimate \$0/);
+});
+
+test('the ADRC Helpline answers everyone, day and night', () => {
+  // https://multco.us/info/aging-and-disability-resource-connection-helpline
+  assert.match(requirementsOf('advsd'), /all ages, incomes and abilities/);
+  assert.match(programOf('advsd').processing_time, /24 hours a day/);
+});
