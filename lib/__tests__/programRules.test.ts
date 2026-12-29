@@ -329,24 +329,24 @@ test('TANF takes a child or a pregnancy', () => {
   assert.match(requirementsOf('oregon-tanf'), /EITHER.*under 19.*OR.*pregnant/);
 });
 
-test('TANF says no to a household without a child only when it is one person', () => {
+test('TANF names an 18-year-old in school, or a young head of household, when no child is listed', () => {
   // https://ch461rules.odhs.oregon.gov/rules/461-120-0510.pdf (2)(a)(B): an 18-year-old in
   // school full time counts, but the intake accepts child ages only through 17
   // https://www.oregon.gov/odhs/cash/pages/tanf.aspx: "18 or younger and head of their household"
   const text = requirementsOf('oregon-tanf');
-  assert.match(text, /household of 2 or more.*unknown: estimate \$0.*18-year-old.*school full time/);
+  assert.match(text, /under 19 and in school full time/);
+  assert.match(text, /it is no, unless an 18-year-old at home is in school full time \(for a household of 1: unless they are 18 or younger\)/);
   assert.match(text, /18 or younger who heads/);
-  assert.doesNotMatch(text, /no child under 18 and no pregnancy it is no/);
 });
 
-test('TANF keeps an over-limit income open below 185% of the poverty level', () => {
+test('TANF names a relative raising a child when income is over a test but below 185% of the poverty level', () => {
   // https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf (2)(c): a caretaker relative other
   // than a parent is held to 185 percent of the federal poverty level
   // https://ch461rules.odhs.oregon.gov/rules/461-120-0510.pdf (2)(b): "may be any age"
   const text = requirementsOf('oregon-tanf');
-  assert.match(text, /household of 2 or more.*below 185% of the federal poverty level.*unknown, not no: estimate \$0/);
-  assert.match(text, /If you are raising a relative's child and are not the parent, you can apply for the child alone/);
-  assert.doesNotMatch(text, /grandparent in a household with a senior/);
+  assert.match(text, /unknown, estimate \$0, below 185% of the federal poverty level.*relative who is not the parent can apply for the child alone/);
+  assert.match(text, /no, unless, with a child listed and income below 185%, they are raising a relative's child and are not the parent/);
+  assert.match(text, /already gets TANF and its earnings are below twice its benefit_schedule amount/);
 });
 
 test('TANF gives the smaller payment for a group with only the child', () => {
@@ -486,29 +486,27 @@ test('ERDC does not require a job', () => {
     assert.match(text, activity);
   }
   assert.match(text, /A job is not required/);
-  assert.match(text, /Any other answer is unknown, never no/);
+  assert.match(text, /Any other answer is unknown: estimate \$0/);
 });
 
 test('ERDC leaves a second adult’s activity open but still estimates a value', () => {
   // OAR 414-175-0023, https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=7871
   const text = requirementsOf('erdc');
   assert.match(text, /With one adult in the home .*an employed or self-employed answer is yes/);
-  assert.match(text, /With two or more adults, an employed or self-employed answer is unknown.*still estimate a value/);
+  assert.match(text, /With two or more adults it is unknown, because the other parent's activity is not known.*still estimate a value/);
 });
 
 test('ERDC has no income limit for families in certain Child Welfare programs', () => {
   // OAR 414-175-0025(3)(c), https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=7871
   const text = requirementsOf('erdc');
-  assert.match(text, /certain Child Welfare programs have no ERDC income limit.*foster care.*guardianship/);
-  assert.match(text, /at or above the starting limit the income requirement is unknown, never no.*estimate \$0/);
-  assert.doesNotMatch(text, /Above the higher limit it is no|only a family already on ERDC/);
-  assert.match(text, /skip the waitlist when income is at or below 200%/);
+  assert.match(text, /foster care, guardianship or other Child Welfare services, which can have no income limit/);
+  assert.match(text, /At or below 200% of the federal poverty level, families with a TA-DVS .*referred by Child Welfare skip it/);
 });
 
 test('ERDC takes a teenager only in special circumstances', () => {
   // https://www.oregon.gov/delc/programs/pages/erdc.aspx
   assert.equal(programOf('erdc').eligibility.must_have_children_under, 18);
-  assert.match(requirementsOf('erdc'), /under 13, or age 13 through 17.*special circumstances.*unknown: estimate \$0/);
+  assert.match(requirementsOf('erdc'), /under 13, or age 13 through 17.*special circumstances.*unknown, estimate \$0/);
 });
 
 test('ERDC gives the starting and the ongoing income limits', () => {
@@ -521,6 +519,19 @@ test('ERDC gives the starting and the ongoing income limits', () => {
   for (const limit of ['$5,926', '$7,321', '$8,715', '$10,109', '$11,504', '$11,765', '$12,026']) {
     assert.ok(text.includes(limit), limit);
   }
+});
+
+test('the ERDC copay table gives the limits for a family of 4, and tops out at the exit limits', () => {
+  // https://www.oregon.gov/delc/programs/pages/copays-billing.aspx
+  const rows = programOf('erdc').benefit_schedule?.amounts ?? [];
+  const limits = (size: string) =>
+    rows.flatMap(({ condition, value }) => {
+      const limit = new RegExp(`(?:Under |; )${size}: \\$([\\d,]+)`).exec(condition)?.[1];
+      return limit ? [[value, Number(limit.replace(',', ''))]] : [];
+    });
+  assert.deepEqual(limits('4'), [[0, 2750], [5, 4125], [10, 4813], [20, 5500], [60, 6188], [120, 8715]]);
+  const top = ['2', '3', '4', '5', '6', '7', '8 or more'].map((size) => limits(size).at(-1)?.[1]);
+  assert.deepEqual(top, [5926, 7321, 8715, 10109, 11504, 11765, 12026]);
 });
 
 test('ERDC is open at any immigration status', () => {
@@ -1014,7 +1025,7 @@ test('Oregon Kids Credit labels its amounts 2025 and leaves income just over the
   // ORS 315.273(5) raises them each year; no official 2026 page existed on December 29, 2026.
   const text = requirementsOf('oregon-kids-credit');
   assert.match(text, /2025 figures.*\$26,550.*\$31,550/);
-  assert.match(text, /2026 figures were not published.*a little over \$31,550 is unknown, not no/);
+  assert.match(text, /2026 figures were not published.*a little over \$31,550 is unknown, estimate \$0/);
   assert.match(programOf('oregon-kids-credit').description, /2025/);
   assert.match(programOf('oregon-kids-credit').benefit_schedule?.description ?? '', /2025/);
 });
@@ -1401,10 +1412,17 @@ const UNASKED_FACTS: readonly UnaskedFact[] = [
   ['wic', '185% to 305%', /From 185% to 305% .*unknown.*a child under 5 can get OHP/],
   ['wic', 'above 305% without a disability', /Above 305% .*otherwise it is no, unless a child is in foster care or gets OHP or SNAP/],
   ['wic', 'above 305% with a disability', /Above 305% it is unknown, estimate \$0, when has_disability is true/],
+  ['erdc', 'above the exit limit', /Above the exit limit it is no, unless the family gets foster care, guardianship or other Child Welfare services/],
+  ['erdc', 'between the starting and exit limits', /Between the two limits it is unknown, estimate \$0/],
+  ['oregon-tanf', 'no child under 18 and no pregnancy', /With no child under 18 and no pregnancy it is no, unless an 18-year-old at home is in school full time/],
+  ['oregon-tanf', 'fails an income test with a child listed', /Otherwise it is no, unless, with a child listed .*raising a relative's child/],
+  ['oregon-tanf', 'fails an income test, someone 60 or older', /unknown, estimate \$0, .*below 185% .*child is listed and someone is 60 or older/],
+  ['oregon-tanf', 'fails an income test, a disability and no work', /unknown, estimate \$0, at any income when has_disability is true and employment_status shows no work/],
   ['summer-ebt', 'above 185%, not unhoused', /Above 185% .*otherwise it is no, unless the child gets SNAP, TANF or FDPIR, or is in foster care/],
   ['double-up-food-bucks', 'neither SNAP nor Summer EBT', /unknown when you found either one eligible, and no when both are no/],
   // The same three steps, for programs outside the owner's table
   ['snap', 'over the gross limit', /Otherwise it is no, unless the household gets TA-DVS/],
+  ['erdc', 'only teenagers, no disability', /Only children 13 through 17: unknown, estimate \$0, when has_disability is true; otherwise no, unless/],
   ['school-meals', 'no child listed', /With no child listed it is no, unless an 18-year-old at home is still in high school/],
   ['summer-ebt', 'no child listed', /With no child listed it is no, unless an 18-year-old at home is still in high school/],
 ];

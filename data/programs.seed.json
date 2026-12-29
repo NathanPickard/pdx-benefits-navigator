@@ -235,7 +235,7 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Helps families pay for child care while the adults work, go to school or are on medical leave, or while the family gets TANF or takes part in certain Child Welfare programs. ERDC has a waitlist: most new families join it when they apply.",
+    "description": "Helps families pay for child care while the adults work, go to school or are on medical leave, or while the family gets TANF or takes part in certain Child Welfare programs. Most new families join a waitlist when they apply.",
     "legal_basis": "ORS 329A",
     "estimated_annual_value": {
       "min": 8400,
@@ -250,19 +250,15 @@
       ],
       "citizenship_status": "any",
       "other_requirements": [
-        "Every parent or caretaker in the home needs ANY ONE of these activities: working (self-employment counts), going to school (college or job training, or high school or GED classes for a parent age 20 or younger), getting TANF, being on medical leave, or taking part in certain Child Welfare programs. A job is not required. The intake asks about one person's work only. With one adult in the home (household_size minus num_children is 1), an employed or self-employed answer is yes. With two or more adults, an employed or self-employed answer is unknown, because another parent's activity is not known: still estimate a value. Any other answer is unknown, never no, because the intake does not ask about school, TANF or medical leave: estimate $0 and say in reasoning, 'If you are in school, get TANF or are on medical leave, you can still qualify.' With two parents in the home, tell the family that both need an activity, unless one of them is physically or mentally unable to care for the child",
-        "The child must be under 13, or age 13 through 17 and in need of care because of special circumstances, such as a disability or a safety concern. When the only children are 13 through 17, this is unknown: estimate $0. It is no only when there is no child under 18",
-        "To start, household income must be under 200% of the federal poverty level. A family larger than 8 uses the limit for 8, which is $9,287 a month ($111,444 a year). A family that already gets ERDC keeps it up to 250% of the federal poverty level or 85% of state median income, whichever is higher: $5,926 a month for a family of 2, $7,321 for 3, $8,715 for 4, $10,109 for 5, $11,504 for 6, $11,765 for 7 and $12,026 for 8 or more. Families in certain Child Welfare programs have no ERDC income limit: those who get foster care, subsidized guardianship, Family Support Services or Child Abuse Prevention services now, or got Family Reunification services in the last 12 months. The intake does not ask whether a family already gets ERDC or takes part in these programs, so at or above the starting limit the income requirement is unknown, never no, at every income: estimate $0. Say in reasoning, 'If your family gets foster care, guardianship or other Child Welfare services, ask about ERDC: some of these families have no income limit.' Between the two limits, also say that a family already on ERDC can stay at this income",
+        "Every parent or caretaker in the home needs ANY ONE of these activities: working (self-employment counts), going to school (college, job training, or high school or GED classes for a parent age 20 or younger), getting TANF, medical leave, or certain Child Welfare programs. A job is not required. With one adult in the home (household_size minus num_children is 1), an employed or self-employed answer is yes. With two or more adults it is unknown, because the other parent's activity is not known; that alone does not lower the estimate: still estimate a value when income is under the starting limit and a child is under 13. Say that both parents need an activity, unless one is physically or mentally unable to care for the child. Any other answer is unknown: estimate $0 and say, 'If you are in school, get TANF or are on medical leave, you can still qualify'",
+        "The child must be under 13, or age 13 through 17 with special circumstances, such as a disability or a safety concern. Only children 13 through 17: unknown, estimate $0, when has_disability is true; otherwise no, unless the teenager has a disability or a safety concern. With no child under 18 it is no",
+        "To start, income must be under 200% of the federal poverty level (a family larger than 8 uses the limit for 8, which is $9,287 a month). A family already on ERDC keeps it up to the exit limit, 250% of the federal poverty level or 85% of state median income, whichever is higher: $5,926 a month for a family of 2, $7,321 for 3, $8,715 for 4, $10,109 for 5, $11,504 for 6, $11,765 for 7 and $12,026 for 8 or more. Between the two limits it is unknown, estimate $0: say that a family already on ERDC can stay. Above the exit limit it is no, unless the family gets foster care, guardianship or other Child Welfare services, which can have no income limit",
         "Children qualify regardless of immigration status",
-        "ERDC has an active waitlist (since November 2023). A family that applies now gets a place in line, not immediate help, and a place is not guaranteed. Two groups skip the waitlist when income is at or below 200% of the federal poverty level: families that get a TA-DVS (domestic violence) grant or got one in the last 3 months, and families referred by Child Welfare. Through December 31, 2026, families that get TANF or got it in the last 3 months, some families reapplying after their ERDC ended, and children in contracted slots with Baby Promise and certain Head Start programs also skip it; starting January 1, 2027, they do not. Monthly selections start in early 2027, and a selected family has 45 days to apply. Families must answer the yearly waitlist notice or they may be removed. Say in urgency_note that there is a waitlist and that applying now holds a place",
-        "The value is what ERDC can pay a licensed Portland provider for each child under 13, before the copay: use the median of estimated_annual_value for a child age 5 or younger and the minimum (part-time care) for a child age 6 through 12. Count at most four children"
+        "ERDC has an active waitlist: applying now holds a place, and a place is not guaranteed. Say so in urgency_note. At or below 200% of the federal poverty level, families with a TA-DVS (domestic violence) grant now or in the last 3 months and families referred by Child Welfare skip it. Through December 31, 2026, families that get TANF or got it in the last 3 months, some families reapplying, and children in Baby Promise or certain Head Start slots also skip it; starting January 1, 2027, they do not. Monthly selections start in early 2027, and a selected family has 45 days to apply. Answer the yearly waitlist notice to stay on the list",
+        "The value is what ERDC can pay a Portland provider before the copay. For each child under 13, use the median of estimated_annual_value at age 5 or younger and the minimum at age 6 through 12. Count at most four children"
       ]
     },
     "application_url": "https://www.oregon.gov/delc/programs/pages/erdc.aspx",
-    "info_urls": [
-      "https://www.oregon.gov/delc/programs/pages/copays-billing.aspx",
-      "https://www.oregon.gov/delc/programs/pages/rates.aspx"
-    ],
     "application_method": "online",
     "documents_required": [
       "Pay stubs or other proof of income",
@@ -271,175 +267,67 @@
     "processing_time": "New families usually go on a waitlist, and wait times vary. An interview is required",
     "renewal_cycle": "Once a year; start the renewal up to 45 days before your eligibility period ends",
     "contact_phone": "1-800-699-9075",
-    "contact_org": "ONE Customer Service (Oregon Department of Human Services); Oregon Department of Early Learning and Care (DELC)",
+    "contact_org": "ONE Customer Service (Oregon Department of Human Services)",
     "source_url": "https://www.oregon.gov/delc/programs/pages/erdc.aspx",
     "benefit_schedule": {
-      "description": "Monthly copay amounts by family size and countable monthly income",
+      "description": "Monthly copay by countable monthly income, with limits listed as family size: income. Use the first row whose limit for the family size is above the income",
       "unit": "usd_monthly",
       "kind": "copay",
       "amounts": [
         {
-          "condition": "Family of 2, income $0–$1,803.99",
+          "condition": "Under 2: $1,804; 3: $2,277; 4: $2,750; 5: $3,224; 6: $3,697; 7: $4,170; 8 or more: $4,644",
           "value": 0
         },
         {
-          "condition": "Family of 2, income $1,804–$2,704.99",
+          "condition": "Under 2: $2,705; 3: $3,415; 4: $4,125; 5: $4,835; 6: $5,545; 7: $6,255; 8 or more: $6,965",
           "value": 5
         },
         {
-          "condition": "Family of 2, income $2,705–$3,606.99",
+          "condition": "Under 2: $3,607; 3: $3,985; 4: $4,813; 5: $5,641; 6: $6,470; 7: $7,298; 8 or more: $8,126",
           "value": 10
         },
         {
-          "condition": "Family of 2, income $3,607–$4,057.99",
-          "value": 40
-        },
-        {
-          "condition": "Family of 2, income $4,058–$5,925.99",
-          "value": 100
-        },
-        {
-          "condition": "Family of 3, income $0–$2,276.99",
-          "value": 0
-        },
-        {
-          "condition": "Family of 3, income $2,277–$3,414.99",
-          "value": 5
-        },
-        {
-          "condition": "Family of 3, income $3,415–$3,984.99",
-          "value": 10
-        },
-        {
-          "condition": "Family of 3, income $3,985–$4,553.99",
+          "condition": "Under 3: $4,554",
           "value": 15
         },
         {
-          "condition": "Family of 3, income $4,554–$5,122.99",
-          "value": 50
-        },
-        {
-          "condition": "Family of 3, income $5,123–$7,320.99",
-          "value": 110
-        },
-        {
-          "condition": "Family of 4, income $0–$2,749.99",
-          "value": 0
-        },
-        {
-          "condition": "Family of 4, income $2,750–$4,124.99",
-          "value": 5
-        },
-        {
-          "condition": "Family of 4, income $4,125–$4,812.99",
-          "value": 10
-        },
-        {
-          "condition": "Family of 4, income $4,813–$5,499.99",
+          "condition": "Under 4: $5,500",
           "value": 20
         },
         {
-          "condition": "Family of 4, income $5,500–$6,187.99",
+          "condition": "Under 5: $6,447; 6: $7,394; 7: $8,340; 8 or more: $9,287",
+          "value": 25
+        },
+        {
+          "condition": "Under 2: $4,058",
+          "value": 40
+        },
+        {
+          "condition": "Under 3: $5,123",
+          "value": 50
+        },
+        {
+          "condition": "Under 4: $6,188",
           "value": 60
         },
         {
-          "condition": "Family of 4, income $6,188–$8,714.99",
+          "condition": "Under 5: $7,253; 6: $8,318; 7: $9,383; 8 or more: $10,448",
+          "value": 70
+        },
+        {
+          "condition": "Under 2: $5,926",
+          "value": 100
+        },
+        {
+          "condition": "Under 3: $7,321",
+          "value": 110
+        },
+        {
+          "condition": "Under 4: $8,715",
           "value": 120
         },
         {
-          "condition": "Family of 5, income $0–$3,223.99",
-          "value": 0
-        },
-        {
-          "condition": "Family of 5, income $3,224–$4,834.99",
-          "value": 5
-        },
-        {
-          "condition": "Family of 5, income $4,835–$5,640.99",
-          "value": 10
-        },
-        {
-          "condition": "Family of 5, income $5,641–$6,446.99",
-          "value": 25
-        },
-        {
-          "condition": "Family of 5, income $6,447–$7,252.99",
-          "value": 70
-        },
-        {
-          "condition": "Family of 5, income $7,253–$10,108.99",
-          "value": 130
-        },
-        {
-          "condition": "Family of 6, income $0–$3,696.99",
-          "value": 0
-        },
-        {
-          "condition": "Family of 6, income $3,697–$5,544.99",
-          "value": 5
-        },
-        {
-          "condition": "Family of 6, income $5,545–$6,469.99",
-          "value": 10
-        },
-        {
-          "condition": "Family of 6, income $6,470–$7,393.99",
-          "value": 25
-        },
-        {
-          "condition": "Family of 6, income $7,394–$8,317.99",
-          "value": 70
-        },
-        {
-          "condition": "Family of 6, income $8,318–$11,503.99",
-          "value": 130
-        },
-        {
-          "condition": "Family of 7, income $0–$4,169.99",
-          "value": 0
-        },
-        {
-          "condition": "Family of 7, income $4,170–$6,254.99",
-          "value": 5
-        },
-        {
-          "condition": "Family of 7, income $6,255–$7,297.99",
-          "value": 10
-        },
-        {
-          "condition": "Family of 7, income $7,298–$8,339.99",
-          "value": 25
-        },
-        {
-          "condition": "Family of 7, income $8,340–$9,382.99",
-          "value": 70
-        },
-        {
-          "condition": "Family of 7, income $9,383–$11,764.99",
-          "value": 130
-        },
-        {
-          "condition": "Family of 8 or more, income $0–$4,643.99",
-          "value": 0
-        },
-        {
-          "condition": "Family of 8 or more, income $4,644–$6,964.99",
-          "value": 5
-        },
-        {
-          "condition": "Family of 8 or more, income $6,965–$8,125.99",
-          "value": 10
-        },
-        {
-          "condition": "Family of 8 or more, income $8,126–$9,286.99",
-          "value": 25
-        },
-        {
-          "condition": "Family of 8 or more, income $9,287–$10,447.99",
-          "value": 70
-        },
-        {
-          "condition": "Family of 8 or more, income $10,448–$12,025.99",
+          "condition": "Under 5: $10,109; 6: $11,504; 7: $11,765; 8 or more: $12,026",
           "value": 130
         }
       ]
@@ -454,7 +342,7 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Refundable Oregon tax credit for people who work and have low to moderate income: 14% of the federal Earned Income Tax Credit for 2026, or 17% with a dependent under age 3. People who file with an ITIN can get it too.",
+    "description": "Refundable Oregon tax credit for people who work and have low to moderate income: 14% of the federal Earned Income Tax Credit for 2026, or 17% with a dependent under age 3.",
     "legal_basis": "ORS 315.266",
     "estimated_annual_value": {
       "min": 1,
@@ -468,18 +356,15 @@
       "employment_required": true,
       "other_requirements": [
         "Tax year 2026 (returns filed in 2027): the credit is 14% of the federal Earned Income Tax Credit, or 17% with a dependent under 3 on December 31, 2026. A 2025 return still pays 9% or 12%. Must file an Oregon return",
-        "Income limit by number of children, NOT a flat cap and NOT the federal poverty level (tax year 2026): no children $19,540; one child $51,593; two children $58,629; three or more children $62,974. Married couples filing jointly: $26,820, $58,863, $65,899, $70,244. The intake does not ask marital status: use the first set, and only if a household with two or more adults falls between the two limits treat the filing status as unknown",
-        "Requires earned income (wages or self-employment) during the tax year. The intake asks only current employment status. If $0 income or retired, mark it \"no\"; if employed or self-employed with income above $0, mark it \"yes\"; if unemployed or disabled with income above $0, mark it \"unknown\", keep confidence low, and say the credit applies only if part of that income was earned from work this year",
-        "With no children, the worker must be age 25 to 64. The intake does not ask this: treat it as something to confirm, not a reason to rule the credit out or withhold the estimate. This applies to the age check only",
-        "Someone who misses the federal credit only because they or a family member have no Social Security number valid for work can still claim the Oregon credit with an ITIN (Schedule OR-EIC-ITIN)",
+        "Income limit by number of children, not a percent of the federal poverty level: no children $19,540; one child $51,593; two children $58,629; three or more children $62,974. Married couples filing jointly: $26,820, $58,863, $65,899, $70,244. The intake does not ask marital status: use the first set, and only if a household with two or more adults falls between the two limits treat the filing status as unknown",
+        "Requires earned income (wages or self-employment) during the tax year. If $0 income or retired, mark it \"no\" (retired with income: unless part of it was earned from work this year); if employed or self-employed with income above $0, mark it \"yes\"; if unemployed or disabled with income above $0, mark it \"unknown\", and say the credit applies only if part of that income was earned from work this year",
+        "With no children, the worker must be age 25 to 64: name it as something to confirm, and do not rule the credit out or withhold the estimate. This applies to the age check only",
+        "Someone who misses the federal credit only for lack of a Social Security number valid for work can still claim this one with an ITIN (Schedule OR-EIC-ITIN)",
         "Largest Oregon credit: $93 with no children, $620 with one child ($753 with a dependent under 3), $1,024 with two ($1,244), $1,152 with three or more ($1,399)",
-        "To estimate a smaller credit, compute the federal credit and take 14% or 17%; do not guess. Treat the intake income as both earned income and adjusted gross income. Largest federal credit: no children $664, one child $4,427, two children $7,316, three or more children $8,231. While earned income is under $8,680 no children, $13,020 one child, $18,290 two or more, the federal credit is earned income times 7.65% no children, 34% one child, 40% two children, 45% three or more. Above $10,860 with no children and $23,890 with children ($18,140 and $31,160 for married filing jointly), it is the largest credit minus this rate times the income over that point: 7.65% no children, 15.98% one child, 21.06% two or more. Example: two children, $48,000, not married: $7,316 minus 21.06% of $24,110 = $2,238 federal, so about $313 Oregon"
+        "To estimate a smaller credit, compute the federal credit and take 14% or 17%. Treat the intake income as both earned income and adjusted gross income. Largest federal credit: no children $664, one child $4,427, two children $7,316, three or more children $8,231. While earned income is under $8,680 no children, $13,020 one child, $18,290 two or more, the federal credit is earned income times 7.65% no children, 34% one child, 40% two children, 45% three or more. Above $10,860 with no children and $23,890 with children ($18,140 and $31,160 for married filing jointly), it is the largest credit minus this rate times the income over that point: 7.65% no children, 15.98% one child, 21.06% two or more. Example: two children, $48,000, not married: $7,316 minus 21.06% of $24,110 = $2,238 federal, so about $313 Oregon"
       ]
     },
     "application_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
-    "info_urls": [
-      "https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables"
-    ],
     "application_method": "online",
     "documents_required": [
       "W-2s",
@@ -1217,9 +1102,8 @@
         "multnomah"
       ],
       "other_requirements": [
-        "SUN Community Schools are open to people of all ages, with a focus on students in the immediate school community. Never mark a household no because it has no children: adults can use food pantries, English and computer classes, and recreation at many sites",
-        "Some services have their own eligibility rules, and not every school is a SUN Community School. The intake does not ask which school is nearby, so this is unknown for every household. With a child age 5 through 17, still estimate a value. With no child that age, estimate $0, because the county publishes a cost only for children, and name the adult programs in reasoning",
-        "The value is what the county spends for each child served: $741 a year for each child age 5 through 17"
+        "SUN Community Schools are open to people of all ages, with a focus on students. Never mark a household no because it has no children: adults can use food pantries, English and computer classes, and recreation at many sites",
+        "Some services have their own rules, and not every school is a SUN Community School. The intake does not ask which school is nearby, so this is unknown for every household. With a child age 5 through 17, still estimate a value: $741 a year, what the county spends, for each one. With no child that age, estimate $0 and name the adult programs in reasoning"
       ]
     },
     "application_url": "https://multco.us/programs/sun-community-schools",
@@ -1236,50 +1120,17 @@
       "unit": "usd_annual",
       "amounts": [
         {
-          "condition": "1 school-aged child",
+          "condition": "Each school-aged child",
           "value": 741
         },
         {
-          "condition": "2 school-aged children",
-          "value": 1482
-        },
-        {
-          "condition": "3 school-aged children",
-          "value": 2223
-        },
-        {
-          "condition": "4 school-aged children",
-          "value": 2964
-        },
-        {
-          "condition": "5 school-aged children",
-          "value": 3705
-        },
-        {
-          "condition": "6 school-aged children",
-          "value": 4446
-        },
-        {
-          "condition": "7 school-aged children",
-          "value": 5187
-        },
-        {
-          "condition": "8 school-aged children",
-          "value": 5928
-        },
-        {
-          "condition": "9 school-aged children",
-          "value": 6669
-        },
-        {
-          "condition": "10 school-aged children",
+          "condition": "10 school-aged children (the most the intake accepts)",
           "value": 7410
         }
       ]
     },
     "info_urls": [
-      "https://multco.us/file/sun_community_school_contact_list-0/download",
-      "https://multco.us/programs/sun-service-system"
+      "https://multco.us/file/sun_community_school_contact_list-0/download"
     ],
     "last_verified": "2026-12-29"
   },
@@ -1449,15 +1300,15 @@
     "jurisdiction": "multnomah",
     "hidden_gem": true,
     "urgency": "time_sensitive",
-    "description": "Tuition-free, culturally responsive preschool for 3- and 4-year-olds whose parent or legal guardian lives in Multnomah County. There is no income test — any family meeting the age and residency requirements may apply. Funded by a county personal income tax on high earners.",
-    "legal_basis": "Multnomah County Measure 26-214 (Nov 2020); Preschool for All Personal Income Tax (eff. Jan 1, 2021)",
+    "description": "Tuition-free preschool for 3- and 4-year-olds whose parent or legal guardian lives in Multnomah County. There is no income test. Funded by a county personal income tax on high earners.",
+    "legal_basis": "Multnomah County Measure 26-214 (Nov 2020)",
     "estimated_annual_value": {
       "min": 18228,
       "max": 26004,
       "median": 22116
     },
     "benefit_schedule": {
-      "description": "What the county pays a provider for one free seat, 2026-27 (fiscal year 2027). School day means at least 6 hours a day during the school year; full day means at least 10 hours a day all year.",
+      "description": "What the county pays a provider for one free seat, 2026-27. School day: at least 6 hours a day during the school year; full day: at least 10 hours a day all year.",
       "unit": "usd_annual",
       "amounts": [
         {
@@ -1483,19 +1334,13 @@
         "multnomah"
       ],
       "other_requirements": [
-        "The child must be 3 or 4 years old on September 1 of the preschool year (September 1, 2026, for 2026-27), so only the age on that date counts. The intake gives ages now, not birthdays. A child who is 4 now is yes. A child who is 3 now is yes, but the estimate applies to 2026-27 only if the child was 3 by September 1, 2026: say so in reasoning. If the child turned 3 after that date, the family applies for 2027-28 instead: say so in next_steps. When the only child in range is 5 now, this is unknown, because a child who turned 5 after September 1, 2026, still qualifies for 2026-27: estimate $0 until the family confirms the birthday. When the only child in range is 2 now, it is unknown and the estimate is $0: a child who turns 3 by September 1, 2027, can apply for 2027-28. With no child age 2 through 5, it is no",
-        "A parent or legal guardian must live in Multnomah County",
-        "There is no income requirement: families qualify at any income",
-        "Applications for the 2026-27 school year are open through January 25, 2027 (second application period). Seats were still available as of December 29, 2026. Offers go out about every two weeks while seats remain, and families have one week to accept. Placements are not first come, first served, and a child who is not placed goes on the waitlist for the preschools the family chose",
-        "After January 25, 2027, families apply in the next application period; check multco.us/programs/preschool-all for the dates. The first period for 2026-27 ran April 6 to May 14, 2026",
-        "Families choose up to eight preschools. Portland Public Schools and KairosPDX have their own applications, and some school district sites require living in that district. Put this in next_steps; do not list it as a requirement",
-        "The value is what the county pays for one free seat. The intake does not ask which schedule the family wants, so use the median of estimated_annual_value for each child who qualifies now, and count at most two children"
+        "The child must be 3 or 4 years old on September 1 of the preschool year (September 1, 2026, for 2026-27). The intake gives ages now, not birthdays. A child who is 4 now is yes. A child who is 3 now is yes, but the estimate applies to 2026-27 only if the child was 3 by September 1, 2026: say so in reasoning, and in next_steps that a child who turned 3 later applies for 2027-28. When the only child in range is 5 now, this is unknown, estimate $0: a child who turned 5 after September 1, 2026, still qualifies for 2026-27. When the only child in range is 2 now, it is unknown, estimate $0: a child who turns 3 by September 1, 2027, can apply for 2027-28. With no child age 2 through 5, it is no",
+        "Applications for 2026-27 are open through January 25, 2027; after that, families apply in the next period (multco.us/programs/preschool-all). Seats were still available as of December 29, 2026. Families have one week to accept an offer. Placements are not first come, first served, and a child who is not placed goes on a waitlist",
+        "Next step: choose up to eight preschools. Portland Public Schools and KairosPDX have their own applications, and some school district sites require living in that district",
+        "The value is what the county pays for one free seat: use the median of estimated_annual_value for each child who qualifies now, and count at most two children"
       ]
     },
     "application_url": "https://pfa.multco.us/",
-    "info_urls": [
-      "https://multco.us/info/families-preschool-all"
-    ],
     "application_method": "online",
     "documents_required": [
       "Child's date of birth documentation",
@@ -1607,7 +1452,7 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Monthly cash assistance for Oregon families with children (or pregnant individuals) who have little or no income. State-administered, federally funded; benefits load onto an Oregon Trail EBT card, plus a clothing allowance three times a year.",
+    "description": "Monthly cash assistance for Oregon families with children (or pregnant individuals) who have little or no income, paid on an Oregon Trail EBT card, plus a clothing allowance totaling $270 a year.",
     "legal_basis": "42 U.S.C. § 601 et seq.; ORS 412; OAR 461-155-0030",
     "estimated_annual_value": {
       "min": 120,
@@ -1615,7 +1460,7 @@
       "median": 6072
     },
     "benefit_schedule": {
-      "description": "Maximum monthly TANF payment by household size, for a household that includes an adult (OAR 461-155-0030 payment standard). For a household larger than 10, add $110 per month for each additional person. The payment is this amount minus income after the 50% earnings deduction; a household with no income gets the full amount.",
+      "description": "Maximum monthly TANF payment by household size, for a household that includes an adult. Add $110 for each person above 10.",
       "unit": "usd_monthly",
       "amounts": [
         {
@@ -1666,26 +1511,17 @@
         "oregon"
       ],
       "other_requirements": [
-        "The household must have EITHER a dependent child (under 18, or under 19 and in school full time) living with a parent or other relative who cares for them OR a pregnant member OR a person 18 or younger who heads the household. A child under 18 is yes. A pregnant person with no other children qualifies only from the calendar month before the month the baby is due, and the intake does not ask the due date, so that is unknown. The intake accepts child ages only through 17, so a household of 2 or more with no child listed and no pregnancy is unknown: estimate $0 and ask in next_steps whether an 18-year-old in the home is in school full time. A household of 1 with no pregnancy is no; say in reasoning that a person 18 or younger who heads their own household can apply",
-        "Income must pass two monthly tests; divide annual_income by 12 to compare. First, countable income before deductions must be below the first limit for the household size: $345 for 1, $499 for 2, $616 for 3, $795 for 4, $932 for 5, $1,060 for 6, $1,206 for 7, $1,346 for 8, $1,450 for 9, $1,622 for 10, plus $172 for each additional person. Second, income after subtracting 50% of gross earnings (wages and self-employment) must be below the second limit: $326 for 1, $416 for 2, $485 for 3, $595 for 4, $695 for 5, $796 for 6, $886 for 7, $976 for 8, $1,039 for 9, $1,150 for 10, plus $110 for each additional person. An income equal to a limit fails",
-        "Reading the income tests from the intake: when employment_status shows the income is from work, halve it for the second test. When the source of the income is not clear and only the full amount would fail the second test, the requirement is unknown. For a household of 2 or more that fails either test with income below 185% of the federal poverty level, the requirement is unknown, not no: estimate $0. A relative other than a parent, at any age, can apply for the child alone up to that income, and a family already on TANF that has earnings is tested against twice its benefit_schedule amount, but the intake does not show either one. When a child is listed, say in reasoning, 'If you are raising a relative's child and are not the parent, you can apply for the child alone.' At or above 185% of the federal poverty level it is no",
-        "One exception applies at any income: when a member has a disability and employment_status shows no work, the income may be SSI, which does not count when the person who gets it is left out of the TANF group. Treat a failed income test as unknown, not no, and estimate $0. A household of 1 that fails an income test is otherwise no, unless the income is from work and below $678 a month, the limit for one person already on TANF: then it is unknown, estimate $0",
-        "The payment standard in benefit_schedule sets the amount, not eligibility. The monthly payment is the payment standard minus income after the 50% earnings deduction, and nothing is paid when that is under $10",
-        "When only the child is in the TANF group (a relative applying for the child alone, or a parent on SSI), benefit_schedule does not apply and the payment is much smaller: 1 child gets $228 a month in a household of 2, $180 in a household of 3 or $167 in a household of 4; 2 children get $348 in a household of 3 or $322 in a household of 4. Name that amount in reasoning, never a benefit_schedule row",
-        "Resource limit: $10,000 for new and current recipients. The rule that sets it is temporary and runs through March 28, 2027; after that date, confirm the limit with ODHS. The intake does not ask about savings, so mention the limit in next_steps and do not mark it no",
-        "Immigration status: a citizen or a green card holder ('lpr') is yes, with no 5-year wait. When the intake answer is 'other' or 'prefer_not_say', the requirement is unknown, never no: refugees, people granted asylum or withholding of removal, Cuban or Haitian entrants, trafficking victims and their families, people granted parole for at least one year, certain Afghan and Ukrainian parolees, battered spouses and children, COFA citizens (Micronesia, the Marshall Islands and Palau), and noncitizens facing domestic violence can qualify. Status is checked for each person, so citizen children can qualify when a parent does not",
-        "An adult can get TANF for 60 months in total, counting months in other states. After that the adult is removed, but the rest of the family can continue. Most adults must take part in the JOBS program",
-        "A family with an enrolled member of the Confederated Tribes of Siletz Indians applies to the Siletz Tribe's own TANF program first, not to ODHS, unless there is a safety concern. The intake does not ask about tribal membership, so put this in next_steps and do not list it as a requirement",
-        "Families who stay eligible may also get a clothing allowance totaling $270 a year, paid in May, August and November"
+        "The household must have EITHER a dependent child (under 18, or under 19 and in school full time) living with a parent or other relative who cares for them OR a pregnant member OR a person 18 or younger who heads the household. A child under 18 is yes. A pregnant person with no other children is unknown, because that counts only from the calendar month before the due month. With no child under 18 and no pregnancy it is no, unless an 18-year-old at home is in school full time (for a household of 1: unless they are 18 or younger)",
+        "Income must pass two monthly tests; divide annual_income by 12. First, countable income before deductions must be below: $345 for 1, $499 for 2, $616 for 3, $795 for 4, $932 for 5, $1,060 for 6, $1,206 for 7, $1,346 for 8, $1,450 for 9, $1,622 for 10, plus $172 for each additional person. Second, income after subtracting 50% of gross earnings (wages and self-employment) must be below: $326 for 1, $416 for 2, $485 for 3, $595 for 4, $695 for 5, $796 for 6, $886 for 7, $976 for 8, $1,039 for 9, $1,150 for 10, plus $110 for each additional person. When employment_status shows the income is from work, halve it for the second test. When the source is not clear and only the full amount would fail the second test, this is unknown",
+        "When income fails a test, it is unknown, estimate $0, at any income when has_disability is true and employment_status shows no work, because SSI does not count when the person who gets it is left out of the TANF group; and unknown, estimate $0, below 185% of the federal poverty level when a child is listed and someone is 60 or older, because a relative who is not the parent can apply for the child alone up to that income. Otherwise it is no, unless, with a child listed and income below 185%, they are raising a relative's child and are not the parent, or the family already gets TANF and its earnings are below twice its benefit_schedule amount",
+        "The payment is the benefit_schedule amount minus income after the 50% earnings deduction; under $10 a month nothing is paid. When only the child is in the TANF group (a relative applying for the child alone, or a parent on SSI), benefit_schedule does not apply: 1 child gets $228 a month in a household of 2, $180 in a household of 3 or $167 in a household of 4; 2 children get $348 in a household of 3 or $322 in a household of 4; for other sizes ODHS confirms the amount",
+        "Next step: confirm savings are under the $10,000 resource limit (the rule runs through March 28, 2027)",
+        "Immigration status is checked for each person, so citizen children can qualify when a parent does not. 'citizen' or 'lpr' is yes, with no 5-year wait. 'other' or 'prefer_not_say' is unknown: refugees, people granted asylum or withholding of removal, Cuban or Haitian entrants, trafficking victims, people granted parole for at least one year, COFA citizens (Micronesia, the Marshall Islands and Palau) and noncitizens facing domestic violence can qualify",
+        "An adult can get TANF for 60 months in total, counting other states; after that the rest of the family can continue. Most adults must take part in the JOBS program",
+        "Next step for an enrolled member of the Confederated Tribes of Siletz Indians: the family applies to the Siletz Tribe's own TANF program first, unless there is a safety concern"
       ]
     },
     "application_url": "https://benefits.oregon.gov",
-    "info_urls": [
-      "https://www.oregon.gov/odhs/cash/pages/tanf.aspx",
-      "https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf",
-      "https://ch461rules.odhs.oregon.gov/rules/461-160-0015.pdf",
-      "https://ch461rules.odhs.oregon.gov/rules/461-120-0125.pdf"
-    ],
     "application_method": "online",
     "documents_required": [
       "Photo ID",
@@ -1748,18 +1584,14 @@
         "oregon"
       ],
       "other_requirements": [
-        "Tax year 2025 figures: the full credit is $1,050 per child at modified adjusted gross income of $26,550 or less, and $0 at $31,550. In between, it shrinks by the share of $5,000 that the income is over $26,550 (at $30,000: $326 per child). The limit is the same for every filing status and household size — NOT a percent of the federal poverty level",
-        "Oregon raises these amounts for inflation, and 2026 figures were not published as of December 29, 2026: use the 2025 ones and say so; income a little over $31,550 is unknown, not no, with an estimate of $0",
-        "Count only children who are age 5 or younger on December 31 of the tax year and lived with the filer for more than half the year, up to five children. A child who turned 6 after December 31, 2026 still counts on a 2026 return, so in 2027 a child who is 6 is unknown, not no",
+        "Tax year 2025 figures: the full credit is $1,050 per child at modified adjusted gross income of $26,550 or less, and $0 at $31,550, for every filing status and household size. In between, it shrinks by the share of $5,000 that the income is over $26,550 (at $30,000: $326 per child)",
+        "Oregon raises these amounts for inflation, and 2026 figures were not published as of December 29, 2026: use the 2025 ones and say so. Income a little over $31,550 is unknown, estimate $0",
+        "Count only children age 5 or younger on December 31 of the tax year who lived with the filer for more than half the year, up to five. A child who turned 6 after December 31, 2026 still counts on a 2026 return, so in 2027 a child who is 6 is unknown",
         "No earned income is required: a household with no income still qualifies",
-        "Must file an Oregon personal income tax return; married filing separately does not qualify",
-        "Filers and children with an ITIN qualify"
+        "Must file an Oregon personal income tax return; married filing separately does not qualify. Filers and children with an ITIN qualify"
       ]
     },
     "application_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
-    "info_urls": [
-      "https://www.oregonlegislature.gov/bills_laws/ors/ors315.html"
-    ],
     "application_method": "online",
     "documents_required": [
       "Social Security number or ITIN for you and each child",
