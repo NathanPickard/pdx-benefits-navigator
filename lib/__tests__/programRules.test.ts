@@ -747,6 +747,20 @@ test('inclusionary housing tests income only and is open to people who do not re
   assert.equal(programOf('inclusionary-housing').contact_phone, '503-823-9042');
 });
 
+test('inclusionary housing is open to people who live outside Portland now', () => {
+  // https://www.portland.gov/policies/housing/program-specific-administrative-rules/hou-304-inclusionary-housing-program:
+  // owners check income before move-in; no rule covers where the applicant lives now.
+  assert.equal(programOf('inclusionary-housing').eligibility.must_reside_in, undefined);
+  assert.match(
+    requirementsOf('inclusionary-housing'),
+    /apartments are in Portland, but applicants do not have to live in Portland already/,
+  );
+});
+
+test('inclusionary housing shows a homeowner no saving, because they pay no market rent', () => {
+  assert.match(requirementsOf('inclusionary-housing'), /owns its home can qualify, but estimate \$0/);
+});
+
 test('inclusionary housing treats an open unit as unknown and still gives an estimate', () => {
   // https://www.portland.gov/phb/inclusionary-housing: a list of buildings, no central application
   assert.match(
@@ -770,7 +784,11 @@ test('inclusionary housing savings are HUD fair market rent minus the 60% rent l
   });
   // The 80% limit is above HUD's rent for a studio to three bedrooms, so it saves nothing there.
   assert.ok(rentLimit80.slice(0, 4).every((limit, i) => limit > fairMarketRent[i]));
-  assert.match(requirementsOf('inclusionary-housing'), /Above 60%.*estimate \$0/);
+  // On four bedrooms, the size for six or more people, it is a little below.
+  const text = requirementsOf('inclusionary-housing');
+  const saving80 = (fairMarketRent[4] - rentLimit80[4]) * 12;
+  assert.match(text, /Above 60%.*estimate \$0 for up to five people/);
+  assert.ok(text.includes(`$${saving80.toLocaleString('en-US')} for six or more`));
 });
 
 // ──── Community Energy Project ────

@@ -821,9 +821,19 @@
     "url": "https://www.portland.gov/phb/inclusionary-housing/affordability-requirements",
     "checked_on": "2026-12-29",
     "changes_on": "2027-05-01",
-    "expect": ["Program eligibility is determined using income limits", "2026 Maximum Monthly Rent", "$1,348", "$1,444", "$1,732", "$2,001", "$2,233"],
+    "expect": ["Program eligibility is determined using income limits", "2026 Maximum Monthly Rent", "$1,348", "$1,444", "$1,732", "$2,001", "$2,233", "$2,977"],
     "check": "auto",
-    "method": "Yearly saving = (HUD FY 2027 fair market rent - 2026 rent limit at 60% of median) x 12: studio (1,527 - 1,348), 1 bedroom (1,633 - 1,444), 2 bedrooms (1,878 - 1,732), 3 bedrooms (2,550 - 2,001), 4 bedrooms (3,069 - 2,233). Minimum $0 because the 80% limits are above fair market rent for a studio to 3 bedrooms. Median is the 1-bedroom saving. Household sizes follow the city chart (1, 1.5, 3, 4.5 and 6 people for 0 to 4 bedrooms)."
+    "method": "Yearly saving = (HUD FY 2027 fair market rent - 2026 rent limit at 60% of median) x 12: studio (1,527 - 1,348), 1 bedroom (1,633 - 1,444), 2 bedrooms (1,878 - 1,732), 3 bedrooms (2,550 - 2,001), 4 bedrooms (3,069 - 2,233). Minimum $0 because the 80% limits are above fair market rent for a studio to 3 bedrooms. A 4-bedroom 80% unit saves (3,069 - 2,977) x 12 = $1,104. Median is the 1-bedroom saving. Household sizes follow the city chart (1, 1.5, 3, 4.5 and 6 people for 0 to 4 bedrooms)."
+  },
+  {
+    "id": "inclusionary-housing-rules",
+    "covers": ["inclusionary-housing.eligibility"],
+    "url": "https://www.portland.gov/policies/housing/program-specific-administrative-rules/hou-304-inclusionary-housing-program",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Owner must verify renter income prior to move-in"],
+    "check": "auto",
+    "method": "Read for a rule on where renters live before they apply; there is none. Only homes bought through the program have a residence rule."
   },
   {
     "id": "inclusionary-housing-market-rent",
@@ -831,7 +841,7 @@
     "url": "https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY2027_FMR_Schedule.pdf",
     "checked_on": "2026-12-29",
     "changes_on": "2027-10-01",
-    "expect": ["Portland-Vancouver-Hillsboro, OR-WA MSA"],
+    "expect": ["Portland-Vancouver-Hillsboro, OR-WA MSA", "1527 1633 1878 2550 3069"],
     "check": "auto"
   },
   {

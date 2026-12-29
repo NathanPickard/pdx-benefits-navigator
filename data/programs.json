@@ -1045,13 +1045,10 @@
     "eligibility": {
       "income_basis": "ami",
       "income_max_pct": 80,
-      "must_reside_in": [
-        "portland"
-      ],
       "other_requirements": [
-        "Units are set aside for households at or below 60% of median family income, or at or below 80%, checked when the lease starts — NOT the federal poverty level. A household does not have to be renting now",
+        "Units are set aside for households at or below 60% of median family income, or at or below 80%, checked when the lease starts — NOT the federal poverty level. The apartments are in Portland, but applicants do not have to live in Portland already or be renting now",
         "There is no central application: find buildings on the Portland Housing Bureau's unit list and apply to each one. Whether a unit is open is always unknown, because each building fills its own units; report that as unknown and still give the estimate",
-        "The estimate is the yearly saving in a 60% unit compared with HUD's typical rent for the area: use the schedule row for the household size. Above 60% of median income, estimate $0 and say why: the rent limit on an 80% unit is not below HUD's typical rent for a studio to a three-bedroom home. Actual rents differ by building",
+        "The estimate is the yearly saving in a 60% unit compared with HUD's typical rent for the area: use the schedule row for the household size. Above 60% of median income, estimate $0 for up to five people and say why: the rent limit on an 80% unit is not below HUD's typical rent for a studio to a three-bedroom home. Estimate $1,104 for six or more people (a four-bedroom 80% unit). A household that owns its home can qualify, but estimate $0, because the saving is measured against market rent. Actual rents differ by building",
         "Also possible: buying a home through the program, which has its own income and savings limits"
       ]
     },
