@@ -24,6 +24,7 @@ import {
   type Effort,
 } from './eligibility';
 import { AnalysisOutputSchema, parseAnalysis } from './eligibilitySchema';
+import { todayInPortland } from './today';
 import type { AnalysisOutput, IntakeData } from '@/types/program';
 
 function makeClient(apiKey: string): Anthropic {
@@ -62,6 +63,8 @@ export interface RequestUsage {
 export interface AnalysisOptions {
   model?: string;
   effort?: Effort;
+  /** The date the analysis is for, as YYYY-MM-DD. Defaults to today in Portland. */
+  today?: string;
   /**
    * Called once per API request that started streaming, including ones that
    * failed or were retried. A callback rather than a stream event, so the UI
@@ -118,6 +121,14 @@ function finalize(parsed: AnalysisOutput): AnalysisOutput {
   return recomputeTotals(derived);
 }
 
+/**
+ * The user message for one analysis. The date goes here, not in the system
+ * prompt, so the cached prompt stays the same from day to day.
+ */
+export function buildAnalysisMessage(intake: IntakeData, today: string): string {
+  return `Today's date: ${today}\n\nAnalyze eligibility for this Portland resident:\n\n${JSON.stringify(intake, null, 2)}`;
+}
+
 interface StreamAttemptResult {
   parsed: AnalysisOutput;
   stopReason: string | null;
@@ -141,7 +152,12 @@ function toRequestUsage(usage: Anthropic.Usage): RequestUsage {
 async function* runStreamAttempt(
   anthropic: Anthropic,
   intake: IntakeData,
-  { model = ELIGIBILITY_MODEL, effort = ELIGIBILITY_EFFORT, onRequestUsage }: AnalysisOptions,
+  {
+    model = ELIGIBILITY_MODEL,
+    effort = ELIGIBILITY_EFFORT,
+    today = todayInPortland(),
+    onRequestUsage,
+  }: AnalysisOptions,
   seenIds: Set<string>
 ): AsyncGenerator<AnalyzeStreamEvent, StreamAttemptResult> {
   const stream = anthropic.messages.stream({
@@ -162,7 +178,7 @@ async function* runStreamAttempt(
     messages: [
       {
         role: 'user',
-        content: `Analyze eligibility for this Portland resident:\n\n${JSON.stringify(intake, null, 2)}`,
+        content: buildAnalysisMessage(intake, today),
       },
     ],
     output_config: {

@@ -523,6 +523,13 @@ test('the prompt puts a rare exception in the detail the near-miss list shows', 
   assert.match(rare, /Programs you just missed/);
 });
 
+test("the prompt compares dated rules and deadlines with today's date", () => {
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /The user message starts with today's date in Portland/);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /"as of" date in the program data is when that fact was checked, not today/);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /Compare every window and deadline with today's date/);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /Never tell someone to apply in a window that has closed/);
+});
+
 test('the prompt keeps the rules that any "no" excludes and enrollment is unknown', () => {
   assert.match(ELIGIBILITY_SYSTEM_PROMPT, /Set "eligible" = true unless ANY requirement has met="no"/);
   assert.match(ELIGIBILITY_SYSTEM_PROMPT, /"unknown" when you found it eligible but the intake does not confirm enrollment/);

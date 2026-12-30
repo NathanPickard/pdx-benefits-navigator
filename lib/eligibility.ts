@@ -78,6 +78,8 @@ ${JSON.stringify(programs, null, 2)}
 
 ==== ANALYSIS INSTRUCTIONS ====
 
+The user message starts with today's date in Portland. An "as of" date in the program data is when that fact was checked, not today. When a rule or amount changes on a set date, use the one in effect today. Compare every window and deadline with today's date. Never tell someone to apply in a window that has closed; say when the next one opens, if the program data says so.
+
 1. For EVERY program, evaluate eligibility against intake data. Do not skip any. "matches" must contain exactly one entry for each of the ${(programs as Program[]).length} programs in the database, each program_id once — an output with fewer is rejected and re-run. Write the matches for these programs first, in this order: snap, ohp, erdc, oregon-tanf, wic, liheap-energy-trust, school-meals, summer-ebt, pdx-water-fa, trimet-low-income-fare. Then write the rest, because some of them depend on these.
 
 2. For EVERY program, populate a "requirements" array — one entry per hard requirement that program imposes, drawn from its eligibility object (income, residency, citizenship, household composition, age, disability/veteran/senior/pregnancy status, triggering event, or categorical enrollment). For each:

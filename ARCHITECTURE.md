@@ -81,7 +81,7 @@ dashboard: MoneyCounter · FilterChips · BenefitCard[] · ComparisonChart · Ne
 `lib/claudeBrowser.ts::analyzeEligibilityStream` internals:
 
 ```
-messages.stream(model, system=[PROMPT w/ cache_control ephemeral], user=JSON(intake),
+messages.stream(model, system=[PROMPT w/ cache_control ephemeral], user=today's date in Portland (`lib/today.ts`) + JSON(intake),
                 output_config={format: zodOutputFormat(AnalysisOutputSchema), effort}, max_tokens=64000)
 → parsed_output (structured) ?? parseAnalysis(JSON.parse(buffer))
 → up to MAX_ATTEMPTS=2: retry on stop_reason=max_tokens, an incomplete result (`assertAllProgramsCovered`: not exactly one match per program), parse/validation failure, or server error
