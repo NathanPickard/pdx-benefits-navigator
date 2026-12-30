@@ -63,7 +63,7 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 
 **Re-baking demo fixtures.** After changing the system prompt, the model, or the programs database, the pre-baked fixtures in `data/scenarios/*.json` go stale. Run `npm run bake` (alias for `scripts/precompute-scenarios.ts`), which calls `analyzeEligibilityStream()` from `lib/claudeBrowser.ts` directly in Node using `ANTHROPIC_API_KEY` from `.env.local`. It uses the same `ELIGIBILITY_MODEL` and `ELIGIBILITY_EFFORT` as the runtime, so demos match live results. Do NOT add a server-side AI route — that would violate hard rule #3.
 
-**Refreshing program data from official sites.** `scripts/scrape-programs.ts` uses Firecrawl. The seed file is the only source of live values; scrape output is a suggestion that `npm run merge` lists and never applies (`adr/0003`).
+**Refreshing program data from official sites.** `scripts/scrape-programs.ts` uses Firecrawl. The seed file is the only source of live values; scrape output is a suggestion that `npm run merge` lists and never applies (`adr/0004`).
 
 **Updating the social card.** `app/opengraph-image.tsx` generates the OG image via `next/og` (Satori). Fonts live in `app/_fonts/` (Lora Bold WOFF, Plus Jakarta Sans Bold + Regular TTF). Satori is flexbox-only, doesn't support WOFF2 or unreliable SVG gradients, and requires explicit `display: 'flex'` on every wrapper.
 

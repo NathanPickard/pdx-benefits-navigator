@@ -5,7 +5,7 @@
  *   - Provide a value AND a verbatim quote from the scraped page (`quote`), OR
  *   - Set the value to null AND provide a reason (`reason`).
  *
- * Scraped values are suggestions (adr/0003): none of them reaches programs.json.
+ * Scraped values are suggestions (adr/0004): none of them reaches programs.json.
  * data/programs.seed.json is the only source of live values.
  *
  * Output: data/programs.scraped.json — each program carries its standard fields

@@ -147,7 +147,7 @@ data/zip-residency.json    share of each ZIP inside Portland and Multnomah Count
                            npx tsx scripts/build-zip-table.ts
 ```
 
-Edit programs in the seed, add or update the source record for each figure in `data/sources.json`, run `npm run merge` then `npm run validate:data`, then re-bake fixtures. Scraped values are suggestions ([`adr/0003`](adr/0003-seed-is-the-only-source.md)): check one against the official page before copying it into the seed. `data/programs.report.md` records what the last scrape could and could not support with a quote.
+Edit programs in the seed, add or update the source record for each figure in `data/sources.json`, run `npm run merge` then `npm run validate:data`, then re-bake fixtures. Scraped values are suggestions ([`adr/0004`](adr/0004-seed-is-the-only-source.md)): check one against the official page before copying it into the seed. `data/programs.report.md` records what the last scrape could and could not support with a quote.
 
 Program schema essentials (`types/program.ts`): `id`, `jurisdiction` (federal|oregon|multnomah|portland), `hidden_gem`, `urgency`, `estimated_annual_value{min,max,median}`, optional `benefit_schedule` (authoritative when its `kind` is `benefit`, the default; `partial_benefit`, `copay` and `assessed_value_exemption` rows are context, not dollar values; `per_additional_person` extends a table by household size beyond its last row), `eligibility.*` (income by `income_basis` fpl|smi|ami; boolean status gates; `triggered_by_event`).
 

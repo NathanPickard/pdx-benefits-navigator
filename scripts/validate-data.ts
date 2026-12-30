@@ -1,7 +1,7 @@
 /**
  * Schema + invariant gate for the programs database.
  * Validates BOTH the curated seed and the runtime artifact, and asserts that
- * programs.json is exactly the seed (adr/0003), and checks data/sources.json.
+ * programs.json is exactly the seed (adr/0004), and checks data/sources.json.
  *
  * Run: npm run validate:data   (exits non-zero on any violation)
  */

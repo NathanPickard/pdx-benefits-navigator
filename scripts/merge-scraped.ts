@@ -3,7 +3,7 @@
  * the only source of live values, then lists where the last scrape
  * (data/programs.scraped.json) disagrees with it.
  *
- * Scraped values are suggestions (adr/0003). To accept one, check it against the
+ * Scraped values are suggestions (adr/0004). To accept one, check it against the
  * official page, edit the seed, and run this again.
  *
  * Run: npm run merge
