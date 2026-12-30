@@ -49,3 +49,20 @@ The sum of the estimates of all eligible matches, with the count of unestimated 
 **Likely range**:
 The low and high bounds shown beside the headline total, summed from the official ranges of exactly the matches the headline total counts.
 _Avoid_: Confidence band
+
+## Keeping coverage (the work rules)
+
+**Work rule**:
+The federal rule that some adults on the Oregon Health Plan or SNAP must show 80 hours a month of work, school, service or a work program, or show they are exempt. Each program has its own.
+_Avoid_: Work requirement in UI copy (fine in citations), ABAWD
+
+**Outcome**:
+The coverage check's result for one program and one person: the rule does not appear to apply, appears exempt, appears to be meeting it, appears short, or cannot tell.
+_Avoid_: Match (that is the screener's term), verdict
+
+**Ground**:
+A reason a person may be outside the work rule. A direct ground matches the rule's own words and gives an exempt outcome. A may-apply ground depends on someone else's judgment and never changes the outcome on its own.
+_Avoid_: Exemption reason, excuse
+
+**Not final**:
+A rule or fact that Oregon or the federal agency has not settled. Shown on the page as "Not settled yet", with what is known and its date.

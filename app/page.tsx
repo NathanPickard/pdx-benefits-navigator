@@ -15,6 +15,7 @@ import {
   MARIA_TOTAL,
 } from "@/components/landing/content";
 import { ProgramMarquee } from "@/components/landing/ProgramMarquee";
+import { COVERAGE_COPY } from "@/components/coverage/copy";
 import { formatUsd } from "@/lib/estimate";
 import { HIDDEN_GEM_COUNT, PROGRAM_COUNT } from "@/lib/programs";
 
@@ -116,6 +117,31 @@ export default function HomePage() {
                     <Check size={14} strokeWidth={2.2} /> Built by neighbors
                   </span>
                 </div>
+
+                <p
+                  style={{
+                    margin: "24px 0 0",
+                    color: "var(--ink-2)",
+                    fontSize: "0.95rem",
+                    lineHeight: 1.6,
+                  }}
+                >
+                  <span className="pill pill-sun" style={{ marginRight: 8 }}>
+                    {COVERAGE_COPY.entry.landingTag}
+                  </span>
+                  {COVERAGE_COPY.entry.landing}{" "}
+                  <Link
+                    href={COVERAGE_COPY.path}
+                    style={{
+                      color: "oklch(0.40 0.10 150)",
+                      fontWeight: 600,
+                      textDecoration: "underline",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {COVERAGE_COPY.entry.link}
+                  </Link>
+                </p>
               </div>
 
               <aside

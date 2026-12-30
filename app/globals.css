@@ -319,6 +319,63 @@
 }
 .rc-choice .hint { font-size: 0.75rem; opacity: 0.75; }
 
+/* A radio button or checkbox and its label as one tappable row. The native
+   control stays visible, so the selected state never rests on color alone. */
+.rc-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--rule-3);
+  border-radius: 14px;
+  background: var(--card-rose);
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.45;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.rc-option:hover { border-color: var(--ink-3); background: var(--rose-soft); }
+.rc-option:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--rose-soft);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.rc-option:has(input:focus-visible) { outline: 2px solid var(--rose); outline-offset: 3px; }
+.rc-option input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--ink);
+}
+.rc-option input:focus-visible { outline: none; }
+
+/* <details> with its own chevron in place of the browser's marker. */
+.rc-disclosure > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.rc-disclosure > summary::-webkit-details-marker { display: none; }
+.rc-disclosure > summary:hover { color: var(--ink); }
+.rc-disclosure-chevron { flex-shrink: 0; transition: transform 0.15s ease; }
+.rc-disclosure[open] > summary .rc-disclosure-chevron { transform: rotate(90deg); }
+/* A named part of a result ("Why", "Timing"): a full-width row, one rule above it. */
+.rc-disclosure-section { border-top: 1px solid var(--rule); }
+.rc-disclosure-section > summary {
+  min-height: 3rem;
+  color: var(--ink);
+  font-size: 0.98rem;
+}
+.rc-disclosure > summary:focus-visible { border-radius: 8px; }
+
 /* ─────────────────────────────────────────────────────────────────────────
    Animations
    ─────────────────────────────────────────────────────────────────────── */

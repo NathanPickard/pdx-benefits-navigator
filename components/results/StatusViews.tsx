@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, KeyRound, RotateCw } from 'lucide-react';
 
 import { RoseStamp } from '@/components/brand/RoseStamp';
+import { COVERAGE_COPY } from '@/components/coverage/copy';
 import { PROGRAMS, PROGRAM_BY_ID } from '@/lib/programs';
 import { useApiKey } from '@/lib/userKey';
 import type { ErrorRecovery, LoadingProgress } from '@/app/results/useAnalysisLoader';
@@ -193,6 +194,15 @@ export function NeedsKeyView() {
           <ArrowLeft size={14} /> Back to home
         </Link>
       </div>
+      <p style={{ margin: '28px 0 0', color: 'var(--ink-2)', fontSize: '0.95rem', lineHeight: 1.6 }}>
+        {COVERAGE_COPY.entry.needsKey}{' '}
+        <Link
+          href={COVERAGE_COPY.path}
+          style={{ color: 'oklch(0.40 0.10 150)', fontWeight: 600, textDecoration: 'underline' }}
+        >
+          {COVERAGE_COPY.entry.link}
+        </Link>
+      </p>
     </main>
   );
 }

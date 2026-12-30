@@ -40,6 +40,8 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 | PDF packet | `lib/packet.tsx` |
 | `.ics` renewal calendar | `lib/calendar.ts` |
 | Social card (Open Graph image) | `app/opengraph-image.tsx` |
+| Keep-your-coverage check: rules, questions, outcomes | `lib/coverage/` (start at its `README.md`) |
+| Keep-your-coverage page and papers | `app/keep-coverage/`, `components/coverage/`, `lib/coverage/documents/` |
 
 ## Hard rules
 
@@ -62,10 +64,12 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 
 **Refreshing program data from official sites.** `scripts/scrape-programs.ts` uses Firecrawl. The seed file is the source of truth; scrape output is opportunistic enrichment.
 
+**Changing a work rule in the keep-your-coverage check.** Edit the rule record in `lib/coverage/rules.ts` (quote, citation, link) and any threshold in `lib/coverage/facts.ts`; wording lives in `lib/coverage/strings.ts`. Save fresh copies of the official pages to a folder and run `npx tsx scripts/coverage/check-quotes.ts <folder>` so every quote is checked word for word, then `npm test`. The check never calls the model, so there is nothing to re-bake.
+
 **Updating the social card.** `app/opengraph-image.tsx` generates the OG image via `next/og` (Satori). Fonts live in `app/_fonts/` (Lora Bold WOFF, Plus Jakarta Sans Bold + Regular TTF). Satori is flexbox-only, doesn't support WOFF2 or unreliable SVG gradients, and requires explicit `display: 'flex'` on every wrapper.
 
 ## What's deliberately not here
 
-- **A deterministic rules engine.** Eligibility logic lives in the system prompt (natural language). This was a deliberate hackathon trade-off — fast to iterate, but it means the prompt is the source of truth, not a state machine.
+- **A deterministic rules engine.** Eligibility logic lives in the system prompt (natural language). This was a deliberate hackathon trade-off — fast to iterate, but it means the prompt is the source of truth, not a state machine. The one exception is the keep-your-coverage check (`lib/coverage/`), whose work rules are plain code so it can run without a key; see `adr/0003-plain-code-rules-for-the-coverage-check.md`.
 - **A backend database.** Intake and analysis are stateless. Adding storage would also mean adding privacy/compliance considerations the project deliberately avoids.
 - **Professional translations.** ES and VI bundles are AI-generated at runtime. Curated translations would be welcome contributions but aren't shipped today.
