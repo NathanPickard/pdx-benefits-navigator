@@ -500,7 +500,7 @@ test('OHP sends people to the application line, not the member line', () => {
   // https://www.oregon.gov/oha/hsd/ohp/pages/apply.aspx
   assert.equal(programOf('ohp').contact_phone, '1-800-699-9075');
   assert.match(programOf('ohp').application_url, /\/ohp\/pages\/apply\.aspx$/);
-  assert.ok(programOf('ohp').info_urls?.includes('https://benefits.oregon.gov/'));
+  assert.deepEqual(programOf('ohp').info_urls, ['https://benefits.oregon.gov/']);
 });
 
 test('OHP is valued per covered person at the 2027 rates', () => {
@@ -1017,10 +1017,12 @@ test('the veterans exemption never reads the household citizenship answer as a n
 
 test('the veterans exemption links to a page that serves both groups', () => {
   // https://multco.us/info/exemptions-special-assessments-deferrals links to each claim page
-  const { application_url, info_urls = [] } = programOf('veterans-prop-tax-exempt');
+  const { application_url, info_urls } = programOf('veterans-prop-tax-exempt');
   assert.equal(application_url, 'https://multco.us/info/exemptions-special-assessments-deferrals');
-  assert.ok(info_urls.includes('https://multco.us/info/disabled-veteran-exemption'));
-  assert.ok(info_urls.includes('https://multco.us/info/veterans-surviving-spouse-exemption'));
+  assert.deepEqual(info_urls, [
+    'https://multco.us/info/disabled-veteran-exemption',
+    'https://multco.us/info/veterans-surviving-spouse-exemption',
+  ]);
 });
 
 test('the veterans exemption amounts name who gets each one and the tax year', () => {
