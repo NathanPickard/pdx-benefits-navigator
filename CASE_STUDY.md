@@ -19,8 +19,8 @@ dollar ranges — are embedded in the system prompt, along with the 2026 Federal
 Poverty Level, Oregon SMI, and Portland-area AMI tables. Claude sees the entire
 eligibility picture on every request.
 
-At this scale, retrieval would only add failure modes. The database is a few
-thousand tokens; the one unforgivable error for this product is *not checking a
+At this scale, retrieval would only add failure modes. The database is roughly
+37,000 tokens; the one unforgivable error for this product is *not checking a
 program someone qualifies for*, and RAG's characteristic failure is exactly
 that — silently not retrieving the relevant document. Putting everything in
 context makes that failure structurally impossible, and it means iterating on
@@ -113,8 +113,8 @@ property values instead. Re-scoring the earlier run cut dollar violations from
 
 The same discipline applies to the data underneath the model. A Zod schema and
 invariant gate ([`npm run validate:data`](scripts/validate-data.ts)) validates
-both the hand-curated seed and the merged runtime database, and fails CI if the
-merge ever alters curated eligibility policy. Fixture regression tests pin each
+both the hand-curated seed and the runtime database, and fails CI if the two
+differ in any field. Fixture regression tests pin each
 demo persona's totals and signature programs. Every dollar figure in the
 README's persona table is rewritten by a script from the baked fixtures — never
 hand-typed. Lint, typecheck, data validation, tests, and a production build run

@@ -23,7 +23,6 @@ import {
   buildPlainTextSummary,
   filterRows,
   joinPrograms,
-  likelyRange,
   sortRows,
 } from '@/lib/results/derive';
 import { CHROME_EN, type Chrome, type LanguageCode } from '@/lib/i18n';
@@ -196,13 +195,6 @@ function Dashboard({
     [allEligible, sortMode, filterCategory, filterJurisdiction]
   );
 
-  // Likely range: official ranges summed over all eligible rows with an
-  // estimate (unfiltered, so it brackets the hero total).
-  const { low: bandLow, high: bandHigh } = useMemo(
-    () => likelyRange(allEligible),
-    [allEligible]
-  );
-
   // Near-misses: ineligible matches. Computed separately so they can be
   // surfaced below the eligible card grid — or front-and-center in the
   // zero-eligible empty state. Pre-rebake fixtures have no requirements[]
@@ -316,10 +308,10 @@ function Dashboard({
             <div className="eyebrow mb-3" style={{ color: 'var(--moss-2)' }}>
               {chrome.resultsKicker}
             </div>
+            {/* No low or high, so no likely range: published maximums cover the
+                largest households, far above what a small one can get (adr/0001). */}
             <MoneyCounter
               value={data.total_estimated_annual_value}
-              low={bandLow}
-              high={bandHigh}
               rangeTemplate={chrome.likelyRangeTemplate}
             />
             <HeroSummary programCount={programCount} gemCount={gemCount} chrome={chrome} />

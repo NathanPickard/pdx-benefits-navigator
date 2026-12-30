@@ -1,0 +1,1447 @@
+[
+  {
+    "id": "fpl-guidelines",
+    "covers": ["tables.fpl-2026"],
+    "url": "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-13",
+    "expect": ["$15,960", "$5,680"],
+    "check": "auto"
+  },
+  {
+    "id": "oregon-smi",
+    "covers": ["tables.smi-ffy2027"],
+    "url": "https://www.pacificpower.net/my-account/payments/bill-payment-assistance/oregon-low-income-discount-program.html",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["$40,326", "$107,019", "$116,325", "$2,327"],
+    "check": "auto"
+  },
+  {
+    "id": "portland-ami",
+    "covers": ["tables.ami-2026"],
+    "url": "https://www.portland.gov/phb/documents/2026-income-and-rent-limits-phb/download",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-05-01",
+    "expect": ["$128,300", "$53,940", "$101,640", "$113,940", "$148,828", "May 1, 2026"],
+    "check": "auto"
+  },
+  {
+    "id": "water-bureau-limits",
+    "covers": ["tables.water-2026"],
+    "url": "https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["$4,494", "$641", "$2,242", "$322", "July 2027"],
+    "check": "auto"
+  },
+  {
+    "id": "zip-portland-addresses",
+    "covers": ["tables.zip"],
+    "url": "https://www.portlandmaps.com/arcgis/rest/services/Public/CGIS_Layers/MapServer/12?f=json",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Active Addresses", "ZIP_CODE", "JURISDICTION_NAME"],
+    "check": "auto"
+  },
+  {
+    "id": "zip-mailing-types",
+    "covers": ["tables.zip"],
+    "url": "https://www.portlandmaps.com/arcgis/rest/services/Public/CGIS_Layers/MapServer/22?f=json",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Zipcode Boundaries", "ZIPCODE", "\"name\":\"TYPE\""],
+    "check": "auto"
+  },
+  {
+    "id": "zip-city-outline",
+    "covers": ["tables.zip"],
+    "url": "https://www.portlandmaps.com/arcgis/rest/services/Public/Boundaries/MapServer/0?f=json",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["City Boundaries", "CITYNAME"],
+    "check": "auto"
+  },
+  {
+    "id": "zip-county-outline",
+    "covers": ["tables.zip"],
+    "url": "https://www.portlandmaps.com/arcgis/rest/services/Public/Boundaries/MapServer/5?f=json",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["County Boundaries", "\"name\":\"COUNTY\""],
+    "check": "auto"
+  },
+  {
+    "id": "zip-county-shares",
+    "covers": ["tables.zip"],
+    "url": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["GEOID_COUNTY_20", "AREALAND_PART"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-allotments",
+    "covers": ["snap.benefit_schedule", "snap.estimated_annual_value"],
+    "url": "https://www.fna.usda.gov/snap/allotment/cola",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["Sept. 30, 2027", "$306", "$1,023", "$1,841", "$225 per"],
+    "check": "auto",
+    "method": "Maximum: the 4-person allotment, $1,023 x 12 = $12,276; the schedule carries larger households higher."
+  },
+  {
+    "id": "snap-average-benefit",
+    "covers": ["snap.estimated_annual_value"],
+    "url": "https://www.oregon.gov/odhs/data/Pages/snap-data.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [],
+    "check": "manual",
+    "method": "Median: statewide average for November 2026, $124.1 million / 382,239 households = $325 a month, about $3,900 a year. The page shows a new month each month."
+  },
+  {
+    "id": "snap-eligibility",
+    "covers": ["snap.eligibility", "snap.renewal_cycle"],
+    "url": "https://www.oregon.gov/odhs/food/Pages/snap.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-01",
+    "expect": ["$2,660", "$3,607", "February 2027", "You have lived in the U.S. for 5 years", "COFA citizens living in the U.S.", "under age 14"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-income-deductions",
+    "covers": ["snap.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0430.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-29",
+    "expect": ["earned income deduction of 20 percent", "$ 217 per month", "$ 229 per month", "$ 268 per month", "$ 308 per month"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-work-rule-exemptions",
+    "covers": ["snap.eligibility"],
+    "url": "https://www.oregon.gov/odhs/food/Pages/snap-time-limits.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["You are in alcohol or drug treatment", "You are meeting TANF work requirements"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-net-income",
+    "covers": ["snap.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["multiplied by 30 percent"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-categorical-eligibility",
+    "covers": ["snap.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-135-0505.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Employment Related Day Care (ERDC)", "Of ERDC and TA-DVS programs are considered"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-resource-limit",
+    "covers": ["snap.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0015.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-29",
+    "expect": ["$4,750"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-renewal-period",
+    "covers": ["snap.renewal_cycle"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-115-0450.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["may not exceed 12 months except", "A certification period of 24 months may be assigned"],
+    "check": "auto"
+  },
+  {
+    "id": "snap-minimum",
+    "covers": ["snap.eligibility", "snap.estimated_annual_value"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-165-0060.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-29",
+    "expect": ["minimum monthly allotment of $25"],
+    "check": "auto",
+    "method": "Minimum: $0, because a household of 3 or more can be approved for a $0 benefit."
+  },
+  {
+    "id": "wic-who-can-get-it",
+    "covers": ["wic.eligibility"],
+    "url": "https://www.fna.usda.gov/wic/eligibility",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["postpartum (up to 6 months after the", "fifth birthday"],
+    "check": "auto"
+  },
+  {
+    "id": "wic-eligibility",
+    "covers": ["wic.eligibility"],
+    "url": "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/income.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["Effective July 1, 2026", "less than 185% of the federal poverty limit", "$29,526", "FDPIR"],
+    "check": "auto"
+  },
+  {
+    "id": "wic-immigration-status",
+    "covers": ["wic.eligibility", "wic.documents_required", "wic.renewal_cycle"],
+    "url": "https://www.oregon.gov/oha/PH/HEALTHYPEOPLEFAMILIES/WIC/Documents/wic-coord/myth-busters-partners.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Citizenship or legal status is not required to receive WIC services"],
+    "check": "auto"
+  },
+  {
+    "id": "wic-pregnant-household-size",
+    "covers": ["wic.eligibility", "wic.processing_time"],
+    "url": "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-A/part-246/subpart-C/section-246.7",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["increasing the number of individuals in her family"],
+    "check": "auto"
+  },
+  {
+    "id": "wic-ohp-any-income",
+    "covers": ["wic.eligibility"],
+    "url": "https://www.oregon.gov/odhs/providers-partners/idd/workerguides/odds-medicaid-guide-families.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["but may qualify based on their disability"],
+    "check": "auto"
+  },
+  {
+    "id": "wic-ohp-child-limit",
+    "covers": ["wic.eligibility"],
+    "url": "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de5530.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["305% FPL"],
+    "check": "auto"
+  },
+  {
+    "id": "wic-produce-child-breastfeeding",
+    "covers": ["wic.benefit_schedule", "wic.estimated_annual_value"],
+    "url": "https://content.govdelivery.com/accounts/MTDPHHS/bulletins/42c7aac",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["Child: $27", "$53"],
+    "check": "auto",
+    "method": "Minimum: one child's fruit and vegetable amount, $27 x 12 = $324. The amounts are federal; the USDA memo that sets them refuses scripts, so this state notice stands in."
+  },
+  {
+    "id": "wic-produce-pregnant",
+    "covers": ["wic.benefit_schedule"],
+    "url": "https://www.health.state.mn.us/docs/people/wic/localagency/fp/fpcvbchanges26.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["that currently receive $47, will increase by $1"],
+    "check": "auto",
+    "method": "The $48 row is inferred: this notice raises $47 to $48 for FY 2026, and the Montana notice in wic-produce-child-breastfeeding says the pregnant and postpartum amounts will not change for FY 2027. A person should confirm it in the USDA memo."
+  },
+  {
+    "id": "wic-average-benefit",
+    "covers": ["wic.estimated_annual_value"],
+    "url": "https://www.fna.usda.gov/sites/default/files/resource-files/25wifyavgfd-costs-12.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Data as of December 11, 2026", "54.47"],
+    "check": "auto",
+    "method": "Median: Oregon's FY 2026 average of $54.47 a month per participant x 12 = $654. Maximum: 11 participants at the median, $7,194: the 10 children the intake accepts plus one pregnant or postpartum person."
+  },
+  {
+    "id": "school-meals-processing",
+    "covers": ["school-meals.processing_time"],
+    "url": "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-A/part-245/section-245.6",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["10 operating days"],
+    "check": "auto"
+  },
+  {
+    "id": "school-meals-income",
+    "covers": ["school-meals.eligibility"],
+    "url": "https://content.govdelivery.com/accounts/ORED/bulletins/4340891",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["99,000", "17,040", "regardless of immigration status", "directly certified"],
+    "check": "auto"
+  },
+  {
+    "id": "school-meals-routes",
+    "covers": ["school-meals.eligibility", "school-meals.renewal_cycle"],
+    "url": "https://www.oregon.gov/ode/students-and-family/childnutrition/SNP/Documents/Oregon%20EIG%20Application%20FAQ%20for%20Parents%20and%20Guardians%20%28English%29.docx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": [],
+    "check": "manual"
+  },
+  {
+    "id": "school-meals-pps",
+    "covers": ["school-meals.eligibility"],
+    "url": "https://www.pps.net/about/back-to-school",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": [],
+    "check": "manual"
+  },
+  {
+    "id": "school-meals-private-schools",
+    "covers": ["school-meals.eligibility"],
+    "url": "https://www.oregon.gov/ode/students-and-family/childnutrition/snp/pages/meal-access-and-reimbursement-.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["Private schools cannot elect any of the Student Success Act"],
+    "check": "auto"
+  },
+  {
+    "id": "school-meals-application",
+    "covers": ["school-meals.application_url", "school-meals.contact_phone"],
+    "url": "https://www.ode.state.or.us/apps/frlapp",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["503-947-5600"],
+    "check": "auto"
+  },
+  {
+    "id": "school-meals-value",
+    "covers": ["school-meals.estimated_annual_value"],
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-07-16/html/2026-14252.htm",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["free lunch--4 dollars and 31 cents", "free breakfast--2 dollars and 54 cents"],
+    "check": "auto",
+    "method": "Value per meal is what USDA pays the school for a free meal in 2026-27: lunch $4.76 ($4.31 + $0.45), breakfast $2.54. School days are an assumption, 165 a year, because Oregon sets hours, not days. Minimum: lunch for one child, $785. Median: lunch and breakfast for one child, $1,205. Maximum: the median for 10 children, the most the intake accepts, $12,050."
+  },
+  {
+    "id": "summer-ebt",
+    "covers": ["summer-ebt.eligibility", "summer-ebt.benefit_schedule", "summer-ebt.estimated_annual_value"],
+    "url": "https://www.oregon.gov/odhs/food/pages/sebt.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-06-01",
+    "expect": ["$120 for each eligible child", "under 185% of the Federal Poverty Level", "Experiencing houselessness", "Attending a Head Start that participates in NSLP or SBP", "on or after July 1, 2025", "122 calendar days"],
+    "check": "auto",
+    "method": "$120 for each school-aged child: one child is the minimum, two the median, five the maximum. The schedule carries it to 10 children, the most the intake accepts."
+  },
+  {
+    "id": "summer-ebt-school-age",
+    "covers": ["summer-ebt.eligibility"],
+    "url": "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-A/part-292",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Enrolled in an NSLP/SBP-participating school, except for special provision schools"],
+    "check": "auto"
+  },
+  {
+    "id": "double-up-rules",
+    "covers": ["double-up-food-bucks.eligibility", "double-up-food-bucks.estimated_annual_value"],
+    "url": "https://doubleuporegon.org/faq/",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Summer EBT benefits", "up to $20 each day", "$20 per transaction"],
+    "check": "auto",
+    "method": "The full $20 match times an assumed number of visits: 6 a year for the minimum ($120), one a week through the May to October market season for the median (26 weeks, $520), and one a week all year for the maximum ($1,040)."
+  },
+  {
+    "id": "tanf-income-and-payment",
+    "covers": ["oregon-tanf.eligibility", "oregon-tanf.benefit_schedule", "oregon-tanf.estimated_annual_value"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-155-0030.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["616", "485", "506", "1,204", "$228 $180 $167", "set at 185 percent of the federal"],
+    "check": "auto",
+    "method": "Median: the 3-person payment, $506 x 12 = $6,072. Maximum: the 8-person payment, $1,030 x 12 = $12,360; the schedule carries larger households higher."
+  },
+  {
+    "id": "tanf-minimum",
+    "covers": ["oregon-tanf.estimated_annual_value"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-165-0060.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-29",
+    "expect": ["if the monthly benefit is less than"],
+    "check": "auto",
+    "method": "Minimum: benefits are paid from $10 a month, $120 a year."
+  },
+  {
+    "id": "tanf-earnings-deduction",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0160.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["The earned income deduction is 50 percent"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-ssi",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-145-0510.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["payments are excluded if the recipient will be removed from the financial group"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-processing",
+    "covers": ["oregon-tanf.processing_time"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-115-0190.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["the 30th day after the filing date", "45th day"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-resource-limit",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0015.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-29",
+    "expect": ["the resource limit is $10,000", "3-28-27"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-child-age",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-120-0510.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["under 18 years of age; or under 19 years of age"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-pregnancy",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-135-0070.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["the calendar month before the month in which the due date falls", "Confederated Tribes of Siletz Indians of Oregon and lives in"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-immigration-status",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-120-0125.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Compacts of Free Association", "domestic violence"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-time-limit",
+    "covers": ["oregon-tanf.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-135-0071.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["excess of 60 months"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-renewal-period",
+    "covers": ["oregon-tanf.renewal_cycle"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-115-0430.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["At least once every 12 months for all other individuals"],
+    "check": "auto"
+  },
+  {
+    "id": "tanf-program-page",
+    "covers": ["oregon-tanf.eligibility", "oregon-tanf.renewal_cycle"],
+    "url": "https://www.oregon.gov/odhs/cash/pages/tanf.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["public charge test", "800-520-5292", "$270", "18 or younger and head of their household"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-income-limits",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/oha/HSD/OHP/Policies/200-0315-030126.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-01",
+    "expect": ["138%", "190%", "305%", "205%"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-bridge",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-01",
+    "expect": ["Do not have access to affordable health insurance", "$31,920", "apply through February 2027"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-bridge-immigration",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/oha/HSD/OHP/Tools/Bridge-FAQ-EN.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["do not qualify for OHP Bridge"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-any-status",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/oha/hsd/ohp/pages/healthier-oregon.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["no matter their immigration status", "you will not need to wait five years"],
+    "check": "auto"
+  },
+  {
+    "id": "public-charge-rule",
+    "covers": ["ohp.eligibility", "erdc.eligibility", "snap.eligibility", "oregon-tanf.eligibility", "summer-ebt.eligibility"],
+    "url": "https://www.oregon.gov/oha/ERD/Pages/public-charge.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "medical, food, housing, cash, or childcare assistance",
+      "Many immigrants are exempt"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "public-charge-hotline",
+    "covers": ["ohp.eligibility", "erdc.eligibility", "snap.eligibility", "oregon-tanf.eligibility", "summer-ebt.eligibility"],
+    "url": "https://www.oregon.gov/odhs/news/Documents/public-charge-factsheet-sept-2026-en.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "childcare assistance",
+      "1-800-520-5292"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-family-size-and-foster-youth",
+    "covers": ["ohp.eligibility"],
+    "url": "https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1742",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "each unborn child of any pregnant members of the EDG",
+      "There is no income test for the FFCYM Program",
+      "Is at least age 18 and under age 26"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-children-in-foster-care",
+    "covers": ["ohp.eligibility", "wic.eligibility"],
+    "url": "https://www.oregon.gov/odhs/rules-policy/cwrules/413-100-en.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "All income and resources will be disregarded"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-cancer-treatment",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/oha/hsd/ohp/pages/bcctp.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "under 250 percent of the Federal Poverty Level",
+      "People under age 65"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-veteran-dental",
+    "covers": ["ohp.eligibility"],
+    "url": "https://www.oregon.gov/OHA/HSD/OHP/Pages/Dental-Programs.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "at or below 400% of the Federal Poverty Level",
+      "you need to apply for OHP"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-65-income-2027",
+    "covers": ["ohp.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-155-0250.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["1,029", "1,544"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-65-income-2026",
+    "covers": ["ohp.eligibility"],
+    "url": "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de5530.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["994", "1,491"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-65-resources",
+    "covers": ["ohp.eligibility"],
+    "url": "https://ch461rules.odhs.oregon.gov/rules/461-160-0015.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-29",
+    "expect": ["$2,000", "$3,000"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-2027-changes",
+    "covers": ["ohp.eligibility", "ohp.renewal_cycle"],
+    "url": "https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["through June 30, 2027", "$580", "This will end in late 2027"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-apply",
+    "covers": ["ohp.application_url", "ohp.contact_phone", "ohp.documents_required", "ohp.processing_time"],
+    "url": "https://www.oregon.gov/oha/hsd/ohp/pages/apply.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["1-800-699-9075", "45 calendar days", "adults ages 19-64", "855-673-2372"],
+    "check": "auto"
+  },
+  {
+    "id": "ohp-average-rate",
+    "covers": ["ohp.estimated_annual_value", "ohp.benefit_schedule"],
+    "url": "https://www.oregon.gov/oha/ERD/Pages/Oregon-Health-Plan-rates-for-2027-released-10.19.2026.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["$627.68"],
+    "check": "auto",
+    "method": "Adult row and median: the 2027 statewide average rate for all members, $627.68 a month x 12 = $7,532. It is an average because the intake does not ask adults' ages; the published adult rates run from $499.98 to $1,078.96 a month. Maximum: a family of two adults and two children age 6 or older, 2 x $7,532 + 2 x $3,800 = $22,664; the schedule carries larger households to 12 x $7,532 = $90,384."
+  },
+  {
+    "id": "ohp-child-rate",
+    "covers": ["ohp.estimated_annual_value", "ohp.benefit_schedule"],
+    "url": "https://www.oregon.gov/oha/FOD/FODOHPRates/CY27%20OR%20CCO%20Rate%20Certification_Final.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["CHILD 01–05", "$266.45", "CHILD 06–18", "$316.67", "$1,078.96"],
+    "check": "auto",
+    "method": "Row for age 5 or younger, and minimum: the 2027 statewide rate for ages 1 through 5, $266.45 a month x 12 = $3,197. A baby under age 1 is paid more ($1,143.35), so the estimate for one is low. Row for ages 6 through 18: $316.67 x 12 = $3,800."
+  },
+  {
+    "id": "erdc-program-page",
+    "covers": [
+      "erdc.eligibility",
+      "erdc.renewal_cycle",
+      "erdc.documents_required",
+      "erdc.processing_time",
+      "erdc.contact_phone"
+    ],
+    "url": "https://www.oregon.gov/delc/programs/pages/erdc.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": [
+      "13 to 17 years old and needs care because of special circumstances",
+      "whichever is higher",
+      "ERDC currently has a waitlist",
+      "Starting January 1, 2027",
+      "not guaranteed to receive ERDC",
+      "regardless of their immigration status",
+      "800-520-5292"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "erdc-school-counts",
+    "covers": ["erdc.eligibility"],
+    "url": "https://www.oregon.gov/delc/programs/pages/copays-billing.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Students no longer need to work to qualify for child care assistance"],
+    "check": "auto"
+  },
+  {
+    "id": "erdc-rules",
+    "covers": ["erdc.eligibility", "erdc.benefit_schedule"],
+    "url": "https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=7871",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-03-01",
+    "expect": [
+      "every caretaker in the filing group must meet one of the following requirements",
+      "physically or mentally unable to provide adequate child care",
+      "applies to any need group larger than eight",
+      "$9,287",
+      "$8,715",
+      "incapable of self-care",
+      "except for filing groups categorically eligible under Expanded Child Welfare (EXP CW)"
+    ],
+    "check": "auto",
+    "method": "OAR chapter 414, division 175: rules 0022 (children 13 through 17), 0023 (activities), 0025 (TANF and Child Welfare) and 0050 (income limits and copays). DELC also shows the charts on its copay page. All 41 copay rows were compared with DELC's own chart list on December 29, 2026."
+  },
+  {
+    "id": "erdc-rates",
+    "covers": ["erdc.estimated_annual_value"],
+    "url": "https://www.oregon.gov/delc/programs/pages/rates.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["effective as of January 1, 2026", "$1,033.33", "$700", "Group Area A: Portland"],
+    "check": "auto",
+    "method": "Maximum monthly rates for a registered family provider in Portland (Group Area A), before the copay. Minimum: one school-age child part time, $700 x 12 = $8,400. Median: one preschool child full time, $1,033.33 x 12 = $12,400. Maximum: four children at the median, $49,600; larger families are capped there. Child care centers can be paid more, up to $2,083 a month for an infant."
+  },
+  {
+    "id": "pfa-eligibility",
+    "covers": ["multco-preschool-for-all.eligibility"],
+    "url": "https://multco.us/info/families-preschool-all",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "3 or 4 years old on or before September 1",
+      "Children who are 5 years old on or before September 1 do not qualify",
+      "no income eligibility requirements",
+      "KairosPDX"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "pfa-window",
+    "covers": ["multco-preschool-for-all.eligibility", "multco-preschool-for-all.processing_time"],
+    "url": "https://multco.us/news/news-release-seats-are-still-available-preschool-alls-second-application-period-begins",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-26",
+    "expect": ["Jan. 25, 2027"],
+    "check": "auto"
+  },
+  {
+    "id": "pfa-open-now",
+    "covers": ["multco-preschool-for-all.eligibility", "multco-preschool-for-all.contact_phone"],
+    "url": "https://multco.us/programs/preschool-all",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-26",
+    "expect": ["We still have seats available!", "503-988-7818", "503-988-1280"],
+    "check": "auto"
+  },
+  {
+    "id": "pfa-second-year",
+    "covers": ["multco-preschool-for-all.renewal_cycle", "multco-preschool-for-all.benefit_schedule"],
+    "url": "https://multco.us/info/provider-frequently-asked-questions",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["automatically reenrolled for a second year"],
+    "check": "auto"
+  },
+  {
+    "id": "pfa-seat-cost",
+    "covers": ["multco-preschool-for-all.benefit_schedule", "multco-preschool-for-all.estimated_annual_value"],
+    "url": "https://multco.us/file/25205a-27_adopted.pdf/download",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["$18,228", "$26,004"],
+    "check": "auto",
+    "method": "Fiscal year 2027 (July 2026 through June 2027) payment to providers: $18,228 for a school-day, school-year seat and $26,004 for a full-year seat. The median is the midpoint, $22,116. The schedule doubles both for two children."
+  },
+  {
+    "id": "sun-who-can-participate",
+    "covers": ["sun-service-system.eligibility", "sun-service-system.contact_phone"],
+    "url": "https://multco.us/programs/sun-community-schools",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "open to all ages, with a focus on students in the immediate school community",
+      "503-823-4000",
+      "English classes, computer skills"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "sun-open-to-everyone",
+    "covers": ["sun-service-system.eligibility"],
+    "url": "https://multco.us/programs/sun-service-system",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["open to everyone. Eligibility requirements may apply for some services"],
+    "check": "auto"
+  },
+  {
+    "id": "sun-cost-per-child",
+    "covers": ["sun-service-system.estimated_annual_value", "sun-service-system.benefit_schedule"],
+    "url": "https://multco.us/file/25145a-27_adopted.pdf/download",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["$11,861,201", "16,000"],
+    "check": "auto",
+    "method": "Fiscal year 2027 adopted budget, $11,861,201, divided by the target of 16,000 children ages 5 through 18 served = $741 a child. Minimum and median: one child. Maximum: three children, $2,223; the schedule goes to the 10 children the intake accepts. The county figure leaves out what schools and partners add, so it is a low estimate."
+  },
+  {
+    "id": "adrc-helpline",
+    "covers": ["advsd.eligibility", "advsd.contact_phone", "advsd.processing_time"],
+    "url": "https://multco.us/info/aging-and-disability-resource-connection-helpline",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["people of all ages, incomes and abilities", "24/7 support", "855-673-2372", "503-988-3646"],
+    "check": "auto"
+  },
+  {
+    "id": "eviction-programs",
+    "covers": [
+      "multco-eviction-prev.eligibility",
+      "multco-eviction-prev.application_url",
+      "multco-eviction-prev.contact_phone"
+    ],
+    "url": "https://multco.us/info/eviction-prevention",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "a written notice to vacate, or are at high risk of losing your housing within the next 21 days",
+      "rent and mortgage payments or emergency hotel vouchers",
+      "898211"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "eviction-emergency-rent-rules",
+    "covers": ["multco-eviction-prev.eligibility", "multco-eviction-prev.processing_time"],
+    "url": "https://multco.us/info/how-access-emergency-rent-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": [
+      "at or below 65% of the Area Median Income",
+      "full calendar year before intake",
+      "Have an eviction notice",
+      "referrals are paused until the following business week"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "eviction-notice-types",
+    "covers": ["multco-eviction-prev.eligibility"],
+    "url": "https://multco.us/info/get-help-rent-or-eviction-notice",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": [
+      "If you have a 10-day termination notice from your landlord",
+      "This notice is not an actual eviction order",
+      "Tenants have 10 days to pay rent before their landlord can take them to court",
+      "rapid response rent assistance, although funds are limited and are not guaranteed",
+      "585-9638"
+    ],
+    "check": "auto"
+  },
+  {
+    "id": "eviction-income-both-programs",
+    "covers": ["multco-eviction-prev.eligibility"],
+    "url": "https://multco.us/programs/get-help-rent-food-and-energy-bills",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["65% or less of the Area Median Income", "Funds for rent or mortgages lasting between 6 and 24 months"],
+    "check": "auto"
+  },
+  {
+    "id": "eviction-average-payment",
+    "covers": ["multco-eviction-prev.estimated_annual_value"],
+    "url": "https://www.portland.gov/phb/news/2026/6/2/city-and-county-bolster-emergency-rent-assistance-efforts-5m",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["$4.5 million in emergency rental assistance", "1,000 households"],
+    "check": "auto",
+    "method": "$4.5 million in rent assistance divided by the 1,000 households it is expected to support = $4,500. No official page gives a smallest or largest payment, so minimum, median and maximum are all this average. STRA amounts are not published, so STRA alone is $0."
+  },
+  {
+    "id": "renter-relocation-page",
+    "covers": ["pdx-renter-relocation.eligibility", "pdx-renter-relocation.contact_phone", "pdx-renter-relocation.documents_required"],
+    "url": "https://www.portland.gov/phb/rental-services/renter-relocation-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Rent increase of 10% or more over a 12-month period", "Qualified landlord reason for termination", "Renter does not live with their landlord", "Accepting Relocation Assistance requires Tenant to move out or return the funds", "Dwelling Unit is a regulated affordable unit and issuing a rent increase", "not by certified or registered mail", "503-823-1303"],
+    "check": "auto"
+  },
+  {
+    "id": "renter-relocation-code",
+    "covers": ["pdx-renter-relocation.eligibility", "pdx-renter-relocation.estimated_annual_value", "pdx-renter-relocation.benefit_schedule", "pdx-renter-relocation.processing_time"],
+    "url": "https://www.portland.gov/code/30/01/085",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["within 31 calendar days of receiving the tenant", "Not less than 45 days prior to the termination date", "$2,900 for a studio", "$4,200 for a two-bedroom dwelling unit", "six months from the effective date of the rent increase", "does not increase a tenant’s portion of the rent payment by 10 percent or more", "does not apply to termination notices"],
+    "check": "auto",
+    "method": "The code sets one amount per home size: $2,900, $3,300, $4,200 and $4,500. The intake does not ask for bedrooms, so the median is the middle of the four, ($3,300 + $4,200) / 2 = $3,750."
+  },
+  {
+    "id": "inclusionary-housing-page",
+    "covers": ["inclusionary-housing.eligibility", "inclusionary-housing.contact_phone"],
+    "url": "https://www.portland.gov/phb/inclusionary-housing",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Lists of projects with restricted units at 80% median family income or below", "residential buildings proposing 20 or more new units", "503-823-9042"],
+    "check": "auto"
+  },
+  {
+    "id": "inclusionary-housing-limits",
+    "covers": ["inclusionary-housing.eligibility", "inclusionary-housing.benefit_schedule", "inclusionary-housing.estimated_annual_value"],
+    "url": "https://www.portland.gov/phb/inclusionary-housing/affordability-requirements",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-05-01",
+    "expect": ["Program eligibility is determined using income limits", "2026 Maximum Monthly Rent", "$1,348", "$1,444", "$1,732", "$2,001", "$2,233", "$2,977"],
+    "check": "auto",
+    "method": "Yearly saving = (HUD FY 2027 fair market rent - 2026 rent limit at 60% of median) x 12: studio (1,527 - 1,348), 1 bedroom (1,633 - 1,444), 2 bedrooms (1,878 - 1,732), 3 bedrooms (2,550 - 2,001), 4 bedrooms (3,069 - 2,233). Minimum $0 because the 80% limits are above fair market rent for a studio to 3 bedrooms. A 4-bedroom 80% unit saves (3,069 - 2,977) x 12 = $1,104. Median is the 1-bedroom saving. Household sizes follow the city chart (1, 1.5, 3, 4.5 and 6 people for 0 to 4 bedrooms)."
+  },
+  {
+    "id": "inclusionary-housing-rules",
+    "covers": ["inclusionary-housing.eligibility"],
+    "url": "https://www.portland.gov/policies/housing/program-specific-administrative-rules/hou-304-inclusionary-housing-program",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Owner must verify renter income prior to move-in", "100 percent MFI for an 80 percent MFI IH Program option", "Not hold liquid assets after closing that total more than $20,000"],
+    "check": "auto",
+    "method": "Read for a rule on where renters live before they apply; there is none. Only homes bought through the program have a residence rule."
+  },
+  {
+    "id": "inclusionary-housing-market-rent",
+    "covers": ["inclusionary-housing.benefit_schedule", "inclusionary-housing.estimated_annual_value"],
+    "url": "https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY2027_FMR_Schedule.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["Portland-Vancouver-Hillsboro, OR-WA MSA", "1527 1633 1878 2550 3069"],
+    "check": "auto"
+  },
+  {
+    "id": "cep-home-repairs",
+    "covers": ["cep-weatherization.eligibility", "cep-weatherization.contact_phone"],
+    "url": "https://www.communityenergyproject.org/home-and-energy-repairs",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-05-01",
+    "expect": ["Own and occupy their homes in the City of Portland", "Earn 50% of median income or less (situationally up to 80% MFI)", "Are 55 or older and/or have a disability", "Have homeowners insurance", "503-284-6827"],
+    "check": "auto"
+  },
+  {
+    "id": "cep-home-retrofits",
+    "covers": ["cep-weatherization.eligibility"],
+    "url": "https://www.communityenergyproject.org/portland-home-retrofits",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["at no cost to homeowners", "Depending on funding and eligibility", "quick screening to determine eligibility", "971-544-8710"],
+    "check": "auto"
+  },
+  {
+    "id": "property-tax-deferral-page",
+    "covers": ["senior-prop-tax-deferral.eligibility", "senior-prop-tax-deferral.renewal_cycle", "senior-prop-tax-deferral.contact_phone"],
+    "url": "https://www.oregon.gov/dor/programs/property/pages/senior-and-disabled-property-tax-deferral-program.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["A lien will be placed on your property", "Deferral accounts accrue 6 percent interest yearly", "The household income limit for 2026 is $70,000", "all taxable and non-taxable income of the applicant(s) and their spouse(s)", "file late from April 16 to December 1 and pay a fee", "recertify for the deferral program every two years"],
+    "check": "auto"
+  },
+  {
+    "id": "property-tax-deferral-booklet",
+    "covers": ["senior-prop-tax-deferral.eligibility", "senior-prop-tax-deferral.documents_required", "senior-prop-tax-deferral.processing_time"],
+    "url": "https://www.oregon.gov/dor/forms/FormsPubs/deferral-disabled-senior_490-015-1.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["62 years old or older", "Your net worth is less than $500,000", "If you own the property with someone else", "from April 16 and by December 1 with a late filing fee", "We will notify you in writing by September"],
+    "check": "auto"
+  },
+  {
+    "id": "property-tax-deferral-home-value",
+    "covers": ["senior-prop-tax-deferral.eligibility", "senior-prop-tax-deferral.estimated_annual_value"],
+    "url": "https://www.oregon.gov/dor/programs/property/Documents/%21%20WEB%20RMV%20Table%202026%20%282%29.xlsx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["771360", "1285600"],
+    "check": "manual",
+    "method": "Multnomah County row of the 2026 spreadsheet: under $771,360 for 5 to less than 17 years, $1,285,600 for 25 years or more. The lowest limit used in any county is $301,000."
+  },
+  {
+    "id": "portland-tax-rates",
+    "covers": ["senior-prop-tax-deferral.estimated_annual_value", "veterans-prop-tax-exempt.estimated_annual_value"],
+    "url": "https://multco.us/file/2026-2027-levy-code-rates/download",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["27.5984", "23.6845"],
+    "check": "auto",
+    "method": "Levy code 001 is the main Portland tax area: $27.5984 for each $1,000 of assessed value. Code 006 is the lowest Portland rate, $23.6845; one small area (code 151) is slightly above the main rate. Veterans exemption saving = exempt value x tax rate / 1,000. Minimum: $27,092 at the lowest rate = $642. Median: $27,092 at the main rate = $748. Maximum: $32,512 at the main rate = $897."
+  },
+  {
+    "id": "multnomah-assessed-value-ratio",
+    "covers": ["senior-prop-tax-deferral.estimated_annual_value"],
+    "url": "https://multco.us/file/2026-2027_changed_property_ratios.pdf/download",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["Changed Property Ratios by Property Class", "0.499"],
+    "check": "auto",
+    "method": "Average residential assessed value is 0.499 of market value (COUNTY row, 2026-2027). Yearly tax = market value x 0.499 x $27.5984 / 1,000. Minimum: a $301,000 home, the lowest home value limit the state uses, $4,145. Maximum: a $1,285,600 home, the highest limit in Multnomah County, $17,705. A home worth less than $301,000 would have a smaller bill."
+  },
+  {
+    "id": "portland-median-assessed-value",
+    "covers": ["senior-prop-tax-deferral.estimated_annual_value"],
+    "url": "https://www.portland.gov/parks/parks-levy",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["A median homeowner would pay about $310 per year", "$1.40 per $1,000"],
+    "check": "auto",
+    "method": "$310 a year at $1.40 for each $1,000 means a median assessed value of about $221,429. Median tax bill: $221,429 x $27.5984 / 1,000 = $6,111."
+  },
+  {
+    "id": "veterans-exemption-publication",
+    "covers": ["veterans-prop-tax-exempt.eligibility", "veterans-prop-tax-exempt.benefit_schedule", "veterans-prop-tax-exempt.estimated_annual_value", "veterans-prop-tax-exempt.contact_phone", "veterans-prop-tax-exempt.documents_required", "veterans-prop-tax-exempt.renewal_cycle"],
+    "url": "https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["$27,092", "$32,512", "increases by 3 percent each year", "on or before April 1 preceding the tax year", "503-378-4988 or 800-356-4222"],
+    "check": "auto"
+  },
+  {
+    "id": "veterans-exemption-county",
+    "covers": ["veterans-prop-tax-exempt.eligibility"],
+    "url": "https://multco.us/info/veterans-surviving-spouse-exemption",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["The veteran did not have to be disabled for a surviving spouse or partner to be eligible", "503-988-3278"],
+    "check": "auto"
+  },
+  {
+    "id": "veterans-exemption-county-disabled",
+    "covers": ["veterans-prop-tax-exempt.eligibility"],
+    "url": "https://multco.us/info/disabled-veteran-exemption",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["You must be certified as 40 percent or more disabled", "503-988-3278"],
+    "check": "auto"
+  },
+  {
+    "id": "veterans-exemption-county-list",
+    "covers": ["veterans-prop-tax-exempt.application_url"],
+    "url": "https://multco.us/info/exemptions-special-assessments-deferrals",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["Disabled veterans may be entitled to a property tax exemption", "If you are the surviving spouse or partner of a veteran"],
+    "check": "auto"
+  },
+  {
+    "id": "guard-reserve-exemption",
+    "covers": ["veterans-prop-tax-exempt.eligibility"],
+    "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors307.html",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["307.286", "178 consecutive days"],
+    "check": "auto"
+  },
+  {
+    "id": "oregon-eitc-law",
+    "covers": ["oregon-eitc.eligibility", "oregon-eitc.estimated_annual_value"],
+    "url": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orlaw0142.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["17 percent of the earned income credit", "ning on or after January 1, 2026"],
+    "check": "auto",
+    "method": "Oregon Laws 2026, chapter 142, sections 3 and 10: 14% of the federal credit, or 17% with a dependent under 3. Largest: 17% of $8,231 = $1,399. Median: 14% of the largest one-child credit, $4,427 = $620. Minimum: $1, because the credit falls to a few dollars near the income limit."
+  },
+  {
+    "id": "oregon-eitc-credits-page",
+    "covers": ["oregon-eitc.eligibility", "oregon-eitc.documents_required"],
+    "url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["Oregon EIC for ITIN filers", "Schedule OR-EIC-ITIN", "9 percent of your federal EITC"],
+    "check": "auto",
+    "method": "On December 29, 2026 this page still showed the 2025 rates, 9% and 12%."
+  },
+  {
+    "id": "oregon-eitc-federal-tables",
+    "covers": ["oregon-eitc.eligibility", "oregon-eitc.estimated_annual_value"],
+    "url": "https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["$51,593", "$58,629", "$62,974", "$70,244", "$8,231", "$7,316", "$4,427", "$664"],
+    "check": "auto"
+  },
+  {
+    "id": "oregon-eitc-federal-formula",
+    "covers": ["oregon-eitc.eligibility"],
+    "url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2028-01-01",
+    "expect": ["$13,020", "$18,290", "$31,160", "$23,890", "$10,860"],
+    "check": "auto"
+  },
+  {
+    "id": "oregon-kids-credit-page",
+    "covers": ["oregon-kids-credit.eligibility", "oregon-kids-credit.benefit_schedule", "oregon-kids-credit.estimated_annual_value"],
+    "url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": "2026-12-29",
+    "expect": ["the full credit is $1,050 per child for up to five dependent children ages 0 to 5 at the end of the tax year", "$0 at a modified AGI of $31,550", "married filing separately do not qualify", "ITIN filers and individuals with qualifying dependents with ITINs may claim"],
+    "check": "auto",
+    "method": "Tax year 2025 amounts; no official 2026 page was found on December 29, 2026. Maximum: five children x $1,050 = $5,250. Median: one child, $1,050. Minimum: $10, because the credit falls to a few dollars just under $31,550."
+  },
+  {
+    "id": "oregon-kids-credit-law",
+    "covers": ["oregon-kids-credit.eligibility"],
+    "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors315.html",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["is computed by dividing, by 5,000", "under the age of six years at the close of the tax"],
+    "check": "auto"
+  },
+  {
+    "id": "pge-schedule-18",
+    "covers": ["pge-iqbd.eligibility", "pge-iqbd.benefit_schedule"],
+    "url": "https://assets.ctfassets.net/416ywc1laqmd/5cSAVJJ07TuAGjpOimbpj3/54374717f7000f3b42f0377ab6c17f47/Sched_018.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["0-5% 80%", "6-15% 50%", "16-30% 25%", "31-45% 20%", "46-60% 15%", "Emergency Medical Certificate"],
+    "check": "auto",
+    "method": "Each band includes its top percent: \"at or below 60%\"."
+  },
+  {
+    "id": "pge-discount-page",
+    "covers": ["pge-iqbd.eligibility", "pge-iqbd.documents_required", "pge-iqbd.processing_time", "pge-iqbd.renewal_cycle"],
+    "url": "https://portlandgeneral.com/income-qualified-bill-discount",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["No financial documents are required", "it may take up to two billing cycles", "The discount will last for two years"],
+    "check": "auto"
+  },
+  {
+    "id": "pge-typical-bill",
+    "covers": ["pge-iqbd.estimated_annual_value", "pge-iqbd.benefit_schedule"],
+    "url": "https://www.oregon.gov/puc/news-events/Documents/PR-202633.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-04-01",
+    "expect": ["about $4.69 or 2.8 percent"],
+    "check": "auto",
+    "method": "$4.69 is 2.8% of $167.50, so a typical bill becomes $162.81 a month on January 1, 2027, $1,954 a year. Minimum: 15% = $293. Median: 25% = $488, the band for income at half the limit. Maximum: 80% = $1,563. The same release expects about 8 cents more a month on April 1, 2027, and a pending rate case could change rates in July 2027."
+  },
+  {
+    "id": "pacific-power-schedule-7",
+    "covers": ["pacific-power-lid.eligibility", "pacific-power-lid.benefit_schedule", "pacific-power-lid.processing_time"],
+    "url": "https://www.pacificpower.net/content/dam/pcorp/documents/en/pacificpower/rates-regulation/oregon/tariffs/rates/007_Level-Based_Income-Qualified_Discount.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["0-10% 80%", "11-20% 40%", "21-60% 20%"],
+    "check": "auto",
+    "method": "Each band includes its top percent: \"at or below 60%\"."
+  },
+  {
+    "id": "pacific-power-arrearage",
+    "covers": ["pacific-power-lid.eligibility"],
+    "url": "https://www.pacificpower.net/my-account/payments/bill-payment-assistance/oregon-arrearage-management.html",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["up to $500 or $250 in arrearage forgiveness"],
+    "check": "auto"
+  },
+  {
+    "id": "pacific-power-typical-bill",
+    "covers": ["pacific-power-lid.estimated_annual_value", "pacific-power-lid.benefit_schedule"],
+    "url": "https://www.oregon.gov/puc/news-events/Documents/PR-202634.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-04-01",
+    "expect": ["about $4.55 or 3.1 percent"],
+    "check": "auto",
+    "method": "$4.55 is 3.1% of $146.77, so a typical bill becomes $142.22 a month on January 1, 2027, $1,707 a year. Minimum and median: 20% = $341, the band for income from 21% to 60% of state median. Maximum: 80% = $1,365. A pending rate case could change rates in April 2027."
+  },
+  {
+    "id": "nw-natural-discount-page",
+    "covers": ["nw-natural-bill-discount.eligibility", "nw-natural-bill-discount.benefit_schedule", "nw-natural-bill-discount.processing_time", "nw-natural-bill-discount.renewal_cycle"],
+    "url": "https://www.nwnatural.com/account/bill-discount-program",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["$19,388 or less", "$38,775", "$58,163", "$77,550"],
+    "check": "auto",
+    "method": "The page gives the bands for a family of four; they are 15, 30, 45 and 60% of state median income. NW Natural's Schedule 330 filing sets the bands by percent, \"adjusted for household size\": https://edocs.puc.state.or.us/efdocs/UHR/ug490uhr332478025.pdf"
+  },
+  {
+    "id": "nw-natural-grants",
+    "covers": ["nw-natural-bill-discount.eligibility"],
+    "url": "https://www.nwnatural.com/account/payment-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["grants totaling $1,500 over a two-year period"],
+    "check": "auto"
+  },
+  {
+    "id": "nw-natural-typical-bill",
+    "covers": ["nw-natural-bill-discount.estimated_annual_value", "nw-natural-bill-discount.benefit_schedule"],
+    "url": "https://www.oregon.gov/puc/news-events/Documents/PR-202625.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-31",
+    "expect": ["approximately $6.30 a month, or about 7.3 percent"],
+    "check": "auto",
+    "method": "$6.30 is 7.3% of $86.30, so a typical bill became $92.60 a month on October 31, 2026, $1,111 a year. Minimum: 15% = $167. Median: 50% = $556, the band for income at half the limit. Maximum: 85% = $945."
+  },
+  {
+    "id": "energy-assistance-manual",
+    "covers": ["liheap-energy-trust.eligibility", "liheap-energy-trust.benefit_schedule", "liheap-energy-trust.estimated_annual_value", "liheap-energy-trust.documents_required", "liheap-energy-trust.renewal_cycle"],
+    "url": "https://www.oregon.gov/ohcs/energy-weatherization/Documents/manuals/09-23-2027-PY-2027-EA-Operations-Policy-Manual.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-10-01",
+    "expect": ["2027 Benefit Matrix - Region 1", "$30,246 $40,326 $250", "$58,164 $77,550 $320", "SSNs can be requested but are not required for OEAP", "Year-Round Crisis LIHEAP $1,000", "Year-Round Crisis OEAP $2,500"],
+    "check": "auto",
+    "method": "Region 1 includes Multnomah. The schedule is the Electricity column, the lowest-paying fuel; sizes 6 to 12 are the same. Minimum $250, maximum $750 (the most for any fuel). Median: the middle of the 24 amounts, ($465 + $470) / 2 = $468."
+  },
+  {
+    "id": "energy-assistance-county",
+    "covers": ["liheap-energy-trust.application_url", "liheap-energy-trust.contact_phone", "liheap-energy-trust.eligibility"],
+    "url": "https://multco.us/info/energy-bill-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["first-come, first-served basis", "contact 211info", "Text your zip code to 898211"],
+    "check": "auto"
+  },
+  {
+    "id": "county-weatherization",
+    "covers": ["liheap-energy-trust.eligibility"],
+    "url": "https://multco.us/info/weatherization-free-home-energy-upgrades",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["at or below 200% of the Federal Poverty Level", "503-988-7423"],
+    "check": "auto"
+  },
+  {
+    "id": "energy-trust-income-limits",
+    "covers": ["liheap-energy-trust.eligibility"],
+    "url": "https://insider.energytrust.org/june-1-transition-to-area-median-income-ami-for-income-qualified-programs/",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["≤80% AMI", "≤150% AMI"],
+    "check": "auto"
+  },
+  {
+    "id": "energy-trust-savings-within-reach",
+    "covers": ["liheap-energy-trust.eligibility"],
+    "url": "https://www.energytrust.org/incentives/savings-within-reach/",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["between 81% and 150% of the county's median income"],
+    "check": "manual",
+    "method": "The site refuses scripts, so a person opens it. It lists heat pump and insulation discounts; none is part of the estimate."
+  },
+  {
+    "id": "oregon-lifeline",
+    "covers": ["lifeline.eligibility", "lifeline.benefit_schedule", "lifeline.estimated_annual_value", "lifeline.documents_required", "lifeline.contact_phone", "lifeline.application_url"],
+    "url": "https://www.oregon.gov/puc/Pages/Oregon-Lifeline.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["phone bill of up to $20.25 per month", "high-speed internet bill of up to $24.25 per month", "No Documentation Required with Application", "800-848-4442"],
+    "check": "auto",
+    "method": "Yearly: $24.25 x 12 = $291 (maximum), $20.25 x 12 = $243 (median). The Discounted Service page still said $19.25 for phone on December 29, 2026; this page and the online application say $20.25."
+  },
+  {
+    "id": "oregon-lifeline-discounts",
+    "covers": ["lifeline.benefit_schedule", "lifeline.estimated_annual_value", "lifeline.processing_time", "lifeline.renewal_cycle"],
+    "url": "https://www.oregon.gov/puc/Pages/Discounted-Service.aspx",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["expect up to 60 days", "may be required to recertify your ongoing eligibility", "$24.25"],
+    "check": "auto",
+    "method": "Minimum: slower internet, up to $15 x 12 = $180."
+  },
+  {
+    "id": "water-bureau-assistance",
+    "covers": ["pdx-water-fa.eligibility", "pdx-water-fa.documents_required", "pdx-water-fa.renewal_cycle"],
+    "url": "https://www.portland.gov/water/customer-service/pay-your-utility-bill/apply-financial-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["single-family residential customers", "You must live at the service address", "you must reapply every two years", "credits) of up to $500", "own your own home to qualify for leak repair"],
+    "check": "auto"
+  },
+  {
+    "id": "water-credit-rates",
+    "covers": ["pdx-water-fa.benefit_schedule", "pdx-water-fa.estimated_annual_value"],
+    "url": "https://efiles.portlandoregon.gov/Record/17900475/File/Document",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["Quarterly billed credit for 90 days $106.30", "Quarterly billed credit for 90 days $170.10"],
+    "check": "auto",
+    "method": "Yearly credit = water credit x 365/90 + sewer and stormwater credit x 365/30 (sewer-credit-rates). Tier 1: $431 + $602 = $1,033 (minimum and median). Tier 2: $690 + $963 = $1,653 (maximum). For a home inside the city with quarterly bills; a small bill can use less than the full credit."
+  },
+  {
+    "id": "sewer-credit-rates",
+    "covers": ["pdx-water-fa.benefit_schedule", "pdx-water-fa.estimated_annual_value"],
+    "url": "https://www.portland.gov/bes/full-list-environmental-services-rates-and-charges",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["-$49.49 per 30 days for eligible single-dwelling ratepayers only", "-$79.19 per 30 days for eligible single-dwelling ratepayers only"],
+    "check": "auto"
+  },
+  {
+    "id": "water-rate-ordinance",
+    "covers": ["pdx-water-fa.eligibility", "pdx-water-fa.legal_basis"],
+    "url": "https://www.portland.gov/council/documents/ordinance/passed/192183",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["The tier I discount is 50% of the typical usage of 5 ccf", "The tier II discount is 80% of the typical usage of 5 ccf"],
+    "check": "auto"
+  },
+  {
+    "id": "garbage-bill-discount",
+    "covers": ["pdx-garbage-discount.eligibility", "pdx-garbage-discount.benefit_schedule", "pdx-garbage-discount.estimated_annual_value", "pdx-garbage-discount.processing_time", "pdx-garbage-discount.contact_phone"],
+    "url": "https://www.portland.gov/bps/garbage-recycling/garbage-bill-assistance",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["$22.55 monthly garbage bill discount", "Tier 2", "one to two billing cycles", "503-823-7202", "your household meets the income eligibility requirements"],
+    "check": "auto",
+    "method": "$22.55 x 12 = $270.60 a year. The amount may change each July."
+  },
+  {
+    "id": "wallet-program",
+    "covers": ["transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/access-all",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["is not open to the general public", "Be at least 18 years old", "once per calendar year", "Northwest or Central Eastside Parking Districts", "purchase a Transportation Wallet for $99"],
+    "check": "auto"
+  },
+  {
+    "id": "wallet-parking-district",
+    "covers": ["transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/iqpdtw",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["who live on low incomes can apply for an Income-qualified Parking District Transportation Wallet", "proof of participation in one of the income-based programs"],
+    "check": "auto"
+  },
+  {
+    "id": "wallet-faqs",
+    "covers": ["transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/access-all-faqs",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["a fixed number of Wallets to distribute each year", "from 2025 through 2026"],
+    "check": "auto"
+  },
+  {
+    "id": "wallet-low-income-list",
+    "covers": ["transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/low-income-criteria-access-all",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["qualifying for at least one of the below services", "Affordable Housing Resident", "Oregon Promise"],
+    "check": "auto"
+  },
+  {
+    "id": "wallet-contents",
+    "covers": ["transportation-wallet.estimated_annual_value", "transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/once-you-receive-your-wallet",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["$200 in TriMet funds", "A $75 prepaid card", "$225 - $300 in transit funds", "One $100 - $175 prepaid card per household", "a new Adult Hop card with an annual pass"],
+    "check": "auto",
+    "method": "2026 options. Minimum: $200 + $75 = $275 (one person, all modes). Median: the yearly pass at the Honored Citizen price, $308. Maximum: the yearly pass at the adult price, $1,100, for people without an Honored Citizen card."
+  },
+  {
+    "id": "wallet-prepaid-card",
+    "covers": ["transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/tips-registering",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["excludes gas and parking"],
+    "check": "auto"
+  },
+  {
+    "id": "wallet-2027-partners",
+    "covers": ["transportation-wallet.eligibility"],
+    "url": "https://www.portland.gov/transportation/wallet/transportation-wallet-partner-selection",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-31",
+    "expect": ["Our timeline to review applications and notify selected partners has been extended"],
+    "check": "auto"
+  },
+  {
+    "id": "trimet-yearly-pass",
+    "covers": ["transportation-wallet.estimated_annual_value"],
+    "url": "https://trimet.org/fares/1yearpass.htm",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["$1,100", "$308"],
+    "check": "auto"
+  },
+  {
+    "id": "trimet-income-fare",
+    "covers": ["trimet-low-income-fare.eligibility", "trimet-low-income-fare.documents_required"],
+    "url": "https://trimet.org/income/",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["You must also be between 18 and 64 years old, an Oregon resident", "less than double the federal poverty level", "Paystubs for the last 30 days"],
+    "check": "auto"
+  },
+  {
+    "id": "trimet-honored-citizen",
+    "covers": ["trimet-low-income-fare.eligibility"],
+    "url": "https://trimet.org/fares/honoredcitizen.htm",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["age 65 or older or on Medicare", "If you have a verifiable mental or physical disability", "veterans and active-duty military"],
+    "check": "auto"
+  },
+  {
+    "id": "trimet-fares",
+    "covers": ["trimet-low-income-fare.estimated_annual_value", "trimet-low-income-fare.benefit_schedule"],
+    "url": "https://trimet.org/fares/",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["$2.80", "$1.40", "$100", "$28"],
+    "check": "auto",
+    "method": "How often people ride is an assumption. Minimum: one ride each weekday, 260 x $1.40 saved = $364. Maximum: a monthly pass all year, $72 saved x 12 = $864. Median: the midpoint, $614."
+  },
+  {
+    "id": "trimet-youth-fare",
+    "covers": ["trimet-low-income-fare.eligibility"],
+    "url": "https://trimet.org/fares/youth.htm",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["youth ages 7–17 and students in high school"],
+    "check": "auto"
+  },
+  {
+    "id": "trimet-help-line",
+    "covers": ["trimet-low-income-fare.contact_phone"],
+    "url": "https://trimet.org/fares/military.htm",
+    "checked_on": "2026-12-29",
+    "changes_on": null,
+    "expect": ["503-962-2455"],
+    "check": "auto"
+  },
+  {
+    "id": "ebike-standard-cargo",
+    "covers": ["portland-rides-ebike.eligibility", "portland-rides-ebike.estimated_annual_value", "portland-rides-ebike.benefit_schedule"],
+    "url": "https://portlandebikerebate.com/standard-cargo-applicants/",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["$52,140", "$80,460", "within 8 calendar days"],
+    "check": "manual",
+    "method": "The site refuses scripts, so a person opens it. Minimum: a standard e-bike, $1,600. Median: that plus $300 for accessories, $1,900. Maximum: a cargo e-bike plus accessories, $2,350 + $300 = $2,650."
+  },
+  {
+    "id": "ebike-guide",
+    "covers": ["portland-rides-ebike.eligibility", "portland-rides-ebike.documents_required", "portland-rides-ebike.processing_time"],
+    "url": "https://portlandebikerebate.com/wp-content/uploads/2026/06/PCEF_E-Bike_Standard_Cargo_Guide.pdf",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-01-01",
+    "expect": ["2025 AMI: 60%", "For use through 12/31/2026", "W2 and recent paystubs are not acceptable", "three times per year"],
+    "check": "manual"
+  },
+  {
+    "id": "ebike-adaptive",
+    "covers": ["portland-rides-ebike.eligibility", "portland-rides-ebike.contact_phone"],
+    "url": "https://portlandebikerebate.com/adaptive-applicants/",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-02-01",
+    "expect": [],
+    "check": "manual",
+    "method": "Read on December 29, 2026: income at or below 80% of area median income, up to $8,500 or $2,800, 60 days from beginning the application to upload documents, 120 days to redeem, all 2026 rebates distributed, 503-563-0624."
+  },
+  {
+    "id": "parks-access-discount",
+    "covers": ["pdx-parks-access-discount.eligibility", "pdx-parks-access-discount.benefit_schedule", "pdx-parks-access-discount.estimated_annual_value", "pdx-parks-access-discount.renewal_cycle"],
+    "url": "https://www.portland.gov/parks/discount",
+    "checked_on": "2026-12-29",
+    "changes_on": "2027-07-01",
+    "expect": ["No proof of income is required", "The suggested income guideline below", "up to $49,000 per year", "valid for 12 months", "costs $106 for Portland residents"],
+    "check": "auto",
+    "method": "How much a household buys is an assumption: one purchase from the city's examples. Minimum: 25% off $60 swim lessons = $15. Median: 50% off a $106 pass = $53. Maximum: 90% off a $200 camp = $180."
+  }
+]

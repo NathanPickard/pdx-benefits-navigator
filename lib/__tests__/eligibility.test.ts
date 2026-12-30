@@ -424,8 +424,8 @@ test('the prompt lists requirements and reasoning before eligible and the estima
 // ──── income tables in the prompt ────
 
 test('the prompt carries the FFY 2027 state median income table', () => {
-  assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes('1-person: $40,326'));
-  assert.ok(ELIGIBILITY_SYSTEM_PROMPT.includes('8-person: $107,019'));
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /^1 \| .*\| \$40,326$/m);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /^8 \| .*\| \$107,019$/m);
   assert.ok(!ELIGIBILITY_SYSTEM_PROMPT.includes('$38,384'));
 });
 
@@ -443,4 +443,165 @@ test('the prompt shows each requirement as key, detail, then met', () => {
 
 test('the prompt does not tell the model to quote "the data" to the resident', () => {
   assert.ok(!ELIGIBILITY_SYSTEM_PROMPT.includes('what the data says happens otherwise'));
+});
+
+test('the prompt says a household with no table row is unknown', () => {
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /no row for the household.*"unknown"/);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /1\.5 to 4\.5 times FPL, depending on household size/);
+  assert.doesNotMatch(ELIGIBILITY_SYSTEM_PROMPT, /3-5x/);
+});
+
+test('the prompt lets a program say that an unreported event is unknown', () => {
+  // Eviction prevention: a household with no notice can still be homeless or at risk.
+  assert.match(
+    ELIGIBILITY_SYSTEM_PROMPT,
+    /mark the event requirement "no" .*When the program's own rules say an unreported event is "unknown", follow the program\./,
+  );
+});
+
+test('the prompt reports $0 for a program with no dollar value', () => {
+  assert.ok(
+    ELIGIBILITY_SYSTEM_PROMPT.includes(
+      'If every requirement is "yes", report a nonzero estimate grounded in the program\'s estimated_annual_value, ' +
+        "unless the program's estimated_annual_value is 0 to 0 or its own rules say to estimate $0, in which case report 0.",
+    ),
+  );
+  assert.ok(!ELIGIBILITY_SYSTEM_PROMPT.includes('— never 0.'));
+});
+
+test("deriveEligibility: SNAP's own $0 stands when every requirement is met", () => {
+  // A working family of 4 at $58,000 is under the gross limit, but the formula gives $0.
+  const out = deriveEligibility(
+    wrap([mk({ program_id: 'snap', estimated_annual_value: 0, requirements: allMet })]),
+  );
+  assert.equal(out.matches[0].eligible, true);
+  assert.equal(out.matches[0].estimated_annual_value, 0);
+});
+
+// ──── facts the intake does not ask about ────
+
+const askedInOrder = (...parts: RegExp[]): void => {
+  const at = parts.map((part) => ELIGIBILITY_SYSTEM_PROMPT.search(part));
+  parts.forEach((part, i) => assert.ok(at[i] >= 0, `the prompt has no ${part}`));
+  assert.deepEqual(at, [...at].sort((a, b) => a - b));
+};
+
+test('the prompt decides an unasked fact in three steps, in order', () => {
+  // Owner's decision, December 29, 2026: common is "unknown", a rare exception is "no, unless ..."
+  askedInOrder(
+    /Facts the intake does not ask about/,
+    /1\. The answers settle it: "yes" or "no"/,
+    /2\. It is common, or an answer hints at it: "unknown"/,
+    /3\. It is rare and no answer hints at it: "no"/,
+  );
+  assert.equal(ELIGIBILITY_SYSTEM_PROMPT.match(/Facts the intake does not ask about/g)?.length, 1);
+});
+
+test('the prompt says which unasked facts are common', () => {
+  const common = /2\. It is common.*\n/.exec(ELIGIBILITY_SYSTEM_PROMPT)?.[0] ?? '';
+  for (const fact of [
+    /already getting SNAP, OHP, TANF or WIC when their income makes that plausible/,
+    /missed rent payment for a renter with low income/,
+    /school or district/,
+    /electric or gas company/,
+    /60 or older/,
+    /has_disability is true/,
+    /"other" or "prefer_not_say"/,
+    /split or mailing/,
+    /in school or on leave when not working/,
+    /savings and home value/,
+  ]) {
+    assert.match(common, fact);
+  }
+});
+
+test('the prompt puts a rare exception in the detail the near-miss list shows', () => {
+  const rare = /3\. It is rare.*\n/.exec(ELIGIBILITY_SYSTEM_PROMPT)?.[0] ?? '';
+  assert.match(rare, /"detail".*unless/);
+  assert.match(rare, /at most the two likeliest exceptions/);
+  assert.match(rare, /who to call/);
+  assert.match(rare, /Programs you just missed/);
+});
+
+test("the prompt compares dated rules and deadlines with today's date", () => {
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /The user message starts with today's date in Portland/);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /"as of" date in the program data is when that fact was checked, not today/);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /Compare every window and deadline with today's date/);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /Never tell someone to apply in a window that has closed/);
+});
+
+test('the prompt keeps the rules that any "no" excludes and enrollment is unknown', () => {
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /Set "eligible" = true unless ANY requirement has met="no"/);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /"unknown" when you found it eligible but the intake does not confirm enrollment/);
+});
+
+test('an unconfirmed enrollment above the income limit is worth $0', () => {
+  // Lifeline and TriMet take OHP enrollment at any income; the household may not have it.
+  assert.match(
+    ELIGIBILITY_SYSTEM_PROMPT,
+    /over this program's own income limit and only an unconfirmed enrollment is left, report 0 unless the program says to estimate/,
+  );
+});
+
+test('a mostly inside ZIP or unknown immigration status does not lower the estimate', () => {
+  // Every benefit depends on both, so without this rule the same household gets $0 or the full amount.
+  assert.match(
+    ELIGIBILITY_SYSTEM_PROMPT,
+    /Unknown residency in a "mostly inside" ZIP, or unknown immigration status, does not lower the estimate/,
+  );
+  assert.match(
+    ELIGIBILITY_SYSTEM_PROMPT,
+    /For any other "unknown", report 0 only when the program says so or when an unconfirmed enrollment in another program is all that is left/,
+  );
+  assert.doesNotMatch(ELIGIBILITY_SYSTEM_PROMPT, /you may report 0/);
+});
+
+test('a mostly outside ZIP counts no money until the address is confirmed', () => {
+  // 97124 is 2% in Multnomah County: Preschool for All alone would add $22,116 to the total.
+  assert.match(
+    ELIGIBILITY_SYSTEM_PROMPT,
+    /residency is "unknown" in a "mostly outside" ZIP, report 0 even when the program says to estimate/,
+  );
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /"mostly outside" ZIP.*first next_step/);
+});
+
+test('the prompt puts each program after the programs it depends on', () => {
+  const line = /Write the matches for these programs first, in this order: (.*?)\. Then/.exec(ELIGIBILITY_SYSTEM_PROMPT)?.[1] ?? '';
+  const order = line.split(', ');
+  for (const id of order) assert.ok(programById(id));
+  const dependsOn: Record<string, string[]> = {
+    'wic': ['snap', 'ohp', 'oregon-tanf'],
+    'summer-ebt': ['snap', 'ohp', 'oregon-tanf'],
+    'trimet-low-income-fare': ['snap', 'ohp', 'oregon-tanf', 'wic', 'liheap-energy-trust', 'erdc', 'school-meals'],
+    // Not in the list, so written after all of it
+    'lifeline': ['snap', 'ohp'],
+    'double-up-food-bucks': ['snap', 'summer-ebt'],
+    'transportation-wallet': ['trimet-low-income-fare', 'pdx-water-fa'],
+    'pdx-garbage-discount': ['pdx-water-fa'],
+  };
+  for (const [id, needed] of Object.entries(dependsOn)) {
+    const position = order.includes(id) ? order.indexOf(id) : order.length;
+    for (const other of needed) {
+      assert.ok(order.includes(other) && order.indexOf(other) < position, `${other} must come before ${id}`);
+    }
+  }
+});
+
+test('the prompt says how to read the labels that programs use', () => {
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /starts with "Next step" goes in next_steps when it fits the household and is never a requirement/);
+  assert.match(ELIGIBILITY_SYSTEM_PROMPT, /starts with "Confirm" .*name them in next_steps, .*do not lower the estimate/);
+});
+
+test('the prompt carries the public charge notice once, with the legal help line', () => {
+  // https://www.oregon.gov/oha/ERD/Pages/public-charge.aspx: "medical, food, housing, cash, or childcare assistance"
+  // https://www.oregon.gov/odhs/food/Pages/snap.aspx: "As of Sep. 18, 2026"
+  // https://www.oregon.gov/odhs/cash/pages/tanf.aspx, "Public charge notice for immigrants"
+  const notice = /Public charge:.*\n/.exec(ELIGIBILITY_SYSTEM_PROMPT)?.[0] ?? '';
+  assert.match(notice, /as of September 18, 2026, this covers SNAP, OHP, ERDC, TANF and Summer EBT/);
+  assert.match(
+    notice,
+    /When citizenship is not "citizen".*next_steps.*"This benefit may count in an immigrant's public charge test, though many immigrants are exempt, including refugees and people seeking asylum\. Before applying, .*800-520-5292\."/,
+  );
+  assert.equal(ELIGIBILITY_SYSTEM_PROMPT.match(/800-520-5292/g)?.length, 1);
+  assert.doesNotMatch(ELIGIBILITY_SYSTEM_PROMPT, /not counted in a public charge test/);
 });

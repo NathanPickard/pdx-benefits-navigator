@@ -41,3 +41,17 @@ test('hidden-gem highlight dollar figures match the program range', () => {
 test('marquee dollar figures match the program range', () => {
   for (const m of MARQUEE_ITEMS) assertGroundedDollars(m.programId, m.value);
 });
+
+test('a program with no published dollar value shows no figure on the landing page', () => {
+  for (const { programId, value } of [...HIDDEN_GEM_HIGHLIGHTS, ...MARQUEE_ITEMS]) {
+    if (PROGRAM_BY_ID.get(programId)?.estimated_annual_value.max !== 0) continue;
+    assert.doesNotMatch(value, /\d/, `${programId} shows "${value}"`);
+  }
+});
+
+test('the eviction prevention blurb covers people at risk, not only renters with a notice', () => {
+  // https://multco.us/info/eviction-prevention
+  const blurb = HIDDEN_GEM_HIGHLIGHTS.find((h) => h.programId === 'multco-eviction-prev')?.blurb ?? '';
+  assert.match(blurb, /facing eviction or at risk of losing housing/);
+  assert.match(blurb, /211/);
+});

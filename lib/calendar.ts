@@ -49,30 +49,46 @@ function fold(line: string): string {
   return chunks.join('\r\n');
 }
 
-export function renewalIntervalMonths(cycle: string | undefined): number {
-  if (!cycle) return 12;
-  const lower = cycle.toLowerCase();
+/** Wording that says there is nothing to renew, even when the text also names a year. */
+const NO_RENEWAL = /no new application|file once|continues while/;
+
+/** Months between renewals, or null when the text states no period or says none is needed. */
+export function renewalIntervalMonths(cycle: string | undefined): number | null {
+  const lower = (cycle ?? '').toLowerCase();
+  if (NO_RENEWAL.test(lower)) return null;
   if (/monthly|every month/.test(lower)) return 1;
   if (/quarterly/.test(lower)) return 3;
   if (/6.{0,6}month|biannual|twice a year/.test(lower)) return 6;
-  if (/annual|yearly|every year|year\b/.test(lower)) return 12;
-  return 12;
+  if (/annual|yearly|year\b|12 months|each summer/.test(lower)) return 12;
+  if (/(two|2) years/.test(lower)) return 24;
+  return null;
 }
 
-/** The next renewal date for a program, one renewal interval after `from`. */
-export function nextRenewalDate(program: Pick<Program, 'renewal_cycle'>, from: Date): Date {
+/** The next renewal date for a program, one renewal interval after `from`; null when it has no interval. */
+export function nextRenewalDate(program: Pick<Program, 'renewal_cycle'>, from: Date): Date | null {
+  const months = renewalIntervalMonths(program.renewal_cycle);
+  if (months === null) return null;
   const next = new Date(from);
-  next.setUTCMonth(next.getUTCMonth() + renewalIntervalMonths(program.renewal_cycle));
+  next.setUTCMonth(next.getUTCMonth() + months);
   return next;
+}
+
+/** Adds each entry's next renewal date. Entries without one are dropped, because any date would be a guess. */
+export function withRenewalDates<T extends { program: Pick<Program, 'renewal_cycle'> }>(
+  entries: readonly T[],
+  from: Date
+): (T & { renewalDate: Date })[] {
+  return entries.flatMap((entry) => {
+    const renewalDate = nextRenewalDate(entry.program, from);
+    return renewalDate ? [{ ...entry, renewalDate }] : [];
+  });
 }
 
 export function buildIcsCalendar(entries: CalendarEntry[]): string {
   const now = new Date();
   const stamp = formatDateTime(now);
 
-  const events = entries.map(({ match, program }) => {
-    const start = nextRenewalDate(program, now);
-
+  const events = withRenewalDates(entries, now).map(({ match, program, renewalDate: start }) => {
     const descParts: string[] = [];
     const value = match.estimated_annual_value;
     descParts.push(`Estimated value: ${formatEstimate(value)}${hasEstimate(value) ? '/year' : ''}`);

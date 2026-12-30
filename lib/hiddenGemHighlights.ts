@@ -32,51 +32,52 @@ export const HIDDEN_GEM_HIGHLIGHTS: readonly HiddenGemHighlight[] = [
   {
     programId: 'cep-weatherization',
     name: 'CEP Home Weatherization',
-    value: 'up to $15,000',
+    value: 'Free repairs',
     jurisdiction: 'portland',
     blurb:
       "Free weatherization, heat pumps, and home repairs, funded by Portland's clean energy tax on large retailers.",
   },
   {
     programId: 'sun-service-system',
-    name: 'SUN Service System',
-    value: '$1,000 – $6,000',
+    name: 'SUN Community Schools',
+    value: '$741 / yr per child',
     jurisdiction: 'multnomah',
     blurb:
-      'After-school, family meals, mental health, and basic-needs case management.',
+      'After-school programs, food pantries, health links, and adult classes, open to all ages.',
   },
   {
     programId: 'multco-eviction-prev',
     name: 'Multnomah Eviction Prevention',
-    value: 'up to $5,000',
+    value: '$4,500 on average',
     jurisdiction: 'multnomah',
-    blurb: 'Emergency rent paid directly to landlords — within days.',
+    blurb:
+      'Emergency rent help for people facing eviction or at risk of losing housing. Call 211.',
   },
   {
     programId: 'pdx-water-fa',
     name: 'Water Bureau Discount',
-    value: '80% off bill',
+    value: 'Up to 80% off',
     jurisdiction: 'portland',
     blurb:
-      'Up to 80% off water + sewer for households under 60% State Median Income.',
+      'For single-family homes with lower incomes: about half off typical water and sewer charges, or 80% off at the lowest incomes.',
   },
   {
     programId: 'transportation-wallet',
     name: 'Transportation Wallet',
-    value: '$100 – $308 / yr',
+    value: '$275+ / yr',
     jurisdiction: 'portland',
     blurb:
-      'TriMet, BIKETOWN, and parking credits for income-qualified residents.',
+      'Free TriMet, BIKETOWN, and ride funds. Partner community groups choose residents with low incomes.',
   },
 ];
 
-/** Landing-page marquee: one headline figure per program. */
+/** Landing-page marquee: one headline figure per program, or a phrase when no dollar value is published. */
 export const MARQUEE_ITEMS: readonly MarqueeItem[] = [
   { programId: 'pdx-renter-relocation', name: 'Portland Renter Relocation', value: '$4,500' },
-  { programId: 'cep-weatherization', name: 'CEP Home Weatherization', value: 'up to $15,000' },
-  { programId: 'sun-service-system', name: 'SUN Service System', value: '$3,000' },
-  { programId: 'multco-eviction-prev', name: 'Multnomah Eviction Prevention', value: '$2,000' },
-  { programId: 'pdx-water-fa', name: 'Water Bureau Discount', value: '80% off' },
-  { programId: 'transportation-wallet', name: 'Transportation Wallet', value: '$308 / yr' },
-  { programId: 'inclusionary-housing', name: 'Inclusionary Housing', value: '$9,000 / yr' },
+  { programId: 'cep-weatherization', name: 'CEP Home Weatherization', value: 'Free repairs' },
+  { programId: 'sun-service-system', name: 'SUN Community Schools', value: '$741 / child' },
+  { programId: 'multco-eviction-prev', name: 'Multnomah Eviction Prevention', value: '$4,500' },
+  { programId: 'pdx-water-fa', name: 'Water Bureau Discount', value: 'Up to 80% off' },
+  { programId: 'transportation-wallet', name: 'Transportation Wallet', value: '$275+ / yr' },
+  { programId: 'inclusionary-housing', name: 'Inclusionary Housing', value: '$2,268 / yr' },
 ];

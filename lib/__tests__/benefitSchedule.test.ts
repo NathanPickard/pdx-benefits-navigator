@@ -7,6 +7,7 @@ import {
 } from '../benefitSchedule.js';
 import type { BenefitSchedule, BenefitScheduleKind, Program } from '../../types/program';
 import programs from '../../data/programs.json';
+import { ELIGIBILITY_SYSTEM_PROMPT } from '../eligibility.js';
 
 function prog(min: number, max: number, schedule?: BenefitSchedule): Program {
   return {
@@ -66,6 +67,34 @@ test('officialRange: a benefit schedule widens the published range', () => {
   assert.deepEqual(officialRange(snap), [1200, 994 * 12]);
 });
 
+test('officialRange: per_additional_person carries the top row up to the largest household', () => {
+  // The intake allows 12 people, so an 8-row table is 4 people short.
+  const rows = [306, 562, 808, 1023, 1217, 1463, 1616, 1841];
+  const snap = prog(0, 9000, {
+    ...schedule('usd_monthly', rows),
+    per_additional_person: 225,
+  });
+  assert.deepEqual(officialRange(snap), [0, (1841 + 4 * 225) * 12]);
+});
+
+test('officialRange: a partial benefit schedule leaves the published range alone', () => {
+  // WIC-shaped: the rows are only the fruit and vegetable part of the food benefit.
+  const wic = prog(324, 700, schedule('usd_monthly', [27, 48, 100], 'partial_benefit'));
+  assert.deepEqual(officialRange(wic), [324, 700]);
+});
+
+test('the prompt says where the dollar value comes from for every non-benefit kind', () => {
+  const kinds = new Set(
+    (programs as unknown as Program[]).flatMap((p) => p.benefit_schedule?.kind ?? []),
+  );
+  for (const kind of kinds) {
+    assert.match(
+      ELIGIBILITY_SYSTEM_PROMPT,
+      new RegExp(`- kind "${kind}" → .*dollar value from estimated_annual_value`),
+    );
+  }
+});
+
 test('officialRange: a copay schedule leaves the published range alone', () => {
   const erdc = prog(8000, 18000, schedule('usd_monthly', [0, 5, 130], 'copay'));
   assert.deepEqual(officialRange(erdc), [8000, 18000]);
@@ -94,10 +123,11 @@ test('scheduleRangeProblem: labeled non-benefit schedules and percent discounts 
   assert.equal(scheduleRangeProblem(prog(300, 1500)), null);
 });
 
-test('real programs.json: every schedule passes, and the two non-benefit ones are labeled', () => {
+test('real programs.json: every schedule passes, and the three that are not the full benefit are labeled', () => {
   const all = programs as unknown as Program[];
   assert.deepEqual(all.map(scheduleRangeProblem).filter(Boolean), []);
   const kindOf = (id: string) => all.find((p) => p.id === id)?.benefit_schedule?.kind;
   assert.equal(kindOf('erdc'), 'copay');
+  assert.equal(kindOf('wic'), 'partial_benefit');
   assert.equal(kindOf('veterans-prop-tax-exempt'), 'assessed_value_exemption');
 });

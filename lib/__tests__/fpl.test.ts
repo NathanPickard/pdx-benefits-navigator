@@ -24,6 +24,10 @@ test('fplFor: adds the per-person increment beyond 8', () => {
   assert.equal(fplFor(9), 55720 + 5680);
 });
 
+test('fplFor: keeps applying the formula past the last table row', () => {
+  assert.equal(fplFor(13), 15960 + 12 * 5680);
+});
+
 test('fplFor: treats sizes below 1 as a single-person household', () => {
   assert.equal(fplFor(0), 15960);
 });

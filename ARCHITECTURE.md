@@ -40,7 +40,9 @@ Shared modules (use these instead of re-deriving):
 | intake zod schema | `lib/intakeSchema.ts` (`IntakeSchema`, `parseStoredIntakeFields`) |
 | results joins, filters, sorts, likely range, text summary | `lib/results/derive.ts` |
 | translation merge (strings only) | `lib/results/translation.ts` (`mergeTranslatedStrings`) |
+| Income tables (FPL, SMI, AMI, Water Bureau) | `lib/incomeTables.ts` (`incomeLimit`, `renderIncomeTables`) |
 | 2026 FPL for UI hints | `lib/fpl.ts` (`fplFor`) |
+| ZIP code residency: inside, split, mailing or outside, for the city and the county | `lib/zip.ts` (`zipResidency`, `renderZipRules`) |
 | site URL, name, description | `lib/site.ts` |
 | landing hidden-gem and marquee copy | `lib/hiddenGemHighlights.ts` (drift-tested against programs.json) |
 | demo fixture registry | `lib/demoFixtures.ts` (`DEMO_FIXTURES`, `isDemoSlug`) |
@@ -79,7 +81,7 @@ dashboard: MoneyCounter · FilterChips · BenefitCard[] · ComparisonChart · Ne
 `lib/claudeBrowser.ts::analyzeEligibilityStream` internals:
 
 ```
-messages.stream(model, system=[PROMPT w/ cache_control ephemeral], user=JSON(intake),
+messages.stream(model, system=[PROMPT w/ cache_control ephemeral], user=today's date in Portland (`lib/today.ts`) + JSON(intake),
                 output_config={format: zodOutputFormat(AnalysisOutputSchema), effort}, max_tokens=64000)
 → parsed_output (structured) ?? parseAnalysis(JSON.parse(buffer))
 → up to MAX_ATTEMPTS=2: retry on stop_reason=max_tokens, an incomplete result (`assertAllProgramsCovered`: not exactly one match per program), parse/validation failure, or server error
@@ -90,6 +92,8 @@ messages.stream(model, system=[PROMPT w/ cache_control ephemeral], user=JSON(int
 ```
 
 Post-processing contract (`lib/eligibility.ts`):
+- ZIP residency (in the prompt, from `lib/zip.ts`): a split or mailing ZIP is "unknown", so it never excludes anyone. A mostly inside ZIP keeps the estimate; a mostly outside one gets $0 until the person confirms the address.
+- Facts the intake does not ask: the prompt decides them in three steps (the answers settle it: yes or no; common or hinted at: "unknown"; rare: "no" with "unless ..." in `detail`). A program's `other_requirements` gives only the outcome, not the reason. `UNASKED_FACTS` in `lib/__tests__/programRules.test.ts` pins them.
 - `deriveEligibility`: `eligible = requirements.every(r => r.met !== 'no')`; ineligible ⇒ value 0. Eligible ⇒ the value is kept inside `officialRange` (published range widened by any benefit-kind schedule); an eligible value at or below $0 becomes the published median only when every requirement is "yes" and the published range starts above $0; with an "unknown" requirement it stays $0 (the model's "waits on an unconfirmed fact"). A changed value keeps the model's original in `adjusted_from` (code-only, not in `MatchSchema`), which the eval's dollar scorer reads. Requirements are the audit trail; the model's own `eligible` flag is overridden when requirements exist. Without requirements the model's verdict stands, but an eligible value is still clamped.
 - `recomputeTotals`: total / federal_only (federal+oregon) / pdx_specific (portland+multnomah) are recomputed from matches. Never trust model-supplied totals.
 - `parseJsonObject`: translation path only. Eligibility uses structured output.
@@ -139,21 +143,28 @@ All sessionStorage key names live in `SESSION_KEYS` (`lib/sessionState.ts`); nev
 ## 5. Data pipeline
 
 ```
-programs.seed.json (curated, source of truth)
-      │  scripts/scrape-programs.ts (Firecrawl, optional)  →  programs.scraped.json (+_provenance)
+programs.seed.json (curated, the only source of live values)
       ▼
-scripts/merge-scraped.ts  ──▶  programs.json (runtime artifact; scraped nulls never overwrite seed)
-      │                         KEEP_SEED set = per-program opt-out of merge
-      ▼
+scripts/merge-scraped.ts  ──▶  programs.json (runtime artifact; exactly the seed)
+      ▲                         lists where the last scrape differs; applies none of it
+      │
+programs.scraped.json (+_provenance)  ◀──  scripts/scrape-programs.ts (Firecrawl, optional)
+
 scripts/validate-data.ts  (npm run validate:data, in CI)
-   asserts: zod schema on BOTH files · merge did not change curated eligibility policy ·
+   asserts: zod schema on BOTH files · programs.json is exactly the seed, field for field ·
             SMI/AMI percentages never stored in income_max_pct_fpl ·
-            benefit-kind schedules overlap the published range (else label kind)
+            benefit-kind schedules overlap the published range (else label kind) ·
+            data/sources.json matches its schema, has unique ids and names real program fields or tables
+
+data/sources.json          where each figure came from: page, date checked, date it may change, text to find there.
+                           Never sent to Claude or the browser.
+data/zip-residency.json    share of each ZIP inside Portland and Multnomah County; rebuild with
+                           npx tsx scripts/build-zip-table.ts
 ```
 
-Edit programs in the seed, run `npm run merge` then `npm run validate:data`, then re-bake fixtures. `data/programs.report.md` records which fields are evidence-verified vs seed-derived.
+Edit programs in the seed, add or update the source record for each figure in `data/sources.json`, run `npm run merge` then `npm run validate:data`, then re-bake fixtures. Scraped values are suggestions ([`adr/0004`](adr/0004-seed-is-the-only-source.md)): check one against the official page before copying it into the seed. `data/programs.report.md` records what the last scrape could and could not support with a quote.
 
-Program schema essentials (`types/program.ts`): `id`, `jurisdiction` (federal|oregon|multnomah|portland), `hidden_gem`, `urgency`, `estimated_annual_value{min,max,median}`, optional `benefit_schedule` (authoritative when its `kind` is `benefit`, the default; `copay` and `assessed_value_exemption` rows are context, not dollar values), `eligibility.*` (income by `income_basis` fpl|smi|ami; boolean status gates; `triggered_by_event`).
+Program schema essentials (`types/program.ts`): `id`, `jurisdiction` (federal|oregon|multnomah|portland), `hidden_gem`, `urgency`, `estimated_annual_value{min,max,median}`, optional `benefit_schedule` (authoritative when its `kind` is `benefit`, the default; `partial_benefit`, `copay` and `assessed_value_exemption` rows are context, not dollar values; `per_additional_person` extends a table by household size beyond its last row), `eligibility.*` (income by `income_basis` fpl|smi|ami; boolean status gates; `triggered_by_event`).
 
 ## 6. Eval harness
 
@@ -185,7 +196,7 @@ Run it after any prompt or model change. The scoreboard in `evals/REPORT.md` is 
 - Progress events come from regex-sniffing `"program_id"` in the partial stream, so progress order equals model output order, not program order. Because progress is yielded from inside the stream loop, leaving the results page stops the analysis at the next streamed event (the loader returns from its `for await`, which closes the SDK stream).
 - The loader effect in `app/results/useAnalysisLoader.ts` is guarded against React StrictMode double-invocation; `pdx_demo_simulate` is removed only after the fake stream finishes.
 - `translatePayload` returns whatever the model sends back. Never store it directly: `mergeTranslatedStrings` starts from the English analysis and copies only string fields, so totals, `eligible`, estimates and program ids can't drift. `LanguageToggle` keeps the English original and swaps views.
-- `lib/fpl.ts` duplicates the 2026 FPL table in the system prompt (for the intake hint only). When the prompt's FPL year changes, update `FPL_2026` and `lib/__tests__/fpl.test.ts` with it.
+- Income tables live only in `lib/incomeTables.ts`; the system prompt renders them and `lib/fpl.ts` reads the FPL one. For a new year, update the table and `CURRENT_TABLE` there, and the tests with it.
 - `IntakeData` (`types/program.ts`) and `IntakeSchema` (`lib/intakeSchema.ts`) are kept in sync by a compile-time equality check; adding an intake field means editing both.
 - The `npm test` script lists test globs explicitly. A test in a new `__tests__` directory won't run until its glob is added to `package.json`.
 - ES/VI chrome strings are AI-generated at runtime via the same key. `lib/i18n.ts` only ships English.
@@ -201,7 +212,7 @@ Run it after any prompt or model change. The scoreboard in `evals/REPORT.md` is 
 | change | touch | then |
 |---|---|---|
 | eligibility rule or wording | `lib/eligibility.ts` (prompt) | `npm test`, `npm run eval`, `npm run bake` |
-| add/edit program | `data/programs.seed.json` | `npm run merge && npm run validate:data && npm run bake` |
+| add/edit program | `data/programs.seed.json`, `data/sources.json` | `npm run merge && npm run validate:data && npm run bake` |
 | output shape | `types/program.ts` + `lib/eligibilitySchema.ts` + prompt schema block | tests in `lib/__tests__` |
 | results UI | `app/results/page.tsx`, `components/results/*`; data shaping in `lib/results/derive.ts`; loading in `app/results/useAnalysisLoader.ts` | `/demo/maria` for keyless visual check |
 | intake question | `components/intake/steps.tsx` (+ `fields.tsx`), `IntakeData` type, `lib/intakeSchema.ts`, `lib/scenarios.ts`, matching eval persona in `scripts/eval/cases/` | `npm test` (drift checks), re-bake |

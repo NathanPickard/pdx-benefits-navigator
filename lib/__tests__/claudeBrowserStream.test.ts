@@ -7,12 +7,15 @@ import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   analyzeEligibilityStream,
+  buildAnalysisMessage,
   translatePayload,
   type AnalysisOptions,
   type AnalyzeStreamEvent,
   type RequestUsage,
 } from '../claudeBrowser.js';
+import { ELIGIBILITY_SYSTEM_PROMPT } from '../eligibility.js';
 import { scenarios } from '../scenarios.js';
+import { todayInPortland } from '../today.js';
 import { COMPLETE_MARIA_ANALYSIS } from './completeMariaAnalysis.js';
 
 const MARIA_JSON = JSON.stringify(COMPLETE_MARIA_ANALYSIS);
@@ -24,6 +27,8 @@ interface FakeReply {
 
 interface RequestBody {
   model: string;
+  system?: { text: string }[];
+  messages: { role: string; content: string }[];
   output_config?: { effort?: string; format?: { type: string } };
 }
 
@@ -113,6 +118,38 @@ for (const [label, text] of [
     assert.equal(last?.type === 'error' ? last.recovery : undefined, 'retry');
   });
 }
+
+test('the date goes in the user message and never in the cached system prompt', () => {
+  assert.match(buildAnalysisMessage(scenarios.maria, '2027-01-25'), /^Today's date: 2027-01-25\n/);
+  assert.doesNotMatch(ELIGIBILITY_SYSTEM_PROMPT, /Today's date: \d/);
+});
+
+test('every request carries the given date and the intake answers, including a retry', async () => {
+  const bodies = fakeApi([
+    { stopReason: 'max_tokens', text: '{"matches":[' },
+    { stopReason: 'end_turn', text: MARIA_JSON },
+  ]);
+
+  await analyze({ today: '2027-01-25' });
+
+  assert.equal(bodies.length, 2);
+  for (const { messages, system } of bodies) {
+    assert.equal(messages[0].content, buildAnalysisMessage(scenarios.maria, '2027-01-25'));
+    assert.ok(messages[0].content.includes(JSON.stringify(scenarios.maria, null, 2)));
+    assert.equal(system?.[0].text, ELIGIBILITY_SYSTEM_PROMPT);
+  }
+});
+
+test('an analysis uses the current date in Portland when none is given', async () => {
+  const bodies = fakeApi([{ stopReason: 'end_turn', text: MARIA_JSON }]);
+  const before = todayInPortland();
+
+  await analyze();
+
+  // Two dates are allowed so the test cannot fail at midnight.
+  const sent = /^Today's date: (\S+)\n/.exec(bodies[0].messages[0].content)?.[1];
+  assert.ok(sent === before || sent === todayInPortland(), `sent ${sent}`);
+});
 
 test('translatePayload reports a refusal in plain words', async () => {
   fakeApi([{ stopReason: 'refusal', text: '{"greeting":' }]);

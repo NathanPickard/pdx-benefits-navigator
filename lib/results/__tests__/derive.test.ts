@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildPlainTextSummary,
+  failingReasons,
   filterRows,
   joinPrograms,
   likelyRange,
@@ -38,6 +39,33 @@ test('likelyRange: an unestimated match does not widen the band', () => {
 test('likelyRange: no estimated matches gives a zero band', () => {
   assert.deepEqual(likelyRange([row('pcef', 0, 500, 4000)]), { low: 0, high: 0 });
   assert.deepEqual(likelyRange([]), { low: 0, high: 0 });
+});
+
+test('failingReasons: lists every requirement marked no, in order', () => {
+  const household = 'No one is pregnant or under 5, so no, unless a pregnancy ended in the last 6 months. Call 211.';
+  const income = 'Income $150,000 is over the $66,002 limit (305% FPL) for a household of 2';
+  const match = {
+    reasoning: 'Not used.',
+    requirements: [
+      { key: 'household', met: 'no', detail: household },
+      { key: 'residency', met: 'yes', detail: 'Lives in Oregon' },
+      { key: 'income', met: 'no', detail: income },
+      { key: 'status', met: 'unknown', detail: 'Not asked' },
+    ],
+  } as MatchResult;
+
+  assert.deepEqual(failingReasons(match), [household, income]);
+});
+
+test('failingReasons: falls back to the first sentence of the reasoning', () => {
+  const reasoning = 'You own your home. This program is for renters.';
+
+  assert.deepEqual(failingReasons({ reasoning } as MatchResult), ['You own your home.']);
+  assert.deepEqual(failingReasons({ reasoning, requirements: [] } as unknown as MatchResult), ['You own your home.']);
+});
+
+test('failingReasons: is empty when the match gives no reason', () => {
+  assert.deepEqual(failingReasons({ reasoning: '' } as MatchResult), []);
 });
 
 function fullRow(

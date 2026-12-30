@@ -2,7 +2,11 @@
 
 import { Calendar, Download } from 'lucide-react';
 
-import { buildIcsCalendar, downloadIcsFile, nextRenewalDate } from '@/lib/calendar';
+import {
+  buildIcsCalendar,
+  downloadIcsFile,
+  withRenewalDates,
+} from '@/lib/calendar';
 import { formatEstimate } from '@/lib/estimate';
 import type { Chrome, LanguageCode } from '@/lib/i18n';
 import { countText } from '@/lib/chromeText';
@@ -56,16 +60,15 @@ export function RenewalCalendar({
   chrome: Chrome;
   lang: LanguageCode;
 }) {
-  if (entries.length === 0) return null;
-
   const now = new Date();
   const today = new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
   );
 
-  const upcoming: RenderableEntry[] = entries
-    .map((e) => ({ ...e, renewalDate: nextRenewalDate(e.program, today) }))
-    .sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime());
+  const upcoming: RenderableEntry[] = withRenewalDates(entries, today).sort(
+    (a, b) => a.renewalDate.getTime() - b.renewalDate.getTime()
+  );
+  if (upcoming.length === 0) return null;
 
   const handleExport = () => {
     const ics = buildIcsCalendar(entries);
@@ -203,7 +206,7 @@ function CalendarBucket({
                         marginTop: 2,
                       }}
                     >
-                      {program.renewal_cycle ?? chrome.renewalAnnual} ·{' '}
+                      {program.renewal_cycle} ·{' '}
                       {formatShortDate(renewalDate, locale)}
                     </div>
                   </div>

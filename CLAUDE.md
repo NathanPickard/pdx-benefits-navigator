@@ -26,7 +26,10 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 | BYOK localStorage + provider | `lib/userKey.tsx` |
 | Programs database (source of truth) | `data/programs.seed.json` |
 | Programs database (live build artifact) | `data/programs.json` |
+| Source of each program figure (page, date checked) | `data/sources.json` |
 | Program list, lookup by id, counts | `lib/programs.ts` |
+| Income tables (FPL, SMI, AMI, Water Bureau) | `lib/incomeTables.ts` |
+| ZIP code residency rules | `lib/zip.ts` (shares in `data/zip-residency.json`, built by `scripts/build-zip-table.ts`) |
 | Intake zod schema | `lib/intakeSchema.ts` |
 | sessionStorage keys + validated readers | `lib/sessionState.ts` |
 | Money formatting (`formatUsd`) | `lib/estimate.ts` |
@@ -54,7 +57,7 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 
 ## Common tasks
 
-**Adding a new program.** Edit `data/programs.seed.json` following the schema in `types/program.ts`. Include a citation to the official program page. Mark `hidden_gem: true` if it's locally-funded and unlikely to be on national screening tools. The merge script reconciles seed + scraped data into `data/programs.json`. Program counts in site copy are derived from `lib/programs.ts`, so they update on their own; never hard-code them.
+**Adding a new program.** Edit `data/programs.seed.json` following the schema in `types/program.ts`. Include a citation to the official program page, and add a source record to `data/sources.json` for each rule and amount (`npm run validate:data` checks the records). Mark `hidden_gem: true` if it's locally-funded and unlikely to be on national screening tools. Run `npm run merge` to write it to `data/programs.json`; never edit that file by hand. Program counts in site copy are derived from `lib/programs.ts`, so they update on their own; never hard-code them.
 
 **Adding an intake question.** Update `IntakeData` in `types/program.ts` and `IntakeSchema` in `lib/intakeSchema.ts` together (a compile-time check fails if they drift), add the step UI in `components/intake/steps.tsx`, then update `lib/scenarios.ts` and the matching eval personas (`npm test` checks they agree) and re-bake.
 
@@ -62,7 +65,7 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 
 **Re-baking demo fixtures.** After changing the system prompt, the model, or the programs database, the pre-baked fixtures in `data/scenarios/*.json` go stale. Run `npm run bake` (alias for `scripts/precompute-scenarios.ts`), which calls `analyzeEligibilityStream()` from `lib/claudeBrowser.ts` directly in Node using `ANTHROPIC_API_KEY` from `.env.local`. It uses the same `ELIGIBILITY_MODEL` and `ELIGIBILITY_EFFORT` as the runtime, so demos match live results. Do NOT add a server-side AI route — that would violate hard rule #3.
 
-**Refreshing program data from official sites.** `scripts/scrape-programs.ts` uses Firecrawl. The seed file is the source of truth; scrape output is opportunistic enrichment.
+**Refreshing program data from official sites.** `scripts/scrape-programs.ts` uses Firecrawl. The seed file is the only source of live values; scrape output is a suggestion that `npm run merge` lists and never applies (`adr/0004`).
 
 **Changing a work rule in the keep-your-coverage check.** Edit the rule record in `lib/coverage/rules.ts` (quote, citation, link) and any threshold in `lib/coverage/facts.ts`; wording lives in `lib/coverage/strings.ts`. Save fresh copies of the official pages to a folder and run `npx tsx scripts/coverage/check-quotes.ts <folder>` so every quote is checked word for word, then `npm test`. The check never calls the model, so there is nothing to re-bake.
 

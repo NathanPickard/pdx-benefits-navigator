@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import programsData from '../../data/programs.json';
+import { INCOME_TABLES } from '../incomeTables.js';
 import {
   HIDDEN_GEM_COUNT,
   PROGRAMS,
@@ -91,9 +92,11 @@ test('eviction prevention uses the county’s 65% AMI limit', () => {
   assert.equal(eligibility?.income_max_pct, 65);
 });
 
-test('LIHEAP cites the FFY 2027 income table', () => {
-  assert.match(requirementsOf('liheap-energy-trust'), /\$40,326/);
-  assert.doesNotMatch(requirementsOf('liheap-energy-trust'), /38,384/);
+test('LIHEAP uses the current 60% SMI column and copies no figures from it', () => {
+  const eligibility = PROGRAM_BY_ID.get('liheap-energy-trust')?.eligibility;
+  assert.equal(eligibility?.income_basis, 'smi');
+  assert.equal(eligibility?.income_max_pct, 60);
+  assert.doesNotMatch(requirementsOf('liheap-energy-trust'), /38,384|40,326/);
 });
 
 test('Community Energy Project lists homeowners insurance', () => {
@@ -141,13 +144,13 @@ test('Oregon EITC no longer bundles the Kids Credit', () => {
   const program = PROGRAM_BY_ID.get('oregon-eitc');
   assert.doesNotMatch(program?.name ?? '', /Kids/);
   assert.doesNotMatch(requirementsOf('oregon-eitc'), /Kids/);
-  // Largest Oregon credit DOR publishes: $966 (three or more children, one under 3).
-  assert.equal(program?.estimated_annual_value.max, 966);
+  // 17% (Oregon Laws 2026, ch. 142) of the largest federal credit, $8,231.
+  assert.equal(program?.estimated_annual_value.max, Math.round(8231 * 0.17));
 });
 
 test('Oregon EITC uses the federal EITC income limits by number of children, not a flat cap', () => {
   // irs.gov/credits-deductions/individuals/earned-income-tax-credit/
-  // earned-income-and-earned-income-tax-credit-eitc-tables (tax year 2025).
+  // earned-income-and-earned-income-tax-credit-eitc-tables (tax year 2026).
   const eligibility = PROGRAM_BY_ID.get('oregon-eitc')?.eligibility;
   assert.equal(eligibility?.income_max_annual, undefined);
 
@@ -155,9 +158,9 @@ test('Oregon EITC uses the federal EITC income limits by number of children, not
   const requirements = requirementsOf('oregon-eitc');
   assert.match(
     requirements,
-    /no children \$19,104; one child \$50,434; two children \$57,310; three or more children \$61,555/,
+    /no children \$19,540; one child \$51,593; two children \$58,629; three or more children \$62,974/,
   );
-  assert.match(requirements, /\$26,214, \$57,554, \$64,430, \$68,675/);
+  assert.match(requirements, /\$26,820, \$58,863, \$65,899, \$70,244/);
 });
 
 test('Oregon EITC ties the credit to earned income in the tax year and keeps the age caveat to age only', () => {
@@ -169,18 +172,18 @@ test('Oregon EITC ties the credit to earned income in the tax year and keeps the
 });
 
 test('Oregon EITC gives the federal phase-in and phase-out so the model can ground amounts below the largest credit', () => {
-  // IRS Rev. Proc. 2024-40, tax year 2025. Each row ties together:
+  // IRS Rev. Proc. 2025-32, tax year 2026. Each row ties together:
   // phase-in rate x earned amount = largest credit, and
   // phase-out start + largest credit / phase-out rate = the income limit above.
   const requirements = requirementsOf('oregon-eitc');
   assert.match(
     requirements,
-    /no children \$649, one child \$4,328, two children \$7,152, three or more children \$8,046/,
+    /no children \$664, one child \$4,427, two children \$7,316, three or more children \$8,231/,
   );
   assert.match(requirements, /7\.65% no children, 34% one child, 40% two children, 45% three or more/);
-  assert.match(requirements, /\$8,490 no children, \$12,730 one child, \$17,880 two or more/);
-  assert.match(requirements, /\$10,620 with no children and \$23,350 with children/);
-  assert.match(requirements, /\$17,730 and \$30,470 for married filing jointly/);
+  assert.match(requirements, /\$8,680 no children, \$13,020 one child, \$18,290 two or more/);
+  assert.match(requirements, /\$10,860 with no children and \$23,890 with children/);
+  assert.match(requirements, /\$18,140 and \$31,160 for married filing jointly/);
   assert.match(requirements, /7\.65% no children, 15\.98% one child, 21\.06% two or more/);
 
   // Near the income limit the Oregon credit falls to a few dollars, so the
@@ -204,7 +207,9 @@ test('garbage bill discount is $22.55 a month for Portland homeowners at Water B
   assert.deepEqual(program?.eligibility.must_reside_in, ['portland']);
   assert.deepEqual(scheduleValues('pdx-garbage-discount'), [22.55]);
   assert.match(requirementsOf('pdx-garbage-discount'), /Tier 2/);
-  assert.match(requirementsOf('pdx-garbage-discount'), /\$2,242/);
+  assert.equal(program?.eligibility.income_table, 'water-2026');
+  assert.equal(program?.eligibility.income_max_pct, 30);
+  assert.equal(INCOME_TABLES['water-2026'].columns[30][0], 2242 * 12);
 });
 
 test('Portland Rides e-bike rebate is a drawing, so selection is an unknown requirement', () => {

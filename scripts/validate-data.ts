@@ -1,7 +1,7 @@
 /**
  * Schema + invariant gate for the programs database.
- * Validates BOTH the curated seed and the merged runtime artifact, and
- * asserts the merge did not alter curated eligibility policy.
+ * Validates BOTH the curated seed and the runtime artifact, and asserts that
+ * programs.json is exactly the seed (adr/0004), and checks data/sources.json.
  *
  * Run: npm run validate:data   (exits non-zero on any violation)
  */
@@ -10,16 +10,23 @@ import path from 'node:path';
 import { z } from 'zod';
 import type { Program as ProgramType } from '../types/program';
 import { scheduleRangeProblem } from '../lib/benefitSchedule';
+import { INCOME_TABLES, incomeTableProblem, type IncomeTableId } from '../lib/incomeTables';
+import { canonical } from './lib/canonical';
+import { SourceRecords, sourceProblems } from './lib/sources';
 
 const ROOT = process.cwd();
 const SEED_PATH = path.join(ROOT, 'data', 'programs.seed.json');
 const MERGED_PATH = path.join(ROOT, 'data', 'programs.json');
+const SOURCES_PATH = path.join(ROOT, 'data', 'sources.json');
+
+const INCOME_TABLE_IDS = Object.keys(INCOME_TABLES) as [IncomeTableId, ...IncomeTableId[]];
 
 const Eligibility = z.object({
   income_max_pct_fpl: z.number().optional(),
   income_basis: z.enum(['fpl', 'smi', 'ami']).optional(),
   income_max_pct: z.number().optional(),
   income_max_annual: z.number().optional(),
+  income_table: z.enum(INCOME_TABLE_IDS).optional(),
   household_size_min: z.number().optional(),
   household_size_max: z.number().optional(),
   age_min: z.number().optional(),
@@ -62,8 +69,9 @@ const ProgramSchema = z.object({
     .object({
       description: z.string(),
       unit: z.enum(['usd_monthly', 'usd_annual', 'usd_one_time', 'percent_discount']),
-      kind: z.enum(['benefit', 'copay', 'assessed_value_exemption']).optional(),
+      kind: z.enum(['benefit', 'partial_benefit', 'copay', 'assessed_value_exemption']).optional(),
       amounts: z.array(z.object({ condition: z.string(), value: z.number().finite() })),
+      per_additional_person: z.number().positive().optional(),
     })
     .optional(),
   eligibility: Eligibility,
@@ -87,16 +95,6 @@ type Equals<A, B> =
 const schemaMatchesProgram: Equals<ValidatedProgram, ProgramType> = true;
 void schemaMatchesProgram;
 
-/** Stable JSON (recursively sorted keys) for deep-equality comparison. */
-function canonical(value: unknown): string {
-  return JSON.stringify(value, (_k, v) => {
-    if (v && typeof v === 'object' && !Array.isArray(v)) {
-      return Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)));
-    }
-    return v;
-  });
-}
-
 const errors: string[] = [];
 const fail = (id: string, msg: string) => errors.push(`  [${id}] ${msg}`);
 
@@ -118,6 +116,9 @@ function validateList(label: string, list: unknown[]): ValidatedProgram[] {
   return parsed;
 }
 
+/** Local programs that also serve residents outside their jurisdiction: TriMet serves three counties. */
+const WIDER_RESIDENCE: ReadonlySet<string> = new Set(['trimet-low-income-fare']);
+
 function checkInvariants(label: string, programs: ValidatedProgram[]): void {
   for (const p of programs) {
     const e = p.eligibility;
@@ -131,12 +132,15 @@ function checkInvariants(label: string, programs: ValidatedProgram[]): void {
     if (e.income_max_pct !== undefined && e.income_basis !== 'smi' && e.income_basis !== 'ami')
       fail(p.id, `${label}: income_max_pct set without an 'smi'/'ami' income_basis`);
 
+    const tableProblem = incomeTableProblem(e);
+    if (tableProblem) fail(p.id, `${label}: ${tableProblem}`);
+
     // OR-logic guard: both status flags explicitly false is the contradictory bug.
     if (e.must_be_disabled === false && e.must_be_senior === false)
       fail(p.id, `${label}: both must_be_disabled and must_be_senior are explicitly false (use undefined for OR-style rules)`);
 
     // Jurisdiction vs residence: a local program must not be widened past its own jurisdiction.
-    if ((p.jurisdiction === 'portland' || p.jurisdiction === 'multnomah') && e.must_reside_in)
+    if ((p.jurisdiction === 'portland' || p.jurisdiction === 'multnomah') && e.must_reside_in && !WIDER_RESIDENCE.has(p.id))
       if (!e.must_reside_in.includes(p.jurisdiction))
         fail(p.id, `${label}: jurisdiction='${p.jurisdiction}' but must_reside_in=${JSON.stringify(e.must_reside_in)} omits it`);
 
@@ -152,25 +156,45 @@ function checkInvariants(label: string, programs: ValidatedProgram[]): void {
   }
 }
 
-const seed = validateList('seed', load(SEED_PATH));
-const merged = validateList('merged', load(MERGED_PATH));
+/** programs.json is the seed, field for field: every value users see is curated. */
+function checkMatchesSeed(seedList: unknown[], liveList: unknown[]): void {
+  type Raw = Record<string, unknown> & { id: string };
+  const seedById = new Map((seedList as Raw[]).map((p) => [p.id, p]));
+  const liveById = new Map((liveList as Raw[]).map((p) => [p.id, p]));
+  for (const id of new Set([...seedById.keys(), ...liveById.keys()])) {
+    const s = seedById.get(id);
+    const m = liveById.get(id);
+    if (!s || !m) {
+      fail(id, `merged: program id not present in ${s ? 'programs.json' : 'seed'}`);
+      continue;
+    }
+    const fields = [...new Set([...Object.keys(s), ...Object.keys(m)])].filter(
+      (field) => canonical(s[field]) !== canonical(m[field]),
+    );
+    if (fields.length)
+      fail(id, `merged: differs from seed in ${fields.join(', ')} (edit the seed, then run npm run merge)`);
+  }
+}
+
+function checkSources(list: unknown[], programs: ValidatedProgram[]): void {
+  const parsed = SourceRecords.safeParse(list);
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues)
+      fail('sources', `schema: ${issue.path.join('.')} ${issue.message}`);
+    return;
+  }
+  for (const problem of sourceProblems(parsed.data, programs)) fail('sources', problem);
+}
+
+// Raw JSON for the comparison, because parsing drops unknown keys.
+const rawSeed = load(SEED_PATH);
+const rawMerged = load(MERGED_PATH);
+const seed = validateList('seed', rawSeed);
+const merged = validateList('merged', rawMerged);
 checkInvariants('seed', seed);
 checkInvariants('merged', merged);
-
-// The merge must never alter curated eligibility policy.
-const seedById = new Map(seed.map((p) => [p.id, p]));
-for (const m of merged) {
-  const s = seedById.get(m.id);
-  if (!s) {
-    fail(m.id, 'merged: program id not present in seed');
-    continue;
-  }
-  if (canonical(m.eligibility) !== canonical(s.eligibility))
-    fail(
-      m.id,
-      `merged: eligibility differs from seed (scrape must not touch eligibility policy)\n      seed:   ${canonical(s.eligibility)}\n      merged: ${canonical(m.eligibility)}`,
-    );
-}
+checkMatchesSeed(rawSeed, rawMerged);
+checkSources(load(SOURCES_PATH), merged);
 
 if (errors.length) {
   console.error(`\n✗ validate:data found ${errors.length} violation(s):\n`);

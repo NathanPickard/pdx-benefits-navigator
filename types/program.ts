@@ -1,3 +1,6 @@
+/** The income tables in lib/incomeTables.ts. */
+export type IncomeTableId = 'fpl-2026' | 'smi-ffy2027' | 'ami-2026' | 'water-2026';
+
 export interface Program {
   id: string;
   name: string;
@@ -39,15 +42,18 @@ export interface Program {
     income_max_pct_fpl?: number;
     /**
      * Income-ceiling basis when the program does NOT use the federal poverty level.
-     *   'smi' = Oregon 60% State Median Income (LIHEAP + OPUC utility bill discounts)
+     *   'smi' = Oregon State Median Income (LIHEAP + OPUC utility bill discounts)
      *   'ami' = Portland-area HUD Area/Median Family Income (housing, weatherization)
      * Absent ⇒ FPL: use income_max_pct_fpl. When set, use income_max_pct against the
-     * matching SMI/AMI table in the eligibility system prompt. These scales run 3-5x
-     * higher than FPL, so never store an SMI/AMI percentage in income_max_pct_fpl.
+     * matching table in lib/incomeTables.ts. These ceilings run about 1.5 to 4.5 times
+     * FPL, depending on household size, so never store an SMI/AMI percentage in
+     * income_max_pct_fpl.
      */
     income_basis?: 'fpl' | 'smi' | 'ami';
     /** Income ceiling as a percent of `income_basis` (used when income_basis is 'smi' or 'ami'). */
     income_max_pct?: number;
+    /** Set when the program publishes its own table instead of the current one for its basis. */
+    income_table?: IncomeTableId;
     income_max_annual?: number;
     household_size_min?: number;
     household_size_max?: number;
@@ -91,18 +97,28 @@ export interface Program {
 
 /**
  * What a benefit schedule's numbers mean. Absent means 'benefit'.
- *   'benefit'                  = what the household receives (SNAP allotment, WIC value)
+ *   'benefit'                  = what the household receives (SNAP allotment)
+ *   'partial_benefit'          = one part of what it receives (WIC's fruit and vegetable amount)
  *   'copay'                    = what the household pays toward the service (ERDC)
  *   'assessed_value_exemption' = home value exempt from property tax, not cash saved
  * Only 'benefit' rows are dollar estimates; the others are context for the reasoning.
  */
-export type BenefitScheduleKind = 'benefit' | 'copay' | 'assessed_value_exemption';
+export type BenefitScheduleKind =
+  | 'benefit'
+  | 'partial_benefit'
+  | 'copay'
+  | 'assessed_value_exemption';
 
 export interface BenefitSchedule {
   description: string;
   unit: 'usd_monthly' | 'usd_annual' | 'usd_one_time' | 'percent_discount';
   kind?: BenefitScheduleKind;
   amounts: Array<{ condition: string; value: number }>;
+  /**
+   * Added for each person beyond the last row. Set only when `amounts` has one
+   * row per household size, starting at 1.
+   */
+  per_additional_person?: number;
 }
 
 export interface IntakeData {

@@ -36,7 +36,7 @@ Each claim below links to the code or report that backs it, so you can check it 
 | **The grader gets graded too.** The eval has caught three bugs in its own scoring: a judge that lacked the income tables, two wrong answer-key calls, and a dollar check that marked official SNAP amounts as wrong. | [`CASE_STUDY.md` §3](CASE_STUDY.md#3-grading-the-ai-with-receipts), [`adr/0001`](adr/0001-widened-official-range.md) |
 | **Eligibility is derived, not declared.** The model fills in a checklist with one line per program requirement. Code computes eligibility from that checklist and recomputes every dollar total, overriding the model's own verdict. | [`lib/eligibility.ts`](lib/eligibility.ts) `deriveEligibility` and `recomputeTotals`, structured output via Zod in [`lib/claudeBrowser.ts`](lib/claudeBrowser.ts) |
 | **Privacy by architecture.** The browser calls Anthropic directly with the visitor's own API key. The app's one API route renders a PDF and stores nothing. There's no database, no analytics, and no logging of answers. | [How your data flows](#how-your-data-flows), [`app/api/packet/route.ts`](app/api/packet/route.ts) |
-| **Data integrity is a CI gate.** A Zod schema plus invariant checks guard both the curated program data and the merged runtime copy. CI fails if a scrape ever changes eligibility policy. | [`scripts/validate-data.ts`](scripts/validate-data.ts), [CI workflow](.github/workflows/ci.yml) |
+| **Data integrity is a CI gate.** A Zod schema plus invariant checks guard both the curated program data and the runtime copy. CI fails if the runtime copy differs from the curated data in any field. | [`scripts/validate-data.ts`](scripts/validate-data.ts), [CI workflow](.github/workflows/ci.yml) |
 | **Built for AI-assisted development.** An agent starts from hard rules, a codebase map, a domain glossary, and recorded decisions, and the eval scoreboard decides whether a prompt or model change ships. | [How this repo works with AI agents](#how-this-repo-works-with-ai-agents) |
 
 To see it working without a key, open [María's demo](https://pdx-benefits-navigator.vercel.app/demo/maria).
@@ -60,7 +60,7 @@ To see it working without a key, open [María's demo](https://pdx-benefits-navig
     <td width="50%" align="center" valign="top">
       <img src="public/screenshots/results.png" alt="Results overview" />
       <br/>
-      <sub><b>Results overview</b>: María's estimated annual total with its likely range, a time-sensitive deadline, and the comparison with federal-and-state tools.</sub>
+      <sub><b>Results overview</b>: María's estimated annual total, a time-sensitive deadline, and the comparison with federal-and-state tools.</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <img src="public/screenshots/results2.png" alt="Program card detail" />
@@ -168,7 +168,7 @@ Once the stream finishes, code takes over. It derives each program's eligibility
 
 ### Why the whole database is the prompt
 
-There's no vector database and no retrieval step. All 30 programs fit in about 22,000 tokens, so Claude sees every program on every request. Retrieval's typical failure is silently skipping a relevant document, and for this app the worst mistake is skipping a program someone qualifies for. The [case study](CASE_STUDY.md#1-the-whole-database-is-the-prompt) covers the trade-off and where it stops scaling.
+There's no vector database and no retrieval step. All 30 programs fit in roughly 37,000 tokens (estimated from their length), so Claude sees every program on every request. Retrieval's typical failure is silently skipping a relevant document, and for this app the worst mistake is skipping a program someone qualifies for. The [case study](CASE_STUDY.md#1-the-whole-database-is-the-prompt) covers the trade-off and where it stops scaling.
 
 ### Pre-computed demo fixtures
 
@@ -179,7 +179,7 @@ There's no vector database and no retrieval step. All 30 programs fit in about 2
 An AI eligibility tool is only as trustworthy as its data, so the repo checks itself in five places:
 
 - **Eligibility evals**: [`npm run eval`](scripts/eval/run-eval.ts) scores the live engine against 15 hand-derived households on program accuracy, dollar estimates, confidence, and reasoning. The latest run is committed at [`evals/REPORT.md`](evals/REPORT.md), failures included.
-- **Schema and invariant gate**: [`npm run validate:data`](scripts/validate-data.ts) validates the curated seed and the merged runtime data with Zod, and fails if a merge changes eligibility policy such as income limits or residency rules.
+- **Schema and invariant gate**: [`npm run validate:data`](scripts/validate-data.ts) validates the curated seed and the runtime data with Zod, and fails if the runtime data differs from the seed in any field. Scraped values are only suggestions ([`adr/0004`](adr/0004-seed-is-the-only-source.md)).
 - **Fixture regression tests**: each demo household's totals must add up, every match must point at a real program, and signature programs (Renter Relocation for María) must stay eligible.
 - **Script-maintained README numbers**: [`npm run sync:readme`](scripts/sync-readme-numbers.ts) rewrites the household table and María's comparison from the fixtures. CI fails if they drift.
 - **Browser smoke tests**: [`npm run test:e2e`](e2e/smoke.spec.ts) drives a production build with Playwright, with no API key: each demo household shows its baked total with no console errors, the intake form advances, and the key dialog traps and returns focus.
@@ -219,8 +219,8 @@ The screener covers four levels of government:
 | Jurisdiction | Programs |
 |---|---|
 | **Federal** | WIC · School Meals · Lifeline (phone and internet) |
-| **Oregon** | SNAP · Oregon Health Plan (Medicaid) · ERDC childcare · Oregon EITC · Oregon Kids Credit · Summer EBT · PGE Income-Qualified Bill Discount · Pacific Power Low-Income Discount · NW Natural Bill Discount · LIHEAP + Energy Trust · Senior/Disabled Property Tax Deferral · Veterans Property Tax Exemption · TANF · 💎 Double Up Food Bucks |
-| **Multnomah County** | 💎 Eviction Prevention · 💎 SUN Service System · 💎 Aging and Disability helpline (ADVSD) · 💎 Preschool for All · 💎 TriMet Low-Income Fare |
+| **Oregon** | SNAP · Oregon Health Plan (Medicaid) · ERDC childcare · Oregon EITC · Oregon Kids Credit · Summer EBT · PGE Income-Qualified Bill Discount · Pacific Power Low-Income Discount · NW Natural Bill Discount · Energy Bill Assistance (LIHEAP) and Home Energy Upgrades · Senior/Disabled Property Tax Deferral · Veterans Property Tax Exemption · TANF · 💎 Double Up Food Bucks |
+| **Multnomah County** | 💎 Eviction Prevention · 💎 SUN Community Schools · 💎 ADRC Helpline (aging and disability) · 💎 Preschool for All · 💎 TriMet Reduced Fare |
 | **City of Portland** | 💎 Renter Relocation Assistance · 💎 Water Bureau Financial Assistance · 💎 CEP Home Weatherization (PCEF-funded) · 💎 Transportation Wallet · 💎 Inclusionary Housing · 💎 Garbage Bill Discount · 💎 Portland Rides E-Bike Rebate · 💎 Parks Access Discount |
 
 💎 marks a **hidden gem**: one of the 14 locally funded programs that national screeners don't cover. SNAP and the Oregon Health Plan are federally funded but run by Oregon, so the app counts them as Oregon programs.
@@ -267,7 +267,7 @@ npm run sync:readme
 
 The bake script ([`scripts/precompute-scenarios.ts`](scripts/precompute-scenarios.ts)) calls `analyzeEligibilityStream()` from [`lib/claudeBrowser.ts`](lib/claudeBrowser.ts) directly in Node, with `ANTHROPIC_API_KEY` from `.env.local` and the same `ELIGIBILITY_MODEL` and `ELIGIBILITY_EFFORT` as production. The sync script then rewrites the household numbers in this README.
 
-[`data/programs.seed.json`](data/programs.seed.json) is the source of truth for program rules. [`data/programs.json`](data/programs.json) is generated from it.
+[`data/programs.seed.json`](data/programs.seed.json) is the only source of program data. [`data/programs.json`](data/programs.json) is generated from it.
 </details>
 
 ## Deploy your own
@@ -307,7 +307,7 @@ No. It's an independent project built for the AI Portland Build Challenge. Treat
 <details>
 <summary><strong>Is it free to use?</strong></summary>
 
-The hosted app is free. A personalized analysis uses the Anthropic API key you provide. In the latest eval, one analysis cost $0.15 to $0.22 at Sonnet 5.5 list prices and typically took about a minute. The three demo households cost nothing.
+The hosted app is free. A personalized analysis uses the Anthropic API key you provide. In the December 15, 2026 eval, one analysis cost $0.15 to $0.22 at Sonnet 5.5 list prices and typically took about a minute. The prompt has grown by about a third since then, so expect to pay somewhat more; the next eval will give a new figure. The three demo households cost nothing.
 </details>
 
 <details>

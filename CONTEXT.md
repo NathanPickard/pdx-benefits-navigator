@@ -12,7 +12,7 @@ _Avoid_: Benefit (ambiguous with its dollar value), service
 A locally funded program that national screening tools do not check.
 
 **Benefit schedule**:
-A program's published table of exact amounts by household condition, such as SNAP allotments by household size. Its kind says what the amounts mean: a benefit the household receives (the default), a copay the household pays (ERDC), or an assessed-value exemption (veterans property tax). Only a benefit-kind schedule is a dollar value; the other kinds are context for the reasoning.
+A program's published table of exact amounts by household condition, such as SNAP allotments by household size. Its kind says what the amounts mean: a benefit the household receives (the default), one part of that benefit (WIC's fruit and vegetable amount), a copay the household pays (ERDC), or an assessed-value exemption (veterans property tax). Only a benefit-kind schedule is a dollar value; the other kinds are context for the reasoning.
 _Avoid_: Official table, benefit table
 
 **Official range**:
@@ -47,7 +47,7 @@ _Avoid_: $0 match, not estimated
 The sum of the estimates of all eligible matches, with the count of unestimated matches shown beside it.
 
 **Likely range**:
-The low and high bounds shown beside the headline total, summed from the official ranges of exactly the matches the headline total counts.
+The low and high bounds for the headline total, summed from the official ranges of exactly the matches the headline total counts. Hidden from the results page until the bounds fit the household's size.
 _Avoid_: Confidence band
 
 ## Keeping coverage (the work rules)
