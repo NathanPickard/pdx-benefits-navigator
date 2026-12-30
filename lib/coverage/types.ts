@@ -218,6 +218,8 @@ export type ProgramOutcome =
 export type OutcomeKind = ProgramOutcome['kind'];
 
 export interface CoverageResult {
+  /** The day the result is for, as an ISO date. Anything dated that is shown with it reads this. */
+  today: string;
   /** One outcome per program the person is on, OHP first. Empty until `benefits` is answered. */
   programs: ProgramOutcome[];
   /** Every not-final caveat across the outcomes, without repeats. */

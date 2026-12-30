@@ -375,6 +375,15 @@ export const OREGON_WORDING = {
   ],
 } as const satisfies Record<string, readonly FactSource[]>;
 
+/**
+ * True once the last day Oregon says nobody loses OHP for the rule has passed.
+ * `today` is an ISO date, so the two compare as text.
+ */
+export function ohpNoClosureEnded(facts: UnconfirmedFacts, today: string): boolean {
+  const through = facts.ohpNoClosureThrough.value;
+  return through !== null && today > through;
+}
+
 export const ALL_THRESHOLDS: readonly Threshold<number | string>[] = [
   ...Object.values(OHP_LIMITS),
   ...Object.values(SNAP_LIMITS),

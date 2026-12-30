@@ -4,6 +4,7 @@ import {
   SNAP_LIMITS,
   UNCONFIRMED_FACTS,
   monthlyAverage,
+  ohpNoClosureEnded,
   weeklyAverage,
   type OregonCounty,
   type UnconfirmedFacts,
@@ -583,6 +584,12 @@ function snapActivity(answers: CoverageAnswers, write: Writer, facts: Unconfirme
   };
 }
 
+/** True when the household's income meets the income line and the person's own pay does not. */
+function restsOnHouseholdIncome({ income }: ActivityPicture): boolean {
+  const { householdMonthlyIncome: household, monthlyEarnings: own, monthlyThreshold: line } = income;
+  return (household ?? 0) >= line && (own ?? 0) < line;
+}
+
 function activityProof(answers: CoverageAnswers, activity: Activity, write: Writer): string[] {
   const { hours } = activity.picture;
   const proof: string[] = [];
@@ -590,6 +597,7 @@ function activityProof(answers: CoverageAnswers, activity: Activity, write: Writ
   if (hours.workProgram > 0) proof.push(write.keep('program_record'));
   if (hours.volunteer > 0) proof.push(write.keep('volunteer_note'));
   if (answers.school === 'half_time_or_more') proof.push(write.keep('school_letter'));
+  if (restsOnHouseholdIncome(activity.picture)) proof.push(write.keep('household_income'));
   proof.push(write.keep('hours_log'));
   return proof;
 }
@@ -864,7 +872,8 @@ function evaluateOhp(answers: CoverageAnswers, ctx: Context, snapRule: SnapRule 
   ];
   const noClosure = facts.ohpNoClosureThrough;
   if (noClosure.value !== null) {
-    timing.push(write.timing('ohp_no_closure', [noClosure.ruleId], { date: write.longDate(noClosure.value) }));
+    const key = ohpNoClosureEnded(facts, ctx.today) ? 'ohp_no_closure_ended' : 'ohp_no_closure';
+    timing.push(write.timing(key, [noClosure.ruleId], { date: write.longDate(noClosure.value) }));
   }
 
   const standing: Reason[] = [
@@ -1417,5 +1426,5 @@ export function evaluateCoverage(answers: CoverageAnswers, options: EvaluateOpti
     .flatMap((outcome) => outcome.caveats)
     .filter((caveat) => (seen.has(caveat.ruleId) ? false : seen.add(caveat.ruleId)));
 
-  return { programs, caveats, disclaimer: ctx.strings.disclaimer };
+  return { today: ctx.today, programs, caveats, disclaimer: ctx.strings.disclaimer };
 }

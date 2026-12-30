@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CoverageAnswers, HealthFact, OtherFact, SituationFact } from '../types.js';
 import { COVERAGE_STRINGS_EN } from '../strings.js';
+import { OREGON_DETAILS } from '../facts.js';
 import { listQuestions } from '../questions.js';
 import { deciderKeys, directGrounds, directKeys, facts, noteKeys, ohp, possibleKeys, reasonState } from './helpers.js';
 
@@ -453,6 +454,42 @@ test('ohp: unsettled Oregon facts fall back to the cautious wording', () => {
 
   const later = ohp({}, { facts: facts({ ohpStartDate: '2027-07-01' }) });
   assert.match(later.timing.map((note) => note.text).join(' '), /Oregon starts this rule on July 1, 2027/);
+});
+
+test('ohp: once the last safe day has passed, the timing note says so and stops promising', () => {
+  const noteOn = (today: string) => ohp({}, { today }).timing.filter((note) => note.key.startsWith('ohp_no_closure'));
+
+  const [lastDay] = noteOn('2027-06-30');
+  assert.equal(lastDay.key, 'ohp_no_closure');
+
+  const dayAfter = noteOn('2027-07-01');
+  assert.deepEqual(noteKeys(dayAfter), ['ohp_no_closure_ended']);
+  assert.match(dayAfter[0].text, /only through June 30, 2027\. That date has passed/);
+  assert.doesNotMatch(dayAfter[0].text, /you will not lose OHP/);
+  assert.deepEqual(dayAfter[0].ruleIds, lastDay.ruleIds);
+});
+
+test('ohp: a result that rests on household income asks for proof of that income', () => {
+  const householdProof = (answers: CoverageAnswers) =>
+    ohp(answers).keep.filter((line) => /household income/.test(line)).length;
+
+  assert.equal(householdProof({ workHours: 0, householdMonthlyIncome: 2000 }), 1);
+  assert.equal(householdProof({ workHours: 20, monthlyEarnings: 300, householdMonthlyIncome: 2000 }), 1);
+  // A parent is exempt, and the income is the backup.
+  assert.equal(householdProof({ caresForChild: true, youngestChildAge: 5, workHours: 0, householdMonthlyIncome: 2000 }), 1);
+
+  // Own pay that meets the line needs only the pay stubs, and income under it proves nothing.
+  assert.equal(householdProof({ workHours: 40, monthlyEarnings: 580, householdMonthlyIncome: 2000 }), 0);
+  assert.equal(householdProof({ workHours: 20, monthlyEarnings: 300, householdMonthlyIncome: 579 }), 0);
+});
+
+test('ohp: the hospital question and result cover every month a renewal looks back on', () => {
+  const window = new RegExp(`in the last ${OREGON_DETAILS.ohpRenewalWindowMonths} months`);
+  const [ground] = ohp({ otherFacts: ['hospital_stay'] }).possibleGrounds;
+
+  assert.match(COVERAGE_STRINGS_EN.questions.otherFacts.options.hospital_stay, window);
+  assert.match(ground.text, window);
+  assert.doesNotMatch(ground.text, /this month/);
 });
 
 test('ohp: the income route counts the household, not only the pay of the person', () => {

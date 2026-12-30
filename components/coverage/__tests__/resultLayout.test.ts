@@ -66,6 +66,10 @@ const IN_GILLIAM: CoverageAnswers = { ...SNAP_WORKER, county: 'Gilliam', workHou
 const LAST_LISTED_DAY = '2026-12-31';
 const DAY_AFTER = '2027-01-01';
 
+/** The last day Oregon says nobody loses OHP for the rule, and the day after. */
+const LAST_SAFE_DAY = '2027-06-30';
+const SAFE_DAYS_OVER = '2027-07-01';
+
 /** On OHP only, no work, pregnant in the last 12 months: the one open fact is OHP during the pregnancy. */
 const RECENTLY_PREGNANT: CoverageAnswers = {
   ...SNAP_WORKER,
@@ -157,7 +161,7 @@ test('OHP dates: one sentence with both dates and the page they were read on, fr
   const [ohp] = evaluateCoverage({ ...PARENT, benefits: 'ohp' }).programs;
   const fact = UNCONFIRMED_FACTS.ohpNoClosureThrough;
 
-  const dates = ohpDates(ohp);
+  const dates = ohpDates(ohp, LAST_SAFE_DAY);
 
   assert.ok(dates && fact.value && fact.sources);
   assert.ok(dates.text.includes(longDate(UNCONFIRMED_FACTS.ohpStartDate.value ?? '')));
@@ -171,9 +175,9 @@ test('OHP dates: one sentence with both dates and the page they were read on, fr
 test('OHP dates: follow the facts when they change, and say nothing Oregon has not confirmed', () => {
   const [ohp] = evaluateCoverage({ ...PARENT, benefits: 'ohp' }).programs;
 
-  const moved = ohpDates(ohp, factsWith({ through: '2027-09-30' }));
-  const startOnly = ohpDates(ohp, factsWith({ through: null }));
-  const nothing = ohpDates(ohp, factsWith({ start: null }));
+  const moved = ohpDates(ohp, SAFE_DAYS_OVER, factsWith({ through: '2027-09-30' }));
+  const startOnly = ohpDates(ohp, LAST_SAFE_DAY, factsWith({ through: null }));
+  const nothing = ohpDates(ohp, LAST_SAFE_DAY, factsWith({ start: null }));
 
   assert.match(moved?.text ?? '', /September 30, 2027/);
   assert.match(startOnly?.text ?? '', /January 1, 2027/);
@@ -185,19 +189,33 @@ test('OHP dates: not shown for SNAP, or when the OHP rule does not apply', () =>
   const [snap] = evaluateCoverage(SNAP_WORKER).programs;
   const [ohpAt70] = evaluateCoverage({ benefits: 'ohp', age: 70 }).programs;
 
-  assert.equal(ohpDates(snap), null);
+  assert.equal(ohpDates(snap, LAST_SAFE_DAY), null);
   assert.equal(ohpAt70.kind, 'not_applicable');
-  assert.equal(ohpDates(ohpAt70), null);
+  assert.equal(ohpDates(ohpAt70, LAST_SAFE_DAY), null);
 });
 
 test('OHP dates: on screen before anything is opened, for every OHP result the rule applies to', () => {
   for (const answers of SAMPLES) {
-    const result = evaluateCoverage(answers);
+    const result = evaluateCoverage(answers, { today: LAST_SAFE_DAY });
     const ohp = result.programs.find((outcome) => outcome.program === 'ohp');
     if (!ohp || ohp.kind === 'not_applicable') continue;
 
     assert.ok(visibleText(result).some((line) => /June 30, 2027/.test(line)), JSON.stringify(answers));
   }
+});
+
+test('OHP dates: once the last safe day has passed, the box stops promising and says to ask ODHS', () => {
+  const answers: CoverageAnswers = { ...PARENT, benefits: 'ohp' };
+  const onLastDay = resultView(evaluateCoverage(answers, { today: LAST_SAFE_DAY })).programs[0].dates;
+  const dayAfter = resultView(evaluateCoverage(answers, { today: SAFE_DAYS_OVER })).programs[0].dates;
+
+  assert.equal(onLastDay?.ended, false);
+  assert.match(onLastDay?.text ?? '', /no one will lose OHP for it through June 30, 2027/);
+
+  assert.equal(dayAfter?.ended, true);
+  assert.doesNotMatch(dayAfter?.text ?? '', /no one will lose/);
+  assert.match(dayAfter?.text ?? '', /only through June 30, 2027\. That date has passed/);
+  assert.match(dayAfter?.text ?? '', /Ask ODHS/);
 });
 
 // ──── what goes where ────

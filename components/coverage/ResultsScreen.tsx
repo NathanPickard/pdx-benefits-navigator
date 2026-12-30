@@ -70,6 +70,7 @@ interface Tone {
 
 const SKY_BOX = { background: 'var(--sky-soft)', border: `1px solid ${SKY_RULE}` };
 const SUN_BOX = { background: 'var(--sun-soft)', border: `1px solid ${SUN_RULE}` };
+const MOSS_BOX = { background: 'var(--moss-soft)', border: '1px solid oklch(0.85 0.05 150)' };
 
 /**
  * A result that can end is never green: the OHP result that rests on SNAP is
@@ -385,20 +386,24 @@ function NextStep({ text }: { text: string }) {
   );
 }
 
-/** Oregon's confirmed OHP dates, with the page they were read on. */
+/** Oregon's confirmed OHP dates, with the page they were read on. Green only while nobody can lose OHP. */
 function DatesNote({ dates }: { dates: OhpDates }) {
+  const Icon = dates.ended ? CalendarClock : CalendarCheck;
   return (
     <div
       style={{
         marginTop: 10,
         padding: '8px 12px',
         borderRadius: 12,
-        background: 'var(--moss-soft)',
-        border: '1px solid oklch(0.85 0.05 150)',
+        ...(dates.ended ? SUN_BOX : MOSS_BOX),
       }}
     >
       <p className="flex items-start" style={{ ...ITEM_TEXT_STYLE, gap: 8, fontSize: '0.92rem', lineHeight: 1.4 }}>
-        <CalendarCheck size={16} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2, color: 'var(--moss-2)' }} />
+        <Icon
+          size={16}
+          aria-hidden="true"
+          style={{ flexShrink: 0, marginTop: 2, color: dates.ended ? AMBER_TEXT : 'var(--moss-2)' }}
+        />
         <span>{dates.text}</span>
       </p>
       <a

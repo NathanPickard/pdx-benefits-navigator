@@ -547,7 +547,7 @@ test('next steps: the ways to report fit the programs a person is on', () => {
 });
 
 test('next steps: an OHP member gets the two dates Oregon has confirmed, read from the facts', () => {
-  const input = nextStepsInput(evaluateCoverage({ ...PARENT, benefits: 'ohp' }), NOBODY);
+  const input = nextStepsInput(evaluateCoverage({ ...PARENT, benefits: 'ohp' }, { today: '2027-06-30' }), NOBODY);
   const text = documentToText(buildNextSteps(input));
   const start = UNCONFIRMED_FACTS.ohpStartDate.value;
   const through = UNCONFIRMED_FACTS.ohpNoClosureThrough.value;
@@ -556,6 +556,20 @@ test('next steps: an OHP member gets the two dates Oregon has confirmed, read fr
   assert.deepEqual(input.dates?.map((entry) => entry.date), [start, through]);
   assert.match(text, /Dates to remember/);
   assert.ok(text.includes(longDate(start)) && text.includes(longDate(through)));
+});
+
+test('next steps: the date nobody loses OHP through is left off once it has passed', () => {
+  const input = nextStepsInput(evaluateCoverage({ ...PARENT, benefits: 'ohp' }, { today: '2027-07-01' }), NOBODY);
+
+  assert.deepEqual(input.dates?.map((entry) => entry.date), [UNCONFIRMED_FACTS.ohpStartDate.value]);
+  assert.doesNotMatch(documentToText(buildNextSteps(input)), /June 30, 2027/);
+});
+
+test('next steps: income from the household that meets the rule is on the list of proof to keep', () => {
+  const answers: CoverageAnswers = { ...WORKER, benefits: 'ohp', workHours: 0, monthlyEarnings: undefined, householdMonthlyIncome: 2000 };
+  const input = nextStepsInput(evaluateCoverage(answers), NOBODY);
+
+  assert.ok(input.steps.some((step) => step.text === `Keep: ${COVERAGE_STRINGS_EN.keep.household_income}`));
 });
 
 test('next steps: no date is printed for SNAP alone, or when Oregon has confirmed none', () => {

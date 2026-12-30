@@ -386,7 +386,8 @@ interface NextStepsOptions {
 /**
  * The page a person keeps: what is still open, what to tell the agency, what to keep, how to
  * report and who to call. The only dates on it are the ones Oregon has
- * published for the OHP rule; it never prints a deadline of our own.
+ * published for the OHP rule, without the last safe day once it has passed;
+ * it never prints a deadline of our own.
  */
 export function nextStepsInput(
   result: CoverageResult,
@@ -421,11 +422,11 @@ export function nextStepsInput(
     ).map(({ label, value, note }) => ({ label, value, ...(note ? { note } : {}) })),
   };
 
-  const dates = result.programs.map((outcome) => ohpDates(outcome, facts)).find((found) => found !== null);
+  const dates = result.programs.map((outcome) => ohpDates(outcome, result.today, facts)).find((found) => found !== null);
   if (dates) {
     input.dates = [
       { label: copy.steps.dates.ohpStart, date: dates.start },
-      ...(dates.through ? [{ label: copy.steps.dates.ohpNoClosure, date: dates.through }] : []),
+      ...(dates.through && !dates.ended ? [{ label: copy.steps.dates.ohpNoClosure, date: dates.through }] : []),
     ];
   }
   if (person.name || person.caseNumber) {

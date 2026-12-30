@@ -4,6 +4,7 @@ import {
   UNCONFIRMED_FACTS,
   citedRuleIds,
   fill,
+  ohpNoClosureEnded,
   type CoverageResult,
   type OutcomeKind,
   type Note,
@@ -71,7 +72,7 @@ export function checkedOn(ruleIds: readonly RuleId[], rules: RuleMarks = RULES):
 /* ─────────────────────── Oregon's OHP dates ─────────────────────── */
 
 export interface OhpDates {
-  /** One sentence: when the rule starts and how long nobody loses OHP for it. */
+  /** When the rule starts and how long nobody loses OHP for it, or that this time is over. */
   text: string;
   /** The oregon.gov page the "through" date was read on. */
   sourceUrl: string;
@@ -79,13 +80,20 @@ export interface OhpDates {
   sourceLabel: string;
   start: string;
   through: string | null;
+  /** True once `through` has passed, so it must not be shown as good news. */
+  ended: boolean;
 }
 
 /**
- * The dates Oregon has confirmed for the OHP rule, from the module's facts.
+ * The dates Oregon has confirmed for the OHP rule, from the module's facts, as
+ * they read on `today` (an ISO date).
  * Null when the rule does not apply to the person, or Oregon has no start date.
  */
-export function ohpDates(outcome: ProgramOutcome, facts: UnconfirmedFacts = UNCONFIRMED_FACTS): OhpDates | null {
+export function ohpDates(
+  outcome: ProgramOutcome,
+  today: string,
+  facts: UnconfirmedFacts = UNCONFIRMED_FACTS
+): OhpDates | null {
   if (outcome.program !== 'ohp' || outcome.kind === 'not_applicable') return null;
   const start = facts.ohpStartDate;
   const through = facts.ohpNoClosureThrough;
@@ -95,17 +103,22 @@ export function ohpDates(outcome: ProgramOutcome, facts: UnconfirmedFacts = UNCO
   const source = fact.sources?.[0];
   if (!source) return null;
 
+  const ended = ohpNoClosureEnded(facts, today);
   return {
     text:
       through.value === null
         ? fill(copy.ohpDates.startOnly, { start: longDate(start.value) })
-        : fill(copy.ohpDates.both, { start: longDate(start.value), through: longDate(through.value) }),
+        : fill(ended ? copy.ohpDates.ended : copy.ohpDates.both, {
+            start: longDate(start.value),
+            through: longDate(through.value),
+          }),
     sourceUrl: source.url,
     sourceLabel: source.pageDate
       ? fill(copy.ohpDates.sourceUpdated, { date: longDate(source.pageDate) })
       : fill(copy.ohpDates.sourceRead, { date: longDate(source.read) }),
     start: start.value,
     through: through.value,
+    ended,
   };
 }
 
@@ -360,7 +373,7 @@ export function resultView(result: CoverageResult, options: LayoutOptions = {}):
       nextStep,
       tellMore: outcome.tell.filter((line) => line !== nextStep && !sharedTell.includes(line)),
       keep: outcome.keep.filter((line) => !sharedKeep.includes(line)),
-      dates: ohpDates(outcome, facts),
+      dates: ohpDates(outcome, result.today, facts),
       call: { label: copy.call[outcome.program], phone: contacts.programs[outcome.program].phone },
     };
   });

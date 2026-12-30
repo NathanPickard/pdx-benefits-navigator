@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import { fill, type CoverageAnswers, type Question } from '@/lib/coverage';
 
 import { COVERAGE_COPY } from './copy';
+import { parseNumber } from './numberAnswer';
 
 const copy = COVERAGE_COPY.question;
 
@@ -52,22 +53,6 @@ function draftFrom(question: Question, value: AnswerValue): Draft {
 }
 
 type Parsed = { ok: true; value: AnswerValue } | { ok: false; error: string };
-
-function parseNumber(question: Question, text: string): Parsed {
-  const cleaned = text.replace(/[\s,$]/g, '');
-  if (!/^(\d+\.?\d*|\.\d+)$/.test(cleaned)) return { ok: false, error: copy.errors.number };
-  if (question.unit === 'years' && cleaned.includes('.')) return { ok: false, error: copy.errors.whole };
-  const value = Number(cleaned);
-  const min = question.min ?? 0;
-  const { max } = question;
-  if (!Number.isFinite(value) || value < min || (max !== undefined && value > max)) {
-    return {
-      ok: false,
-      error: max === undefined ? fill(copy.errors.atLeast, { min }) : fill(copy.errors.range, { min, max }),
-    };
-  }
-  return { ok: true, value };
-}
 
 function parse(question: Question, draft: Draft): Parsed {
   switch (question.type) {

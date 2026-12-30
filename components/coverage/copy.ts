@@ -241,6 +241,8 @@ export const COVERAGE_COPY = {
       pickOne: 'Pick one answer to go on.',
       pickSome: 'Pick all that fit, or pick \u201CNone of these\u201D.',
       number: 'Type a number, using digits only.',
+      /** The number has a comma or point we cannot read for sure, like 37,5 or 1.200. */
+      separators: 'Type a number like 37.5 or 1,200. You can also leave out the decimals.',
       whole: 'Type a whole number, with no decimal point.',
       range: 'Type a number from {min} to {max}.',
       atLeast: 'Type {min} or more.',
@@ -294,6 +296,9 @@ export const COVERAGE_COPY = {
     ohpDates: {
       both: 'The rule starts {start}, but Oregon says no one will lose OHP for it through {through}.',
       startOnly: 'The rule starts {start}.',
+      /** In place of `both` once the `through` date has passed. */
+      ended:
+        'Oregon said no one would lose OHP for this rule, but only through {through}. That date has passed. Ask ODHS what happens now.',
       sourceUpdated: 'Source: oregon.gov, updated {date}',
       sourceRead: 'Source: oregon.gov, read {date}',
     },

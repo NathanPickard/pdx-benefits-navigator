@@ -130,7 +130,7 @@ const questions = {
     text: 'Last few things. Are any of these true for you? Pick all that fit.',
     options: {
       seasonal: 'My work is seasonal. I work only part of the year, like farm, fishing, or holiday work',
-      hospital_stay: 'I stayed at least one night in a hospital, nursing home, or mental health hospital this month',
+      hospital_stay: 'I stayed at least one night in a hospital, nursing home, or mental health hospital in the last 6 months',
       medical_travel:
         'I had to travel far from home for a long time to get care for a serious illness. The care was for me or for someone who depends on me',
       disaster: 'The President declared a disaster or emergency in my county',
@@ -388,7 +388,7 @@ const grounds = {
       proof: 'Your release papers.',
     },
     ohp_hospital_stay: {
-      text: 'You stayed in a hospital or care facility this month. A state may let that month count as met if you ask.',
+      text: 'You stayed in a hospital or care facility in the last 6 months. A state may let the month of your stay count as met if you ask.',
       claim: 'Tell {agency} the dates of your stay. Ask if that month can be excused.',
       proof: 'Your discharge papers or a bill that shows the dates.',
     },
@@ -539,6 +539,8 @@ export const COVERAGE_STRINGS_EN = {
     notices: 'Every letter {agency} sends you.',
     copies: 'A copy of everything you send, with the date you sent it.',
     pay_stubs: 'Pay stubs, or a letter from your boss that shows your hours and pay.',
+    household_income:
+      'Proof of your household income, like pay stubs, benefit letters, bank statements, or tax forms.',
     hours_log: 'A simple log of your hours for each month.',
     volunteer_note: 'A signed note from the place where you volunteer, with your dates and hours.',
     program_record: 'A letter or attendance record from your work program.',
@@ -562,6 +564,9 @@ export const COVERAGE_STRINGS_EN = {
     ohp_start_known: 'Oregon starts this rule on {date}.',
     ohp_no_closure:
       'Oregon says you will not lose OHP, or be denied it, for not meeting this rule through {date}. Oregon has not said what happens after that date. Keep reporting, and read every letter.',
+    /** In place of `ohp_no_closure` once its date has passed. */
+    ohp_no_closure_ended:
+      'Oregon said you would not lose OHP, or be denied it, for not meeting this rule, but only through {date}. That date has passed. Ask {agency} what happens now. Keep reporting, and read every letter.',
     ohp_marketplace:
       'If OHP ends because of this rule, you may not get help to pay for a Marketplace health plan. You can apply for OHP again at any time.',
     snap_three_months:

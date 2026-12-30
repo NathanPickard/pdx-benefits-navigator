@@ -151,8 +151,10 @@ must appear in order) and exits 1 on any miss. A rule whose quote is no longer f
 ## Oregon, as published on 2026-12-28
 
 - OHP: starts January 1, 2027; no closure or denial for the rule through June 30, 2027, and
-  nothing published for after; one month checked at application and at least one of the six
-  months before a renewal; hard months are excused; six-month renewals "late 2027", no date
+  nothing published for after, so from 2027-07-01 the result says that date has passed and to ask
+  ODHS (`ohpNoClosureEnded`; update `ohpNoClosureThrough` if Oregon moves it); one month checked at
+  application and at least one of the six months before a renewal, so the hospital question asks
+  about the last 6 months; hard months are excused; six-month renewals "late 2027", no date
   (`ohp.timing.six_month_renewal` is `not_final`).
 - SNAP: time limit in force statewide since December 2025 except Crook, Gilliam, Jefferson, Lake,
   Morrow, Sherman and Wheeler counties and five Tribal lands "through 2026" ("counties may change

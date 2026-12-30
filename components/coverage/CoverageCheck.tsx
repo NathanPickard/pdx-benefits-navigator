@@ -28,9 +28,10 @@ interface CoverageCheckProps {
    */
   onStateChange?: (state: CoverageCheckState) => void;
   /**
-   * The day the result is for, as an ISO date (`2026-12-31`). Only the dated
-   * SNAP county list reads it. Left out, it is today's date in Oregon, which
-   * is what the site uses; a host or a test passes it to pin a day.
+   * The day the result is for, as an ISO date (`2026-12-31`). Only dated
+   * Oregon facts read it: the SNAP county list and the last day nobody loses
+   * OHP for the rule. Left out, it is today's date in Oregon, which is what
+   * the site uses; a host or a test passes it to pin a day.
    */
   today?: string;
 }

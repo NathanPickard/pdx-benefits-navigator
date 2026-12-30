@@ -93,6 +93,9 @@ const IN_GILLIAM: Step[] = [
 const LAST_LISTED_EVENING = '2026-12-31T23:30:00-08:00';
 const NEW_YEAR_MORNING = '2027-01-01T00:30:00-08:00';
 
+/** The first minutes in Oregon after the last day it says nobody loses OHP for the rule. */
+const SAFE_DAYS_OVER = '2027-07-01T00:30:00-07:00';
+
 /** On OHP only, 30, not working, pregnant in the last 12 months: one open fact decides it. */
 const RECENTLY_PREGNANT: Step[] = [
   { pick: 'Oregon Health Plan (OHP)' },
@@ -559,6 +562,8 @@ test('what both programs share is said once, in a block of its own', async ({ pa
 });
 
 test('Oregon\u2019s OHP dates are on the OHP result with their source, before anything is opened', async ({ page }) => {
+  // The promise not to close OHP has an end date, so this needs a fixed day.
+  await page.clock.install({ time: new Date(LAST_LISTED_EVENING) });
   await reachResult(page, PARENT);
   const ohp = programCard(page, 'You appear to be exempt from the OHP work rule.');
 
@@ -568,6 +573,18 @@ test('Oregon\u2019s OHP dates are on the OHP result with their source, before an
     /^https:\/\/www\.oregon\.gov\/oha\//,
   );
   await expect(programCard(page, 'You appear to be exempt from the SNAP work rule.').getByText(/June 30, 2027/)).toHaveCount(0);
+});
+
+test('once Oregon\u2019s promise not to close OHP has run out, the result stops making it', async ({ page }) => {
+  await installContrast(page);
+  await page.clock.install({ time: new Date(SAFE_DAYS_OVER) });
+  await reachResult(page, PARENT);
+  const ohp = programCard(page, 'You appear to be exempt from the OHP work rule.');
+
+  await expect(ohp.getByText(/only through June 30, 2027\. That date has passed\. Ask ODHS what happens now\./)).toBeVisible();
+  await expect(page.getByText(/no one will lose OHP/)).toHaveCount(0);
+  await settle(page);
+  expect(await lowContrastText(page)).toEqual([]);
 });
 
 test('checked law wording carries its date, and unsettled rules are flagged without opening anything', async ({ page }) => {
@@ -737,6 +754,21 @@ test('Next without an answer says what is missing and moves to the field', async
   await next(page);
   await expect(page.getByRole('alert').filter({ hasText: 'Type a number from 0 to 120.' })).toBeVisible();
   await expect(page.getByText('Question 2', { exact: true })).toBeVisible();
+});
+
+test('hours typed with a decimal comma are an error, not ten times the hours', async ({ page }) => {
+  await start(page);
+  await answerSteps(page, WORKER, WORK_HOURS_QUESTION - 1);
+  const hours = page.getByRole('textbox');
+
+  await hours.fill('37,5');
+  await next(page);
+  await expect(page.getByRole('alert').filter({ hasText: 'Type a number like 37.5 or 1,200.' })).toBeVisible();
+  await expect(page.getByText(`Question ${WORK_HOURS_QUESTION}`, { exact: true })).toBeVisible();
+
+  await hours.fill('37.5');
+  await next(page);
+  await expect(page.getByText(`Question ${WORK_HOURS_QUESTION + 1}`, { exact: true })).toBeVisible();
 });
 
 test('number questions ask a phone for a number pad', async ({ page }) => {

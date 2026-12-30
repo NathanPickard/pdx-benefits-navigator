@@ -19,6 +19,7 @@ export {
   OREGON_WORDING,
   SNAP_LIMITS,
   UNCONFIRMED_FACTS,
+  ohpNoClosureEnded,
   type CountyTimeLimit,
   type FactSource,
   type OregonCounty,
