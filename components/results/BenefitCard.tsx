@@ -11,7 +11,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 
+import Link from 'next/link';
 import { JurisdictionPill } from '@/components/brand/JurisdictionPill';
+import { COVERAGE_COPY } from '@/components/coverage/copy';
 import type { AppStatus } from '@/lib/applicationStatus';
 import { fillTemplate } from '@/lib/chromeText';
 import { formatEstimate, hasEstimate } from '@/lib/estimate';
@@ -388,6 +390,22 @@ export function BenefitCard({
                     ))}
                   </ol>
                 </>
+              )}
+              {COVERAGE_COPY.programIds.includes(match.program_id) && (
+                <p
+                  data-testid={`coverage-link-${match.program_id}`}
+                  className="rc-measure"
+                  style={{ margin: '18px 0 0', fontSize: '0.92rem', lineHeight: 1.55, color: 'var(--ink-2)' }}
+                >
+                  {chrome.workRulesNote}{' '}
+                  <Link
+                    href={COVERAGE_COPY.path}
+                    aria-label={`${chrome.workRulesLink}: ${program.short_name}`}
+                    style={{ color: 'oklch(0.40 0.10 150)', fontWeight: 600, textDecoration: 'underline' }}
+                  >
+                    {chrome.workRulesLink}
+                  </Link>
+                </p>
               )}
 
               {match.required_documents?.length > 0 && (

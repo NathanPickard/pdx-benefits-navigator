@@ -27,6 +27,8 @@ export interface Chrome {
   nextSteps: string;
   whatToBring: string;
   applyNow: string;
+  workRulesNote: string; // on the OHP and SNAP cards, before the link to the coverage check
+  workRulesLink: string; // the coverage check itself is in English
   jurisdictionFederal: string;
   jurisdictionOregon: string;
   jurisdictionMultnomah: string;
@@ -186,6 +188,8 @@ export const CHROME_EN: Chrome = {
   nextSteps: 'Next steps',
   whatToBring: 'What to bring',
   applyNow: 'Apply now',
+  workRulesNote: 'New work rules can affect this benefit.',
+  workRulesLink: 'Take the two-minute check (in English)',
   // One name per jurisdiction, on the card pill and the filter chip alike.
   jurisdictionFederal: 'Federal',
   jurisdictionOregon: 'Oregon',
