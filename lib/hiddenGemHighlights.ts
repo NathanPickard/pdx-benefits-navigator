@@ -59,7 +59,7 @@ export const HIDDEN_GEM_HIGHLIGHTS: readonly HiddenGemHighlight[] = [
     value: 'Up to 80% off',
     jurisdiction: 'portland',
     blurb:
-      'For single-family homes: about half off typical water and sewer charges under 60% of state median income, or 80% off under 30%.',
+      'For single-family homes with lower incomes: about half off typical water and sewer charges, or 80% off at the lowest incomes.',
   },
   {
     programId: 'transportation-wallet',

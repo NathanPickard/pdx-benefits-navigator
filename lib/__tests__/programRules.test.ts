@@ -1321,9 +1321,11 @@ test('Water Bureau help cites the rate ordinance, because city code has no chapt
 });
 
 test('the landing page ties 80% off water to the lowest incomes', () => {
-  // City ordinance 192183: 80% is Tier 2, for income up to 30% of state median
+  // The city's page calls its limits "state median family income", but the figures follow
+  // the area median, so the copy names no scale.
   const blurb = HIDDEN_GEM_HIGHLIGHTS.find((h) => h.programId === 'pdx-water-fa')?.blurb ?? '';
-  assert.match(blurb, /half.*60%.*80%.*30%/);
+  assert.match(blurb, /lower incomes.*half.*80% off at the lowest incomes/);
+  assert.doesNotMatch(blurb, /median/);
   assert.match(blurb, /single-family/);
 });
 
