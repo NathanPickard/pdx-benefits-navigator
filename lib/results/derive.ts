@@ -32,6 +32,23 @@ export function joinPrograms(
   });
 }
 
+function firstSentence(text: string): string {
+  const match = text.match(/^[^.!?]+[.!?]/);
+  return match ? match[0].trim() : text.slice(0, 120).trim();
+}
+
+/**
+ * Why a match is not eligible: the detail of every requirement marked "no".
+ * All of them, because one may name an exception ("no, unless ...") that does
+ * not help when another requirement also fails. Without any, the first sentence
+ * of the reasoning; empty when there is none.
+ */
+export function failingReasons(match: MatchResult): string[] {
+  const details = (match.requirements ?? []).filter((r) => r.met === 'no').map((r) => r.detail);
+  if (details.length > 0) return details;
+  return match.reasoning ? [firstSentence(match.reasoning)] : [];
+}
+
 /** Keeps the rows that match the active category and jurisdiction filters. */
 export function filterRows(
   rows: readonly EligibleRow[],

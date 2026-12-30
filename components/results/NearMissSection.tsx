@@ -5,23 +5,12 @@ import { ChevronDown, ChevronUp, Phone } from 'lucide-react';
 
 import type { Chrome } from '@/lib/i18n';
 import type { CalendarEntry } from '@/lib/calendar';
-import type { EligibilityRequirement, MatchResult } from '@/types/program';
+import { failingReasons } from '@/lib/results/derive';
+import type { MatchResult } from '@/types/program';
 
-
-function firstSentence(text: string): string {
-  const match = text.match(/^[^.!?]+[.!?]/);
-  return match ? match[0].trim() : text.slice(0, 120).trim();
-}
-
-function failingReason(match: MatchResult, noReasonKnown: string): string {
-  if (match.requirements?.length) {
-    const failing = match.requirements.find(
-      (r: EligibilityRequirement) => r.met === 'no'
-    );
-    if (failing) return failing.detail;
-  }
-  if (match.reasoning) return firstSentence(match.reasoning);
-  return noReasonKnown;
+function reasonsToShow(match: MatchResult, noReasonKnown: string): string[] {
+  const reasons = failingReasons(match);
+  return reasons.length > 0 ? reasons : [noReasonKnown];
 }
 
 interface NearMissSectionProps {
@@ -153,7 +142,7 @@ export function NearMissSection({ rows, chrome }: NearMissSectionProps) {
                     >
                       {program.name}
                     </div>
-                    {/* Failing reason */}
+                    {/* Every failing reason */}
                     <div
                       style={{
                         borderLeft: '3px solid var(--rule-2)',
@@ -166,17 +155,20 @@ export function NearMissSection({ rows, chrome }: NearMissSectionProps) {
                       >
                         {chrome.nearMissWhyNotYet}
                       </div>
-                      <p
-                        className="rc-measure"
-                        style={{
-                          margin: 0,
-                          fontSize: '0.88rem',
-                          color: 'var(--ink-2)',
-                          lineHeight: 1.5,
-                        }}
-                      >
-                        {failingReason(match, chrome.nearMissNoReasonKnown)}
-                      </p>
+                      {reasonsToShow(match, chrome.nearMissNoReasonKnown).map((reason, i) => (
+                        <p
+                          key={i}
+                          className="rc-measure"
+                          style={{
+                            margin: i === 0 ? 0 : '6px 0 0',
+                            fontSize: '0.88rem',
+                            color: 'var(--ink-2)',
+                            lineHeight: 1.5,
+                          }}
+                        >
+                          {reason}
+                        </p>
+                      ))}
                     </div>
                   </div>
                 </div>
