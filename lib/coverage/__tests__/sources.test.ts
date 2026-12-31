@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { OREGON_WORDING, UNCONFIRMED_FACTS } from '../facts.js';
 import { RULES, RULE_IDS } from '../rules.js';
-import { comparable, containsInOrder, plainText, quotePieces } from '../../../scripts/coverage/check-quotes.js';
+import { comparable, containsInOrder, quotePieces } from '../../../scripts/coverage/check-quotes.js';
+import { plainText } from '../../../scripts/lib/pageText.js';
 
 /** The official sites a rule may point to. */
 const OFFICIAL_HOSTS = [

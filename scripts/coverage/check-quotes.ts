@@ -21,36 +21,9 @@ import path from 'node:path';
 
 import { OREGON_WORDING, UNCONFIRMED_FACTS, type FactSource } from '../../lib/coverage/facts';
 import { RULES, RULE_IDS } from '../../lib/coverage/rules';
+import { plainText } from '../lib/pageText';
 
 const TEXT_EXTENSIONS = new Set(['.htm', '.html', '.xml', '.txt']);
-
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-  shy: '\u00AD',
-  sect: '\u00A7',
-  mdash: '\u2014',
-  ndash: '\u2013',
-  hellip: '\u2026',
-  lsquo: '\u2018',
-  rsquo: '\u2019',
-  ldquo: '\u201C',
-  rdquo: '\u201D',
-};
-
-function decodeEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, body: string) => {
-    if (body[0] === '#') {
-      const code = body[1].toLowerCase() === 'x' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
-      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
-    }
-    return NAMED_ENTITIES[body.toLowerCase()] ?? whole;
-  });
-}
 
 /** The characters of a text that have to match: no whitespace, no invisible marks, one style of quote mark. */
 export function comparable(text: string): string {
@@ -59,15 +32,6 @@ export function comparable(text: string): string {
     .replace(/[\u2018\u2019\u2032]/g, "'")
     .replace(/[\u201C\u201D]/g, '"')
     .replace(/\s+/g, '');
-}
-
-/** A saved page as plain text: scripts, styles, tags, page-break marks and entities removed. */
-export function plainText(raw: string): string {
-  const withoutCode = raw.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ');
-  const withoutTags = withoutCode.replace(/<[^>]*>/g, ' ');
-  // Statutes at Large page markers in the public-law text, such as "[[Page 139 STAT. 82]]".
-  const withoutPageMarks = decodeEntities(withoutTags).replace(/\[\[Page [^\]]*\]\]/g, ' ');
-  return withoutPageMarks.replace(/\u00A0/g, ' ');
 }
 
 /** The pieces of a quote, split where it leaves words out. */
