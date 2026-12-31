@@ -398,8 +398,11 @@ export function BenefitCard({
                   style={{ margin: '18px 0 0', fontSize: '0.92rem', lineHeight: 1.55, color: 'var(--ink-2)' }}
                 >
                   {chrome.workRulesNote}{' '}
+                  {/* A new tab: translations live only in this page's state, so leaving it would lose them and pay for them again. */}
                   <Link
                     href={COVERAGE_COPY.path}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     aria-label={`${chrome.workRulesLink}: ${program.short_name}`}
                     style={{ color: 'oklch(0.40 0.10 150)', fontWeight: 600, textDecoration: 'underline' }}
                   >

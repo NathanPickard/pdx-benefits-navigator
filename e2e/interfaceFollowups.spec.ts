@@ -25,6 +25,8 @@ const MAX_SPIN_SECONDS = 2;
 const ABOUT_YOU_STEP = 4;
 /** Put in front of every interface string by the mocked translation. */
 const TRANSLATED_MARK = 'ZZ';
+/** How long a new tab may take to open. */
+const NEW_TAB_TIMEOUT_MS = 5_000;
 
 /** Every string value inside `value`, however deeply nested. */
 function stringsIn(value: unknown): string[] {
@@ -251,6 +253,42 @@ test('every label on a translated results page comes from the translation', asyn
     { mark: TRANSLATED_MARK, known: dataText },
   );
   expect(untranslated).toEqual([]);
+});
+
+test('the coverage check opens in a new tab, so the translation is kept and not paid for twice', async ({ page }) => {
+  // Arrange
+  let translationRequests = 0;
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().startsWith('https://api.anthropic.com/')) translationRequests += 1;
+  });
+  await openTranslatedResults(page);
+  const link = page.getByTestId('coverage-link-ohp').getByRole('link', { includeHidden: true });
+  await expect(link).toHaveAccessibleName(/opens in a new tab/);
+
+  // Act: the card may be folded away, so the click does not depend on where it is on screen.
+  const popup = page.waitForEvent('popup', { timeout: NEW_TAB_TIMEOUT_MS });
+  await link.dispatchEvent('click');
+  const check = await popup;
+
+  // Assert
+  await expect(check).toHaveURL(/\/keep-coverage$/);
+  await expect(check.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveURL(/\/results$/);
+  await expect(page.getByText(`${TRANSLATED_MARK} Translated by AI`)).toBeVisible();
+  expect(translationRequests).toBe(1);
+});
+
+test('leaving translated results sets the page language back to English', async ({ page }) => {
+  // Arrange
+  await openTranslatedResults(page);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+
+  // Act: a link inside the app, so the root layout and its <html> stay in place.
+  await page.getByRole('banner').locator('a[href="/about"]').click();
+  await expect(page).toHaveURL(/\/about$/);
+
+  // Assert
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
 test('every accessible name on a translated results page comes from the translation', async ({ page }) => {
