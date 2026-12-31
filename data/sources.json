@@ -961,7 +961,7 @@
     "changes_on": "2027-07-01",
     "expect": ["27.5984", "23.6845"],
     "check": "auto",
-    "method": "Levy code 001 is the main Portland tax area: $27.5984 for each $1,000 of assessed value. Code 006 is the lowest Portland rate, $23.6845; one small area (code 151) is slightly above the main rate. Veterans exemption saving = exempt value for 2027-28 x tax rate / 1,000, using the 2026-27 rates until the next ones are out. Minimum: $27,905 at the lowest rate = $661. Median: $27,905 at the main rate = $770. Maximum: $33,487 at the main rate = $924."
+    "method": "Levy code 001 is the main Portland tax area: $27.5984 for each $1,000 of assessed value. Code 006 is the lowest Portland rate, $23.6845; six small areas (codes 151, 378, 813, 814, 817 and 884) are slightly above the main rate, at most $28.0104. Veterans exemption saving = exempt value for 2027-28 x tax rate / 1,000, using the 2026-27 rates until the next ones are out. Minimum: $27,905 at the lowest rate = $661. Median: $27,905 at the main rate = $770. Maximum: $33,487 at the main rate = $924."
   },
   {
     "id": "multnomah-assessed-value-ratio",
