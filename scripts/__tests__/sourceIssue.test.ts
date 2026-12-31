@@ -1,0 +1,146 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { planIssue, tooManyUnreachable, type SourceReport } from '../lib/sourceIssue';
+import type { SourceRecord } from '../lib/sources';
+
+const record = (id: string, over: Partial<SourceRecord> = {}): SourceRecord => ({
+  id,
+  covers: ['ohp.eligibility'],
+  url: `https://example.gov/${id}`,
+  checked_on: '2026-12-29',
+  changes_on: '2027-01-13',
+  expect: ['$306'],
+  check: 'auto',
+  ...over,
+});
+const report = (over: Partial<SourceReport> = {}): SourceReport => ({
+  due: [],
+  changed: [],
+  unreachable: [],
+  autoCount: 12,
+  ...over,
+});
+
+/** The body of a new issue for this report. */
+function newBody(of: SourceReport): string {
+  const action = planIssue(of, null);
+  assert.equal(action.action, 'create');
+  return 'body' in action ? action.body : '';
+}
+const openIssue = (of: SourceReport) => ({ number: 7, body: newBody(of) });
+const linesWith = (body: string, text: string) => body.split('\n').filter((l) => l.includes(text));
+
+test('nothing due or changed opens no issue, even with pages that could not be opened', () => {
+  assert.deepEqual(planIssue(report({ unreachable: [record('blocked')] }), null), { action: 'none' });
+});
+
+test('a due source opens an issue with its id, fields, address and date', () => {
+  const covers = ['ohp.eligibility', 'tables.fpl-2026'];
+  const body = newBody(report({ due: [record('fpl', { covers })] }));
+  const [entry] = linesWith(body, '[fpl]');
+  assert.match(entry, /<https:\/\/example\.gov\/fpl>/);
+  assert.match(body, /- \*\*ohp\*\*\n/);
+  assert.match(entry, /`eligibility`, `tables\.fpl-2026`/);
+  assert.match(entry, /from Jan 13, 2027/);
+  assert.match(body, /<!-- sources: fpl -->/);
+});
+
+test('a due source with no published change date shows when it was last checked', () => {
+  const body = newBody(report({ due: [record('old', { changes_on: null, checked_on: '2026-01-05' })] }));
+  assert.match(linesWith(body, '[old]')[0], /last checked Jan 5, 2026/);
+});
+
+test('a changed source shows the missing text as code, and where the page now leads', () => {
+  const changed = [
+    { record: record('credit'), missing: ['$31,550', '$0'], movedTo: 'https://example.gov/new?session=1' },
+  ];
+  const [entry] = linesWith(newBody(report({ changed })), '[credit]');
+  assert.match(entry, /missing `\$31,550`, `\$0`/);
+  assert.match(entry, /now leads to <https:\/\/example\.gov\/new>/);
+});
+
+test('a source that is both due and changed is listed once, as changed', () => {
+  const both = record('both');
+  const body = newBody(report({ due: [both], changed: [{ record: both, missing: ['$306'] }] }));
+  assert.equal(linesWith(body, '[both]').length, 1);
+  assert.match(linesWith(body, '[both]')[0], /missing `\$306`/);
+  assert.match(body, /<!-- sources: both -->/);
+});
+
+test('sources are grouped by program, the earliest date first', () => {
+  const wallet = { covers: ['wallet.eligibility'] };
+  const body = newBody(
+    report({
+      due: [
+        record('wallet-late', { ...wallet, changes_on: '2027-01-20' }),
+        record('ohp-page'),
+        record('wallet-early', { ...wallet, changes_on: '2027-01-01' }),
+      ],
+    }),
+  );
+  const order = ['**wallet**', '[wallet-early]', '[wallet-late]', '**ohp**', '[ohp-page]'];
+  const positions = order.map((text) => body.indexOf(text));
+  assert.ok(!positions.includes(-1));
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+});
+
+test('pages that could not be opened are named in the issue but not counted as listed', () => {
+  const body = newBody(report({ due: [record('fpl')], unreachable: [record('blocked')] }));
+  assert.match(body, /Could not open \(1\)[\s\S]*\[blocked\]\(<https:\/\/example\.gov\/blocked>\)/);
+  assert.match(body, /<!-- sources: fpl -->/);
+});
+
+test('the same sources update the open issue without a comment', () => {
+  const same = report({ due: [record('fpl')], changed: [{ record: record('credit'), missing: ['$1'] }] });
+  assert.deepEqual(planIssue(same, openIssue(same)), { action: 'update', number: 7, body: newBody(same) });
+});
+
+test('a source that joins the open issue is named in a comment, and only that one', () => {
+  const before = report({ due: [record('fpl')] });
+  const after = report({ due: [record('fpl'), record('fpl-new')] });
+  const action = planIssue(after, openIssue(before));
+  assert.equal(action.action, 'update');
+  const comment = 'comment' in action ? (action.comment ?? '') : '';
+  assert.match(comment, /\[fpl-new\]/);
+  assert.doesNotMatch(comment, /\[fpl\]/);
+});
+
+test('a source that left the list does not cause a comment', () => {
+  const before = report({ due: [record('fpl'), record('fixed')] });
+  const action = planIssue(report({ due: [record('fpl')] }), openIssue(before));
+  assert.equal(action.action, 'update');
+  assert.ok(!('comment' in action));
+  assert.ok('body' in action && !action.body.includes('fixed'));
+});
+
+test('an open issue whose list was edited away names every source again', () => {
+  const action = planIssue(report({ due: [record('fpl')] }), { number: 7, body: 'Edited by hand' });
+  assert.match('comment' in action ? (action.comment ?? '') : '', /\[fpl\]/);
+});
+
+test('nothing due or changed closes the open issue', () => {
+  const open = openIssue(report({ due: [record('fpl')] }));
+  const action = planIssue(report(), open);
+  assert.equal(action.action, 'close');
+  assert.equal('number' in action && action.number, 7);
+});
+
+test('the closing comment names pages that could not be opened, since those were not checked', () => {
+  const open = openIssue(report({ changed: [{ record: record('credit'), missing: ['$1'] }] }));
+  const action = planIssue(report({ unreachable: [record('credit')] }), open);
+  assert.equal(action.action, 'close');
+  assert.match('comment' in action ? (action.comment ?? '') : '', /\[credit\]/);
+});
+
+test('an issue is not closed by a check that could not open most pages', () => {
+  const open = openIssue(report({ due: [record('fpl')] }));
+  const unreachable = ['a', 'b', 'c', 'd'].map((id) => record(id));
+  assert.deepEqual(planIssue(report({ unreachable }), open), { action: 'none' });
+});
+
+test('more than a quarter of the automatic sources is too many', () => {
+  const unreachable = ['a', 'b', 'c', 'd'].map((id) => record(id));
+  assert.equal(tooManyUnreachable(report({ unreachable: unreachable.slice(1) })), false);
+  assert.equal(tooManyUnreachable(report({ unreachable })), true);
+});

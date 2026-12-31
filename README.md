@@ -187,6 +187,25 @@ An AI eligibility tool is only as trustworthy as its data, so the repo checks it
 
 What the eval caught, including bugs in the eval itself, is in the [engineering case study](CASE_STUDY.md#3-grading-the-ai-with-receipts).
 
+## Maintenance
+
+Program figures go out of date, so [a workflow](.github/workflows/data-check.yml) opens the official pages behind them every Monday. It keeps one GitHub issue, labeled `data-check`, that lists each source to look at:
+
+- **Changed**: the page no longer shows the text we expect.
+- **Due for a check**: the figure may change within 30 days or already has, or nobody has checked it for about a year.
+- **Could not open**: the page wasn't checked this week. These never open an issue alone, but the run fails if they are more than a quarter of the automatic checks.
+
+To clear a source:
+
+1. Open its page and compare it with the fields listed. If the new figure isn't published yet, leave the source on the list.
+2. If a figure changed, fix it in [`data/programs.seed.json`](data/programs.seed.json) and run `npm run merge`. Income tables are in [`lib/incomeTables.ts`](lib/incomeTables.ts).
+3. In [`data/sources.json`](data/sources.json), update `checked_on`, `changes_on` (the next date the figure may change, or `null`) and `expect` (text that must be on the page).
+4. Run `npm run validate:data`, `npm test` and `npm run check:sources`. The last one is the same check without the issue. It's free and needs [`pdftotext`](https://poppler.freedesktop.org/) for the PDFs.
+
+If a page keeps refusing the workflow, set its `check` to `manual` and check it by hand when it comes due. The quotes behind the keep-your-coverage check aren't covered; [`lib/coverage/README.md`](lib/coverage/README.md) says how to recheck those.
+
+GitHub pauses scheduled workflows in public repos after 60 days without activity. If that happens, turn the workflow back on in the Actions tab.
+
 ## How this repo works with AI agents
 
 I build this project with [Claude Code](https://claude.com/claude-code). The repo gives an agent the same context a new teammate would need:
@@ -341,7 +360,7 @@ These are the known gaps, most important first:
 - **Estimates only, not legal advice**: confirm with the program before applying
 - **Rules live in the prompt**: eligibility logic is written in natural language, not a deterministic rules engine, so the eval harness is the guardrail
 - **Some estimates miss**: under 1% of dollar estimates in the latest eval fell outside official ranges, and some eligible programs come back at $0 while they wait on a fact the intake cannot confirm; both are listed in the report
-- **Program data is a snapshot**: poverty guidelines change every year and local programs change funding cycles, so `data/programs.seed.json` needs periodic updates
+- **Program data is a snapshot**: poverty guidelines change every year and local programs change funding cycles, so `data/programs.seed.json` needs periodic updates (see [Maintenance](#maintenance))
 - **Translation needs a key**: only the results page is translated, and translation uses your API key, so the keyless demos are English only
 - **AI-generated translations**: Spanish and Vietnamese results are produced by Claude, not certified translators
 - **Bring your own key is a barrier**: pasting an API key works for reviewers and caseworkers, not for a family in crisis; a sponsored server-side key is the likely next step and would need the privacy design reworked

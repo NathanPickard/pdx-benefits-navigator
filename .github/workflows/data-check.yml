@@ -1,0 +1,24 @@
+name: Data check
+on:
+  schedule:
+    - cron: '0 15 * * 1' # Mondays, 7 or 8 a.m. in Portland
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write # opens or updates one issue; no other workflow has this
+concurrency: { group: data-check, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      # pdftotext, for the sources that are PDFs
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: gh label create data-check --force --description "Program data that needs a look"
+        env: { GH_TOKEN: '${{ github.token }}' }
+      - run: npm run check:sources -- --issue
+        env: { GH_TOKEN: '${{ github.token }}' }

@@ -96,6 +96,11 @@ function daysBefore(date: string, days: number): string {
   return earlier.toISOString().slice(0, 10);
 }
 
+/** The day the figure may be wrong, or a year after checking when no date is published. */
+export function dueDate({ changes_on, checked_on }: SourceRecord): string {
+  return changes_on ?? yearAfter(checked_on);
+}
+
 const DEFAULT_LEAD_DAYS = 30;
 
 /** True from `leadDays` before the record's change date, or its first anniversary. */
@@ -104,8 +109,7 @@ export function isDue(
   today: string,
   leadDays: number = DEFAULT_LEAD_DAYS,
 ): boolean {
-  const due = record.changes_on ?? yearAfter(record.checked_on);
-  return today >= daysBefore(due, leadDays);
+  return today >= daysBefore(dueDate(record), leadDays);
 }
 
 /** A line for each record whose published change date has arrived. */

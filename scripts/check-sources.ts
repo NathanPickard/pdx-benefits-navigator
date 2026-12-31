@@ -4,17 +4,24 @@
  *
  * Run: npm run check:sources
  *
+ * With `-- --issue` it also opens, updates or closes the GitHub issue labeled
+ * data-check, through the `gh` command. The weekly workflow does that.
+ *
  * PDFs are read through `pdftotext` (poppler). A record can be in more than one
  * group, for example due and changed. The exit code is 0 when the check itself
- * worked, whatever it found, and 1 when it didn't.
+ * worked, whatever it found, and 1 when it didn't, for example because more than
+ * a quarter of the pages could not be opened.
  */
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
+import { z } from 'zod';
+
 import { todayInPortland } from '../lib/today';
 import { classifyPage, htmlToText } from './lib/pageText';
+import { planIssue, tooManyUnreachable, type ChangedSource, type SourceReport } from './lib/sourceIssue';
 import { SourceRecords, isDue, type SourceRecord } from './lib/sources';
 
 const SOURCES_PATH = path.join(process.cwd(), 'data', 'sources.json');
@@ -23,17 +30,13 @@ const TIMEOUT_MS = 30_000;
 const RETRY_DELAY_MS = 2_000;
 const MAX_REQUESTS_AT_ONCE = 4;
 const MAX_PDF_TEXT_BYTES = 256 * 1024 * 1024;
+const ISSUE_LABEL = 'data-check';
+const ISSUE_TITLE = 'Program data that needs a look';
 const PDFTOTEXT_MISSING =
   'pdftotext is not installed (macOS: brew install poppler; Ubuntu: apt-get install poppler-utils)';
 
 /** `movedTo` is where the address now leads, when that is another path. */
 type Page = { status: number; text: string; movedTo?: string } | { error: string };
-
-interface ChangedSource {
-  record: SourceRecord;
-  missing: string[];
-  movedTo?: string;
-}
 
 export interface SourceGroups {
   due: SourceRecord[];
@@ -174,20 +177,66 @@ function printGroups({ due, changed, unreachable, fine }: SourceGroups): void {
   console.log(`\nFine: ${fine.length} (${byHand} checked by hand, not opened)`);
 }
 
+/** Runs one `gh` command and returns what it printed. */
+type RunGh = (args: readonly string[]) => Promise<string>;
+
+const runGh: RunGh = (args) =>
+  new Promise((resolve, reject) => {
+    execFile('gh', args, { timeout: TIMEOUT_MS }, (error, stdout, stderr) => {
+      if (!error) resolve(stdout);
+      else reject(new Error(`gh ${args.slice(0, 2).join(' ')} failed: ${stderr.trim() || error.code}`));
+    });
+  });
+
+const OpenIssues = z.array(z.object({ number: z.int(), body: z.string() }));
+
+/** Brings the one open issue in line with the report. */
+export async function updateIssue(report: SourceReport, gh: RunGh = runGh): Promise<void> {
+  const found = await gh([
+    'issue', 'list', '--label', ISSUE_LABEL, '--state', 'open', '--limit', '1', '--json', 'number,body',
+  ]);
+  const [open = null] = OpenIssues.parse(JSON.parse(found));
+  const plan = planIssue(report, open);
+  console.log(`\nIssue: ${plan.action}${'number' in plan ? ` #${plan.number}` : ''}`);
+
+  if (plan.action === 'create') {
+    await gh(['issue', 'create', '--title', ISSUE_TITLE, '--label', ISSUE_LABEL, '--body', plan.body]);
+  } else if (plan.action === 'update') {
+    // The comment goes first: once the text lists a source, no later run announces it.
+    if (plan.comment) await gh(['issue', 'comment', String(plan.number), '--body', plan.comment]);
+    await gh(['issue', 'edit', String(plan.number), '--body', plan.body]);
+  } else if (plan.action === 'close') {
+    await gh(['issue', 'close', String(plan.number), '--comment', plan.comment]);
+  }
+}
+
 async function main(): Promise<void> {
   const started = Date.now();
   const records = SourceRecords.parse(JSON.parse(fs.readFileSync(SOURCES_PATH, 'utf8')));
-  const urls = new Set(records.filter((r) => r.check === 'auto').map((r) => r.url));
+  const auto = records.filter((r) => r.check === 'auto');
+  const urls = new Set(auto.map((r) => r.url));
   console.log(`Opening ${urls.size} official pages for ${records.length} source records.`);
 
   const pages = await fetchPages(urls);
-  printGroups(groupSources(records, pages, todayInPortland()));
+  const groups = groupSources(records, pages, todayInPortland());
+  printGroups(groups);
   console.log(`\nTook ${Math.round((Date.now() - started) / 1000)} seconds.`);
 
   if ([...pages.values()].some((page) => 'error' in page && page.error === PDFTOTEXT_MISSING)) {
     console.error(`\nNo PDF was checked: ${PDFTOTEXT_MISSING}.`);
     process.exitCode = 1;
   }
+  const report: SourceReport = {
+    due: groups.due,
+    changed: groups.changed,
+    unreachable: groups.unreachable.map(({ record }) => record),
+    autoCount: auto.length,
+  };
+  if (tooManyUnreachable(report)) {
+    console.error('\nThe check failed: more than a quarter of the pages could not be opened.');
+    process.exitCode = 1;
+  }
+  if (process.argv.includes('--issue')) await updateIssue(report);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename))

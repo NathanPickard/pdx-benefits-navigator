@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { changedLine, fetchPage, groupSources, isPdf } from '../check-sources';
+import { changedLine, fetchPage, groupSources, isPdf, updateIssue } from '../check-sources';
+import type { SourceReport } from '../lib/sourceIssue';
 import type { SourceRecord } from '../lib/sources';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
@@ -131,4 +132,46 @@ test('a changed record says where its page now redirects', () => {
   assert.deepEqual(groups.changed, [{ record: gone, missing: ['$306'], movedTo }]);
   assert.match(changedLine(groups.changed[0]), /missing "\$306", now redirects to https:\/\/example\.gov\/ /);
   assert.doesNotMatch(changedLine({ record: gone, missing: ['$306'] }), /redirects/);
+});
+
+/** A stand-in for `gh`: records each call, and answers `issue list` with these issues. */
+function fakeGh(open: { number: number; body: string }[]) {
+  const calls: string[][] = [];
+  const gh = async (args: readonly string[]) => {
+    calls.push([...args]);
+    return args[1] === 'list' ? JSON.stringify(open) : '';
+  };
+  return { calls, gh };
+}
+const issueReport = (due: SourceRecord[]): SourceReport => ({ due, changed: [], unreachable: [], autoCount: 12 });
+const commands = (calls: string[][]) => calls.map((args) => args.slice(0, 3).join(' '));
+
+test('the issue is found by label, and created when there is none', async () => {
+  const { calls, gh } = fakeGh([]);
+  await updateIssue(issueReport([record('soon')]), gh);
+  assert.deepEqual(commands(calls), ['issue list --label', 'issue create --title']);
+  assert.ok(calls[0].join(' ').includes('--label data-check --state open'));
+  assert.ok(calls[1].join(' ').includes('--label data-check'));
+  assert.ok(calls[1].at(-1)?.includes('<!-- sources: soon -->'));
+});
+
+test('an open issue is commented on before its text changes, so no new source goes unannounced', async () => {
+  const { calls, gh } = fakeGh([{ number: 7, body: '<!-- sources: old -->' }]);
+  await updateIssue(issueReport([record('soon')]), gh);
+  assert.deepEqual(commands(calls), ['issue list --label', 'issue comment 7', 'issue edit 7']);
+});
+
+test('an open issue with the same sources is only edited', async () => {
+  const { calls, gh } = fakeGh([{ number: 7, body: '<!-- sources: soon -->' }]);
+  await updateIssue(issueReport([record('soon')]), gh);
+  assert.deepEqual(commands(calls), ['issue list --label', 'issue edit 7']);
+});
+
+test('an open issue is closed when nothing is left, and nothing happens without one', async () => {
+  const withIssue = fakeGh([{ number: 7, body: '<!-- sources: soon -->' }]);
+  await updateIssue(issueReport([]), withIssue.gh);
+  assert.deepEqual(commands(withIssue.calls), ['issue list --label', 'issue close 7']);
+  const without = fakeGh([]);
+  await updateIssue(issueReport([]), without.gh);
+  assert.deepEqual(commands(without.calls), ['issue list --label']);
 });
