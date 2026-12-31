@@ -21,17 +21,13 @@ import path from 'node:path';
 
 import { OREGON_WORDING, UNCONFIRMED_FACTS, type FactSource } from '../../lib/coverage/facts';
 import { RULES, RULE_IDS } from '../../lib/coverage/rules';
-import { plainText } from '../lib/pageText';
+import { plainMarks, plainText } from '../lib/pageText';
 
 const TEXT_EXTENSIONS = new Set(['.htm', '.html', '.xml', '.txt']);
 
 /** The characters of a text that have to match: no whitespace, no invisible marks, one style of quote mark. */
 export function comparable(text: string): string {
-  return text
-    .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, '')
-    .replace(/[\u2018\u2019\u2032]/g, "'")
-    .replace(/[\u201C\u201D]/g, '"')
-    .replace(/\s+/g, '');
+  return plainMarks(text).replace(/\s+/g, '');
 }
 
 /** The pieces of a quote, split where it leaves words out. */

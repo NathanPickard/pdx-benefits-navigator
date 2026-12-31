@@ -37,13 +37,29 @@ export function plainText(raw: string): string {
   return withoutPageMarks.replace(/\u00A0/g, ' ');
 }
 
-function collapseSpaces(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
+/** One style of quote mark, and no invisible characters. */
+export function plainMarks(text: string): string {
+  return text
+    .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, '')
+    .replace(/[\u2018\u2019\u2032]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"');
+}
+
+/** Text as one line, so that spacing and quote mark style don't count as a difference. */
+function normalize(text: string): string {
+  return plainMarks(text).replace(/\s+/g, ' ').trim();
+}
+
+/** Scripts and styles are matched too, so a "<!--" inside one doesn't start a comment. */
+const COMMENT_OR_CODE = /<(script|style)\b[\s\S]*?<\/\1\s*>|<!--(?:-?>|[\s\S]*?-->)/gi;
+
+function withoutComments(html: string): string {
+  return html.replace(COMMENT_OR_CODE, (whole, codeTag?: string) => (codeTag ? whole : ''));
 }
 
 /** A page as one line of text: every tag and run of whitespace is one space. */
 export function htmlToText(html: string): string {
-  return collapseSpaces(plainText(html));
+  return normalize(plainText(withoutComments(html)));
 }
 
 /**
@@ -51,13 +67,13 @@ export function htmlToText(html: string): string {
  * comma or period, so "306" is not found in "1,306", "3060" or "306.50".
  */
 function wholeMatch(expected: string): RegExp {
-  const escaped = collapseSpaces(expected).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escaped = normalize(expected).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(`(?<!\\d)(?<!\\d[.,])${escaped}(?!\\d)(?![.,]\\d)`);
 }
 
-/** The expected pieces of text that are not in the text, ignoring differences in spacing. */
+/** The expected pieces of text that are not in the text, ignoring spacing and quote mark style. */
 export function missingFrom(text: string, expected: readonly string[]): string[] {
-  const page = collapseSpaces(text);
+  const page = normalize(text);
   return expected.filter((piece) => !wholeMatch(piece).test(page));
 }
 
@@ -69,6 +85,16 @@ export type PageResult =
 /** A 200 page with less text than this is a block page or an empty shell. */
 const MIN_PAGE_CHARACTERS = 200;
 
+/**
+ * So is one with less text than this and none of its figures. The shortest
+ * official page had 613 characters on December 30, 2026.
+ */
+const MIN_CHARACTERS_WITHOUT_FIGURE = 500;
+
+/** What block pages say. Checked only when every figure is missing. */
+const BLOCK_PHRASE =
+  /verify(?:ing)? you are (?:a )?human|just a moment|access denied|request unsuccessful/i;
+
 /** Whether a page still holds the expected text. A page nobody could read is never "changed". */
 export function classifyPage(
   page: { status: number; text: string } | { error: string },
@@ -77,9 +103,16 @@ export function classifyPage(
   if ('error' in page) return { kind: 'unreachable', reason: page.error };
   if (page.status < 200 || page.status > 299)
     return { kind: 'unreachable', reason: `the site answered with status ${page.status}` };
-  const { length } = collapseSpaces(page.text);
+  const { length } = normalize(page.text);
   if (length < MIN_PAGE_CHARACTERS)
     return { kind: 'unreachable', reason: `only ${length} characters of text` };
   const missing = missingFrom(page.text, expected);
-  return missing.length ? { kind: 'changed', missing } : { kind: 'ok' };
+  if (!missing.length) return { kind: 'ok' };
+  // A page that shows any of its figures is the real page.
+  if (missing.length < expected.length) return { kind: 'changed', missing };
+  if (length < MIN_CHARACTERS_WITHOUT_FIGURE)
+    return { kind: 'unreachable', reason: `only ${length} characters of text, without the expected text` };
+  const [blockPhrase] = BLOCK_PHRASE.exec(page.text) ?? [];
+  if (blockPhrase) return { kind: 'unreachable', reason: `looks like a block page: "${blockPhrase}"` };
+  return { kind: 'changed', missing };
 }

@@ -55,3 +55,49 @@ test('an unreachable page says why', () => {
   assert.match(reason({ status: 403, text: '' }), /403/);
   assert.match(reason({ status: 200, text: 'Just a moment...' }), /16 characters/);
 });
+
+const words = (count: number) => 'word '.repeat(count);
+
+test('a block page or an empty shell with some text is unreachable when the figure is missing', () => {
+  const kind = (text: string) => classifyPage({ status: 200, text }, ['306']).kind;
+  const shell = `Oregon.gov Menu Search Home About ${words(50)}`;
+  assert.ok(shell.length > 200 && shell.length < 500);
+  assert.equal(kind(shell), 'unreachable');
+  for (const phrase of [
+    'Verify you are human by completing the action below.',
+    'Verifying you are human. This may take a few seconds.',
+    'JUST A MOMENT...',
+    'Access Denied. You do not have permission to view this page.',
+    'Request unsuccessful. Incident ID: 1',
+  ])
+    assert.equal(kind(`${phrase} ${words(200)}`), 'unreachable', phrase);
+  assert.equal(kind(words(200)), 'changed');
+});
+
+test('a short page, or one with a block phrase, is ok while it holds its figure', () => {
+  const kind = (text: string) => classifyPage({ status: 200, text }, ['306']).kind;
+  assert.equal(kind(`$306 ${words(50)}`), 'ok');
+  assert.equal(kind(`$306 Access denied? Call us. ${words(200)}`), 'ok');
+});
+
+test('a figure found only in an HTML comment is missing', () => {
+  const text = htmlToText('<!-- old <p>$306</p> --><p>$310</p><!--> <p>$24</p> <!-- end -->');
+  assert.equal(text, '$310 $24');
+});
+
+test('a comment adds no space, and a comment mark inside a script hides nothing', () => {
+  assert.equal(htmlToText('<p>$<!-- -->306</p>'), '$306');
+  assert.equal(htmlToText('<script>a = "<!--"</script><p>$306</p><!-- end -->'), '$306');
+});
+
+test('quote mark style and invisible characters do not matter', () => {
+  const page = 'the household\u2019s \u201Cnet\u201D limit is 10\u200B percent, or $1,\uFEFF023';
+  assert.deepEqual(missingFrom(page, ['household\'s "net" limit', '10 percent', '$1,023']), []);
+  assert.deepEqual(missingFrom("a tenant's rent", ['a tenant\u2019s\u200B rent']), []);
+  assert.deepEqual(missingFrom('10\u200B6', ['10']), ['10']);
+});
+
+test('a page that still shows one of its figures is the real page, however short', () => {
+  const page = { status: 200, text: `$306 Access denied? Call us. ${words(50)}` };
+  assert.deepEqual(classifyPage(page, ['$306', '$1,023']), { kind: 'changed', missing: ['$1,023'] });
+});

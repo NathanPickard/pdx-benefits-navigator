@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { fetchPage, groupSources, isPdf } from '../check-sources';
+import { changedLine, fetchPage, groupSources, isPdf } from '../check-sources';
 import type { SourceRecord } from '../lib/sources';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
@@ -20,6 +20,12 @@ const server = http.createServer((req, res) => {
   hits[url] = (hits[url] ?? 0) + 1;
   if (url === '/flaky' && hits[url] === 1) return void res.writeHead(503).end('busy');
   if (url === '/blocked') return void res.writeHead(403).end('no');
+  if (url === '/hang') return;
+  if (url === '/moved') return void res.writeHead(302, { Location: '/home' }).end();
+  if (url === '/slash') return void res.writeHead(301, { Location: '/slash/' }).end();
+  if (url === '/loop') return void res.writeHead(302, { Location: '/loop' }).end();
+  if (url === '/broken.pdf')
+    return void res.writeHead(200, { 'Content-Type': 'application/pdf' }).end();
   if (url === '/fake.pdf')
     return void res.writeHead(200, { 'Content-Type': 'text/html' }).end('<p>Moved</p>');
   res.writeHead(200, { 'Content-Type': 'text/html' }).end(`<p>${req.headers['user-agent']}</p>`);
@@ -57,6 +63,26 @@ test('a site that cannot be reached gives an error, not an exception', async () 
   assert.ok('error' in page && page.error.length > 0);
 });
 
+test('a page that never answers is given up on after two tries', async () => {
+  assert.deepEqual(await fetchPage(`${base}/hang`, 0, 50), { error: 'no answer within 0.05 seconds' });
+  assert.equal(hits['/hang'], 2);
+});
+
+test('a PDF that cannot be read gives an error', async () => {
+  const page = await fetchPage(`${base}/broken.pdf`, 0);
+  // The second message is for a computer without pdftotext, such as the CI runner.
+  assert.match('error' in page ? page.error : '', /^pdftotext (could not read the PDF|is not installed)/);
+});
+
+test('a redirect to another path is followed and remembered', async () => {
+  const moved = await fetchPage(`${base}/moved`);
+  assert.equal('status' in moved && moved.movedTo, `${base}/home`);
+  const slash = await fetchPage(`${base}/slash`);
+  assert.equal('status' in slash && slash.movedTo, undefined);
+  const loop = await fetchPage(`${base}/loop`, 0);
+  assert.ok('error' in loop && /redirect/.test(loop.error));
+});
+
 const TODAY = '2026-12-30';
 const record = (id: string, over: Partial<SourceRecord> = {}): SourceRecord => ({
   id,
@@ -68,7 +94,7 @@ const record = (id: string, over: Partial<SourceRecord> = {}): SourceRecord => (
   check: 'auto',
   ...over,
 });
-const page = (text: string) => ({ status: 200, text: `${'x '.repeat(200)}${text}` });
+const page = (text: string) => ({ status: 200, text: `${'x '.repeat(500)}${text}` });
 
 test('records are grouped, and two records on one page are judged separately', () => {
   const url = 'https://example.gov/shared';
@@ -96,4 +122,13 @@ test('a due record whose page also changed is in both groups', () => {
   assert.deepEqual(groups.due, [both]);
   assert.deepEqual(groups.changed, [{ record: both, missing: ['$306'] }]);
   assert.deepEqual(groups.fine, []);
+});
+
+test('a changed record says where its page now redirects', () => {
+  const gone = record('gone');
+  const movedTo = 'https://example.gov/';
+  const groups = groupSources([gone], new Map([[gone.url, { ...page('Welcome'), movedTo }]]), TODAY);
+  assert.deepEqual(groups.changed, [{ record: gone, missing: ['$306'], movedTo }]);
+  assert.match(changedLine(groups.changed[0]), /missing "\$306", now redirects to https:\/\/example\.gov\/ /);
+  assert.doesNotMatch(changedLine({ record: gone, missing: ['$306'] }), /redirects/);
 });

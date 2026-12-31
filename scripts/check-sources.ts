@@ -26,11 +26,18 @@ const MAX_PDF_TEXT_BYTES = 256 * 1024 * 1024;
 const PDFTOTEXT_MISSING =
   'pdftotext is not installed (macOS: brew install poppler; Ubuntu: apt-get install poppler-utils)';
 
-type Page = Parameters<typeof classifyPage>[0];
+/** `movedTo` is where the address now leads, when that is another path. */
+type Page = { status: number; text: string; movedTo?: string } | { error: string };
+
+interface ChangedSource {
+  record: SourceRecord;
+  missing: string[];
+  movedTo?: string;
+}
 
 export interface SourceGroups {
   due: SourceRecord[];
-  changed: { record: SourceRecord; missing: string[] }[];
+  changed: ChangedSource[];
   unreachable: { record: SourceRecord; reason: string }[];
   fine: SourceRecord[];
 }
@@ -62,35 +69,46 @@ function pdfToText(pdf: Uint8Array): Promise<string> {
 }
 
 /** fetch() says only "fetch failed"; the cause holds the reason. */
-function describeError(error: unknown): string {
+function describeError(error: unknown, timeoutMs: number): string {
   if (!(error instanceof Error)) return String(error);
-  if (error.name === 'TimeoutError') return `no answer within ${TIMEOUT_MS / 1000} seconds`;
+  if (error.name === 'TimeoutError') return `no answer within ${timeoutMs / 1000} seconds`;
   return error.cause instanceof Error && error.cause.message ? error.cause.message : error.message;
 }
 
-async function openPage(url: string): Promise<Page> {
+/** The new address when a redirect led to another path; a trailing slash doesn't count. */
+function redirectTarget(requested: string, answered: string): string | undefined {
+  const pathOf = (url: string) => new URL(url).pathname.replace(/\/$/, '');
+  return pathOf(requested) === pathOf(answered) ? undefined : answered;
+}
+
+async function openPage(url: string, timeoutMs: number): Promise<Page> {
   try {
     const response = await fetch(url, {
       headers: { 'User-Agent': USER_AGENT },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     const body = new Uint8Array(await response.arrayBuffer());
     const text =
       response.ok && isPdf(response.headers.get('content-type') ?? '', body)
         ? await pdfToText(body)
         : htmlToText(new TextDecoder().decode(body));
-    return { status: response.status, text };
+    const movedTo = redirectTarget(url, response.url);
+    return { status: response.status, text, ...(movedTo && { movedTo }) };
   } catch (error) {
-    return { error: describeError(error) };
+    return { error: describeError(error, timeoutMs) };
   }
 }
 
 /** The page as text, after one more try if it could not be opened. */
-export async function fetchPage(url: string, retryDelayMs = RETRY_DELAY_MS): Promise<Page> {
-  const first = await openPage(url);
+export async function fetchPage(
+  url: string,
+  retryDelayMs = RETRY_DELAY_MS,
+  timeoutMs = TIMEOUT_MS,
+): Promise<Page> {
+  const first = await openPage(url, timeoutMs);
   if ('status' in first && first.status >= 200 && first.status <= 299) return first;
   await wait(retryDelayMs);
-  return openPage(url);
+  return openPage(url, timeoutMs);
 }
 
 /** Opens each address once, a few at a time. */
@@ -109,18 +127,19 @@ export function groupSources(
   pages: ReadonlyMap<string, Page>,
   today: string,
 ): SourceGroups {
-  const checked = records.map((record) => ({
-    record,
-    due: isDue(record, today),
-    result:
-      record.check === 'manual'
-        ? ({ kind: 'ok' } as const)
-        : classifyPage(pages.get(record.url) ?? { error: 'the page was not opened' }, record.expect),
-  }));
+  const checked = records.map((record) => {
+    const page = pages.get(record.url) ?? { error: 'the page was not opened' };
+    return {
+      record,
+      due: isDue(record, today),
+      movedTo: 'movedTo' in page ? page.movedTo : undefined,
+      result: record.check === 'manual' ? ({ kind: 'ok' } as const) : classifyPage(page, record.expect),
+    };
+  });
   return {
     due: checked.filter((c) => c.due).map((c) => c.record),
-    changed: checked.flatMap(({ record, result }) =>
-      result.kind === 'changed' ? [{ record, missing: result.missing }] : [],
+    changed: checked.flatMap(({ record, result, movedTo }) =>
+      result.kind === 'changed' ? [{ record, missing: result.missing, ...(movedTo && { movedTo }) }] : [],
     ),
     unreachable: checked.flatMap(({ record, result }) =>
       result.kind === 'unreachable' ? [{ record, reason: result.reason }] : [],
@@ -139,12 +158,14 @@ function dueLine({ id, check, changes_on, checked_on, url }: SourceRecord): stri
   return `${id}: ${why}${check === 'manual' ? ', open it by hand' : ''}  ${url}`;
 }
 
+export function changedLine({ record, missing, movedTo }: ChangedSource): string {
+  const texts = missing.map((m) => `"${m}"`).join(', ');
+  return `${record.id}: missing ${texts}${movedTo ? `, now redirects to ${movedTo}` : ''}  ${record.url}`;
+}
+
 function printGroups({ due, changed, unreachable, fine }: SourceGroups): void {
   printGroup('Due', due.map(dueLine));
-  printGroup(
-    'Changed',
-    changed.map(({ record, missing }) => `${record.id}: missing ${missing.map((m) => `"${m}"`).join(', ')}  ${record.url}`),
-  );
+  printGroup('Changed', changed.map(changedLine));
   printGroup(
     'Could not open',
     unreachable.map(({ record, reason }) => `${record.id}: ${reason}  ${record.url}`),
