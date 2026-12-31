@@ -1,9 +1,12 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
 
-import { changedLine, fetchPage, groupSources, isPdf, updateIssue } from '../check-sources';
+import { changedLine, fetchPage, groupSources, isPdf, runGh, updateIssue } from '../check-sources';
 import type { SourceReport } from '../lib/sourceIssue';
 import type { SourceRecord } from '../lib/sources';
 
@@ -174,4 +177,21 @@ test('an open issue is closed when nothing is left, and nothing happens without 
   const without = fakeGh([]);
   await updateIssue(issueReport([]), without.gh);
   assert.deepEqual(commands(without.calls), ['issue list --label']);
+});
+
+test('a failed gh command says why, also when it was stopped for taking too long', async (t) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'fake-gh-'));
+  const oldPath = process.env.PATH;
+  t.after(() => {
+    process.env.PATH = oldPath;
+    fs.rmSync(folder, { recursive: true });
+  });
+  const script = '#!/bin/sh\nif [ "$2" = list ]; then echo "HTTP 403" >&2; exit 1; fi\nexec sleep 5\n';
+  fs.writeFileSync(path.join(folder, 'gh'), script, { mode: 0o755 });
+  process.env.PATH = `${folder}${path.delimiter}${oldPath}`;
+
+  await assert.rejects(runGh(['issue', 'list']), { message: 'gh issue list failed: HTTP 403' });
+  await assert.rejects(runGh(['issue', 'create'], 50), {
+    message: 'gh issue create failed: no answer within 0.05 seconds',
+  });
 });

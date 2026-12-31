@@ -71,10 +71,12 @@ function pdfToText(pdf: Uint8Array): Promise<string> {
   });
 }
 
+const noAnswer = (timeoutMs: number) => `no answer within ${timeoutMs / 1000} seconds`;
+
 /** fetch() says only "fetch failed"; the cause holds the reason. */
 function describeError(error: unknown, timeoutMs: number): string {
   if (!(error instanceof Error)) return String(error);
-  if (error.name === 'TimeoutError') return `no answer within ${timeoutMs / 1000} seconds`;
+  if (error.name === 'TimeoutError') return noAnswer(timeoutMs);
   return error.cause instanceof Error && error.cause.message ? error.cause.message : error.message;
 }
 
@@ -177,16 +179,19 @@ function printGroups({ due, changed, unreachable, fine }: SourceGroups): void {
   console.log(`\nFine: ${fine.length} (${byHand} checked by hand, not opened)`);
 }
 
-/** Runs one `gh` command and returns what it printed. */
 type RunGh = (args: readonly string[]) => Promise<string>;
 
-const runGh: RunGh = (args) =>
-  new Promise((resolve, reject) => {
-    execFile('gh', args, { timeout: TIMEOUT_MS }, (error, stdout, stderr) => {
-      if (!error) resolve(stdout);
-      else reject(new Error(`gh ${args.slice(0, 2).join(' ')} failed: ${stderr.trim() || error.code}`));
+/** Runs one `gh` command and returns what it printed. */
+export function runGh(args: readonly string[], timeoutMs = TIMEOUT_MS): Promise<string> {
+  return new Promise((resolve, reject) => {
+    execFile('gh', args, { timeout: timeoutMs }, (error, stdout, stderr) => {
+      if (!error) return resolve(stdout);
+      // A command stopped by the timeout has no exit code, and often no message.
+      const reason = error.killed ? noAnswer(timeoutMs) : stderr.trim() || error.code;
+      reject(new Error(`gh ${args.slice(0, 2).join(' ')} failed: ${reason}`));
     });
   });
+}
 
 const OpenIssues = z.array(z.object({ number: z.int(), body: z.string() }));
 

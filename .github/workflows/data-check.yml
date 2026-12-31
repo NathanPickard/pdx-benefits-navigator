@@ -18,7 +18,7 @@ jobs:
       - run: npm ci
       # pdftotext, for the sources that are PDFs
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
-      - run: gh label create data-check --force --description "Program data that needs a look"
+      - run: gh label create data-check --force --color D93F0B --description "Program data that needs a look"
         env: { GH_TOKEN: '${{ github.token }}' }
       - run: npm run check:sources -- --issue
         env: { GH_TOKEN: '${{ github.token }}' }

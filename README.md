@@ -193,13 +193,13 @@ Program figures go out of date, so [a workflow](.github/workflows/data-check.yml
 
 - **Changed**: the page no longer shows the text we expect.
 - **Due for a check**: the figure may change within 30 days or already has, or nobody has checked it for about a year.
-- **Could not open**: the page wasn't checked this week. These never open an issue alone, but the run fails if they are more than a quarter of the automatic checks.
+- **Could not open**: the page wasn't checked this week. These never open an issue alone, but one already on the list stays there until its page opens again. The run fails if they are more than a quarter of the automatic checks.
 
 To clear a source:
 
 1. Open its page and compare it with the fields listed. If the new figure isn't published yet, leave the source on the list.
-2. If a figure changed, fix it in [`data/programs.seed.json`](data/programs.seed.json) and run `npm run merge`. Income tables are in [`lib/incomeTables.ts`](lib/incomeTables.ts).
-3. In [`data/sources.json`](data/sources.json), update `checked_on`, `changes_on` (the next date the figure may change, or `null`) and `expect` (text that must be on the page).
+2. If a figure changed, fix it in [`data/programs.seed.json`](data/programs.seed.json) and run `npm run merge`. Income tables are in [`lib/incomeTables.ts`](lib/incomeTables.ts), and ZIP code shares are in [`data/zip-residency.json`](data/zip-residency.json).
+3. In [`data/sources.json`](data/sources.json), update `checked_on`, `changes_on` (the next date the figure may change, or `null`) and `expect` (text that must be on the page). If the page moved, update `url` too.
 4. Run `npm run validate:data`, `npm test` and `npm run check:sources`. The last one is the same check without the issue. It's free and needs [`pdftotext`](https://poppler.freedesktop.org/) for the PDFs.
 
 If a page keeps refusing the workflow, set its `check` to `manual` and check it by hand when it comes due. The quotes behind the keep-your-coverage check aren't covered; [`lib/coverage/README.md`](lib/coverage/README.md) says how to recheck those.

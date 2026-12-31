@@ -58,6 +58,7 @@ test('a changed source shows the missing text as code, and where the page now le
   const [entry] = linesWith(newBody(report({ changed })), '[credit]');
   assert.match(entry, /missing `\$31,550`, `\$0`/);
   assert.match(entry, /now leads to <https:\/\/example\.gov\/new>/);
+  assert.match(newBody(report({ changed })), /`url` if the page moved/);
 });
 
 test('a source that is both due and changed is listed once, as changed', () => {
@@ -127,10 +128,43 @@ test('nothing due or changed closes the open issue', () => {
 });
 
 test('the closing comment names pages that could not be opened, since those were not checked', () => {
-  const open = openIssue(report({ changed: [{ record: record('credit'), missing: ['$1'] }] }));
-  const action = planIssue(report({ unreachable: [record('credit')] }), open);
+  const open = openIssue(report({ due: [record('fpl')] }));
+  const action = planIssue(report({ unreachable: [record('blocked')] }), open);
   assert.equal(action.action, 'close');
-  assert.match('comment' in action ? (action.comment ?? '') : '', /\[credit\]/);
+  const comment = 'comment' in action ? (action.comment ?? '') : '';
+  assert.match(comment, /^Nothing is due or changed now\..*\[blocked\]/);
+});
+
+test('a listed source whose page then cannot be opened keeps the issue open', () => {
+  const credit = record('credit');
+  const open = openIssue(report({ changed: [{ record: credit, missing: ['$1'] }] }));
+  const action = planIssue(report({ unreachable: [credit, record('blocked')] }), open);
+  assert.equal(action.action, 'update');
+  assert.ok(!('comment' in action));
+  const body = 'body' in action ? action.body : '';
+  assert.match(body, /### Listed earlier, not checked this week \(1\)[\s\S]*\[credit\].*Covers `eligibility`/);
+  assert.equal(linesWith(body, '[credit]').length, 1);
+  assert.match(body, /### Could not open \(1\)[\s\S]*\[blocked\]/);
+  assert.match(body, /<!-- sources: credit -->/);
+});
+
+test('a listed source that could not be opened for a week returns without a comment', () => {
+  const due = [record('fpl')];
+  const changed = [{ record: record('credit'), missing: ['$1'] }];
+  const away = planIssue(report({ due, unreachable: [record('credit')] }), openIssue(report({ due, changed })));
+  const body = 'body' in away ? away.body : '';
+  assert.match(body, /<!-- sources: fpl,credit -->/);
+  const back = planIssue(report({ due, changed }), { number: 7, body });
+  assert.equal(back.action, 'update');
+  assert.ok(!('comment' in back));
+});
+
+test('a listed source leaves once its page opens and shows the text', () => {
+  const credit = record('credit');
+  const open = openIssue(report({ changed: [{ record: credit, missing: ['$1'] }] }));
+  const away = planIssue(report({ unreachable: [credit] }), open);
+  const body = 'body' in away ? away.body : '';
+  assert.equal(planIssue(report(), { number: 7, body }).action, 'close');
 });
 
 test('an issue is not closed by a check that could not open most pages', () => {

@@ -33,7 +33,7 @@ const INSTRUCTIONS = `The weekly check found program data that needs a look. For
 
 1. Open the page and compare it with the fields listed.
 2. If a figure changed, fix it in \`data/programs.seed.json\` and run \`npm run merge\`. Fields under \`tables\` are in \`lib/incomeTables.ts\` or \`data/zip-residency.json\`.
-3. In \`data/sources.json\`, update \`checked_on\`, \`changes_on\` and \`expect\`. The source then leaves this list at the next check.
+3. In \`data/sources.json\`, update \`checked_on\`, \`changes_on\` and \`expect\`, and \`url\` if the page moved. The source then leaves this list at the next check that can open its page.
 
 If the new figure isn't published yet, leave the source on the list. This text is replaced every week, so put notes in a comment.`;
 
@@ -84,12 +84,23 @@ function dueEntry(record: SourceRecord): Entry {
   return { record, line: `${link(record)}: ${when}. Covers ${fieldList(record)}` };
 }
 
-/** Changed sources first. One that is also due is listed once, as changed. */
-function entriesOf({ due, changed }: SourceReport): { changed: Entry[]; due: Entry[] } {
+interface Entries {
+  changed: Entry[];
+  due: Entry[];
+  /** Listed by an earlier run, and not opened this week, so nothing shows that they are fine now. */
+  notChecked: Entry[];
+}
+
+/** Each source once: as changed before due, and as due before not checked. */
+function entriesOf({ due, changed, unreachable }: SourceReport, before: ReadonlySet<string>): Entries {
   const changedIds = new Set(changed.map(({ record }) => record.id));
+  const dueIds = new Set(due.map(({ id }) => id));
   return {
     changed: changed.map(changedEntry),
     due: due.filter(({ id }) => !changedIds.has(id)).map(dueEntry),
+    notChecked: unreachable
+      .filter(({ id }) => before.has(id) && !dueIds.has(id))
+      .map((record) => ({ record, line: `${link(record)}. Covers ${fieldList(record)}` })),
   };
 }
 
@@ -104,21 +115,27 @@ function groupedList(entries: readonly Entry[]): string {
     .join('\n');
 }
 
+const IF_REFUSED = 'If a page keeps refusing, check it by hand and set its `check` to `manual`.';
+
 function section(title: string, note: string, entries: readonly Entry[]): string[] {
   return entries.length ? [`### ${title} (${entries.length})\n\n${note}\n\n${groupedList(entries)}`] : [];
 }
 
-function sections(changed: readonly Entry[], due: readonly Entry[]): string[] {
+function sections({ changed, due, notChecked }: Entries): string[] {
   return [
     ...section('Changed', 'The page no longer shows text it had when we last checked it.', changed),
     ...section('Due for a check', 'The figures may be out of date from the date shown.', due),
+    ...section(
+      'Listed earlier, not checked this week',
+      `The page could not be opened, so the source stays on the list. ${IF_REFUSED}`,
+      notChecked,
+    ),
   ];
 }
 
 function unreachableSection(unreachable: readonly SourceRecord[]): string[] {
   if (!unreachable.length) return [];
-  const note =
-    'Not checked this week; the workflow log has the reasons. If a page keeps refusing, check it by hand and set its `check` to `manual`.';
+  const note = `Not checked this week; the workflow log has the reasons. ${IF_REFUSED}`;
   return [`### Could not open (${unreachable.length})\n\n${note}\n\n${unreachable.map(link).join(', ')}`];
 }
 
@@ -132,7 +149,7 @@ function closingComment(unreachable: readonly SourceRecord[]): string {
   const notChecked = unreachable.length
     ? ` These pages could not be opened, so they were not checked: ${unreachable.map(link).join(', ')}.`
     : '';
-  return `Nothing is due or changed any more.${notChecked}`;
+  return `Nothing is due or changed now.${notChecked}`;
 }
 
 /** `open` is the issue from an earlier run, if it is still open. */
@@ -140,8 +157,10 @@ export function planIssue(
   report: SourceReport,
   open: { number: number; body: string } | null,
 ): IssueAction {
-  const { changed, due } = entriesOf(report);
-  const listed = [...changed, ...due];
+  const before = listedIds(open?.body ?? '');
+  const entries = entriesOf(report, before);
+  const { changed, due, notChecked } = entries;
+  const listed = [...changed, ...due, ...notChecked];
 
   if (!listed.length) {
     // A check that could not read the pages can't say that all is well.
@@ -149,19 +168,19 @@ export function planIssue(
     return { action: 'close', number: open.number, comment: closingComment(report.unreachable) };
   }
 
+  const notCheckedIds = new Set(notChecked.map(({ record }) => record.id));
   const body = [
     INSTRUCTIONS,
-    ...sections(changed, due),
-    ...unreachableSection(report.unreachable),
+    ...sections(entries),
+    ...unreachableSection(report.unreachable.filter(({ id }) => !notCheckedIds.has(id))),
     `<!-- sources: ${listed.map(({ record }) => record.id).join(',')} -->`,
   ].join('\n\n');
   if (!open) return { action: 'create', body };
 
-  const before = listedIds(open.body);
   const isNew = ({ record }: Entry) => !before.has(record.id);
   // GitHub sends no email when only the text of an issue changes.
   const comment = listed.some(isNew)
-    ? ['New this week:', ...sections(changed.filter(isNew), due.filter(isNew))].join('\n\n')
+    ? ['New this week:', ...sections({ changed: changed.filter(isNew), due: due.filter(isNew), notChecked: [] })].join('\n\n')
     : undefined;
   return { action: 'update', number: open.number, body, ...(comment && { comment }) };
 }
