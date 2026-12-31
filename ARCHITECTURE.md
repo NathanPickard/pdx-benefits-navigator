@@ -154,7 +154,9 @@ scripts/validate-data.ts  (npm run validate:data, in CI)
    asserts: zod schema on BOTH files · programs.json is exactly the seed, field for field ·
             SMI/AMI percentages never stored in income_max_pct_fpl ·
             benefit-kind schedules overlap the published range (else label kind) ·
-            data/sources.json matches its schema, has unique ids and names real program fields or tables
+            data/sources.json matches its schema, has unique ids and names real program fields or tables ·
+            every program's eligibility, nonzero amount and nonzero schedule has a source record
+            (a record past its changes_on date prints a warning and still passes)
 
 data/sources.json          where each figure came from: page, date checked, date it may change, text to find there.
                            Never sent to Claude or the browser.
