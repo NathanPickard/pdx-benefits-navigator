@@ -254,9 +254,9 @@
     "url": "https://www.fna.usda.gov/sites/default/files/resource-files/25wifyavgfd-costs-12.pdf",
     "checked_on": "2026-12-29",
     "changes_on": null,
-    "expect": ["Data as of December 11, 2026", "54.47"],
-    "check": "auto",
-    "method": "Median: Oregon's FY 2026 average of $54.47 a month per participant x 12 = $654. Maximum: 11 participants at the median, $7,194: the 10 children the intake accepts plus one pregnant or postpartum person."
+    "expect": [],
+    "check": "manual",
+    "method": "Median: Oregon's FY 2026 average of $54.47 a month per participant x 12 = $654, preliminary, data as of December 11, 2026. USDA posts a new file each month; https://www.fna.usda.gov/pd/wic-program links to the latest. Maximum: 11 participants at the median, $7,194: the 10 children the intake accepts plus one pregnant or postpartum person."
   },
   {
     "id": "school-meals-processing",
@@ -367,7 +367,7 @@
     "url": "https://ch461rules.odhs.oregon.gov/rules/461-165-0060.pdf",
     "checked_on": "2026-12-29",
     "changes_on": "2027-03-29",
-    "expect": ["if the monthly benefit is less than"],
+    "expect": ["if the monthly benefit is less than $10"],
     "check": "auto",
     "method": "Minimum: benefits are paid from $10 a month, $120 a year."
   },
