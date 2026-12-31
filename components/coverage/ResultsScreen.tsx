@@ -23,7 +23,6 @@ import {
 } from 'lucide-react';
 
 import {
-  COVERAGE_STRINGS_EN,
   fill,
   type CoverageAnswers,
   type CoverageResult,
@@ -31,7 +30,7 @@ import {
   type RuleId,
 } from '@/lib/coverage';
 
-import { COVERAGE_COPY } from './copy';
+import { useCoverageBundle } from './BundleContext';
 import type { PersonForm } from './documentInputs';
 import { Papers } from './Papers';
 import {
@@ -51,9 +50,6 @@ import {
   type Tone as ToneName,
 } from './resultLayout';
 import { Expander, NotFinalPill, RuleDetails, RuleMarks, SOURCE_LINK_STYLE } from './RuleDetails';
-
-const copy = COVERAGE_COPY.result;
-const strings = COVERAGE_STRINGS_EN;
 
 const AMBER_TEXT = 'oklch(0.46 0.12 65)';
 
@@ -129,7 +125,9 @@ export function ResultsScreen({
   onBack,
   onStartOver,
 }: ResultsScreenProps) {
-  const view = useMemo(() => resultView(result), [result]);
+  const bundle = useCoverageBundle();
+  const copy = bundle.copy.result;
+  const view = useMemo(() => resultView(result, { bundle }), [result, bundle]);
   const shared = view.shared;
   const hasShared = shared !== null && (shared.nextStep !== null || shared.tell.length > 0 || shared.keep.length > 0);
 
@@ -156,7 +154,7 @@ export function ResultsScreen({
         </h1>
         <p className="flex items-start" style={{ gap: 6, margin: '6px 0 0', fontWeight: 700, fontSize: '0.86rem', color: 'var(--ink)' }}>
           <Scale size={15} aria-hidden="true" style={{ flexShrink: 0, marginTop: 3, color: 'var(--ink-2)' }} />
-          <span>{COVERAGE_COPY.standingLine}</span>
+          <span>{bundle.copy.standingLine}</span>
         </p>
       </header>
 
@@ -167,7 +165,7 @@ export function ResultsScreen({
       {hasShared && <SharedCard shared={shared} />}
 
       <p style={{ margin: '2px 4px 0', color: 'var(--ink-2)', fontSize: '0.88rem', lineHeight: 1.55 }}>
-        {result.disclaimer} {strings.agencyHelp}
+        {result.disclaimer} {bundle.strings.agencyHelp}
       </p>
 
       {view.draft && (
@@ -227,6 +225,7 @@ const SUMMARY_PILL: CSSProperties = { fontSize: '0.78rem', padding: '0.2rem 0.6r
  * result keeps the plain order: dates, hours, next step.
  */
 function SummaryCard({ view }: { view: ProgramView }) {
+  const { strings } = useCoverageBundle();
   const headingId = useId();
   const { outcome } = view;
   const tone = TONES[view.tone];
@@ -341,6 +340,7 @@ interface DecidersBoxProps {
 
 /** The fact that would settle the result, with who to ask and their number. Never behind an expander. */
 function DecidersBox({ deciders, ask, askLead, call, box }: DecidersBoxProps) {
+  const copy = useCoverageBundle().copy.result;
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} style={{ ...BOX_STYLE, ...box }}>
@@ -376,6 +376,7 @@ function ConditionBox({ condition, box, children }: { condition: Condition; box:
 }
 
 function NextStep({ text }: { text: string }) {
+  const copy = useCoverageBundle().copy.result;
   return (
     <div style={{ marginTop: 10 }}>
       <div className="eyebrow" style={{ marginBottom: 1 }}>
@@ -388,6 +389,7 @@ function NextStep({ text }: { text: string }) {
 
 /** Oregon's confirmed OHP dates, with the page they were read on. Green only while nobody can lose OHP. */
 function DatesNote({ dates }: { dates: OhpDates }) {
+  const { copy } = useCoverageBundle();
   const Icon = dates.ended ? CalendarClock : CalendarCheck;
   return (
     <div
@@ -414,7 +416,7 @@ function DatesNote({ dates }: { dates: OhpDates }) {
       >
         <ExternalLink size={11} aria-hidden="true" style={{ display: 'inline', marginRight: 4, verticalAlign: '-1px' }} />
         {dates.sourceLabel}
-        <span className="sr-only">{COVERAGE_COPY.rule.newTab}</span>
+        <span className="sr-only">{copy.rule.newTab}</span>
       </a>
     </div>
   );
@@ -422,6 +424,7 @@ function DatesNote({ dates }: { dates: OhpDates }) {
 
 /** The lines both programs give, said once. */
 function SharedCard({ shared }: { shared: SharedView }) {
+  const copy = useCoverageBundle().copy.result;
   const headingId = useId();
   return (
     <section className="rc-card-soft" aria-labelledby={headingId} style={{ padding: '12px 18px 4px' }}>
@@ -447,6 +450,8 @@ function SharedCard({ shared }: { shared: SharedView }) {
 
 /** Everything else about one program. Each part is closed until the person opens it. */
 function DetailsCard({ view }: { view: ProgramView }) {
+  const bundle = useCoverageBundle();
+  const copy = bundle.copy.result;
   const headingId = useId();
   const { outcome } = view;
   const program = outcome.program;
@@ -461,12 +466,12 @@ function DetailsCard({ view }: { view: ProgramView }) {
   return (
     <section className="rc-card" aria-labelledby={headingId} style={{ padding: '14px 18px 4px' }}>
       <h2 id={headingId} className="font-display" style={{ margin: '0 0 10px', fontSize: '1.2rem', lineHeight: 1.2, fontWeight: 500 }}>
-        {fill(copy.detailsTitle, { program: COVERAGE_COPY.programShort[program] })}
+        {fill(copy.detailsTitle, { program: bundle.copy.programShort[program] })}
       </h2>
 
-      <Expander label={sectionTitle('why', program)} marks={<UncheckedMark ruleIds={reasonRules} />}>
+      <Expander label={sectionTitle('why', program, bundle)} marks={<UncheckedMark ruleIds={reasonRules} />}>
         <ul style={LIST_STYLE}>
-          {reasonRows(outcome).map(({ reason, mark, label }) => {
+          {reasonRows(outcome, bundle).map(({ reason, mark, label }) => {
             const state = MARKS[mark];
             return (
               <li key={reason.key} className="flex items-start" style={{ gap: 10 }}>
@@ -483,14 +488,14 @@ function DetailsCard({ view }: { view: ProgramView }) {
       </Expander>
 
       {has('options') && (
-        <Expander label={sectionTitle('options', program)} marks={<UncheckedMark ruleIds={optionRules} />}>
+        <Expander label={sectionTitle('options', program, bundle)} marks={<UncheckedMark ruleIds={optionRules} />}>
           <Bullets items={options} />
           <RuleDetails ruleIds={optionRules} />
         </Expander>
       )}
 
       {has('possible') && (
-        <Expander label={sectionTitle('possible', program)} marks={<UncheckedMark ruleIds={groundRules} />}>
+        <Expander label={sectionTitle('possible', program, bundle)} marks={<UncheckedMark ruleIds={groundRules} />}>
           <ul style={LIST_STYLE}>
             {outcome.possibleGrounds.map((ground) => (
               <li key={ground.key} className="rc-card-soft" style={{ padding: '14px 16px' }}>
@@ -515,26 +520,26 @@ function DetailsCard({ view }: { view: ProgramView }) {
       )}
 
       {has('tell') && (
-        <Expander label={sectionTitle('tell', program)}>
+        <Expander label={sectionTitle('tell', program, bundle)}>
           <Bullets items={view.tellMore.map((text) => ({ key: text, text }))} />
         </Expander>
       )}
 
       {has('keep') && (
-        <Expander label={sectionTitle('keep', program)}>
+        <Expander label={sectionTitle('keep', program, bundle)}>
           <Bullets items={view.keep.map((text) => ({ key: text, text }))} />
         </Expander>
       )}
 
       {has('timing') && (
-        <Expander label={sectionTitle('timing', program)} marks={<UncheckedMark ruleIds={timingRules} />}>
+        <Expander label={sectionTitle('timing', program, bundle)} marks={<UncheckedMark ruleIds={timingRules} />}>
           <Bullets items={outcome.timing} />
           <RuleDetails ruleIds={timingRules} />
         </Expander>
       )}
 
       {has('caveats') && (
-        <Expander label={sectionTitle('caveats', program)}>
+        <Expander label={sectionTitle('caveats', program, bundle)}>
           <ul style={LIST_STYLE}>
             {outcome.caveats.map((caveat) => (
               <li key={caveat.ruleId}>
@@ -559,7 +564,7 @@ function UncheckedMark({ ruleIds }: { ruleIds: readonly RuleId[] }) {
 }
 
 function HoursMeter({ hours }: { hours: HoursPicture }) {
-  const { total, gap } = hoursLines(hours);
+  const { total, gap } = hoursLines(hours, useCoverageBundle());
   return (
     <div style={{ marginTop: 12 }}>
       {hours.label && (

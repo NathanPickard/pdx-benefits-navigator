@@ -124,12 +124,19 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-/** Number, money and date wording for one locale. */
+/**
+ * How numbers and dollar amounts are written in every language: "$580",
+ * "37.5", "1,200". The number questions ask people to type them this way, and
+ * a result that wrote "47,5" or "580 US$" back would not match what they typed.
+ */
+export const NUMBER_LOCALE = 'en-US';
+
+/** Number and money wording, the same in every language, and date wording for one locale. */
 function formats(locale: string) {
   return {
     money(value: number): string {
       const rounded = round2(value);
-      return rounded.toLocaleString(locale, {
+      return rounded.toLocaleString(NUMBER_LOCALE, {
         style: 'currency',
         currency: 'USD',
         minimumFractionDigits: Number.isInteger(rounded) ? 0 : 2,
@@ -137,7 +144,7 @@ function formats(locale: string) {
       });
     },
     count(value: number): string {
-      return round2(value).toLocaleString(locale);
+      return round2(value).toLocaleString(NUMBER_LOCALE);
     },
     longDate(iso: string): string {
       const date = new Date(`${iso}T00:00:00Z`);

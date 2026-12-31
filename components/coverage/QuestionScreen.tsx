@@ -5,10 +5,11 @@ import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 
 import { fill, type CoverageAnswers, type Question } from '@/lib/coverage';
 
-import { COVERAGE_COPY } from './copy';
+import { useCoverageBundle } from './BundleContext';
+import type { CoverageCopy } from './copy';
 import { parseNumber } from './numberAnswer';
 
-const copy = COVERAGE_COPY.question;
+type QuestionCopy = CoverageCopy['question'];
 
 type AnswerValue = CoverageAnswers[keyof CoverageAnswers];
 
@@ -54,10 +55,10 @@ function draftFrom(question: Question, value: AnswerValue): Draft {
 
 type Parsed = { ok: true; value: AnswerValue } | { ok: false; error: string };
 
-function parse(question: Question, draft: Draft): Parsed {
+function parse(question: Question, draft: Draft, copy: QuestionCopy): Parsed {
   switch (question.type) {
     case 'number':
-      return parseNumber(question, draft.text);
+      return parseNumber(question, draft.text, copy.errors);
     case 'yes_no':
       return draft.choice ? { ok: true, value: draft.choice === 'yes' } : { ok: false, error: copy.errors.pickOne };
     case 'single':
@@ -85,8 +86,11 @@ interface QuestionScreenProps {
 }
 
 export function QuestionScreen({ question, value, number, max, headingRef, onAnswer, onBack }: QuestionScreenProps) {
+  const copy = useCoverageBundle().copy.question;
   const [draft, setDraft] = useState<Draft>(() => draftFrom(question, value));
-  const [error, setError] = useState<string | null>(null);
+  // Only that the answer was refused is kept. The words are worked out on each
+  // render, so they follow the language if the person switches it.
+  const [refused, setRefused] = useState(false);
   const controlsRef = useRef<HTMLDivElement>(null);
   const inputId = useId();
   const helpId = useId();
@@ -95,17 +99,19 @@ export function QuestionScreen({ question, value, number, max, headingRef, onAns
 
   const change = (next: Partial<Draft>) => {
     setDraft((current) => ({ ...current, ...next }));
-    setError(null);
+    setRefused(false);
   };
+
+  const parsedDraft = parse(question, draft, copy);
+  const error = refused && !parsedDraft.ok ? parsedDraft.error : null;
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const parsed = parse(question, draft);
-    if (parsed.ok) {
-      onAnswer(parsed.value);
+    if (parsedDraft.ok) {
+      onAnswer(parsedDraft.value);
       return;
     }
-    setError(parsed.error);
+    setRefused(true);
     controlsRef.current?.querySelector<HTMLElement>('input, select')?.focus();
   };
 
@@ -273,6 +279,7 @@ export function QuestionScreen({ question, value, number, max, headingRef, onAns
 }
 
 function Progress({ number, max }: { number: number; max: number }) {
+  const copy = useCoverageBundle().copy.question;
   const label = fill(copy.progress, { n: number });
   const limit = fill(copy.progressLimit, { max });
   return (

@@ -1,5 +1,5 @@
 import {
-  COVERAGE_STRINGS_EN,
+  NUMBER_LOCALE,
   RULES,
   UNCONFIRMED_FACTS,
   citedRuleIds,
@@ -19,16 +19,19 @@ import {
 } from '@/lib/coverage';
 import { COVERAGE_CONTACTS, type CoverageContacts } from '@/lib/coverage/contacts';
 
-import { COVERAGE_COPY } from './copy';
+import { ENGLISH_BUNDLE, type CoverageBundle } from './bundles';
 
 /**
  * What the result screen shows before anything is opened, worked out without
  * React so it can be tested and measured (`scripts/coverage/readability.ts`).
  * Nothing here re-words an outcome: it only decides where each line goes.
+ *
+ * Every function that returns words takes the bundle they come from, and
+ * writes in English when none is passed. Pass the bundle the result was
+ * evaluated with: lines are matched by their text.
  */
 
-const copy = COVERAGE_COPY.result;
-const LOCALE = COVERAGE_STRINGS_EN.locale;
+type SectionKey = keyof CoverageBundle['copy']['result']['sections'];
 
 type RuleMarks = Readonly<Record<RuleId, Pick<Rule, 'verified' | 'status' | 'lastChecked'>>>;
 
@@ -49,17 +52,20 @@ export function showsDraftBanner(result: CoverageResult, rules: RuleMarks = RULE
 }
 
 /** `2027-01-01` as "January 1, 2027". Read as a calendar date, so no time zone can move it. */
-export function longDate(iso: string): string {
+export function longDate(iso: string, locale: string = ENGLISH_BUNDLE.locale): string {
   const [year, month, day] = iso.split('-').map(Number);
-  return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'long', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(
     new Date(Date.UTC(year, month - 1, day))
   );
 }
 
 /** "Checked against the official text on <date>.", or null for a rule nobody has checked. */
-export function checkedLine(rule: Pick<Rule, 'verified' | 'lastChecked'>): string | null {
+export function checkedLine(
+  rule: Pick<Rule, 'verified' | 'lastChecked'>,
+  bundle: CoverageBundle = ENGLISH_BUNDLE
+): string | null {
   if (!rule.verified || !rule.lastChecked) return null;
-  return fill(COVERAGE_COPY.rule.checked, { date: longDate(rule.lastChecked) });
+  return fill(bundle.copy.rule.checked, { date: longDate(rule.lastChecked, bundle.locale) });
 }
 
 /** The latest check date shared by a set of rules, or null if any of them is unchecked. */
@@ -92,9 +98,12 @@ export interface OhpDates {
 export function ohpDates(
   outcome: ProgramOutcome,
   today: string,
-  facts: UnconfirmedFacts = UNCONFIRMED_FACTS
+  facts: UnconfirmedFacts = UNCONFIRMED_FACTS,
+  bundle: CoverageBundle = ENGLISH_BUNDLE
 ): OhpDates | null {
   if (outcome.program !== 'ohp' || outcome.kind === 'not_applicable') return null;
+  const copy = bundle.copy.result;
+  const date = (iso: string) => longDate(iso, bundle.locale);
   const start = facts.ohpStartDate;
   const through = facts.ohpNoClosureThrough;
   if (start.value === null) return null;
@@ -107,15 +116,15 @@ export function ohpDates(
   return {
     text:
       through.value === null
-        ? fill(copy.ohpDates.startOnly, { start: longDate(start.value) })
+        ? fill(copy.ohpDates.startOnly, { start: date(start.value) })
         : fill(ended ? copy.ohpDates.ended : copy.ohpDates.both, {
-            start: longDate(start.value),
-            through: longDate(through.value),
+            start: date(start.value),
+            through: date(through.value),
           }),
     sourceUrl: source.url,
     sourceLabel: source.pageDate
-      ? fill(copy.ohpDates.sourceUpdated, { date: longDate(source.pageDate) })
-      : fill(copy.ohpDates.sourceRead, { date: longDate(source.read) }),
+      ? fill(copy.ohpDates.sourceUpdated, { date: date(source.pageDate) })
+      : fill(copy.ohpDates.sourceRead, { date: date(source.read) }),
     start: start.value,
     through: through.value,
     ended,
@@ -156,10 +165,11 @@ export function toneOf(outcome: ProgramOutcome): Tone {
 }
 
 /** The words on a result's pill. A result that can end says so there too. */
-export function kindLabel(outcome: ProgramOutcome): string {
+export function kindLabel(outcome: ProgramOutcome, bundle: CoverageBundle = ENGLISH_BUNDLE): string {
+  const copy = bundle.copy.result;
   const through = endsOn(outcome);
   if (restsOnSnap(outcome)) return copy.kindVariants.exempt_while_snap;
-  if (through) return fill(copy.kindVariants.not_applicable_through, { date: longDate(through) });
+  if (through) return fill(copy.kindVariants.not_applicable_through, { date: longDate(through, bundle.locale) });
   return copy.kind[outcome.kind];
 }
 
@@ -194,7 +204,8 @@ export interface ReasonRow {
  * moved below the reasons the result rests on, so an exempt parent is not
  * told "Appears not met". Every other result keeps the module's order and states.
  */
-export function reasonRows(outcome: ProgramOutcome): ReasonRow[] {
+export function reasonRows(outcome: ProgramOutcome, bundle: CoverageBundle = ENGLISH_BUNDLE): ReasonRow[] {
+  const copy = bundle.copy.result;
   const stands = toneOf(outcome) === 'good';
   const rows = outcome.reasons.map((reason): ReasonRow => {
     const mark: ReasonMark = TURNING_POINTS.has(reason.key)
@@ -274,6 +285,8 @@ interface LayoutOptions {
   facts?: UnconfirmedFacts;
   rules?: RuleMarks;
   contacts?: CoverageContacts;
+  /** The wording the result was evaluated with. English when left out. */
+  bundle?: CoverageBundle;
 }
 
 /**
@@ -282,9 +295,9 @@ interface LayoutOptions {
  * to send anything" and a later line is the one that keeps the person safe:
  * the OHP result that rests on SNAP, and the county result that ends on a date.
  */
-function leadLine(outcome: ProgramOutcome): string | null {
-  const { tell } = COVERAGE_STRINGS_EN;
-  const agency = COVERAGE_STRINGS_EN.agency[outcome.program];
+function leadLine(outcome: ProgramOutcome, bundle: CoverageBundle): string | null {
+  const { tell } = bundle.strings;
+  const agency = bundle.strings.agency[outcome.program];
   const safer = restsOnSnap(outcome)
     ? fill(tell.snap_ground_plan, { agency })
     : endsOn(outcome)
@@ -313,7 +326,7 @@ function conditionOf(outcome: ProgramOutcome): Condition | null {
   return null;
 }
 
-function hoursOf(outcome: ProgramOutcome): HoursPicture | null {
+function hoursOf(outcome: ProgramOutcome, bundle: CoverageBundle): HoursPicture | null {
   const shows = outcome.kind === 'short' || outcome.kind === 'cannot_tell' || restsOnSnap(outcome);
   if (!shows || !('activity' in outcome) || !outcome.activity || outcome.activity.hoursShort <= 0) return null;
   const { countedHours, requiredHours, hoursShort } = outcome.activity;
@@ -321,18 +334,18 @@ function hoursOf(outcome: ProgramOutcome): HoursPicture | null {
     counted: countedHours,
     required: requiredHours,
     short: hoursShort,
-    label: outcome.kind === 'cannot_tell' ? copy.hoursSure : null,
+    label: outcome.kind === 'cannot_tell' ? bundle.copy.result.hoursSure : null,
   };
 }
 
-function askOf(outcome: ProgramOutcome): string | null {
+function askOf(outcome: ProgramOutcome, bundle: CoverageBundle): string | null {
   if (outcome.kind !== 'cannot_tell' || outcome.deciders.length === 0) return null;
   if (outcome.deciders.every((decider) => decider.questionId !== undefined)) return null;
-  return fill(copy.askWho, { agency: COVERAGE_STRINGS_EN.agency[outcome.program] });
+  return fill(bundle.copy.result.askWho, { agency: bundle.strings.agency[outcome.program] });
 }
 
-function askLeadOf(outcome: ProgramOutcome): string | null {
-  const ask = askOf(outcome);
+function askLeadOf(outcome: ProgramOutcome, bundle: CoverageBundle): string | null {
+  const ask = askOf(outcome, bundle);
   if (ask === null || outcome.kind !== 'cannot_tell') return null;
   const last = outcome.deciders[outcome.deciders.length - 1];
   return last.text.trimEnd().endsWith(ask) ? null : ask;
@@ -344,7 +357,8 @@ function askLeadOf(outcome: ProgramOutcome): string | null {
  * you.") moves to the shared block, so it is read once. No line is dropped.
  */
 export function resultView(result: CoverageResult, options: LayoutOptions = {}): ResultView {
-  const { facts = UNCONFIRMED_FACTS, rules = RULES, contacts = COVERAGE_CONTACTS } = options;
+  const { facts = UNCONFIRMED_FACTS, rules = RULES, contacts = COVERAGE_CONTACTS, bundle = ENGLISH_BUNDLE } = options;
+  const copy = bundle.copy.result;
   // The OHP result that rests on SNAP is only as safe as the SNAP one, so SNAP is read first.
   const snapLeads = result.programs.length > 1 && result.programs.some(restsOnSnap);
   const outcomes = snapLeads
@@ -353,7 +367,7 @@ export function resultView(result: CoverageResult, options: LayoutOptions = {}):
   const inAll = (pick: (outcome: ProgramOutcome) => string[]) =>
     outcomes.length < 2 ? [] : pick(outcomes[0]).filter((line) => outcomes.every((outcome) => pick(outcome).includes(line)));
 
-  const firsts = outcomes.map(leadLine);
+  const firsts = outcomes.map((outcome) => leadLine(outcome, bundle));
   const sharedNext = outcomes.length > 1 && firsts[0] !== null && firsts.every((line) => line === firsts[0]) ? firsts[0] : null;
   // A line one program leads with stays in that program's block, and in the other's list.
   const sharedTell = inAll((outcome) => outcome.tell).filter((line) => line === sharedNext || !firsts.includes(line));
@@ -364,16 +378,16 @@ export function resultView(result: CoverageResult, options: LayoutOptions = {}):
     return {
       outcome,
       tone: toneOf(outcome),
-      kindLabel: kindLabel(outcome),
+      kindLabel: kindLabel(outcome, bundle),
       startHere: snapLeads && outcome.program === 'snap' ? copy.startHere : null,
       condition: conditionOf(outcome),
-      hours: hoursOf(outcome),
-      ask: askOf(outcome),
-      askLead: askLeadOf(outcome),
+      hours: hoursOf(outcome, bundle),
+      ask: askOf(outcome, bundle),
+      askLead: askLeadOf(outcome, bundle),
       nextStep,
       tellMore: outcome.tell.filter((line) => line !== nextStep && !sharedTell.includes(line)),
       keep: outcome.keep.filter((line) => !sharedKeep.includes(line)),
-      dates: ohpDates(outcome, result.today, facts),
+      dates: ohpDates(outcome, result.today, facts, bundle),
       call: { label: copy.call[outcome.program], phone: contacts.programs[outcome.program].phone },
     };
   });
@@ -390,26 +404,28 @@ export function resultView(result: CoverageResult, options: LayoutOptions = {}):
 
 /* ─────────────────────── What is on screen before anything is opened ─────────────────────── */
 
+/** Written the US way in every language, like every number the check prints. */
 function count(value: number): string {
-  return value.toLocaleString(LOCALE, { maximumFractionDigits: 2 });
+  return value.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 2 });
 }
 
 /** "40 of 80 hours a month" and "40 hours short", as the hours picture prints them. */
-export function hoursLines(hours: HoursPicture): { total: string; gap: string } {
+export function hoursLines(hours: HoursPicture, bundle: CoverageBundle = ENGLISH_BUNDLE): { total: string; gap: string } {
+  const copy = bundle.copy.result;
   return {
     total: fill(copy.hours, { counted: count(hours.counted), required: count(hours.required) }),
     gap: fill(copy.hoursShort, { short: count(hours.short) }),
   };
 }
 
-export function sectionTitle(key: keyof typeof copy.sections, program: ProgramId): string {
-  return fill(copy.sections[key], { agency: COVERAGE_STRINGS_EN.agency[program] });
+export function sectionTitle(key: SectionKey, program: ProgramId, bundle: CoverageBundle = ENGLISH_BUNDLE): string {
+  return fill(bundle.copy.result.sections[key], { agency: bundle.strings.agency[program] });
 }
 
 /** The expanders a program offers, in the order shown. Each is closed at first. */
-export function expanderKeys(view: ProgramView): (keyof typeof copy.sections)[] {
+export function expanderKeys(view: ProgramView): SectionKey[] {
   const { outcome } = view;
-  const keys: (keyof typeof copy.sections)[] = ['why'];
+  const keys: SectionKey[] = ['why'];
   if (waysToMeet(outcome).length > 0) keys.push('options');
   if (outcome.possibleGrounds.length > 0) keys.push('possible');
   if (view.tellMore.length > 0) keys.push('tell');
@@ -424,13 +440,19 @@ export function expanderKeys(view: ProgramView): (keyof typeof copy.sections)[] 
  * closed, in reading order. The screen renders exactly these; a test and the
  * readability script count them.
  */
-export function visibleText(result: CoverageResult, view: ResultView = resultView(result)): string[] {
-  const strings = COVERAGE_STRINGS_EN;
-  const lines: string[] = [copy.eyebrow, copy.title, COVERAGE_COPY.standingLine];
+export function visibleText(
+  result: CoverageResult,
+  view?: ResultView,
+  bundle: CoverageBundle = ENGLISH_BUNDLE
+): string[] {
+  view ??= resultView(result, { bundle });
+  const { strings } = bundle;
+  const copy = bundle.copy.result;
+  const lines: string[] = [copy.eyebrow, copy.title, bundle.copy.standingLine];
 
   for (const program of view.programs) {
     const { outcome } = program;
-    const hours = program.hours ? hoursLines(program.hours) : null;
+    const hours = program.hours ? hoursLines(program.hours, bundle) : null;
     const hoursText = hours ? [...(program.hours?.label ? [program.hours.label] : []), hours.total, hours.gap] : [];
     const callLine = `${program.call.label} ${program.call.phone}`;
     const dates = program.dates ? [program.dates.text, program.dates.sourceLabel] : [];
@@ -466,8 +488,8 @@ export function visibleText(result: CoverageResult, view: ResultView = resultVie
   if (view.draft) lines.push(copy.draft.title, copy.draft.body);
 
   for (const program of view.programs) {
-    lines.push(fill(copy.detailsTitle, { program: COVERAGE_COPY.programShort[program.outcome.program] }));
-    lines.push(...expanderKeys(program).map((key) => sectionTitle(key, program.outcome.program)));
+    lines.push(fill(copy.detailsTitle, { program: bundle.copy.programShort[program.outcome.program] }));
+    lines.push(...expanderKeys(program).map((key) => sectionTitle(key, program.outcome.program, bundle)));
   }
   return lines;
 }

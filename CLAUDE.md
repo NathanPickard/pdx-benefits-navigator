@@ -45,6 +45,7 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 | Social card (Open Graph image) | `app/opengraph-image.tsx` |
 | Keep-your-coverage check: rules, questions, outcomes | `lib/coverage/` (start at its `README.md`) |
 | Keep-your-coverage page and papers | `app/keep-coverage/`, `components/coverage/`, `lib/coverage/documents/` |
+| Keep-your-coverage languages (en, es, vi) | `components/coverage/bundles.ts` registers `lib/coverage/strings.<lang>.ts` + `components/coverage/copy.<lang>.ts` |
 
 ## Hard rules
 
@@ -67,7 +68,7 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 
 **Refreshing program data from official sites.** `scripts/scrape-programs.ts` uses Firecrawl. The seed file is the only source of live values; scrape output is a suggestion that `npm run merge` lists and never applies (`adr/0004`).
 
-**Changing a work rule in the keep-your-coverage check.** Edit the rule record in `lib/coverage/rules.ts` (quote, citation, link) and any threshold in `lib/coverage/facts.ts`; wording lives in `lib/coverage/strings.ts`. Save fresh copies of the official pages to a folder and run `npx tsx scripts/coverage/check-quotes.ts <folder>` so every quote is checked word for word, then `npm test`. The check never calls the model, so there is nothing to re-bake.
+**Changing a work rule in the keep-your-coverage check.** Edit the rule record in `lib/coverage/rules.ts` (quote, citation, link) and any threshold in `lib/coverage/facts.ts`; wording lives in `lib/coverage/strings.ts`, with the same key in `strings.es.ts` and `strings.vi.ts` (and `components/coverage/copy*.ts` for the screens' own words). Save fresh copies of the official pages to a folder and run `npx tsx scripts/coverage/check-quotes.ts <folder>` so every quote is checked word for word, then `npm test`. The check never calls the model, so there is nothing to re-bake.
 
 **Updating the social card.** `app/opengraph-image.tsx` generates the OG image via `next/og` (Satori). Fonts live in `app/_fonts/` (Lora Bold WOFF, Plus Jakarta Sans Bold + Regular TTF). Satori is flexbox-only, doesn't support WOFF2 or unreliable SVG gradients, and requires explicit `display: 'flex'` on every wrapper.
 
@@ -75,4 +76,4 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 
 - **A deterministic rules engine.** Eligibility logic lives in the system prompt (natural language). This was a deliberate hackathon trade-off — fast to iterate, but it means the prompt is the source of truth, not a state machine. The one exception is the keep-your-coverage check (`lib/coverage/`), whose work rules are plain code so it can run without a key; see `adr/0003-plain-code-rules-for-the-coverage-check.md`.
 - **A backend database.** Intake and analysis are stateless. Adding storage would also mean adding privacy/compliance considerations the project deliberately avoids.
-- **Professional translations.** ES and VI bundles are AI-generated at runtime. Curated translations would be welcome contributions but aren't shipped today.
+- **Professional translations.** ES and VI for the results page are AI-generated at runtime. The keep-your-coverage check ships fixed ES and VI bundles that were machine-translated and not yet checked by a native speaker (the page says so). Curated translations would be welcome contributions.

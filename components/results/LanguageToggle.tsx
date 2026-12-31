@@ -5,6 +5,7 @@ import { Loader2, Sparkles } from 'lucide-react';
 import { LANGUAGES, type LanguageCode } from '@/lib/i18n';
 
 export function LanguageToggle({
+  languages,
   current,
   pendingLanguage,
   groupLabel,
@@ -12,11 +13,14 @@ export function LanguageToggle({
   translatingLabel,
   onChange,
 }: {
+  /** The languages to offer, by code. Left out, every language is offered. */
+  languages?: readonly LanguageCode[];
   /** Names the switch for screen readers. */
   groupLabel: string;
   current: LanguageCode;
   pendingLanguage: LanguageCode | null;
-  translatedByAILabel: string;
+  /** Left out by a page that says this in its own words elsewhere. */
+  translatedByAILabel?: string;
   /** Read out while a translation is running, since the spinner is silent. */
   translatingLabel: string;
   onChange: (lang: LanguageCode) => void;
@@ -35,7 +39,7 @@ export function LanguageToggle({
           background: 'var(--paper-2)',
         }}
       >
-        {LANGUAGES.map((lang) => {
+        {LANGUAGES.filter((lang) => languages === undefined || languages.includes(lang.code)).map((lang) => {
           const isActive = current === lang.code;
           const isPending = pendingLanguage === lang.code;
           return (
@@ -76,7 +80,7 @@ export function LanguageToggle({
       <span role="status" className="sr-only">
         {busy ? translatingLabel : ''}
       </span>
-      {current !== 'en' && (
+      {current !== 'en' && translatedByAILabel && (
         <span
           className="inline-flex items-center"
           style={{

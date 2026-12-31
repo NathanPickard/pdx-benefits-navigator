@@ -1,5 +1,5 @@
 import {
-  COVERAGE_STRINGS_EN,
+  NUMBER_LOCALE,
   OHP_LIMITS,
   OREGON_DETAILS,
   RULES,
@@ -25,12 +25,21 @@ import type {
   PersonDetails,
 } from '@/lib/coverage/documents';
 
+import { ENGLISH_BUNDLE, type CoverageBundle } from './bundles';
 import { COVERAGE_COPY, type LetterGroundKey } from './copy';
 import { checkedOn, endsOn, longDate, ohpDates, restsOnSnap } from './resultLayout';
 
-type Rules = Readonly<Record<RuleId, Pick<Rule, 'citation' | 'verified' | 'lastChecked' | 'status'>>>;
+/**
+ * What goes on the papers, and the words the page shows around them.
+ *
+ * The papers are always in English, because agency staff read them. So a
+ * function that takes a bundle is used twice
+ * on a page in another language: with the page's bundle for what the person
+ * reads on screen, and with none (English) for what is printed. Give each the
+ * result evaluated in the same language.
+ */
 
-const LOCALE = COVERAGE_STRINGS_EN.locale;
+type Rules = Readonly<Record<RuleId, Pick<Rule, 'citation' | 'verified' | 'lastChecked' | 'status'>>>;
 
 /** The optional details a person types for their papers. Held in memory only. */
 export interface PersonForm {
@@ -58,9 +67,9 @@ export function personDetails(form: PersonForm): PersonDetails {
   return details;
 }
 
-export function joinPrograms(programs: readonly ProgramId[]): string {
-  return new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(
-    programs.map((program) => COVERAGE_COPY.programShort[program])
+export function joinPrograms(programs: readonly ProgramId[], bundle: CoverageBundle = ENGLISH_BUNDLE): string {
+  return new Intl.ListFormat(bundle.locale, { type: 'conjunction' }).format(
+    programs.map((program) => bundle.copy.programShort[program])
   );
 }
 
@@ -84,9 +93,9 @@ export interface LetterReason {
   id: string;
   program: ProgramId;
   certainty: GroundCertainty;
-  /** The reason in the person's own voice, as the letter prints it. */
+  /** The reason in the person's own voice. The letter prints the English one. */
   label: string;
-  /** The proof in the person's own voice, as the letter prints it. */
+  /** The proof in the person's own voice. The letter prints the English one. */
   proof: string;
   /** The same proof as the result screen words it, to show beside the choice. */
   proofHint: string;
@@ -109,11 +118,18 @@ export interface LetterReason {
  * left out, because the letter claims an exemption. A ground that only may
  * apply uses its `mayApply` wording where the plain wording would say more
  * than the person told us.
+ *
+ * The ids do not depend on the language, so the reasons a person ticks on a
+ * translated page pick the same reasons out of the English list for the letter.
  */
-export function letterReasons(outcome: ProgramOutcome, rules: Rules = RULES): LetterReason[] {
+export function letterReasons(
+  outcome: ProgramOutcome,
+  rules: Rules = RULES,
+  bundle: CoverageBundle = ENGLISH_BUNDLE
+): LetterReason[] {
   const grounds = outcome.kind === 'exempt' ? [...outcome.grounds, ...outcome.possibleGrounds] : outcome.possibleGrounds;
   return grounds.filter(isLetterGround).map((ground) => {
-    const entry = COVERAGE_COPY.letterGrounds[ground.key];
+    const entry = bundle.copy.letterGrounds[ground.key];
     const copy = ground.certainty === 'may_apply' && entry.mayApply ? entry.mayApply : entry;
     const citations = [...new Set(ground.ruleIds.map((id) => rules[id].citation))];
     return {
@@ -185,8 +201,8 @@ const MONTHS_BACK = OREGON_DETAILS.ohpRenewalWindowMonths;
 const MONTHS_AHEAD = 4;
 
 /** The months an OHP renewal looks back on, this month and the next few, for the log's month picker. */
-export function monthChoices(today: Date): MonthChoice[] {
-  const format = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+export function monthChoices(today: Date, locale: string = ENGLISH_BUNDLE.locale): MonthChoice[] {
+  const format = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const choices: MonthChoice[] = [];
   for (let offset = -MONTHS_BACK; offset <= MONTHS_AHEAD; offset += 1) {
     const date = new Date(Date.UTC(today.getFullYear(), today.getMonth() + offset, 1));
@@ -223,8 +239,9 @@ export function usualMonthlyPay(answers: CoverageAnswers): number | undefined {
   return workHours !== undefined && workHours > 0 && monthlyEarnings !== undefined ? monthlyEarnings : undefined;
 }
 
+/** A dollar amount, written the US way in every language. */
 export function formatPay(amount: number): string {
-  return amount.toLocaleString(LOCALE, {
+  return amount.toLocaleString(NUMBER_LOCALE, {
     style: 'currency',
     currency: 'USD',
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
@@ -302,36 +319,39 @@ export interface ReportingWay {
 /**
  * How Oregon says to report hours or an exemption, for the programs a person
  * is on. Every name, number and address comes from `lib/coverage/contacts.ts`,
- * which names the oregon.gov page each was read on.
+ * which names the oregon.gov page each was read on. Names of phone lines,
+ * sites and offices are proper names and are never translated; the hours a
+ * line is open are worded by the bundle.
  */
 export function reportingWays(
   programs: readonly ProgramId[],
-  contacts: CoverageContacts = COVERAGE_CONTACTS
+  contacts: CoverageContacts = COVERAGE_CONTACTS,
+  bundle: CoverageBundle = ENGLISH_BUNDLE
 ): ReportingWay[] {
-  const copy = COVERAGE_COPY.papers.steps.ways;
-  const unverified = contacts.verified ? {} : { note: COVERAGE_COPY.papers.contactUnverified };
+  const copy = bundle.copy.papers.steps.ways;
+  const unverified = contacts.verified ? {} : { note: bundle.copy.papers.contactUnverified };
   const ways: ReportingWay[] = [];
 
   for (const program of programs) {
-    const { line, phone, hours } = contacts.programs[program];
+    const { line, phone } = contacts.programs[program];
     ways.push({
       id: `phone:${program}`,
       label: fill(copy.phone[program].label, { line }),
       value: phone,
       href: `tel:${phone}`,
-      note: fill(copy.phone[program].note, { hours }),
+      note: fill(copy.phone[program].note, { hours: copy.phoneHours[program] }),
       ...unverified,
     });
   }
   // ODHS takes other SNAP changes on the ONE line, which an OHP member already has above.
   if (programs.includes('snap') && !programs.includes('ohp')) {
-    const { line, phone, hours } = contacts.programs.ohp;
+    const { line, phone } = contacts.programs.ohp;
     ways.push({
       id: 'phone:changes',
       label: fill(copy.phoneChanges.label, { line }),
       value: phone,
       href: `tel:${phone}`,
-      note: fill(copy.phoneChanges.note, { hours }),
+      note: fill(copy.phoneChanges.note, { hours: copy.phoneHours.ohp }),
       ...unverified,
     });
   }
@@ -388,6 +408,8 @@ interface NextStepsOptions {
  * report and who to call. The only dates on it are the ones Oregon has
  * published for the OHP rule, without the last safe day once it has passed;
  * it never prints a deadline of our own.
+ *
+ * Always in English, like every paper: pass the result evaluated in English.
  */
 export function nextStepsInput(
   result: CoverageResult,
@@ -436,6 +458,9 @@ export function nextStepsInput(
 }
 
 /** "We read them on <date>", for the note under the ways to report. */
-export function contactsReadLine(contacts: CoverageContacts = COVERAGE_CONTACTS): string {
-  return fill(COVERAGE_COPY.papers.steps.waysSource, { date: longDate(contacts.read) });
+export function contactsReadLine(
+  contacts: CoverageContacts = COVERAGE_CONTACTS,
+  bundle: CoverageBundle = ENGLISH_BUNDLE
+): string {
+  return fill(bundle.copy.papers.steps.waysSource, { date: longDate(contacts.read, bundle.locale) });
 }

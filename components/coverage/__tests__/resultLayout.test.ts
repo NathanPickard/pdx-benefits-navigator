@@ -340,7 +340,7 @@ test('through SNAP: the SNAP card comes first and is flagged as the place to sta
   assert.equal(snap.tone, 'short');
   assert.deepEqual(hoursLines(snap.hours ?? assert.fail('the SNAP gap is shown')), {
     total: '30 of 80 hours a month',
-    gap: '50 hours short',
+    gap: 'Hours short: 50',
   });
 });
 
@@ -363,7 +363,7 @@ test('through SNAP: the OHP card is not green, and says the condition before any
     ohp.outcome.headline,
     ohp.condition?.text,
     '30 of 80 hours a month',
-    '50 hours short',
+    'Hours short: 50',
   ]);
 });
 
@@ -401,7 +401,7 @@ test('dated county: the date is on the pill and in the headline, and the next st
   assert.match(snap.outcome.headline, /through December 31, 2026\. We cannot tell yet about 2027\./);
   assert.match(snap.condition?.text ?? '', /^ODHS has not published the list of exempt counties for 2027\./);
   assert.match(snap.condition?.then[0] ?? '', /^If the SNAP work rule applies in Gilliam County in 2027/);
-  assert.match(snap.condition?.then[1] ?? '', /You appear to be 80 hours short\./);
+  assert.match(snap.condition?.then[1] ?? '', /You appear to be short\. Hours you still need: 80\./);
   assert.match(snap.outcome.tell[0], /^You do not need to send anything/);
   assert.equal(snap.nextStep, 'Ask ODHS in January if your county is still on the exempt list. Then run this check again.');
   assert.ok(visibleText(result).includes(snap.condition?.text ?? ''));
@@ -453,7 +453,7 @@ test('cannot tell: pay that ODHS may count is asked about beside the headline, w
   assert.match(lines[headline + 2], /Ask ODHS to count your pay\.$/);
   assert.equal(lines[headline + 3], `Ask ODHS. ${COVERAGE_COPY.result.call.snap} ${COVERAGE_CONTACTS.programs.snap.phone}`);
   assert.deepEqual(snap.hours, { counted: 40, required: 80, short: 40, label: COVERAGE_COPY.result.hoursSure });
-  assert.ok(lines.includes('40 of 80 hours a month') && lines.includes('40 hours short'));
+  assert.ok(lines.includes('40 of 80 hours a month') && lines.includes('Hours short: 40'));
 });
 
 test('cannot tell: "Ask ODHS." is said once when the open fact already ends with it', () => {

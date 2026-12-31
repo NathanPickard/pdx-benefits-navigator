@@ -1,12 +1,12 @@
+'use client';
+
 import type { CSSProperties, ReactNode } from 'react';
 import { BadgeCheck, ChevronRight, ExternalLink } from 'lucide-react';
 
 import { RULES, type RuleId } from '@/lib/coverage';
 
-import { COVERAGE_COPY } from './copy';
+import { useCoverageBundle } from './BundleContext';
 import { anyNotFinal, anyUnverified, checkedLine } from './resultLayout';
-
-const copy = COVERAGE_COPY.rule;
 
 const SMALL_PILL_STYLE: CSSProperties = { fontSize: '0.72rem', padding: '0.15rem 0.55rem' };
 
@@ -20,15 +20,17 @@ export const SOURCE_LINK_STYLE: CSSProperties = {
 
 /** The "not settled yet" marker, shown wherever a sentence rests on such a rule. */
 export function NotFinalPill() {
+  const { copy } = useCoverageBundle();
   return (
     <span className="pill pill-sun" style={SMALL_PILL_STYLE}>
-      {COVERAGE_COPY.result.notFinal}
+      {copy.result.notFinal}
     </span>
   );
 }
 
 /** The warning marks for a closed row: unchecked wording, and rules that are not settled. */
 export function RuleMarks({ ruleIds, only }: { ruleIds: readonly RuleId[]; only?: 'unverified' }) {
+  const copy = useCoverageBundle().copy.rule;
   return (
     <>
       {anyUnverified(ruleIds) && (
@@ -73,21 +75,34 @@ export function Expander({ label, marks, size = 'section', children }: ExpanderP
  * A checked rule says so in small print beside its link. A rule that is
  * unchecked or not settled says so on the closed row as well, so a warning
  * never depends on opening it.
+ *
+ * The quote and the citation are the law's and the agency's own words. They
+ * stay in English in every language and are marked `lang="en"`, so a screen
+ * reader reads them in English; a line above them says so.
  */
 export function RuleDetails({ ruleIds }: { ruleIds: readonly RuleId[] }) {
+  const bundle = useCoverageBundle();
+  const copy = bundle.copy.rule;
+  const notes: Partial<Record<RuleId, string>> = bundle.strings.ruleNotes;
   const unique = [...new Set(ruleIds)];
   if (unique.length === 0) return null;
 
   return (
     <Expander label={copy.summary} size="rule" marks={<RuleMarks ruleIds={unique} />}>
       <div className="flex flex-col" style={{ gap: 12 }}>
+        {bundle.language !== 'en' && (
+          <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--ink-2)' }}>{copy.quotesInEnglish}</p>
+        )}
         {unique.map((id) => {
           const rule = RULES[id];
-          const checked = checkedLine(rule);
+          const checked = checkedLine(rule, bundle);
           return (
             <div key={id} className="rc-card-soft" style={{ padding: '14px 16px' }}>
-              <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--ink)' }}>{rule.label}</div>
+              <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--ink)' }}>
+                {bundle.strings.ruleLabels[id]}
+              </div>
               <blockquote
+                lang="en"
                 style={{
                   margin: '8px 0',
                   paddingLeft: 12,
@@ -100,12 +115,12 @@ export function RuleDetails({ ruleIds }: { ruleIds: readonly RuleId[] }) {
               >
                 {rule.quote}
               </blockquote>
-              <div className="tag" style={{ overflowWrap: 'anywhere' }}>
+              <div className="tag" lang="en" style={{ overflowWrap: 'anywhere' }}>
                 {rule.citation}
               </div>
               {rule.status === 'not_final' && (
                 <p style={{ margin: '8px 0 0', fontSize: '0.84rem', color: 'var(--ink-2)' }}>
-                  <strong>{copy.notFinal}</strong> {rule.note}
+                  <strong>{copy.notFinal}</strong> {notes[id] ?? rule.note}
                 </p>
               )}
               {checked ? (

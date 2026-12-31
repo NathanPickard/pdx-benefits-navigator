@@ -60,9 +60,16 @@ const letterGrounds: Record<LetterGroundKey, LetterGroundCopy> = {
     label: 'I am in a drug or alcohol treatment program.',
     proof: TREATMENT_PROOF,
   },
+  // SSI or SSDI is an exemption Oregon lists by name, so the letter asks for
+  // what the result says to ask for. Other disability pay only may count, as
+  // "medically frail", and the agency decides that from the person's health.
   ohp_disability_benefits: {
-    label: 'I get disability pay. I ask to be marked as medically frail.',
-    proof: DISABILITY_PAY_PROOF,
+    label: 'I get SSI or SSDI. I ask to be marked as exempt.',
+    proof: 'My award letter from Social Security.',
+    mayApply: {
+      label: 'I get disability pay. I ask to be marked as medically frail.',
+      proof: 'My award letter from the VA or my insurance company.',
+    },
   },
   // The answer's own words: getting TANF and meeting its work rules.
   ohp_tanf: {
@@ -190,6 +197,14 @@ export const COVERAGE_COPY = {
 
   backHome: 'Back to navigator',
 
+  language: {
+    /** Names the language switch for screen readers. */
+    choose: 'Choose language',
+    /** Shown under the switch in every language but English. */
+    notice:
+      'This translation was made by AI. A native speaker has not checked it yet. If something is not clear, read the English version. The English version is the one to rely on.',
+  },
+
   footer: {
     title: 'Navigate',
     home: 'Home',
@@ -294,7 +309,8 @@ export const COVERAGE_COPY = {
       short_term: 'Lasts a short time',
     } satisfies Record<GroundCertainty, string>,
     hours: '{counted} of {required} hours a month',
-    hoursShort: '{short} hours short',
+    /** Worded so it reads right for any number, 1 included. */
+    hoursShort: 'Hours short: {short}',
     /** Built from the dates in the module's facts. One sentence, shown at the top of the OHP result. */
     ohpDates: {
       both: 'The rule starts {start}, but Oregon says no one will lose OHP for it through {through}.',
@@ -346,6 +362,8 @@ export const COVERAGE_COPY = {
     unverified: 'We have not checked this wording against the official text yet.',
     notFinal: 'Not settled yet.',
     source: 'Read the official text',
+    /** Shown with the quotes in every language but English. The quotes themselves are never translated. */
+    quotesInEnglish: 'The quotes from the law and from agency pages are shown in the original English.',
     newTab: '(opens in a new tab)',
   },
 
@@ -353,6 +371,8 @@ export const COVERAGE_COPY = {
     eyebrow: 'Take-aways',
     title: 'Papers to take with you',
     lead: 'Each paper is made as a PDF on your device. Nothing is sent to us or to the agency.',
+    /** Shown in every language but English. The papers themselves are never translated. */
+    inEnglish: 'The papers are in English, because ODHS and OHA staff read them.',
     details: {
       legend: 'Your details (optional)',
       note: 'What you type here is only printed on your papers. It never leaves this device, and it is gone when you refresh or close the page. Leave a box empty to get a blank line you can fill in by hand.',
@@ -410,6 +430,14 @@ export const COVERAGE_COPY = {
       waysSource: 'These are the ways Oregon lists on oregon.gov. We read them on {date}.',
       /** One line for each way to reach the agency. `{name}` values come from `lib/coverage/contacts.ts`. */
       ways: {
+        /**
+         * When each phone line is open, for `{hours}` below. The English is
+         * Oregon's own wording in `lib/coverage/contacts.ts`; a test keeps the two the same.
+         */
+        phoneHours: {
+          ohp: 'Monday to Friday, 7 a.m. to 6 p.m. Pacific Time',
+          snap: 'Monday to Friday, 8 a.m. to 5 p.m. Pacific Time',
+        } satisfies Record<ProgramId, string>,
         phone: {
           ohp: {
             label: 'Phone for OHP ({line})',
@@ -456,6 +484,16 @@ export const COVERAGE_COPY = {
     working: 'Making your PDF\u2026',
     done: 'Your PDF is ready. Look in your downloads.',
     failed: 'We could not make the PDF. Check your connection, then try again.',
+    /**
+     * What a paper could not print as typed, by notice code. Shown in every
+     * language but English, where the paper's own, more exact notice is shown.
+     */
+    notices: {
+      'left-blank':
+        'Something you typed has letters or symbols the PDF cannot show. That line is left blank. Please write it in by hand.',
+      'rows-left-out':
+        'Some rows were left out of the log. Each row needs a date in the month of the log and hours between 0 and 24.',
+    },
   },
 
   letterGrounds,

@@ -115,7 +115,8 @@ Fixtures go stale whenever the prompt, model, or programs change. Re-bake: `npm 
 ## 3a. Coverage check (no key, no model)
 
 ```
-/keep-coverage  app/keep-coverage/page.tsx (server) → components/coverage/CoverageCheck (client)
+/keep-coverage  app/keep-coverage/page.tsx (server) → components/coverage/CoverageCheckPage (client; reads ?lang=)
+                 → components/coverage/CoverageCheck (client)
    one question per screen, driven by lib/coverage questionPath(answers)
    → evaluateCoverage(answers): one outcome per program (ohp, snap):
         not_applicable | exempt | meeting | short | cannot_tell
@@ -125,7 +126,9 @@ Fixtures go stale whenever the prompt, model, or programs change. Re-bake: `npm 
      sheet as PDFs in the browser (PDFKit, loaded on first click)
 ```
 
-Answers live in React state only: no sessionStorage, no localStorage, no cookies, no request. A refresh clears them. The check never calls Claude and adds no server route. Rules are data in `lib/coverage/rules.ts` (quote, citation, source link, `verified`, `lastChecked`, `status`); thresholds and Oregon facts are in `lib/coverage/facts.ts`; all wording is in `lib/coverage/strings.ts`. `lib/coverage/README.md` is the map. Why this is plain code when the screener is not: `adr/0003-plain-code-rules-for-the-coverage-check.md`.
+Answers live in React state only: no sessionStorage, no localStorage, no cookies, no request. A refresh clears them.
+
+Languages (en, es, vi) are fixed bundles in the build, registered in `components/coverage/bundles.ts`: a rules bundle (`lib/coverage/strings.<lang>.ts`) and the screens' words (`components/coverage/copy.<lang>.ts`). No key and no model call. The language is kept only in the address (`?lang=es`); the switch rewrites it with `history.replaceState`, so answers and place survive. Screens read wording from `useCoverageBundle()`; pure helpers take the bundle as an argument and default to English. The papers (PDFs), the law quotes and citations stay in English in every language. Numbers and dollar amounts are written US style in every language (`NUMBER_LOCALE`); only dates follow the bundle's `locale`. `components/coverage/__tests__/language.test.ts` holds every bundle to the English keys and `{name}` values. A new English key must be added to every bundle (the build fails otherwise). The check never calls Claude and adds no server route. Rules are data in `lib/coverage/rules.ts` (quote, citation, source link, `verified`, `lastChecked`, `status`); thresholds and Oregon facts are in `lib/coverage/facts.ts`; all wording is in `lib/coverage/strings.ts`. `lib/coverage/README.md` is the map. Why this is plain code when the screener is not: `adr/0003-plain-code-rules-for-the-coverage-check.md`.
 
 ## 4. Browser state (complete list)
 

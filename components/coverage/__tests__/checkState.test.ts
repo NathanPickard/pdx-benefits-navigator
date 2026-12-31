@@ -132,9 +132,30 @@ test('component: a snapshot on a question opens on that question, with its answe
 
 test('site: the page mounts the check with no state hook, and no coverage screen touches browser storage', () => {
   const page = readFileSync(new URL('../../../app/keep-coverage/page.tsx', import.meta.url), 'utf8');
-  assert.match(page, /<CoverageCheck\s*\/>/);
+  const shell = readFileSync(new URL('../CoverageCheckPage.tsx', import.meta.url), 'utf8');
+  assert.match(page, /<CoverageCheckPageFromAddress\s*\/>/);
+  assert.match(page, /fallback=\{<CoverageCheckPage\s*\/>\}/);
+  // The language is the only thing the site hands the check, and the only thing it writes to the address.
+  assert.match(shell, /<CoverageCheck language=\{language\} onLanguageChange=\{onLanguageChange\} \/>/);
+  assert.doesNotMatch(page + shell, /initialState|onStateChange/);
+  assert.deepEqual(shell.match(/history\.\w+\([^\n]*/g), [
+    "history.replaceState(null, '', withLanguage(pathname, search, hash, next));",
+  ]);
 
-  for (const file of ['CoverageCheck.tsx', 'QuestionScreen.tsx', 'ResultsScreen.tsx', 'Papers.tsx', 'RuleDetails.tsx', 'checkState.ts', 'resultLayout.ts', 'documentInputs.ts']) {
+  for (const file of [
+    'CoverageCheck.tsx',
+    'CoverageCheckPage.tsx',
+    'BundleContext.tsx',
+    'QuestionScreen.tsx',
+    'ResultsScreen.tsx',
+    'Papers.tsx',
+    'RuleDetails.tsx',
+    'bundles.ts',
+    'language.ts',
+    'checkState.ts',
+    'resultLayout.ts',
+    'documentInputs.ts',
+  ]) {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|document\.cookie|\bfetch\(|sendBeacon/, file);
   }

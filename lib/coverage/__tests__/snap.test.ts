@@ -89,7 +89,7 @@ test('snap: a dated county result still shows where the person would stand if th
     ['snap_county_exempt_through', 'snap_county_next_list', 'snap_if_rule_returns', 'snap_hours_short', 'snap_wages_short']
   );
   assert.match(outcome.reasons[2].text, /If the SNAP work rule applies in Lake County in 2027/);
-  assert.match(outcome.reasons[3].text, /50 hours short/);
+  assert.match(outcome.reasons[3].text, /Hours you still need: 50\./);
 });
 
 test('snap: once the listed year is over, a listed county is a question for ODHS, never short and never exempt', () => {
@@ -344,7 +344,7 @@ test('snap: 79 hours of work is short by 1; 80 hours meets the rule', () => {
   assert.equal(short.kind, 'short');
   if (short.kind === 'short') {
     assert.equal(short.activity.hoursShort, 1);
-    assert.match(short.options[0].text, /Work 1 more hours/);
+    assert.match(short.options[0].text, /You need 1 more a month to reach 80\./);
   }
 
   const meeting = snap({ workHours: 80 });

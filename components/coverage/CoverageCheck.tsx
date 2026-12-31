@@ -2,12 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Clock, Lock, Scale } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, Languages, Lock, Scale } from 'lucide-react';
 
+import { LanguageToggle } from '@/components/results/LanguageToggle';
 import { QUESTION_IDS, evaluateCoverage, questionPath, type CoverageAnswers, type Question } from '@/lib/coverage';
+import type { LanguageCode } from '@/lib/i18n';
 
+import { CoverageBundleProvider, useCoverageBundle } from './BundleContext';
+import { coverageBundle, coverageLanguages } from './bundles';
 import { restoreState, snapshotState, type CoverageCheckState } from './checkState';
-import { COVERAGE_COPY } from './copy';
 import { EMPTY_PERSON, type PersonForm } from './documentInputs';
 import { QuestionScreen } from './QuestionScreen';
 import { ResultsScreen } from './ResultsScreen';
@@ -34,6 +37,13 @@ interface CoverageCheckProps {
    * the site uses; a host or a test passes it to pin a day.
    */
   today?: string;
+  /**
+   * The language to show the check in. A language with no bundle shows in
+   * English. Left out, the check keeps the choice itself and starts in English.
+   */
+  language?: LanguageCode;
+  /** Called when the person picks a language on the switch. The page keeps the choice in its address. */
+  onLanguageChange?: (language: LanguageCode) => void;
 }
 
 /**
@@ -42,10 +52,33 @@ interface CoverageCheckProps {
  * request. A refresh starts over.
  *
  * The state props are for a host that reloads its own frame (the static preview
- * copy). The site passes no prop at all, so on the site nothing leaves this
- * component and the result is always for the real day.
+ * copy). The site passes neither, so on the site nothing about the person
+ * leaves this component and the result is always for the real day.
+ *
+ * The language is the one thing the site passes in: it lives in the page's
+ * address (`?lang=`), and it says nothing about the person's answers. The
+ * answers, the place in the check and the typed details are state of this
+ * component, so changing the language keeps all three.
  */
-export function CoverageCheck({ initialState, onStateChange, today }: CoverageCheckProps) {
+export function CoverageCheck({ initialState, onStateChange, today, language, onLanguageChange }: CoverageCheckProps) {
+  const [ownLanguage, setOwnLanguage] = useState<LanguageCode>('en');
+  const bundle = coverageBundle(language ?? ownLanguage);
+  const { strings } = bundle;
+  const changeLanguage = (next: LanguageCode) => {
+    if (language === undefined) setOwnLanguage(next);
+    onLanguageChange?.(next);
+  };
+
+  // The page's language for screen readers and the browser. The root layout
+  // stays mounted when a link leaves this page, so the cleanup puts back the
+  // English the other pages are written in. The results page does the same.
+  useEffect(() => {
+    document.documentElement.lang = bundle.language;
+    return () => {
+      document.documentElement.lang = 'en';
+    };
+  }, [bundle.language]);
+
   const [restored] = useState(() => restoreState(initialState));
   const [started, setStarted] = useState(restored?.started ?? false);
   const [answers, setAnswers] = useState<CoverageAnswers>(restored?.answers ?? {});
@@ -54,12 +87,12 @@ export function CoverageCheck({ initialState, onStateChange, today }: CoverageCh
   const [person, setPerson] = useState<PersonForm>(EMPTY_PERSON);
 
   // The same day goes to the questions and to the result, so they cannot disagree.
-  const path = useMemo(() => questionPath(answers, { today }), [answers, today]);
+  const path = useMemo(() => questionPath(answers, { today, strings }), [answers, today, strings]);
   const index = cursor ?? path.answered.length;
   const question: Question | null = path.answered[index] ?? path.next;
   const result = useMemo(
-    () => (question === null ? evaluateCoverage(path.answers, { today }) : null),
-    [question, path.answers, today]
+    () => (question === null ? evaluateCoverage(path.answers, { today, strings }) : null),
+    [question, path.answers, today, strings]
   );
 
   const view = !started ? 'intro' : question ? `question:${question.id}` : 'result';
@@ -101,44 +134,76 @@ export function CoverageCheck({ initialState, onStateChange, today }: CoverageCh
     setStarted(false);
   };
 
+  const languages = coverageLanguages();
+
   return (
-    <main className="rc-container rc-page-pad" style={{ maxWidth: 880 }}>
-      <Link href="/" className="rc-btn rc-btn-ghost rc-btn-sm" style={{ marginBottom: 20 }}>
-        <ArrowLeft size={14} aria-hidden="true" /> {COVERAGE_COPY.backHome}
-      </Link>
+    <CoverageBundleProvider value={bundle}>
+      <main className="rc-container rc-page-pad" style={{ maxWidth: 880 }}>
+        <div className="flex flex-wrap items-start justify-between" style={{ gap: '10px 16px', marginBottom: 20 }}>
+          <Link href="/" className="rc-btn rc-btn-ghost rc-btn-sm">
+            <ArrowLeft size={14} aria-hidden="true" /> {bundle.copy.backHome}
+          </Link>
+          {/* Only languages with a bundle are offered, so the switch never leads to an untranslated page. */}
+          {languages.length > 1 && (
+            <LanguageToggle
+              languages={languages}
+              current={bundle.language}
+              pendingLanguage={null}
+              groupLabel={bundle.copy.language.choose}
+              translatingLabel=""
+              onChange={changeLanguage}
+            />
+          )}
+        </div>
+        {bundle.language !== 'en' && <TranslationNotice />}
 
-      {!started && <Intro headingRef={headingRef} onStart={() => setStarted(true)} />}
+        {!started && <Intro headingRef={headingRef} onStart={() => setStarted(true)} />}
 
-      {started && question && (
-        <QuestionScreen
-          key={question.id}
-          question={question}
-          value={answers[question.id]}
-          number={index + 1}
-          max={QUESTION_IDS.length}
-          headingRef={headingRef}
-          onAnswer={(value) => answer(question.id, value)}
-          onBack={back}
-        />
-      )}
+        {started && question && (
+          <QuestionScreen
+            key={question.id}
+            question={question}
+            value={answers[question.id]}
+            number={index + 1}
+            max={QUESTION_IDS.length}
+            headingRef={headingRef}
+            onAnswer={(value) => answer(question.id, value)}
+            onBack={back}
+          />
+        )}
 
-      {started && result && (
-        <ResultsScreen
-          result={result}
-          answers={path.answers}
-          person={person}
-          onPersonChange={setPerson}
-          headingRef={headingRef}
-          onBack={back}
-          onStartOver={startOver}
-        />
-      )}
-    </main>
+        {started && result && (
+          <ResultsScreen
+            result={result}
+            answers={path.answers}
+            person={person}
+            onPersonChange={setPerson}
+            headingRef={headingRef}
+            onBack={back}
+            onStartOver={startOver}
+          />
+        )}
+      </main>
+    </CoverageBundleProvider>
+  );
+}
+
+/** Says, in the language of the page, that the wording is a machine translation nobody has checked yet. */
+function TranslationNotice() {
+  const { copy } = useCoverageBundle();
+  return (
+    <p
+      className="rc-card-flat flex items-start"
+      style={{ gap: 10, margin: '0 0 16px', padding: '12px 16px', color: 'var(--ink)', fontSize: '0.92rem', lineHeight: 1.5 }}
+    >
+      <Languages size={16} aria-hidden="true" style={{ flexShrink: 0, marginTop: 3, color: 'var(--ink-2)' }} />
+      <span>{copy.language.notice}</span>
+    </p>
   );
 }
 
 function Intro({ headingRef, onStart }: { headingRef: Ref<HTMLHeadingElement>; onStart: () => void }) {
-  const copy = COVERAGE_COPY.intro;
+  const copy = useCoverageBundle().copy.intro;
   return (
     <div className="rc-card rc-card-pad-lg rc-enter">
       <div className="flex flex-wrap items-center" style={{ gap: 8, marginBottom: 20 }}>

@@ -581,6 +581,7 @@ function Dashboard({
                     match={match}
                     program={program}
                     chrome={chrome}
+                    lang={lang}
                     status={statusFor(match.program_id)}
                     onStatusChange={(s) => setStatus(match.program_id, s)}
                     collapsed={collapsed.has(match.program_id)}

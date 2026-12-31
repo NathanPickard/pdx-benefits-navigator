@@ -1,4 +1,4 @@
-export { evaluateCoverage, citedRuleIds, todayInOregon, PROOF_ORDER, type EvaluateOptions } from './evaluate';
+export { evaluateCoverage, citedRuleIds, todayInOregon, NUMBER_LOCALE, PROOF_ORDER, type EvaluateOptions } from './evaluate';
 export {
   listQuestions,
   questionPath,

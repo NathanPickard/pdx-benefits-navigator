@@ -3,7 +3,7 @@
 import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CalendarDays, ChevronRight, Download, FileText, ListChecks, Lock } from 'lucide-react';
 
-import { fill, type CoverageAnswers, type CoverageResult, type ProgramId } from '@/lib/coverage';
+import { evaluateCoverage, fill, type CoverageAnswers, type CoverageResult, type ProgramId } from '@/lib/coverage';
 import { COVERAGE_CONTACTS } from '@/lib/coverage/contacts';
 import {
   buildExemptionLetter,
@@ -12,9 +12,11 @@ import {
   downloadCoveragePacket,
   preloadCoverageDocuments,
   type DocumentModel,
+  type Notice,
 } from '@/lib/coverage/documents';
 
-import { COVERAGE_COPY } from './copy';
+import { useCoverageBundle } from './BundleContext';
+import { ENGLISH_BUNDLE } from './bundles';
 import {
   contactsReadLine,
   currentMonthValue,
@@ -34,14 +36,12 @@ import {
 } from './documentInputs';
 import { longDate } from './resultLayout';
 
-const copy = COVERAGE_COPY.papers;
-
 type Paper = 'letter' | 'log' | 'steps';
 
 interface PaperStatus {
   state: 'idle' | 'working' | 'done' | 'failed';
   /** What the page could not print as typed. */
-  notices: string[];
+  notices: Notice[];
 }
 
 const IDLE: PaperStatus = { state: 'idle', notices: [] };
@@ -69,12 +69,28 @@ interface PapersProps {
 /**
  * The take-away documents. Everything typed here stays in this component's
  * state and goes only into the PDF built on the device.
+ *
+ * The papers are in English in every language. The words on this screen come
+ * from the page's bundle; the words that are printed come from the English
+ * one, and from the same answers evaluated in English.
  */
 export function Papers({ result, answers, person, onPersonChange }: PapersProps) {
+  const bundle = useCoverageBundle();
+  const copy = bundle.copy.papers;
   const headingId = useId();
   const [status, setStatus] = useState<Record<Paper, PaperStatus>>({ letter: IDLE, log: IDLE, steps: IDLE });
 
-  const reasons = useMemo(() => result.programs.flatMap((outcome) => letterReasons(outcome)), [result]);
+  const paperResult = useMemo(
+    () => (bundle.language === 'en' ? result : evaluateCoverage(answers, { today: result.today })),
+    [bundle.language, result, answers]
+  );
+  // What the person reads and ticks, in the page's language.
+  const reasons = useMemo(
+    () => result.programs.flatMap((outcome) => letterReasons(outcome, undefined, bundle)),
+    [result, bundle]
+  );
+  // The same reasons, with the same ids, as the letter prints them.
+  const paperReasons = useMemo(() => paperResult.programs.flatMap((outcome) => letterReasons(outcome)), [paperResult]);
   // On a result we cannot tell, each reason waits for the person to tick it.
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(() => initiallyExcluded(reasons));
   const noneChosen = reasons.length > 0 && reasons.every((reason) => excluded.has(reason.id));
@@ -85,11 +101,15 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
   const citationsVerified = reasons.every((reason) => reason.citationVerified);
   const citationsChecked = reasons.map((reason) => reason.citationChecked).sort()[0] ?? null;
   const [addCitations, setAddCitations] = useState(citationsVerified);
-  const ways = useMemo(() => reportingWays(result.programs.map((outcome) => outcome.program)), [result]);
+  const ways = useMemo(
+    () => reportingWays(result.programs.map((outcome) => outcome.program), undefined, bundle),
+    [result, bundle]
+  );
 
   const logOutcomes = useMemo(() => hoursOutcomes(result), [result]);
-  const [months] = useState(() => monthChoices(new Date()));
-  const [monthValue, setMonthValue] = useState(() => currentMonthValue(new Date()));
+  const [today] = useState(() => new Date());
+  const months = useMemo(() => monthChoices(today, bundle.locale), [today, bundle.locale]);
+  const [monthValue, setMonthValue] = useState(() => currentMonthValue(today));
   const [prefilled, setPrefilled] = useState(false);
 
   const preloaded = useRef(false);
@@ -105,7 +125,7 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
     try {
       const models = build();
       await downloadCoveragePacket(models, models.length === 1 ? models[0].fileName : packetName);
-      const notices = [...new Set(models.flatMap((model) => model.notices.map((notice) => notice.message)))];
+      const notices = models.flatMap((model) => model.notices);
       setStatus((current) => ({ ...current, [paper]: { state: 'done', notices } }));
     } catch {
       setStatus((current) => ({ ...current, [paper]: { state: 'failed', notices: [] } }));
@@ -122,18 +142,18 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
     make(
       'letter',
       () =>
-        exemptionLetterInputs(reasons, details, {
+        exemptionLetterInputs(paperReasons, details, {
           included: new Set(reasons.filter((reason) => !excluded.has(reason.id)).map((reason) => reason.id)),
           sendProof,
           addCitations,
         }).map((input) => buildExemptionLetter(input)),
-      copy.letter.fileName
+      ENGLISH_BUNDLE.copy.papers.letter.fileName
     );
 
   const makeLog = () =>
     make('log', () => [buildHoursLog(hoursLogInput({ outcomes: logOutcomes, answers, person: details, month, prefilled }))]);
 
-  const makeSteps = () => make('steps', () => [buildNextSteps(nextStepsInput(result, details))]);
+  const makeSteps = () => make('steps', () => [buildNextSteps(nextStepsInput(paperResult, details))]);
 
   const toggleReason = (id: string, include: boolean) => {
     setExcluded((current) => {
@@ -155,6 +175,11 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
         {copy.title}
       </h2>
       <p style={{ ...NOTE_STYLE, marginTop: 8, fontSize: '0.98rem' }}>{copy.lead}</p>
+      {bundle.language !== 'en' && (
+        <p style={{ ...NOTE_STYLE, marginTop: 6, fontSize: '0.98rem', color: 'var(--ink)', fontWeight: 600 }}>
+          {copy.inEnglish}
+        </p>
+      )}
 
       <PersonFields person={person} onChange={onPersonChange} />
 
@@ -197,7 +222,7 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
                   <span style={{ fontWeight: 600 }}>{copy.letter.citations}</span>
                   <span style={{ display: 'block', ...NOTE_STYLE }}>
                     {citationsVerified && citationsChecked
-                      ? fill(copy.letter.citationsChecked, { date: longDate(citationsChecked) })
+                      ? fill(copy.letter.citationsChecked, { date: longDate(citationsChecked, bundle.locale) })
                       : copy.letter.citationsUnverified}
                   </span>
                 </span>
@@ -210,7 +235,7 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
                 letterPrograms.map((program) => (
                   <p key={program} style={NOTE_STYLE}>
                     {fill(copy.letter.addressedTo, {
-                      program: COVERAGE_COPY.programShort[program],
+                      program: bundle.copy.programShort[program],
                       org: COVERAGE_CONTACTS.programs[program].org,
                     })}
                   </p>
@@ -283,7 +308,7 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
                       {...(way.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     >
                       {way.value}
-                      {way.href.startsWith('http') && <span className="sr-only"> {COVERAGE_COPY.rule.newTab}</span>}
+                      {way.href.startsWith('http') && <span className="sr-only"> {bundle.copy.rule.newTab}</span>}
                     </a>
                   ) : (
                     <span style={{ color: 'var(--ink)' }}>{way.value}</span>
@@ -292,7 +317,7 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
                 </li>
               ))}
             </ul>
-            {COVERAGE_CONTACTS.verified && <p style={{ ...NOTE_STYLE, marginTop: 10 }}>{contactsReadLine()}</p>}
+            {COVERAGE_CONTACTS.verified && <p style={{ ...NOTE_STYLE, marginTop: 10 }}>{contactsReadLine(undefined, bundle)}</p>}
           </div>
         </PaperCard>
       </div>
@@ -303,6 +328,7 @@ export function Papers({ result, answers, person, onPersonChange }: PapersProps)
 /* ─────────────────────── Pieces ─────────────────────── */
 
 function PersonFields({ person, onChange }: { person: PersonForm; onChange: (person: PersonForm) => void }) {
+  const copy = useCoverageBundle().copy.papers;
   const id = useId();
   const set = (field: keyof PersonForm) => (event: { target: { value: string } }) =>
     onChange({ ...person, [field]: event.target.value });
@@ -414,10 +440,12 @@ interface ReasonChoicesProps {
 }
 
 function ReasonChoices({ program, reasons, excluded, onToggle }: ReasonChoicesProps) {
+  const bundle = useCoverageBundle();
+  const copy = bundle.copy.papers;
   return (
     <fieldset style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
       <legend style={{ ...LABEL_STYLE, padding: 0 }}>
-        {fill(copy.letter.reasons, { program: COVERAGE_COPY.programShort[program] })}
+        {fill(copy.letter.reasons, { program: bundle.copy.programShort[program] })}
       </legend>
       <div className="flex flex-col" style={{ gap: 10 }}>
         {reasons.map((reason) => (
@@ -431,17 +459,17 @@ function ReasonChoices({ program, reasons, excluded, onToggle }: ReasonChoicesPr
               <span style={{ fontWeight: 600 }}>{reason.label}</span>
               {reason.certainty !== 'direct' && (
                 <span className="pill pill-sky" style={{ ...SMALL_PILL_STYLE, marginLeft: 8 }}>
-                  {COVERAGE_COPY.result.certainty[reason.certainty]}
+                  {bundle.copy.result.certainty[reason.certainty]}
                 </span>
               )}
               <span style={{ display: 'block', marginTop: 4, ...NOTE_STYLE }}>
                 {copy.letter.proofHelps} {reason.proofHint}
               </span>
               <span style={{ display: 'block', marginTop: 4, ...NOTE_STYLE, overflowWrap: 'anywhere' }}>
-                {copy.letter.citationLabel} {reason.citation}
+                {copy.letter.citationLabel} <span lang="en">{reason.citation}</span>
                 {!reason.citationVerified && (
                   <span className="pill pill-clay" style={{ ...SMALL_PILL_STYLE, marginLeft: 8 }}>
-                    {COVERAGE_COPY.rule.unverifiedTag}
+                    {bundle.copy.rule.unverifiedTag}
                   </span>
                 )}
               </span>
@@ -460,6 +488,7 @@ interface MonthFieldProps {
 }
 
 function MonthField({ months, value, onChange }: MonthFieldProps) {
+  const copy = useCoverageBundle().copy.papers;
   const id = useId();
   return (
     <div style={{ maxWidth: 320 }}>
@@ -490,8 +519,16 @@ interface PaperCardProps {
 }
 
 function PaperCard({ Icon, title, body, button, status, onMake, blocked, children }: PaperCardProps) {
+  const bundle = useCoverageBundle();
+  const copy = bundle.copy.papers;
   const working = status.state === 'working';
   const message = blocked ?? { idle: '', working: copy.working, done: copy.done, failed: copy.failed }[status.state];
+  // The paper words its own notices in English. Another language says the same by notice code.
+  const notices = [
+    ...new Set(
+      status.notices.map((notice) => (bundle.language === 'en' ? notice.message : copy.notices[notice.code]))
+    ),
+  ];
 
   return (
     <div className="rc-card rc-card-pad-lg">
@@ -537,7 +574,7 @@ function PaperCard({ Icon, title, body, button, status, onMake, blocked, childre
           <Download size={15} aria-hidden="true" style={{ flexShrink: 0 }} /> {button}
         </button>
         <span style={{ color: 'var(--ink-2)', fontSize: '0.86rem', fontWeight: 600 }}>
-          {COVERAGE_COPY.standingLine}
+          {bundle.copy.standingLine}
         </span>
       </div>
 
@@ -555,7 +592,7 @@ function PaperCard({ Icon, title, body, button, status, onMake, blocked, childre
             {message}
           </p>
         )}
-        {status.notices.map((notice) => (
+        {notices.map((notice) => (
           <p key={notice} style={{ ...NOTE_STYLE, marginTop: 6, color: 'var(--ink)' }}>
             {notice}
           </p>
