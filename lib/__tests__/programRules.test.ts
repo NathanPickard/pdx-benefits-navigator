@@ -1133,8 +1133,9 @@ test('Oregon Kids Credit goes by age on December 31 of the tax year', () => {
 test('Oregon Kids Credit gives the reduction so a partial credit can be worked out', () => {
   // ORS 315.273(4): divide the income over the threshold by 5,000
   assert.match(requirementsOf('oregon-kids-credit'), /\$5,000/);
-  const partial = 1050 * (1 - (29_750 - 27_250) / 5000);
-  assert.ok(requirementsOf('oregon-kids-credit').includes(`at $29,750: $${partial} per child`));
+  // Not the midpoint ($29,750), where using the share backward gives the same answer.
+  const partial = Math.round(1050 * (1 - (31_250 - 27_250) / 5000));
+  assert.ok(requirementsOf('oregon-kids-credit').includes(`at $31,250: $${partial} per child`));
 });
 
 // ──── PGE bill discount ────
