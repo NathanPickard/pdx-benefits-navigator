@@ -61,6 +61,21 @@ test('a changed source shows the missing text as code, and where the page now le
   assert.match(newBody(report({ changed })), /`url` if the page moved/);
 });
 
+test('a changed source whose page is gone says that, not what is missing or where it leads', () => {
+  const movedTo = 'https://example.gov/not-found';
+  const changed = [{ record: record('credit'), missing: ['$31,550'], gone: true as const, movedTo }];
+  const [entry] = linesWith(newBody(report({ changed })), '[credit]');
+  assert.match(entry, /: the page is gone\. Covers `eligibility`/);
+  assert.doesNotMatch(entry, /missing|not-found/);
+});
+
+test('a due source that is checked by hand says so, and an automatic one does not', () => {
+  const body = newBody(report({ due: [record('by-hand', { check: 'manual' }), record('fpl')] }));
+  const byHand = /from Jan 13, 2027; check by hand, the script doesn't open it\. Covers/;
+  assert.match(linesWith(body, '[by-hand]')[0], byHand);
+  assert.doesNotMatch(linesWith(body, '[fpl]')[0], /by hand/);
+});
+
 test('a source that is both due and changed is listed once, as changed', () => {
   const both = record('both');
   const body = newBody(report({ due: [both], changed: [{ record: both, missing: ['$306'] }] }));
@@ -107,6 +122,50 @@ test('a source that joins the open issue is named in a comment, and only that on
   assert.doesNotMatch(comment, /\[fpl\]/);
 });
 
+/** Runs the check once a week on the same issue, and returns the comment each week adds. */
+function weeklyComments(...weeks: SourceReport[]): (string | undefined)[] {
+  const [first, ...rest] = weeks;
+  let open = openIssue(first);
+  return rest.map((week) => {
+    const action = planIssue(week, open);
+    assert.equal(action.action, 'update');
+    if (action.action !== 'update') return undefined;
+    open = { ...open, body: action.body };
+    return action.comment;
+  });
+}
+const credit = record('credit');
+const creditChanged = [{ record: credit, missing: ['$1'] }];
+
+test('a due source whose page then changes is named in a comment once, and only that one', () => {
+  const due = [record('fpl'), credit];
+  const [first, second] = weeklyComments(
+    report({ due }),
+    report({ due, changed: creditChanged }),
+    report({ due, changed: creditChanged }),
+  );
+  assert.match(first ?? '', /### Changed \(1\)[\s\S]*\[credit\]/);
+  assert.doesNotMatch(first ?? '', /\[fpl\]|Due for a check/);
+  assert.equal(second, undefined);
+});
+
+test('a changed source is not announced again after weeks when its page could not be opened', () => {
+  const away = { unreachable: [credit] };
+  const changed = report({ changed: creditChanged });
+  assert.deepEqual(weeklyComments(changed, report(away), report(away), changed), [undefined, undefined, undefined]);
+  const due = [credit];
+  const dueAndChanged = report({ due, changed: creditChanged });
+  assert.deepEqual(weeklyComments(dueAndChanged, report({ due, ...away }), dueAndChanged), [undefined, undefined]);
+});
+
+test('a due source that changed, was fixed, then changes again is announced again', () => {
+  const due = [credit];
+  const changed = report({ due, changed: creditChanged });
+  const [fixed, again] = weeklyComments(changed, report({ due }), changed);
+  assert.equal(fixed, undefined);
+  assert.match(again ?? '', /\[credit\]/);
+});
+
 test('a source that left the list does not cause a comment', () => {
   const before = report({ due: [record('fpl'), record('fixed')] });
   const action = planIssue(report({ due: [record('fpl')] }), openIssue(before));
@@ -136,7 +195,6 @@ test('the closing comment names pages that could not be opened, since those were
 });
 
 test('a listed source whose page then cannot be opened keeps the issue open', () => {
-  const credit = record('credit');
   const open = openIssue(report({ changed: [{ record: credit, missing: ['$1'] }] }));
   const action = planIssue(report({ unreachable: [credit, record('blocked')] }), open);
   assert.equal(action.action, 'update');
@@ -160,7 +218,6 @@ test('a listed source that could not be opened for a week returns without a comm
 });
 
 test('a listed source leaves once its page opens and shows the text', () => {
-  const credit = record('credit');
   const open = openIssue(report({ changed: [{ record: credit, missing: ['$1'] }] }));
   const away = planIssue(report({ unreachable: [credit] }), open);
   const body = 'body' in away ? away.body : '';

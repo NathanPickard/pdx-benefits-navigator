@@ -160,7 +160,7 @@ scripts/validate-data.ts  (npm run validate:data, in CI)
 
 scripts/check-sources.ts  (npm run check:sources; free, no AI)
    opens each `auto` page in data/sources.json and looks for its `expect` text (PDFs need pdftotext) ·
-   groups: due (within 30 days of changes_on, or of a year after checked_on), changed, could not open, fine ·
+   groups: due (within 30 days of changes_on, or of a year after checked_on), changed (or gone: 404, 410), could not open, fine ·
    exit 1 only when the check itself failed, such as over a quarter of the auto sources not opening
    -- --issue: opens, updates or closes the one GitHub issue labeled data-check (scripts/lib/sourceIssue.ts).
    .github/workflows/data-check.yml runs that every Monday; it is the only workflow with issues: write.

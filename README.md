@@ -191,13 +191,13 @@ What the eval caught, including bugs in the eval itself, is in the [engineering 
 
 Program figures go out of date, so [a workflow](.github/workflows/data-check.yml) opens the official pages behind them every Monday. It keeps one GitHub issue, labeled `data-check`, that lists each source to look at:
 
-- **Changed**: the page no longer shows the text we expect.
+- **Changed**: the page is gone (404 or 410), or no longer shows the text we expect.
 - **Due for a check**: the figure may change within 30 days or already has, or nobody has checked it for about a year.
 - **Could not open**: the page wasn't checked this week. These never open an issue alone, but one already on the list stays there until its page opens again. The run fails if they are more than a quarter of the automatic checks.
 
 To clear a source:
 
-1. Open its page and compare it with the fields listed. If the new figure isn't published yet, leave the source on the list.
+1. Open its page and compare it with the fields listed. If the page is gone, find the one that replaced it. If the new figure isn't published yet, leave the source on the list.
 2. If a figure changed, fix it in [`data/programs.seed.json`](data/programs.seed.json) and run `npm run merge`. Income tables are in [`lib/incomeTables.ts`](lib/incomeTables.ts), and ZIP code shares are in [`data/zip-residency.json`](data/zip-residency.json).
 3. In [`data/sources.json`](data/sources.json), update `checked_on`, `changes_on` (the next date the figure may change, or `null`) and `expect` (text that must be on the page). If the page moved, update `url` too.
 4. Run `npm run validate:data`, `npm test` and `npm run check:sources`. The last one is the same check without the issue. It's free and needs [`pdftotext`](https://poppler.freedesktop.org/) for the PDFs.

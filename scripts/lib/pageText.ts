@@ -79,8 +79,11 @@ export function missingFrom(text: string, expected: readonly string[]): string[]
 
 export type PageResult =
   | { kind: 'ok' }
-  | { kind: 'changed'; missing: string[] }
+  | { kind: 'changed'; missing: string[]; gone?: true }
   | { kind: 'unreachable'; reason: string };
+
+/** The site says the page is gone. New figures often come as a new file, and the old one is removed. */
+const GONE_STATUSES: readonly number[] = [404, 410];
 
 /** A 200 page with less text than this is a block page or an empty shell. */
 const MIN_PAGE_CHARACTERS = 200;
@@ -95,12 +98,16 @@ const MIN_CHARACTERS_WITHOUT_FIGURE = 500;
 const BLOCK_PHRASE =
   /verify(?:ing)? you are (?:a )?human|just a moment|access denied|request unsuccessful/i;
 
-/** Whether a page still holds the expected text. A page nobody could read is never "changed". */
+/**
+ * Whether a page still holds the expected text. A page that is gone counts as
+ * changed; one that could not be read never does.
+ */
 export function classifyPage(
   page: { status: number; text: string } | { error: string },
   expected: readonly string[],
 ): PageResult {
   if ('error' in page) return { kind: 'unreachable', reason: page.error };
+  if (GONE_STATUSES.includes(page.status)) return { kind: 'changed', missing: [...expected], gone: true };
   if (page.status < 200 || page.status > 299)
     return { kind: 'unreachable', reason: `the site answered with status ${page.status}` };
   const { length } = normalize(page.text);

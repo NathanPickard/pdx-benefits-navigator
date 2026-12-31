@@ -144,7 +144,9 @@ export function groupSources(
   return {
     due: checked.filter((c) => c.due).map((c) => c.record),
     changed: checked.flatMap(({ record, result, movedTo }) =>
-      result.kind === 'changed' ? [{ record, missing: result.missing, ...(movedTo && { movedTo }) }] : [],
+      result.kind === 'changed'
+        ? [{ record, missing: result.missing, ...(result.gone && { gone: result.gone }), ...(movedTo && { movedTo }) }]
+        : [],
     ),
     unreachable: checked.flatMap(({ record, result }) =>
       result.kind === 'unreachable' ? [{ record, reason: result.reason }] : [],
@@ -163,7 +165,8 @@ function dueLine({ id, check, changes_on, checked_on, url }: SourceRecord): stri
   return `${id}: ${why}${check === 'manual' ? ', open it by hand' : ''}  ${url}`;
 }
 
-export function changedLine({ record, missing, movedTo }: ChangedSource): string {
+export function changedLine({ record, missing, gone, movedTo }: ChangedSource): string {
+  if (gone) return `${record.id}: the page is gone  ${record.url}`;
   const texts = missing.map((m) => `"${m}"`).join(', ');
   return `${record.id}: missing ${texts}${movedTo ? `, now redirects to ${movedTo}` : ''}  ${record.url}`;
 }

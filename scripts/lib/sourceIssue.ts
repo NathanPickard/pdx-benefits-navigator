@@ -4,6 +4,8 @@ import { dueDate, type SourceRecord } from './sources';
 export interface ChangedSource {
   record: SourceRecord;
   missing: string[];
+  /** The site says the page no longer exists. */
+  gone?: true;
   /** Where the address now leads, when that is another path. */
   movedTo?: string;
 }
@@ -31,9 +33,9 @@ export function tooManyUnreachable({ unreachable, autoCount }: SourceReport): bo
 
 const INSTRUCTIONS = `The weekly check found program data that needs a look. For each source:
 
-1. Open the page and compare it with the fields listed.
+1. Open the page and compare it with the fields listed. If the page is gone, find the one that replaced it.
 2. If a figure changed, fix it in \`data/programs.seed.json\` and run \`npm run merge\`. Fields under \`tables\` are in \`lib/incomeTables.ts\` or \`data/zip-residency.json\`.
-3. In \`data/sources.json\`, update \`checked_on\`, \`changes_on\` and \`expect\`, and \`url\` if the page moved. The source then leaves this list at the next check that can open its page.
+3. In \`data/sources.json\`, update \`checked_on\`, \`changes_on\` and \`expect\`, and \`url\` if the page moved. The source then leaves this list at the next check, unless the script needs to open its page and can't.
 
 If the new figure isn't published yet, leave the source on the list. This text is replaced every week, so put notes in a comment.`;
 
@@ -71,17 +73,18 @@ function fieldList(record: SourceRecord): string {
   return codeList(record.covers.map((f) => (f.startsWith(prefix) ? f.slice(prefix.length) : f)));
 }
 
-function changedEntry({ record, missing, movedTo }: ChangedSource): Entry {
+function changedEntry({ record, missing, gone, movedTo }: ChangedSource): Entry {
   const moved = movedTo ? `; now leads to <${withoutQuery(movedTo)}>` : '';
-  const line = `${link(record)}: missing ${codeList(missing)}${moved}. Covers ${fieldList(record)}`;
-  return { record, line };
+  const what = gone ? 'the page is gone' : `missing ${codeList(missing)}${moved}`;
+  return { record, line: `${link(record)}: ${what}. Covers ${fieldList(record)}` };
 }
 
 function dueEntry(record: SourceRecord): Entry {
   const when = record.changes_on
     ? `from ${shortDate(record.changes_on)}`
     : `last checked ${shortDate(record.checked_on)}`;
-  return { record, line: `${link(record)}: ${when}. Covers ${fieldList(record)}` };
+  const byHand = record.check === 'manual' ? "; check by hand, the script doesn't open it" : '';
+  return { record, line: `${link(record)}: ${when}${byHand}. Covers ${fieldList(record)}` };
 }
 
 interface Entries {
@@ -123,7 +126,7 @@ function section(title: string, note: string, entries: readonly Entry[]): string
 
 function sections({ changed, due, notChecked }: Entries): string[] {
   return [
-    ...section('Changed', 'The page no longer shows text it had when we last checked it.', changed),
+    ...section('Changed', 'The page is gone, or no longer shows text it had when we last checked it.', changed),
     ...section('Due for a check', 'The figures may be out of date from the date shown.', due),
     ...section(
       'Listed earlier, not checked this week',
@@ -139,9 +142,15 @@ function unreachableSection(unreachable: readonly SourceRecord[]): string[] {
   return [`### Could not open (${unreachable.length})\n\n${note}\n\n${unreachable.map(link).join(', ')}`];
 }
 
-/** The ids an earlier run listed in the issue. */
-function listedIds(body: string): ReadonlySet<string> {
-  const [, ids = ''] = /<!-- sources: (.*?) -->/.exec(body) ?? [];
+/** `changed` holds the listed sources whose page had changed. */
+type StoredList = 'sources' | 'changed';
+
+/** Ids kept in the issue text for the next run, out of the reader's sight. */
+const storeIds = (list: StoredList, ids: readonly string[]) => `<!-- ${list}: ${ids.join(',')} -->`;
+
+/** The ids an earlier run stored in the issue text. */
+function storedIds(list: StoredList, body: string): ReadonlySet<string> {
+  const [, ids = ''] = new RegExp(`<!-- ${list}: (.*?) -->`).exec(body) ?? [];
   return new Set(ids.split(','));
 }
 
@@ -157,7 +166,8 @@ export function planIssue(
   report: SourceReport,
   open: { number: number; body: string } | null,
 ): IssueAction {
-  const before = listedIds(open?.body ?? '');
+  const before = storedIds('sources', open?.body ?? '');
+  const changedBefore = storedIds('changed', open?.body ?? '');
   const entries = entriesOf(report, before);
   const { changed, due, notChecked } = entries;
   const listed = [...changed, ...due, ...notChecked];
@@ -169,18 +179,25 @@ export function planIssue(
   }
 
   const notCheckedIds = new Set(notChecked.map(({ record }) => record.id));
+  // A source that changed earlier stays marked while its page can't be opened, so it isn't announced twice.
+  const changedIds = [
+    ...changed.map(({ record }) => record.id),
+    ...report.unreachable.map(({ id }) => id).filter((id) => changedBefore.has(id)),
+  ];
   const body = [
     INSTRUCTIONS,
     ...sections(entries),
     ...unreachableSection(report.unreachable.filter(({ id }) => !notCheckedIds.has(id))),
-    `<!-- sources: ${listed.map(({ record }) => record.id).join(',')} -->`,
+    storeIds('sources', listed.map(({ record }) => record.id)),
+    ...(changedIds.length ? [storeIds('changed', changedIds)] : []),
   ].join('\n\n');
   if (!open) return { action: 'create', body };
 
-  const isNew = ({ record }: Entry) => !before.has(record.id);
+  const newlyChanged = changed.filter(({ record }) => !changedBefore.has(record.id));
+  const newlyDue = due.filter(({ record }) => !before.has(record.id));
   // GitHub sends no email when only the text of an issue changes.
-  const comment = listed.some(isNew)
-    ? ['New this week:', ...sections({ changed: changed.filter(isNew), due: due.filter(isNew), notChecked: [] })].join('\n\n')
+  const comment = newlyChanged.length || newlyDue.length
+    ? ['New this week:', ...sections({ changed: newlyChanged, due: newlyDue, notChecked: [] })].join('\n\n')
     : undefined;
   return { action: 'update', number: open.number, body, ...(comment && { comment }) };
 }

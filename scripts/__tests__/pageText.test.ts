@@ -40,6 +40,15 @@ test('a refused, failed or nearly empty page is unreachable, not changed', () =>
   assert.equal(kind({ status: 200, text: 'x '.repeat(500) }), 'changed');
 });
 
+test('a page the site says is gone counts as changed, whatever its error page says', () => {
+  const classify = (status: number, text = '') => classifyPage({ status, text }, ['$306', '$562']);
+  const gone = { kind: 'changed', missing: ['$306', '$562'], gone: true };
+  assert.deepEqual(classify(404), gone);
+  assert.deepEqual(classify(404, `Page not found. Popular: $306 ${'x '.repeat(500)}`), gone);
+  assert.deepEqual(classify(410), gone);
+  for (const status of [401, 403, 429, 500, 503]) assert.equal(classify(status).kind, 'unreachable', String(status));
+});
+
 test('a page with every expected text is ok, and a changed one names what is missing', () => {
   const page = { status: 200, text: `${'x '.repeat(500)} $306` };
   assert.deepEqual(classifyPage(page, ['$306']), { kind: 'ok' });

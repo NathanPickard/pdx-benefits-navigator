@@ -137,6 +137,14 @@ test('a changed record says where its page now redirects', () => {
   assert.doesNotMatch(changedLine({ record: gone, missing: ['$306'] }), /redirects/);
 });
 
+test('a record whose page is gone is changed, and its line says so', () => {
+  const gone = record('gone');
+  const groups = groupSources([gone], new Map([[gone.url, { status: 404, text: 'Not found' }]]), TODAY);
+  assert.deepEqual(groups.changed, [{ record: gone, missing: ['$306'], gone: true }]);
+  assert.deepEqual(groups.unreachable, []);
+  assert.match(changedLine(groups.changed[0]), /^gone: the page is gone {2}https:/);
+});
+
 /** A stand-in for `gh`: records each call, and answers `issue list` with these issues. */
 function fakeGh(open: { number: number; body: string }[]) {
   const calls: string[][] = [];
