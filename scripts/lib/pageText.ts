@@ -53,8 +53,15 @@ function normalize(text: string): string {
 /** Scripts and styles are matched too, so a "<!--" inside one doesn't start a comment. */
 const COMMENT_OR_CODE = /<(script|style)\b[\s\S]*?<\/\1\s*>|<!--(?:-?>|[\s\S]*?-->)/gi;
 
+/** Repeats until nothing changes, because taking one comment out can leave another. */
 function withoutComments(html: string): string {
-  return html.replace(COMMENT_OR_CODE, (whole, codeTag?: string) => (codeTag ? whole : ''));
+  let before: string;
+  let text = html;
+  do {
+    before = text;
+    text = text.replace(COMMENT_OR_CODE, (whole, codeTag?: string) => (codeTag ? whole : ''));
+  } while (text !== before);
+  return text;
 }
 
 /** A page as one line of text: every tag and run of whitespace is one space. */

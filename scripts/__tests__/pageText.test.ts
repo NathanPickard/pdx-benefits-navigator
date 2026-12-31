@@ -110,3 +110,7 @@ test('a page that still shows one of its figures is the real page, however short
   const page = { status: 200, text: `$306 Access denied? Call us. ${words(50)}` };
   assert.deepEqual(classifyPage(page, ['$306', '$1,023']), { kind: 'changed', missing: ['$1,023'] });
 });
+
+test('htmlToText removes a comment that appears once another comment is taken out', () => {
+  assert.equal(htmlToText('<p>Now $900</p><!<!-- a -->-- <b>was $850</b> -->'), 'Now $900');
+});
