@@ -65,8 +65,13 @@ export function useResultsTranslation(
   // the browser's speech engine use the correct language for translated content.
   // Arabic is not a supported results language yet so no dir="rtl" is needed
   // here — add that when ar/fa support is added to the translation pipeline.
+  // The root layout stays mounted when a link inside the app leaves this page,
+  // so the cleanup puts back the English the other pages are written in.
   useEffect(() => {
     document.documentElement.lang = lang;
+    return () => {
+      document.documentElement.lang = 'en';
+    };
   }, [lang]);
 
   const handleLanguageChange = useCallback(

@@ -182,6 +182,9 @@ export const COVERAGE_COPY = {
     footer: 'Keep your OHP or SNAP: check the new work rules',
   },
 
+  /** The programs in the screener whose result cards point to the check. The words are in lib/i18n.ts, so they are translated with the card. */
+  programIds: ['ohp', 'snap'] as readonly string[],
+
   footerNote:
     'Estimates only. This is not legal advice. ODHS and OHA decide. The coverage check runs in your browser. Your answers are not stored, and they are not sent anywhere.',
 

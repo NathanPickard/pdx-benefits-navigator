@@ -265,6 +265,20 @@ test('the landing page links to the check', async ({ page }) => {
   await expect(page.getByText(STANDING_LINE).first()).toBeVisible();
 });
 
+test('the OHP and SNAP result cards link to the check, and other cards do not', async ({ page }) => {
+  await page.goto('/demo/maria');
+  await expect(page).toHaveURL(/\/results$/);
+
+  // The line is in every OHP and SNAP card, shown or folded away, and in no other card.
+  // The demo plays its checking animation first.
+  await expect(page.getByTestId('coverage-link-snap')).toHaveCount(1, { timeout: 30_000 });
+  await expect(page.getByTestId('coverage-link-ohp')).toHaveCount(1);
+  await expect(page.locator('[data-testid^="coverage-link-"]')).toHaveCount(2);
+
+  const href = await page.getByTestId('coverage-link-snap').getByRole('link', { includeHidden: true }).getAttribute('href');
+  expect(href).toBe(PATH);
+});
+
 test('a person with no key is offered the check from the key prompt', async ({ page }) => {
   await seedStorage(page, { [SESSION_KEYS.intake]: JSON.stringify(scenarios.maria) });
   await page.goto('/results');
