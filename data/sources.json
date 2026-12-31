@@ -601,7 +601,7 @@
     "url": "https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx",
     "checked_on": "2026-12-29",
     "changes_on": "2027-07-01",
-    "expect": ["through June 30, 2027", "$580", "This will end in late 2027", "Meeting SNAP work rules counts for OHP too", "(SSDI)"],
+    "expect": ["through June 30, 2027", "$580", "This will end in late 2027", "Meeting SNAP work rules counts for OHP too", "if you are exempt from SNAP work rules, you still need to meet OHP", "(SSDI)"],
     "check": "auto"
   },
   {

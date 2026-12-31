@@ -496,6 +496,23 @@ test('OHP explains the 2027 work rules and the renewal change', () => {
   assert.match(programOf('ohp').renewal_cycle ?? '', /late 2027: every six months/);
 });
 
+test('the OHP work rule marks its exemptions as a partial list and says to tell ODHS', () => {
+  // https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx lists SSDI or SSI with "Tell us
+  // this applies". It also lists TANF work rules, treatment programs and former foster youth.
+  const text = requirementsOf('ohp');
+  assert.match(text, /Exempt people, who should tell ODHS, include anyone pregnant/);
+  assert.match(text, /getting SSDI or SSI/);
+});
+
+test('the OHP work rule counts meeting the SNAP work rules, but not being exempt from them', () => {
+  // Same page: "However, if you are exempt from SNAP work rules, you still need to meet OHP's
+  // work or activity rules or qualify for a different exemption."
+  assert.match(
+    requirementsOf('ohp'),
+    /Meeting the SNAP work rules counts for OHP too, but being exempt from them does not: that person must still meet the OHP rule or have an OHP exemption/,
+  );
+});
+
 test('OHP sends people to the application line, not the member line', () => {
   // https://www.oregon.gov/oha/hsd/ohp/pages/apply.aspx
   assert.equal(programOf('ohp').contact_phone, '1-800-699-9075');
