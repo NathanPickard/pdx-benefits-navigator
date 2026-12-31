@@ -131,12 +131,12 @@ test('Summer EBT pays $120 per school-aged child and tests income at 185% FPL', 
 });
 
 test('Oregon Kids Credit is its own program and needs no earned income', () => {
-  // oregon.gov/dor/programs/individuals/pages/credits.aspx (tax year 2025).
+  // oregon.gov/dor/programs/individuals/pages/credits.aspx (tax year 2026).
   const eligibility = PROGRAM_BY_ID.get('oregon-kids-credit')?.eligibility;
-  assert.equal(eligibility?.income_max_annual, 31550);
+  assert.equal(eligibility?.income_max_annual, 32250);
   assert.equal(eligibility?.must_have_children_under, 6);
   assert.equal(eligibility?.employment_required, undefined);
-  assert.match(requirementsOf('oregon-kids-credit'), /\$26,550/);
+  assert.match(requirementsOf('oregon-kids-credit'), /\$27,250/);
   assert.equal(scheduleValues('oregon-kids-credit')[0], 1050);
 });
 
