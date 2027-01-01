@@ -1109,15 +1109,16 @@ test('Oregon EITC is open to people who file with an ITIN', () => {
 
 // ──── Oregon Kids Credit ────
 
-test('Oregon Kids Credit labels its amounts 2025 and leaves income just over the limit open', () => {
-  // https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx gives only 2025 figures.
-  // ORS 315.273(5) raises them each year; no official 2026 page existed on December 29, 2026.
+test('Oregon Kids Credit uses the 2026 figures and closes at the income limit', () => {
+  // https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx, December 31, 2026:
+  // "For 2026, if your adjusted gross income (AGI) ... is $27,250 or less, the full credit is
+  // $1,050 per child"; "the credit is zero if your income is $32,250 or more"
   const text = requirementsOf('oregon-kids-credit');
-  assert.match(text, /2025 figures.*\$26,550.*\$31,550/);
-  assert.match(text, /2026 figures were not published.*Income above \$31,550 and up to \$33,100 \(5% over\) is unknown, estimate \$0; above that it is no/);
-  // The 5% margin is ours, to cover the yearly inflation increase.
-  assert.match(programOf('oregon-kids-credit').description, /2025/);
-  assert.match(programOf('oregon-kids-credit').benefit_schedule?.description ?? '', /2025/);
+  assert.match(text, /2026 figures.*\$27,250 or less.*\$0 at \$32,250 or more/);
+  assert.match(programOf('oregon-kids-credit').description, /2026/);
+  assert.match(programOf('oregon-kids-credit').benefit_schedule?.description ?? '', /\$27,250.*2026/);
+  // The 2025 figures and the margin that covered the wait for 2026 are gone.
+  assert.doesNotMatch(JSON.stringify(programOf('oregon-kids-credit')), /2025|26,550|31,?550|33,100|5% over|not published/);
 });
 
 test('Oregon Kids Credit goes by age on December 31 of the tax year', () => {
@@ -1132,8 +1133,9 @@ test('Oregon Kids Credit goes by age on December 31 of the tax year', () => {
 test('Oregon Kids Credit gives the reduction so a partial credit can be worked out', () => {
   // ORS 315.273(4): divide the income over the threshold by 5,000
   assert.match(requirementsOf('oregon-kids-credit'), /\$5,000/);
-  const partial = Math.round(1050 * (1 - (30_000 - 26_550) / 5000));
-  assert.ok(requirementsOf('oregon-kids-credit').includes(`$${partial} per child`));
+  // Not the midpoint ($29,750), where using the share backward gives the same answer.
+  const partial = Math.round(1050 * (1 - (31_250 - 27_250) / 5000));
+  assert.ok(requirementsOf('oregon-kids-credit').includes(`at $31,250: $${partial} per child`));
 });
 
 // ──── PGE bill discount ────
@@ -1555,6 +1557,8 @@ const UNASKED_FACTS: readonly UnaskedFact[] = [
   ['multco-eviction-prev', 'a renter who reports no notice', /renter with no notice.*unknown.*behind on rent/],
   ['inclusionary-housing', 'above 80% of area median', /Above 80% and up to 100% it is no, unless they want to buy a home through the program/],
   ['trimet-low-income-fare', 'above 200%', /otherwise it is no, unless someone is on active duty or a reservist/],
+  // The intake asks for pre-tax income and the limit is on adjusted gross income. The $35,000 end is ours.
+  ['oregon-kids-credit', 'income just over the limit', /From \$32,250 to \$35,000 it is no, unless pre-tax deductions such as health premiums or 401\(k\) contributions bring adjusted gross income under \$32,250; above that it is just no/],
 ];
 
 for (const [id, situation, rule] of UNASKED_FACTS) {

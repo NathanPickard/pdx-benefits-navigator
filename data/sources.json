@@ -1070,11 +1070,11 @@
     "id": "oregon-kids-credit-page",
     "covers": ["oregon-kids-credit.eligibility", "oregon-kids-credit.benefit_schedule", "oregon-kids-credit.estimated_annual_value"],
     "url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
-    "checked_on": "2026-12-29",
-    "changes_on": "2026-12-29",
-    "expect": ["the full credit is $1,050 per child for up to five dependent children ages 0 to 5 at the end of the tax year", "$0 at a modified AGI of $31,550", "married filing separately do not qualify", "ITIN filers and individuals with qualifying dependents with ITINs may claim"],
+    "checked_on": "2026-12-31",
+    "changes_on": "2028-01-01",
+    "expect": ["is $27,250 or less, the full credit is $1,050 per child for up to five dependent children ages 0 to 5 at the end of the tax year", "Above a modified AGI of $27,250 the credit is reduced and is $0 at a modified AGI of $32,250", "married filing separately do not qualify", "ITIN filers and individuals with qualifying dependents with ITINs may claim"],
     "check": "auto",
-    "method": "Tax year 2025 amounts; no official 2026 page was found on December 29, 2026. Maximum: five children x $1,050 = $5,250. Median: one child, $1,050. Minimum: $10, because the credit falls to a few dollars just under $31,550."
+    "method": "Tax year 2026 amounts. Maximum: five children x $1,050 = $5,250. Median: one child, $1,050. Minimum: $10, because the credit falls to a few dollars just under $32,250."
   },
   {
     "id": "oregon-kids-credit-law",

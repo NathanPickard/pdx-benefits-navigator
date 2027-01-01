@@ -1504,14 +1504,14 @@
     "jurisdiction": "oregon",
     "hidden_gem": false,
     "urgency": "standard",
-    "description": "Refundable Oregon tax credit for families with children age 5 or younger: $1,050 per child for 2025, for up to five children. Families with no income or no tax owed still get it as a refund by filing an Oregon return.",
+    "description": "Refundable Oregon tax credit for families with children age 5 or younger: $1,050 per child for 2026, for up to five children. Families with no income or no tax owed still get it as a refund by filing an Oregon return.",
     "estimated_annual_value": {
       "min": 10,
       "max": 5250,
       "median": 1050
     },
     "benefit_schedule": {
-      "description": "Full credit by number of children age 5 or younger, at modified adjusted gross income of $26,550 or less (tax year 2025)",
+      "description": "Full credit by number of children age 5 or younger, at modified adjusted gross income of $27,250 or less (tax year 2026)",
       "unit": "usd_annual",
       "amounts": [
         {
@@ -1537,14 +1537,13 @@
       ]
     },
     "eligibility": {
-      "income_max_annual": 31550,
+      "income_max_annual": 32250,
       "must_have_children_under": 6,
       "must_reside_in": [
         "oregon"
       ],
       "other_requirements": [
-        "Tax year 2025 figures: the full credit is $1,050 per child at modified adjusted gross income of $26,550 or less, and $0 at $31,550, for every filing status and household size. In between, it shrinks by the share of $5,000 that the income is over $26,550 (at $30,000: $326 per child)",
-        "Oregon raises these amounts for inflation, and 2026 figures were not published as of December 29, 2026: use the 2025 ones and say so. Income above $31,550 and up to $33,100 (5% over) is unknown, estimate $0; above that it is no",
+        "Tax year 2026 figures: the full credit is $1,050 per child at modified adjusted gross income of $27,250 or less, and $0 at $32,250 or more, for every filing status and household size. In between, it shrinks by the share of $5,000 that the income is over $27,250 (at $31,250: $210 per child). From $32,250 to $35,000 it is no, unless pre-tax deductions such as health premiums or 401(k) contributions bring adjusted gross income under $32,250; above that it is just no",
         "Count only children age 5 or younger on December 31 of the tax year who lived with the filer for more than half the year, up to five. A child who turned 6 after December 31, 2026 still counts on a 2026 return, so in 2027 a child who is 6 is unknown",
         "No earned income is required",
         "Must file an Oregon personal income tax return; married filing separately does not qualify. Filers and children with an ITIN qualify"
@@ -1560,7 +1559,7 @@
     "renewal_cycle": "Annual (with tax filing)",
     "contact_phone": "503-378-4988",
     "contact_org": "Oregon Department of Revenue",
-    "last_verified": "2026-12-29",
+    "last_verified": "2026-12-31",
     "legal_basis": "ORS 315.273",
     "source_url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx"
   },

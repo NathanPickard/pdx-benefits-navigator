@@ -47,6 +47,8 @@ export const evictionNotice: EvalCase = {
       'nw-natural-bill-discount',
       'cep-weatherization',
       'advsd',
+      'oregon-kids-credit',         // child is 6: too old for 2026, but from January 2027 it depends on
+      // whether they turned 6 after December 31, 2026; $32,000 < $32,250
     ],
   },
   notes:

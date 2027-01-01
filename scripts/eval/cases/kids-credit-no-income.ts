@@ -21,7 +21,7 @@ export const kidsCreditNoIncome: EvalCase = {
   },
   expected: {
     eligible: [
-      'oregon-kids-credit',         // the point: 2 children age 5 or younger, $0 < $31,550, no earned income needed
+      'oregon-kids-credit',         // the point: 2 children age 5 or younger, $0 < $32,250, no earned income needed
       'snap',                       // $0 < $54,640 (200% FPL, hh3)
       'double-up-food-bucks',       // rides on SNAP
       'ohp',                        // $0 < $37,702 (138% FPL, hh3)
