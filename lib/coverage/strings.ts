@@ -264,7 +264,7 @@ const reasons = {
   ohp_hours_met:
     'You reported {hours} hours a month of work, volunteering and work programs. The rule asks for {required}.',
   ohp_hours_short:
-    'You reported {hours} hours a month of work, volunteering and work programs. The rule asks for {required}. You appear to be {short} hours short.',
+    'You reported {hours} hours a month of work, volunteering and work programs. The rule asks for {required}. You appear to be short. Hours you still need: {short}.',
   ohp_income_met:
     'You reported {earnings} a month from work. That is at least {threshold}, so your pay appears to meet the rule. {agency} decides what counts as income.',
   ohp_household_income_met:
@@ -301,7 +301,7 @@ const reasons = {
     'You reported {earnings} a month from work. The {agency} website says pay of at least {threshold} a month may meet the rule. Ask {agency} to count your pay.',
   snap_hours_met: 'You reported {hours} hours a month. The rule asks for {required}. That is {weekly} hours a week.',
   snap_hours_short:
-    'You reported {hours} hours a month that count for sure. The rule asks for {required}. You appear to be {short} hours short.',
+    'You reported {hours} hours a month that count for sure. The rule asks for {required}. You appear to be short. Hours you still need: {short}.',
   snap_hours_maybe:
     'You reported {possible} hours a month in all. Only {hours} of them count for sure. The rule asks for {required}.',
   snap_thirty_hours_met:
@@ -460,7 +460,11 @@ const grounds = {
 } satisfies Record<'ohp' | 'snap', Record<string, GroundStrings>>;
 
 export const COVERAGE_STRINGS_EN = {
-  /** BCP 47 tag used to write numbers, dollar amounts and dates. */
+  /**
+   * BCP 47 tag used to write dates. Numbers and dollar amounts are written the
+   * US way in every language ("$580", "37.5", "1,200"), because that is how
+   * the number questions ask people to type them.
+   */
   locale: 'en-US',
   disclaimer:
     'This is an estimate, not legal advice. Only ODHS or OHA can decide your case. Confirm with them before you act.',
@@ -582,7 +586,7 @@ export const COVERAGE_STRINGS_EN = {
   },
   options: {
     ohp_more_hours:
-      'Add {short} more hours a month. Work, volunteer work, and work program hours can be mixed to reach {required}.',
+      'Add more hours. You need {short} more a month. Work, volunteer work, and work program hours can be mixed to reach {required}.',
     ohp_income_route:
       'Or have household income of at least {threshold} a month before taxes. Then hours do not matter. Pay of a spouse and unemployment pay can count.',
     ohp_school_route: 'Or enroll at least half-time in high school, a GED program, college, or a career and technical school.',
@@ -594,7 +598,7 @@ export const COVERAGE_STRINGS_EN = {
       'Oregon excuses some hard months. A night in a hospital, long travel for medical care, or a disaster in your county are examples. Ask {agency}.',
     ohp_ask_exemption:
       'If your health or caring for family makes work hard, ask {agency} if you are exempt. Caring for a child age {maxAge} or younger who does not live with you may count too.',
-    snap_more_hours: 'Work {short} more hours a month to reach {required}. That is {weekly} hours a week.',
+    snap_more_hours: 'Work more hours. You need {short} more a month to reach {required}. That is {weekly} hours a week.',
     snap_mix_route: 'Paid work, volunteer work, and work program hours can be mixed to reach {required}.',
     snap_program_route:
       'Or join a work program, like STEP or a WorkSource program in Oregon, for {required} hours a month. Job search alone may not count.',

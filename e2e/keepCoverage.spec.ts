@@ -344,17 +344,17 @@ test('a 30-year-old on SNAP working 30 hours a month appears short, and the gap 
   await expect(page.getByRole('article')).toHaveCount(1);
   await expect(snap.getByText('Appears short')).toBeVisible();
   await expect(snap.getByText('30 of 80 hours a month')).toBeVisible();
-  await expect(snap.getByText('50 hours short', { exact: true })).toBeVisible();
+  await expect(snap.getByText('Hours short: 50', { exact: true })).toBeVisible();
   await expect(snap.getByText('Call or visit ODHS soon.')).toBeVisible();
   await expect(snap.getByRole('link', { name: '833-947-1694' })).toBeVisible();
   await expect(page.getByText('For both programs')).toHaveCount(0);
 
   const more = moreAbout(page, 'SNAP');
   await open(more, 'Why');
-  await expect(more.getByText('You appear to be 50 hours short.')).toBeVisible();
+  await expect(more.getByText('You appear to be short. Hours you still need: 50.')).toBeVisible();
   await expect(more.getByText('Appears not met').first()).toBeVisible();
   await open(more, 'Ways to meet the rule');
-  await expect(more.getByText('Work 50 more hours a month to reach 80.')).toBeVisible();
+  await expect(more.getByText('Work more hours. You need 50 more a month to reach 80.')).toBeVisible();
 });
 
 /* ─────────────────────── Results that can end, and results we cannot tell ─────────────────────── */
@@ -373,7 +373,7 @@ test('on both programs and short on SNAP, the OHP card says it holds only while 
   await expect(snap.getByText('Start here. Your OHP result depends on SNAP.')).toBeInViewport({ ratio: 1 });
   await expect(snap.getByText('Appears short')).toBeVisible();
   await expect(snap.getByText('30 of 80 hours a month')).toBeInViewport({ ratio: 1 });
-  await expect(snap.getByText('50 hours short', { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(snap.getByText('Hours short: 50', { exact: true })).toBeInViewport({ ratio: 1 });
   await expect(snap.getByText('Call or visit ODHS soon.')).toBeInViewport({ ratio: 1 });
 
   // The OHP card never says plain "exempt": the pill and the headline carry the condition.
@@ -386,7 +386,7 @@ test('on both programs and short on SNAP, the OHP card says it holds only while 
 
   // Where the person would stand for OHP by itself is on the card, with nothing to open.
   await expect(ohp.getByText('30 of 80 hours a month')).toBeVisible();
-  await expect(ohp.getByText('50 hours short', { exact: true })).toBeVisible();
+  await expect(ohp.getByText('Hours short: 50', { exact: true })).toBeVisible();
   await expect(ohp.getByText(/^Do not count on SNAP alone to keep OHP\./)).toBeVisible();
   await expect(ohp.locator('details[open]')).toHaveCount(0);
 
@@ -417,7 +417,7 @@ test('in a county on Oregon\u2019s exempt list, the result gives the date the li
 
   await expect(snap.getByText('Does not appear to apply through December 31, 2026', { exact: true })).toBeVisible();
   await expect(snap.getByText(/^ODHS has not published the list of exempt counties for 2027\./)).toBeVisible();
-  await expect(snap.getByText(/You appear to be 80 hours short\./)).toBeVisible();
+  await expect(snap.getByText(/You appear to be short\. Hours you still need: 80\./)).toBeVisible();
   await expect(snap.getByText('Ask ODHS in January if your county is still on the exempt list. Then run this check again.')).toBeVisible();
   await expect(snap.getByRole('link', { name: '833-947-1694' })).toBeVisible();
   await expect(snap.locator('details[open]')).toHaveCount(0);
@@ -453,7 +453,7 @@ test('a result we cannot tell puts the fact that would settle it, and who to ask
   await expect(settles.getByRole('link', { name: '800-699-9075' })).toBeInViewport({ ratio: 1 });
   await expect(ohp.getByRole('link', { name: '800-699-9075' })).toHaveCount(1);
   await expect(ohp.getByText('Hours that count for sure')).toBeVisible();
-  await expect(ohp.getByText('80 hours short', { exact: true })).toBeVisible();
+  await expect(ohp.getByText('Hours short: 80', { exact: true })).toBeVisible();
 
   // The papers fit an open result: an hours log and next steps, and a letter only for a reason the person ticks.
   await expect(page.getByRole('button', { name: 'Make my hours log' })).toBeVisible();
@@ -497,7 +497,7 @@ test('pay that ODHS may count is an open result: "ask ODHS to count your pay" si
   await expect(settles.getByText(/Ask ODHS to count your pay\.$/)).toBeVisible();
   await expect(settles.getByRole('link', { name: '833-947-1694' })).toBeVisible();
   await expect(snap.getByText('40 of 80 hours a month')).toBeVisible();
-  await expect(snap.getByText('40 hours short', { exact: true })).toBeVisible();
+  await expect(snap.getByText('Hours short: 40', { exact: true })).toBeVisible();
   await expect(snap.locator('details[open]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Make my hours log' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Make my exemption letter' })).toHaveCount(0);

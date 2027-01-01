@@ -1,8 +1,8 @@
 import { fill, type Question } from '@/lib/coverage';
 
-import { COVERAGE_COPY } from './copy';
+import { COVERAGE_COPY, type CoverageCopy } from './copy';
 
-const copy = COVERAGE_COPY.question;
+type NumberErrors = Pick<CoverageCopy['question']['errors'], 'number' | 'separators' | 'whole' | 'range' | 'atLeast'>;
 
 export type NumberAnswer = { ok: true; value: number } | { ok: false; error: string };
 
@@ -13,23 +13,30 @@ export type NumberAnswer = { ok: true; value: number } | { ok: false; error: str
  */
 const NUMBER = /^(?:(?:\d+|[1-9]\d{0,2}(?:,\d{3})+)(?:\.\d{0,2})?|\.\d{1,2})$/;
 
-/** Reads what a person typed into a number question. */
-export function parseNumber(question: Pick<Question, 'unit' | 'min' | 'max'>, text: string): NumberAnswer {
+/**
+ * Reads what a person typed into a number question. `errors` is the wording
+ * for a number that cannot be read, in the language of the page; English when left out.
+ */
+export function parseNumber(
+  question: Pick<Question, 'unit' | 'min' | 'max'>,
+  text: string,
+  errors: NumberErrors = COVERAGE_COPY.question.errors
+): NumberAnswer {
   const cleaned = text.replace(/[\s$]/g, '');
   const isWholeOnly = question.unit === 'years';
   if (!NUMBER.test(cleaned)) {
     const hasSeparator = /^[\d.,]*[.,][\d.,]*$/.test(cleaned);
-    if (!hasSeparator) return { ok: false, error: copy.errors.number };
-    return { ok: false, error: isWholeOnly ? copy.errors.whole : copy.errors.separators };
+    if (!hasSeparator) return { ok: false, error: errors.number };
+    return { ok: false, error: isWholeOnly ? errors.whole : errors.separators };
   }
-  if (isWholeOnly && cleaned.includes('.')) return { ok: false, error: copy.errors.whole };
+  if (isWholeOnly && cleaned.includes('.')) return { ok: false, error: errors.whole };
   const value = Number(cleaned.replaceAll(',', ''));
   const min = question.min ?? 0;
   const { max } = question;
   if (!Number.isFinite(value) || value < min || (max !== undefined && value > max)) {
     return {
       ok: false,
-      error: max === undefined ? fill(copy.errors.atLeast, { min }) : fill(copy.errors.range, { min, max }),
+      error: max === undefined ? fill(errors.atLeast, { min }) : fill(errors.range, { min, max }),
     };
   }
   return { ok: true, value };

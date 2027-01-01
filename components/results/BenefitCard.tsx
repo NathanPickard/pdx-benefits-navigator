@@ -14,10 +14,11 @@ import {
 import Link from 'next/link';
 import { JurisdictionPill } from '@/components/brand/JurisdictionPill';
 import { COVERAGE_COPY } from '@/components/coverage/copy';
+import { coverageCheckHref } from '@/components/coverage/language';
 import type { AppStatus } from '@/lib/applicationStatus';
 import { fillTemplate } from '@/lib/chromeText';
 import { formatEstimate, hasEstimate } from '@/lib/estimate';
-import type { Chrome } from '@/lib/i18n';
+import type { Chrome, LanguageCode } from '@/lib/i18n';
 import { telHref } from '@/lib/phone';
 import { categoryLabel } from '@/lib/programLabels';
 import type { MatchResult, Program } from '@/types/program';
@@ -51,6 +52,7 @@ export function BenefitCard({
   match,
   program,
   chrome,
+  lang = 'en',
   status = 'not_started',
   onStatusChange,
   collapsed = false,
@@ -59,6 +61,8 @@ export function BenefitCard({
   match: MatchResult;
   program: Program;
   chrome: Chrome;
+  /** The language the results are showing in. The link to the coverage check carries it over. */
+  lang?: LanguageCode;
   status?: AppStatus;
   onStatusChange?: (s: AppStatus) => void;
   collapsed?: boolean;
@@ -400,7 +404,7 @@ export function BenefitCard({
                   {chrome.workRulesNote}{' '}
                   {/* A new tab: translations live only in this page's state, so leaving it would lose them and pay for them again. */}
                   <Link
-                    href={COVERAGE_COPY.path}
+                    href={coverageCheckHref(lang)}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${chrome.workRulesLink}: ${program.short_name}`}

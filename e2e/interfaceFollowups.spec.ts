@@ -271,8 +271,9 @@ test('the coverage check opens in a new tab, so the translation is kept and not 
   const check = await popup;
 
   // Assert
-  await expect(check).toHaveURL(/\/keep-coverage$/);
-  await expect(check.locator('html')).toHaveAttribute('lang', 'en');
+  // The check opens in the language the results are showing in.
+  await expect(check).toHaveURL(/\/keep-coverage\?lang=es$/);
+  await expect(check.locator('html')).toHaveAttribute('lang', 'es');
   await expect(page).toHaveURL(/\/results$/);
   await expect(page.getByText(`${TRANSLATED_MARK} Translated by AI`)).toBeVisible();
   expect(translationRequests).toBe(1);

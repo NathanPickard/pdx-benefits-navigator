@@ -290,7 +290,7 @@ test('ohp: 79 hours is short by 1; 80 hours meets the rule', () => {
   if (short.kind === 'short') {
     assert.equal(short.activity.hoursShort, 1);
     assert.equal(short.activity.countedHours, 79);
-    assert.match(short.options[0].text, /Add 1 more hours/);
+    assert.match(short.options[0].text, /You need 1 more a month\./);
   }
 
   const meeting = ohp({ workHours: 80 });
