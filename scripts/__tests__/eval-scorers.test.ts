@@ -168,11 +168,14 @@ test('scoreDollars: real programs.json — SNAP/WIC schedule rows pass, ERDC cop
   // Derived, not hardcoded: WIC amounts change each fiscal year.
   const wicRows = all.find((p) => p.id === 'wic')?.benefit_schedule?.amounts ?? [];
   const lowestWicAnnual = Math.min(...wicRows.map((row) => row.value)) * 12;
+  // The exempt amount quoted as if it were the saving, the mistake this guards against.
+  const exemptAmount = all.find((p) => p.id === 'veterans-prop-tax-exempt')?.benefit_schedule?.amounts[0].value ?? 0;
+  assert.ok(exemptAmount > 0);
   const out = output([
     { program_id: 'snap', estimated_annual_value: 785 * 12 },
     { program_id: 'wic', estimated_annual_value: lowestWicAnnual },
     { program_id: 'erdc', estimated_annual_value: 0 },
-    { program_id: 'veterans-prop-tax-exempt', estimated_annual_value: 27092 },
+    { program_id: 'veterans-prop-tax-exempt', estimated_annual_value: exemptAmount },
   ]);
   const s = scoreDollars(out, all);
   assert.deepEqual(

@@ -961,7 +961,7 @@
     "changes_on": "2027-07-01",
     "expect": ["27.5984", "23.6845"],
     "check": "auto",
-    "method": "Levy code 001 is the main Portland tax area: $27.5984 for each $1,000 of assessed value. Code 006 is the lowest Portland rate, $23.6845; one small area (code 151) is slightly above the main rate. Veterans exemption saving = exempt value x tax rate / 1,000. Minimum: $27,092 at the lowest rate = $642. Median: $27,092 at the main rate = $748. Maximum: $32,512 at the main rate = $897."
+    "method": "Levy code 001 is the main Portland tax area: $27.5984 for each $1,000 of assessed value. Code 006 is the lowest Portland rate, $23.6845; six small areas (codes 151, 378, 813, 814, 817 and 884) are slightly above the main rate, at most $28.0104. Veterans exemption saving = exempt value for 2027-28 x tax rate / 1,000, using the 2026-27 rates until the next ones are out. Minimum: $27,905 at the lowest rate = $661. Median: $27,905 at the main rate = $770. Maximum: $33,487 at the main rate = $924."
   },
   {
     "id": "multnomah-assessed-value-ratio",
@@ -987,9 +987,9 @@
     "id": "veterans-exemption-publication",
     "covers": ["veterans-prop-tax-exempt.eligibility", "veterans-prop-tax-exempt.benefit_schedule", "veterans-prop-tax-exempt.estimated_annual_value", "veterans-prop-tax-exempt.contact_phone", "veterans-prop-tax-exempt.documents_required", "veterans-prop-tax-exempt.renewal_cycle"],
     "url": "https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf",
-    "checked_on": "2026-12-29",
-    "changes_on": "2027-01-01",
-    "expect": ["$27,092", "$32,512", "increases by 3 percent each year", "on or before April 1 preceding the tax year", "503-378-4988 or 800-356-4222"],
+    "checked_on": "2026-12-31",
+    "changes_on": "2028-01-01",
+    "expect": ["exempt $27,905 or $33,487", "increases by 3 percent each year", "on or before April 1 preceding the tax year", "503-378-4988 or 800-356-4222"],
     "check": "auto"
   },
   {

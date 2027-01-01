@@ -1147,9 +1147,9 @@
     "description": "Lowers the property tax on a home owned by a disabled veteran, or by a veteran's surviving spouse or registered domestic partner.",
     "legal_basis": "Oregon Revised Statute (ORS) 307.250–307.283",
     "estimated_annual_value": {
-      "min": 642,
-      "max": 897,
-      "median": 748
+      "min": 661,
+      "max": 924,
+      "median": 770
     },
     "eligibility": {
       "must_be_homeowner": true,
@@ -1180,20 +1180,20 @@
     "renewal_cycle": "File once; every year if a licensed physician certifies the disability. File again if the ownership or use of the home changes",
     "contact_phone": "503-378-4988 or 800-356-4222",
     "contact_org": "Oregon Department of Revenue",
-    "last_verified": "2026-12-29",
+    "last_verified": "2026-12-31",
     "source_url": "https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf",
     "benefit_schedule": {
-      "description": "Part of the home's assessed value that is not taxed, 2026-27 tax year (rises 3% each year)",
+      "description": "Part of the home's assessed value that is not taxed, 2027-28 tax year (rises 3% each year)",
       "unit": "usd_annual",
       "kind": "assessed_value_exemption",
       "amounts": [
         {
           "condition": "Veteran certified as 40% or more disabled, including by a licensed physician; or any eligible surviving spouse or partner, even if the veteran was not disabled",
-          "value": 27092
+          "value": 27905
         },
         {
           "condition": "Veteran certified by the VA or a branch of the Armed Forces with service-connected disabilities of 40% or more; or a surviving spouse or partner when the veteran died from a service-connected injury or illness, or received the larger exemption for at least one year",
-          "value": 32512
+          "value": 33487
         }
       ]
     }

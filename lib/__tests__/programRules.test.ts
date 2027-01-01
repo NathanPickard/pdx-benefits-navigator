@@ -1043,10 +1043,11 @@ test('the veterans exemption links to a page that serves both groups', () => {
 });
 
 test('the veterans exemption amounts name who gets each one and the tax year', () => {
-  // Same publication, January 2026: $27,092 or $32,512, up 3 percent each year
+  // Same publication, January 2027: $27,905 or $33,487, up 3 percent each year (ORS 307.250(4)).
+  // A claim filed by April 1, 2027 is for the tax year that starts July 1, 2027.
   const schedule = programOf('veterans-prop-tax-exempt').benefit_schedule;
-  assert.deepEqual(scheduleValues('veterans-prop-tax-exempt'), [27092, 32512]);
-  assert.match(schedule?.description ?? '', /2026-27.*3% each year/);
+  assert.deepEqual(scheduleValues('veterans-prop-tax-exempt'), [27905, 33487]);
+  assert.match(schedule?.description ?? '', /2027-28.*3% each year/);
   assert.match(
     schedule?.amounts[0].condition ?? '',
     /any eligible surviving spouse or partner, even if the veteran was not disabled/,
@@ -1058,9 +1059,9 @@ test('the veterans exemption is valued at the exempt amount times Portland tax r
   // https://multco.us/file/2026-2027-levy-code-rates/download: lowest Portland rate is code 006
   const LOWEST_PORTLAND_TAX_RATE = 23.6845;
   assert.deepEqual(programOf('veterans-prop-tax-exempt').estimated_annual_value, {
-    min: Math.round((27092 * LOWEST_PORTLAND_TAX_RATE) / 1000),
-    max: Math.round((32512 * PORTLAND_TAX_RATE) / 1000),
-    median: Math.round((27092 * PORTLAND_TAX_RATE) / 1000),
+    min: Math.round((27905 * LOWEST_PORTLAND_TAX_RATE) / 1000),
+    max: Math.round((33487 * PORTLAND_TAX_RATE) / 1000),
+    median: Math.round((27905 * PORTLAND_TAX_RATE) / 1000),
   });
 });
 
