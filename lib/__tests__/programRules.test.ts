@@ -1114,7 +1114,7 @@ test('Oregon Kids Credit uses the 2026 figures and closes at the income limit', 
   // "For 2026, if your adjusted gross income (AGI) ... is $27,250 or less, the full credit is
   // $1,050 per child"; "the credit is zero if your income is $32,250 or more"
   const text = requirementsOf('oregon-kids-credit');
-  assert.match(text, /2026 figures.*\$27,250 or less.*\$0 at \$32,250 or more.*income of \$32,250 or more is no/);
+  assert.match(text, /2026 figures.*\$27,250 or less.*\$0 at \$32,250 or more/);
   assert.match(programOf('oregon-kids-credit').description, /2026/);
   assert.match(programOf('oregon-kids-credit').benefit_schedule?.description ?? '', /\$27,250.*2026/);
   // The 2025 figures and the margin that covered the wait for 2026 are gone.
@@ -1557,6 +1557,8 @@ const UNASKED_FACTS: readonly UnaskedFact[] = [
   ['multco-eviction-prev', 'a renter who reports no notice', /renter with no notice.*unknown.*behind on rent/],
   ['inclusionary-housing', 'above 80% of area median', /Above 80% and up to 100% it is no, unless they want to buy a home through the program/],
   ['trimet-low-income-fare', 'above 200%', /otherwise it is no, unless someone is on active duty or a reservist/],
+  // The intake asks for pre-tax income and the limit is on adjusted gross income. The $35,000 end is ours.
+  ['oregon-kids-credit', 'income just over the limit', /From \$32,250 to \$35,000 it is no, unless pre-tax deductions such as health premiums or 401\(k\) contributions bring adjusted gross income under \$32,250; above that it is just no/],
 ];
 
 for (const [id, situation, rule] of UNASKED_FACTS) {
