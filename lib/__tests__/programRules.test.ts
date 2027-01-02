@@ -971,7 +971,9 @@ test('property tax deferral dates its 2027 limits and lists the real paperwork',
   const documents = program.documents_required.join(' | ');
   assert.match(documents, /property tax statement/);
   assert.match(documents, /award letter/);
-  assert.doesNotMatch(documents, /Online application/);
+  // Booklet: "Include a copy of your most recent reverse mortgage statement"
+  assert.match(documents, /most recent reverse mortgage statement/);
+  assert.doesNotMatch(documents, /OR-RMI|Online application/);
 });
 
 test('property tax deferral counts only the income of the applicants and their spouses', () => {
@@ -981,7 +983,7 @@ test('property tax deferral counts only the income of the applicants and their s
   assert.match(text, /Only the income of the owners who apply and their spouses counts/);
   assert.match(text, /Over \$74,000 with another adult in the home is unknown, estimate \$0/);
   // The 2027 booklet sets the limit for every 2027 application, so no margin is left open.
-  assert.match(text, /only adult, income above \$74,000 is no/);
+  assert.match(text, /only adult, income above \$74,000 is no, unless their 2026 income was \$74,000 or less/);
   assert.doesNotMatch(text, /5% over/);
 });
 

@@ -925,7 +925,7 @@
         "This is a loan, not a discount: the state pays the county tax each November 15, puts a lien on the home and charges 6% simple interest a year. The taxes, interest and lien fees must be repaid when the home is sold or changes owner, or the owner dies or moves out for a reason other than health. Say so in reasoning",
         "Qualify by EITHER being 62 or older by April 15 OR having a disability and receiving, or being eligible for, federal Social Security Disability benefits. The intake asks only about 60 or older and any disability, so a yes to one or both is unknown; if both are no, this is no. The person must be an owner who applies. If someone other than a spouse is also on the deed, every owner must apply and qualify, though on the disability route the others need not be disabled or 62",
         "The applicant must have owned the home and lived in it for at least the last five full years ending April 15: mark it unknown. Exceptions cover medical absences, people who downsized from a home in the program, and a participant's surviving spouse or disabled heir",
-        "2027 limits: 2026 income of $74,000 or less, taxable and nontaxable, and net worth under $500,000 not counting the home or personal property. Only the income of the owners who apply and their spouses counts. Over $74,000 with another adult in the home is unknown, estimate $0. For someone who is the only adult, income above $74,000 is no",
+        "2027 limits: 2026 income of $74,000 or less, taxable and nontaxable, and net worth under $500,000 not counting the home or personal property. Only the income of the owners who apply and their spouses counts. Over $74,000 with another adult in the home is unknown, estimate $0. For someone who is the only adult, income above $74,000 is no, unless their 2026 income was $74,000 or less",
         "Confirm: the home's real market value is under a county limit ($767,805 in Multnomah County in 2027 for owners of 5 to 16 years, rising to $1,279,675 at 25 years); the deed is in the owner's own name, not a life estate or irrevocable trust; the home is insured for fire; and there is no reverse mortgage, which usually rules the home out",
         "File with your county assessor between January 1 and April 15 (Multnomah County: 503-988-2225). Late applications are accepted through December 1 with a fee",
         "The estimate is the yearly tax bill the state would pay, not money saved: use the median"
@@ -937,7 +937,7 @@
       "Signed application with the income and assets worksheet",
       "Most recent property tax statement",
       "Social Security Disability award letter, if applying because of a disability",
-      "If they apply: reverse mortgage form (OR-RMI), doctor's statement for a medical absence, power of attorney, copy of the trust"
+      "If they apply: most recent reverse mortgage statement, doctor's statement for a medical absence, power of attorney, copy of the trust"
     ],
     "processing_time": "Written decision by September",
     "renewal_cycle": "Every two years after initial approval",
