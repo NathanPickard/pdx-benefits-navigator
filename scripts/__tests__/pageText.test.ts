@@ -81,6 +81,8 @@ test('a block page or an empty shell with some text is unreachable when the figu
     // https://sos.oregon.gov/elections/Pages/access-restricted-block-page.aspx, sent with status 200
     'Oregon Secretary of State Security Restriction',
     'Your activity has exceeded our limits and cannot be processed at this time.',
+    // https://unblock.federalregister.gov, where eCFR sends requests it blocks, with status 200
+    'Your request has been flagged as potentially automated.',
   ])
     assert.equal(kind(`${phrase} ${words(200)}`), 'unreachable', phrase);
   assert.equal(kind(words(200)), 'changed');

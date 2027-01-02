@@ -103,7 +103,7 @@ const MIN_CHARACTERS_WITHOUT_FIGURE = 500;
 
 /** What block pages say. Checked only when every figure is missing. */
 const BLOCK_PHRASE =
-  /verify(?:ing)? you are (?:a )?human|just a moment|access denied|request unsuccessful|security restriction|activity has exceeded our limits/i;
+  /verify(?:ing)? you are (?:a )?human|just a moment|access denied|request unsuccessful|security restriction|activity has exceeded our limits|flagged as potentially automated/i;
 
 /**
  * Whether a page still holds the expected text. A page that is gone counts as
