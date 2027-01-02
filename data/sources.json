@@ -225,7 +225,8 @@
     "checked_on": "2026-12-29",
     "changes_on": null,
     "expect": ["305% FPL"],
-    "check": "auto"
+    "check": "manual",
+    "method": "The site sends an incomplete certificate chain, so a script can't verify it and a person opens it."
   },
   {
     "id": "wic-produce-child-breastfeeding",
@@ -253,9 +254,9 @@
     "url": "https://www.fna.usda.gov/sites/default/files/resource-files/25wifyavgfd-costs-12.pdf",
     "checked_on": "2026-12-29",
     "changes_on": null,
-    "expect": ["Data as of December 11, 2026", "54.47"],
-    "check": "auto",
-    "method": "Median: Oregon's FY 2026 average of $54.47 a month per participant x 12 = $654. Maximum: 11 participants at the median, $7,194: the 10 children the intake accepts plus one pregnant or postpartum person."
+    "expect": [],
+    "check": "manual",
+    "method": "Median: Oregon's FY 2026 average of $54.47 a month per participant x 12 = $654, preliminary, data as of December 11, 2026. USDA posts a new file each month; https://www.fna.usda.gov/pd/wic-program links to the latest. Maximum: 11 participants at the median, $7,194: the 10 children the intake accepts plus one pregnant or postpartum person."
   },
   {
     "id": "school-meals-processing",
@@ -366,7 +367,7 @@
     "url": "https://ch461rules.odhs.oregon.gov/rules/461-165-0060.pdf",
     "checked_on": "2026-12-29",
     "changes_on": "2027-03-29",
-    "expect": ["if the monthly benefit is less than"],
+    "expect": ["if the monthly benefit is less than $10"],
     "check": "auto",
     "method": "Minimum: benefits are paid from $10 a month, $120 a year."
   },
@@ -584,7 +585,8 @@
     "checked_on": "2026-12-29",
     "changes_on": "2027-01-01",
     "expect": ["994", "1,491"],
-    "check": "auto"
+    "check": "manual",
+    "method": "The site sends an incomplete certificate chain, so a script can't verify it and a person opens it."
   },
   {
     "id": "ohp-65-resources",
@@ -1042,11 +1044,15 @@
     "id": "oregon-eitc-credits-page",
     "covers": ["oregon-eitc.eligibility", "oregon-eitc.documents_required"],
     "url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
-    "checked_on": "2026-12-29",
-    "changes_on": "2027-01-01",
-    "expect": ["Oregon EIC for ITIN filers", "Schedule OR-EIC-ITIN", "9 percent of your federal EITC"],
-    "check": "auto",
-    "method": "On December 29, 2026 this page still showed the 2025 rates, 9% and 12%."
+    "checked_on": "2026-12-30",
+    "changes_on": "2028-01-01",
+    "expect": [
+      "Oregon EIC for ITIN filers",
+      "Schedule OR-EIC-ITIN",
+      "17 percent of your federal EITC",
+      "14 percent of your federal EITC"
+    ],
+    "check": "auto"
   },
   {
     "id": "oregon-eitc-federal-tables",

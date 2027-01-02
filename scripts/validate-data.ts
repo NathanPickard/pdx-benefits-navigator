@@ -1,7 +1,8 @@
 /**
  * Schema + invariant gate for the programs database.
  * Validates BOTH the curated seed and the runtime artifact, and asserts that
- * programs.json is exactly the seed (adr/0004), and checks data/sources.json.
+ * programs.json is exactly the seed (adr/0004), and checks that data/sources.json
+ * is valid and covers every rule and amount. A passed change date only warns.
  *
  * Run: npm run validate:data   (exits non-zero on any violation)
  */
@@ -11,8 +12,9 @@ import { z } from 'zod';
 import type { Program as ProgramType } from '../types/program';
 import { scheduleRangeProblem } from '../lib/benefitSchedule';
 import { INCOME_TABLES, incomeTableProblem, type IncomeTableId } from '../lib/incomeTables';
+import { todayInPortland } from '../lib/today';
 import { canonical } from './lib/canonical';
-import { SourceRecords, sourceProblems } from './lib/sources';
+import { SourceRecords, coverageProblems, passedWarnings, sourceProblems } from './lib/sources';
 
 const ROOT = process.cwd();
 const SEED_PATH = path.join(ROOT, 'data', 'programs.seed.json');
@@ -183,7 +185,13 @@ function checkSources(list: unknown[], programs: ValidatedProgram[]): void {
       fail('sources', `schema: ${issue.path.join('.')} ${issue.message}`);
     return;
   }
-  for (const problem of sourceProblems(parsed.data, programs)) fail('sources', problem);
+  const problems = [
+    ...sourceProblems(parsed.data, programs),
+    ...coverageProblems(parsed.data, programs),
+  ];
+  for (const problem of problems) fail('sources', problem);
+  for (const warning of passedWarnings(parsed.data, todayInPortland()))
+    console.warn(`! ${warning}`);
 }
 
 // Raw JSON for the comparison, because parsing drops unknown keys.

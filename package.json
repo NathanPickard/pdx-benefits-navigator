@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "validate:data": "tsx scripts/validate-data.ts",
+    "check:sources": "tsx scripts/check-sources.ts",
     "merge": "tsx scripts/merge-scraped.ts",
     "typecheck": "tsc --noEmit",
     "bake": "tsx scripts/precompute-scenarios.ts",

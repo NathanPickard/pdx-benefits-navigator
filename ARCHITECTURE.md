@@ -154,7 +154,16 @@ scripts/validate-data.ts  (npm run validate:data, in CI)
    asserts: zod schema on BOTH files · programs.json is exactly the seed, field for field ·
             SMI/AMI percentages never stored in income_max_pct_fpl ·
             benefit-kind schedules overlap the published range (else label kind) ·
-            data/sources.json matches its schema, has unique ids and names real program fields or tables
+            data/sources.json matches its schema, has unique ids and names real program fields or tables ·
+            every program's eligibility, nonzero amount and nonzero schedule has a source record
+            (a record past its changes_on date prints a warning and still passes)
+
+scripts/check-sources.ts  (npm run check:sources; free, no AI)
+   opens each `auto` page in data/sources.json and looks for its `expect` text (PDFs need pdftotext) ·
+   groups: due (within 30 days of changes_on, or of a year after checked_on), changed (or gone: 404, 410), could not open, fine ·
+   exit 1 only when the check itself failed, such as over a quarter of the auto sources not opening
+   -- --issue: opens, updates or closes the one GitHub issue labeled data-check (scripts/lib/sourceIssue.ts).
+   .github/workflows/data-check.yml runs that every Monday; it is the only workflow with issues: write.
 
 data/sources.json          where each figure came from: page, date checked, date it may change, text to find there.
                            Never sent to Claude or the browser.
@@ -212,6 +221,7 @@ Run it after any prompt or model change. The scoreboard in `evals/REPORT.md` is 
 | change | touch | then |
 |---|---|---|
 | eligibility rule or wording | `lib/eligibility.ts` (prompt) | `npm test`, `npm run eval`, `npm run bake` |
+| clear a source from the weekly `data-check` issue | `data/sources.json`, and the seed if a figure changed | README "Maintenance"; `npm run check:sources` |
 | add/edit program | `data/programs.seed.json`, `data/sources.json` | `npm run merge && npm run validate:data && npm run bake` |
 | output shape | `types/program.ts` + `lib/eligibilitySchema.ts` + prompt schema block | tests in `lib/__tests__` |
 | results UI | `app/results/page.tsx`, `components/results/*`; data shaping in `lib/results/derive.ts`; loading in `app/results/useAnalysisLoader.ts` | `/demo/maria` for keyless visual check |

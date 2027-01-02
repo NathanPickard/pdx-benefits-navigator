@@ -27,6 +27,7 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 | Programs database (source of truth) | `data/programs.seed.json` |
 | Programs database (live build artifact) | `data/programs.json` |
 | Source of each program figure (page, date checked) | `data/sources.json` |
+| Weekly check of those pages, and its GitHub issue | `scripts/check-sources.ts`, `scripts/lib/sourceIssue.ts`, `.github/workflows/data-check.yml` |
 | Program list, lookup by id, counts | `lib/programs.ts` |
 | Income tables (FPL, SMI, AMI, Water Bureau) | `lib/incomeTables.ts` |
 | ZIP code residency rules | `lib/zip.ts` (shares in `data/zip-residency.json`, built by `scripts/build-zip-table.ts`) |
@@ -58,6 +59,8 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 ## Common tasks
 
 **Adding a new program.** Edit `data/programs.seed.json` following the schema in `types/program.ts`. Include a citation to the official program page, and add a source record to `data/sources.json` for each rule and amount (`npm run validate:data` checks the records). Mark `hidden_gem: true` if it's locally-funded and unlikely to be on national screening tools. Run `npm run merge` to write it to `data/programs.json`; never edit that file by hand. Program counts in site copy are derived from `lib/programs.ts`, so they update on their own; never hard-code them.
+
+**Clearing a source from the weekly `data-check` issue.** Open the official page and compare it with the fields listed. Fix the seed if a figure changed (then `npm run merge`), and update `checked_on`, `changes_on` and `expect` in `data/sources.json`, and `url` if the page moved. Never change the dates without opening the page. `npm run check:sources` runs the same check for free. Don't add `-- --issue` locally: it edits the public issue.
 
 **Adding an intake question.** Update `IntakeData` in `types/program.ts` and `IntakeSchema` in `lib/intakeSchema.ts` together (a compile-time check fails if they drift), add the step UI in `components/intake/steps.tsx`, then update `lib/scenarios.ts` and the matching eval personas (`npm test` checks they agree) and re-bake.
 
