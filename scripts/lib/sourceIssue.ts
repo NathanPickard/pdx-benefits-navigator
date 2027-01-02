@@ -142,8 +142,8 @@ function unreachableSection(unreachable: readonly SourceRecord[]): string[] {
   return [`### Could not open (${unreachable.length})\n\n${note}\n\n${unreachable.map(link).join(', ')}`];
 }
 
-/** `changed` holds the listed sources whose page had changed. */
-type StoredList = 'sources' | 'changed';
+/** `changed` holds the listed sources whose page had changed, and `due` every due one, also those shown as changed. */
+type StoredList = 'sources' | 'changed' | 'due';
 
 /** Ids kept in the issue text for the next run, out of the reader's sight. */
 const storeIds = (list: StoredList, ids: readonly string[]) => `<!-- ${list}: ${ids.join(',')} -->`;
@@ -168,6 +168,7 @@ export function planIssue(
 ): IssueAction {
   const before = storedIds('sources', open?.body ?? '');
   const changedBefore = storedIds('changed', open?.body ?? '');
+  const dueBefore = storedIds('due', open?.body ?? '');
   const entries = entriesOf(report, before);
   const { changed, due, notChecked } = entries;
   const listed = [...changed, ...due, ...notChecked];
@@ -190,11 +191,12 @@ export function planIssue(
     ...unreachableSection(report.unreachable.filter(({ id }) => !notCheckedIds.has(id))),
     storeIds('sources', listed.map(({ record }) => record.id)),
     ...(changedIds.length ? [storeIds('changed', changedIds)] : []),
+    ...(report.due.length ? [storeIds('due', report.due.map(({ id }) => id))] : []),
   ].join('\n\n');
   if (!open) return { action: 'create', body };
 
   const newlyChanged = changed.filter(({ record }) => !changedBefore.has(record.id));
-  const newlyDue = due.filter(({ record }) => !before.has(record.id));
+  const newlyDue = due.filter(({ record }) => !dueBefore.has(record.id));
   // GitHub sends no email when only the text of an issue changes.
   const comment = newlyChanged.length || newlyDue.length
     ? ['New this week:', ...sections({ changed: newlyChanged, due: newlyDue, notChecked: [] })].join('\n\n')

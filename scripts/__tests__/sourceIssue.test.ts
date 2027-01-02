@@ -166,6 +166,18 @@ test('a due source that changed, was fixed, then changes again is announced agai
   assert.match(again ?? '', /\[credit\]/);
 });
 
+test('a changed source that is later due is named in a comment once', () => {
+  const changed = report({ changed: creditChanged });
+  const due = report({ due: [credit] });
+  const [first, second] = weeklyComments(changed, due, due);
+  assert.match(first ?? '', /### Due for a check \(1\)[\s\S]*\[credit\]/);
+  assert.equal(second, undefined);
+  const away = report({ unreachable: [credit] });
+  const [whileAway, back] = weeklyComments(changed, away, due);
+  assert.equal(whileAway, undefined);
+  assert.match(back ?? '', /\[credit\]/);
+});
+
 test('a source that left the list does not cause a comment', () => {
   const before = report({ due: [record('fpl'), record('fixed')] });
   const action = planIssue(report({ due: [record('fpl')] }), openIssue(before));

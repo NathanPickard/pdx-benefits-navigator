@@ -173,7 +173,7 @@ test('an open issue is commented on before its text changes, so no new source go
 });
 
 test('an open issue with the same sources is only edited', async () => {
-  const { calls, gh } = fakeGh([{ number: 7, body: '<!-- sources: soon -->' }]);
+  const { calls, gh } = fakeGh([{ number: 7, body: '<!-- sources: soon -->\n\n<!-- due: soon -->' }]);
   await updateIssue(issueReport([record('soon')]), gh);
   assert.deepEqual(commands(calls), ['issue list --label', 'issue edit 7']);
 });
