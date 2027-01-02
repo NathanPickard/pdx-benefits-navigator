@@ -949,10 +949,10 @@ test('property tax deferral needs five years of owning and living in the home', 
 });
 
 test('property tax deferral caps the home value by county and years owned', () => {
-  // 2026 RMV table, Multnomah County, linked from the DOR deferral page
+  // 2027 RMV table, Multnomah County, linked from the DOR deferral page
   const text = requirementsOf('senior-prop-tax-deferral');
-  assert.match(text, /\$771,360/);
-  assert.match(text, /\$1,285,600/);
+  assert.match(text, /\$767,805/);
+  assert.match(text, /\$1,279,675/);
 });
 
 test('property tax deferral needs federal disability benefits or age 62, which the intake cannot show', () => {
@@ -964,10 +964,10 @@ test('property tax deferral needs federal disability benefits or age 62, which t
   );
 });
 
-test('property tax deferral dates its 2026 limits and lists the real paperwork', () => {
+test('property tax deferral dates its 2027 limits and lists the real paperwork', () => {
   const program = programOf('senior-prop-tax-deferral');
-  assert.equal(program.eligibility.income_max_annual, 70000);
-  assert.match(requirementsOf('senior-prop-tax-deferral'), /2026.*\$70,000.*\$500,000.*unknown/);
+  assert.equal(program.eligibility.income_max_annual, 74000);
+  assert.match(requirementsOf('senior-prop-tax-deferral'), /2027 limits.*\$74,000 or less for 2026.*\$500,000.*unknown/);
   const documents = program.documents_required.join(' | ');
   assert.match(documents, /property tax statement/);
   assert.match(documents, /award letter/);
@@ -979,9 +979,9 @@ test('property tax deferral counts only the income of the applicants and their s
   // "income of the applicant(s) and their spouse(s) that reside in the home"
   const text = requirementsOf('senior-prop-tax-deferral');
   assert.match(text, /Only the income of the owners who apply and their spouses counts/);
-  assert.match(text, /Over \$70,000 with another adult in the home is unknown, estimate \$0/);
-  // The 5% margin is ours: the state has not published a 2027 limit.
-  assert.match(text, /only adult, income above \$70,000 and up to \$73,500 \(5% over\) is unknown, estimate \$0.*above that it is no/);
+  assert.match(text, /Over \$74,000 with another adult in the home is unknown, estimate \$0/);
+  // The 5% margin is ours: the state has not published a 2028 limit.
+  assert.match(text, /only adult, income above \$74,000 and up to \$77,700 \(5% over\) is unknown, estimate \$0.*above that it is no/);
 });
 
 test('property tax deferral covers co-owners, the deed, fire insurance and reverse mortgages', () => {
@@ -1004,8 +1004,9 @@ test('property tax deferral is valued at a Portland tax bill', () => {
   // Median homeowner pays $310 on a $1.40 levy: https://www.portland.gov/parks/parks-levy
   const taxOnMarketValue = (value: number) => Math.round((value * 0.499 * PORTLAND_TAX_RATE) / 1000);
   assert.deepEqual(programOf('senior-prop-tax-deferral').estimated_annual_value, {
-    min: taxOnMarketValue(301_000),
-    max: taxOnMarketValue(1_285_600),
+    // 2027 RMV table: the state's minimum cap, and Multnomah County's limit at 25 years
+    min: taxOnMarketValue(310_500),
+    max: taxOnMarketValue(1_279_675),
     median: Math.round((310 / 1.4) * PORTLAND_TAX_RATE),
   });
 });
@@ -1043,10 +1044,10 @@ test('the veterans exemption links to a page that serves both groups', () => {
 });
 
 test('the veterans exemption amounts name who gets each one and the tax year', () => {
-  // Same publication, January 2026: $27,092 or $32,512, up 3 percent each year
+  // Same publication, January 2027: $27,905 or $33,487, up 3 percent each year
   const schedule = programOf('veterans-prop-tax-exempt').benefit_schedule;
-  assert.deepEqual(scheduleValues('veterans-prop-tax-exempt'), [27092, 32512]);
-  assert.match(schedule?.description ?? '', /2026-27.*3% each year/);
+  assert.deepEqual(scheduleValues('veterans-prop-tax-exempt'), [27905, 33487]);
+  assert.match(schedule?.description ?? '', /2027-28.*3% each year/);
   assert.match(
     schedule?.amounts[0].condition ?? '',
     /any eligible surviving spouse or partner, even if the veteran was not disabled/,
@@ -1058,9 +1059,9 @@ test('the veterans exemption is valued at the exempt amount times Portland tax r
   // https://multco.us/file/2026-2027-levy-code-rates/download: lowest Portland rate is code 006
   const LOWEST_PORTLAND_TAX_RATE = 23.6845;
   assert.deepEqual(programOf('veterans-prop-tax-exempt').estimated_annual_value, {
-    min: Math.round((27092 * LOWEST_PORTLAND_TAX_RATE) / 1000),
-    max: Math.round((32512 * PORTLAND_TAX_RATE) / 1000),
-    median: Math.round((27092 * PORTLAND_TAX_RATE) / 1000),
+    min: Math.round((27905 * LOWEST_PORTLAND_TAX_RATE) / 1000),
+    max: Math.round((33487 * PORTLAND_TAX_RATE) / 1000),
+    median: Math.round((27905 * PORTLAND_TAX_RATE) / 1000),
   });
 });
 
