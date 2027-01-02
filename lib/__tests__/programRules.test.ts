@@ -949,10 +949,10 @@ test('property tax deferral needs five years of owning and living in the home', 
 });
 
 test('property tax deferral caps the home value by county and years owned', () => {
-  // 2026 RMV table, Multnomah County, linked from the DOR deferral page
+  // 2027 RMV table, Multnomah County, linked from the DOR deferral page
   const text = requirementsOf('senior-prop-tax-deferral');
-  assert.match(text, /\$771,360/);
-  assert.match(text, /\$1,285,600/);
+  assert.match(text, /\$767,805 in Multnomah County in 2027/);
+  assert.match(text, /\$1,279,675 at 25 years/);
 });
 
 test('property tax deferral needs federal disability benefits or age 62, which the intake cannot show', () => {
@@ -964,10 +964,10 @@ test('property tax deferral needs federal disability benefits or age 62, which t
   );
 });
 
-test('property tax deferral dates its 2026 limits and lists the real paperwork', () => {
+test('property tax deferral dates its 2027 limits and lists the real paperwork', () => {
   const program = programOf('senior-prop-tax-deferral');
-  assert.equal(program.eligibility.income_max_annual, 70000);
-  assert.match(requirementsOf('senior-prop-tax-deferral'), /2026.*\$70,000.*\$500,000.*unknown/);
+  assert.equal(program.eligibility.income_max_annual, 74000);
+  assert.match(requirementsOf('senior-prop-tax-deferral'), /2027 limits: 2026 income of \$74,000 or less.*\$500,000.*unknown/);
   const documents = program.documents_required.join(' | ');
   assert.match(documents, /property tax statement/);
   assert.match(documents, /award letter/);
@@ -979,9 +979,10 @@ test('property tax deferral counts only the income of the applicants and their s
   // "income of the applicant(s) and their spouse(s) that reside in the home"
   const text = requirementsOf('senior-prop-tax-deferral');
   assert.match(text, /Only the income of the owners who apply and their spouses counts/);
-  assert.match(text, /Over \$70,000 with another adult in the home is unknown, estimate \$0/);
-  // The 5% margin is ours: the state has not published a 2027 limit.
-  assert.match(text, /only adult, income above \$70,000 and up to \$73,500 \(5% over\) is unknown, estimate \$0.*above that it is no/);
+  assert.match(text, /Over \$74,000 with another adult in the home is unknown, estimate \$0/);
+  // The 2027 booklet sets the limit for every 2027 application, so no margin is left open.
+  assert.match(text, /only adult, income above \$74,000 is no/);
+  assert.doesNotMatch(text, /5% over/);
 });
 
 test('property tax deferral covers co-owners, the deed, fire insurance and reverse mortgages', () => {
@@ -996,7 +997,7 @@ test('property tax deferral covers co-owners, the deed, fire insurance and rever
 test('property tax deferral gives the filing window without the late fee formula', () => {
   const text = requirementsOf('senior-prop-tax-deferral');
   assert.match(text, /January 1 and April 15.*through December 1 with a fee/);
-  assert.doesNotMatch(text, /\$180/);
+  assert.doesNotMatch(text, /\$1[89]0/);
 });
 
 test('property tax deferral is valued at a Portland tax bill', () => {
@@ -1004,8 +1005,8 @@ test('property tax deferral is valued at a Portland tax bill', () => {
   // Median homeowner pays $310 on a $1.40 levy: https://www.portland.gov/parks/parks-levy
   const taxOnMarketValue = (value: number) => Math.round((value * 0.499 * PORTLAND_TAX_RATE) / 1000);
   assert.deepEqual(programOf('senior-prop-tax-deferral').estimated_annual_value, {
-    min: taxOnMarketValue(301_000),
-    max: taxOnMarketValue(1_285_600),
+    min: taxOnMarketValue(310_500),
+    max: taxOnMarketValue(1_279_675),
     median: Math.round((310 / 1.4) * PORTLAND_TAX_RATE),
   });
 });
