@@ -27,7 +27,7 @@ export const rose: EvalCase = {
       'pdx-water-fa',             // Portland homeowner, under $53,940
       'liheap-energy-trust',      // under $40,326 (60% SMI, hh1)
       'cep-weatherization',       // Portland owner-occupant, senior (55+), under 80% AMI
-      'senior-prop-tax-deferral', // 62+, homeowner, income < $70k
+      'senior-prop-tax-deferral', // 62+, homeowner, income <= $74k
       'transportation-wallet',    // Portland, 135.3% < 200% FPL
       'advsd',                    // 60+ = ADRC priority group
       'snap',                     // $21,600 < $31,920 (Oregon 200% FPL gross limit, hh1)
