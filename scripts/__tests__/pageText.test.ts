@@ -78,6 +78,9 @@ test('a block page or an empty shell with some text is unreachable when the figu
     'JUST A MOMENT...',
     'Access Denied. You do not have permission to view this page.',
     'Request unsuccessful. Incident ID: 1',
+    // https://sos.oregon.gov/elections/Pages/access-restricted-block-page.aspx, sent with status 200
+    'Oregon Secretary of State Security Restriction',
+    'Your activity has exceeded our limits and cannot be processed at this time.',
   ])
     assert.equal(kind(`${phrase} ${words(200)}`), 'unreachable', phrase);
   assert.equal(kind(words(200)), 'changed');
