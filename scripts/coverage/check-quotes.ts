@@ -14,6 +14,9 @@
  * character entities and line breaks are taken out of both sides first. A
  * quote may leave words out with "…"; each piece must then appear in the same
  * file, in the order written. Exits 1 if any checked quote is not found.
+ *
+ * `scripts/watch-sources.ts` uses the same quote list and the same matching
+ * against the live pages.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -117,15 +120,62 @@ function loadSources(folder: string): { files: SourceFile[]; skipped: string[] }
       const text = readPdf(file);
       // A word broken over a line end in a PDF keeps its hyphen in the text; take those out.
       if (text === null) skipped.push(entry.name);
-      else files.push({ name: entry.name, text: comparable(text.replace(/-\n/g, '')) });
+      else files.push({ name: entry.name, text: comparable(pdfText(text)) });
     }
   }
   return { files, skipped };
 }
 
+/** A PDF's text as `pdftotext` gives it, with words broken over a line end joined up again. */
+export function pdfText(raw: string): string {
+  return raw.replace(/-\n/g, '');
+}
+
+/** One quote to look for, and the official page it says it was copied from. */
+export interface QuoteToCheck {
+  /** The rule id, or the fact's name (`wording.<name>` for Oregon wording). */
+  name: string;
+  quote: string;
+  /** The page the quote cites. */
+  url: string;
+  /** Shown beside a quote that is not found: the citation for a rule, the page for a fact. */
+  cite: string;
+  /** The file a person edits when the page no longer says this. */
+  file: 'lib/coverage/rules.ts' | 'lib/coverage/facts.ts';
+}
+
+/**
+ * Every quote that is checked: the rules marked verified, then the Oregon page
+ * quotes behind `UNCONFIRMED_FACTS` and `OREGON_WORDING`. Rules not marked
+ * verified are listed apart and never checked.
+ */
+export function collectQuotes(): { rules: QuoteToCheck[]; facts: QuoteToCheck[]; unverified: string[] } {
+  const rules: QuoteToCheck[] = [];
+  const unverified: string[] = [];
+  for (const id of RULE_IDS) {
+    const rule = RULES[id];
+    if (!rule.verified) unverified.push(id);
+    else rules.push({ name: id, quote: rule.quote, url: rule.url, cite: rule.citation, file: 'lib/coverage/rules.ts' });
+  }
+  const sourcesByName: [string, readonly FactSource[]][] = [
+    ...Object.entries(UNCONFIRMED_FACTS).map(
+      ([name, fact]): [string, readonly FactSource[]] => [name, (fact as { sources?: readonly FactSource[] }).sources ?? []]
+    ),
+    ...Object.entries(OREGON_WORDING).map(([name, sources]): [string, readonly FactSource[]] => [`wording.${name}`, sources]),
+  ];
+  const facts = sourcesByName.flatMap(([name, sources]) =>
+    sources.map((source): QuoteToCheck => ({ name, quote: source.quote, url: source.url, cite: source.url, file: 'lib/coverage/facts.ts' }))
+  );
+  return { rules, facts, unverified };
+}
+
+/** True when the quote is in the text. The text must already be through `comparable`. */
+export function quoteIsIn(comparableText: string, quote: string): boolean {
+  return containsInOrder(comparableText, quotePieces(quote));
+}
+
 function findQuote(quote: string, files: SourceFile[]): string | null {
-  const pieces = quotePieces(quote);
-  return files.find((file) => containsInOrder(file.text, pieces))?.name ?? null;
+  return files.find((file) => quoteIsIn(file.text, quote))?.name ?? null;
 }
 
 function main(): void {
@@ -138,47 +188,26 @@ function main(): void {
   console.log(`Read ${files.length} source files from ${folder}.`);
   for (const name of skipped) console.log(`  skipped ${name}: no text copy and pdftotext is not installed`);
 
+  const { rules, facts, unverified } = collectQuotes();
   let failed = 0;
   let found = 0;
-  const unverified: string[] = [];
-
-  console.log('\nRules');
-  for (const id of RULE_IDS) {
-    const rule = RULES[id];
-    if (!rule.verified) {
-      unverified.push(id);
-      continue;
-    }
-    const where = findQuote(rule.quote, files);
+  const report = (check: QuoteToCheck): void => {
+    const where = findQuote(check.quote, files);
     if (where === null) {
       failed += 1;
-      console.log(`  NOT FOUND  ${id}  (${rule.citation})`);
+      console.log(`  NOT FOUND  ${check.name}  (${check.cite})`);
     } else {
       found += 1;
-      console.log(`  found      ${id}  in ${where}`);
+      console.log(`  found      ${check.name}  in ${where}`);
     }
-  }
+  };
+
+  console.log('\nRules');
+  rules.forEach(report);
   for (const id of unverified) console.log(`  unverified ${id}  (not checked)`);
 
   console.log('\nOregon facts');
-  const facts: [string, readonly FactSource[]][] = [
-    ...Object.entries(UNCONFIRMED_FACTS).map(
-      ([name, fact]): [string, readonly FactSource[]] => [name, (fact as { sources?: readonly FactSource[] }).sources ?? []]
-    ),
-    ...Object.entries(OREGON_WORDING).map(([name, sources]): [string, readonly FactSource[]] => [`wording.${name}`, sources]),
-  ];
-  for (const [name, sources] of facts) {
-    for (const source of sources) {
-      const where = findQuote(source.quote, files);
-      if (where === null) {
-        failed += 1;
-        console.log(`  NOT FOUND  ${name}  (${source.url})`);
-      } else {
-        found += 1;
-        console.log(`  found      ${name}  in ${where}`);
-      }
-    }
-  }
+  facts.forEach(report);
 
   console.log(`\n${found} quotes found, ${failed} not found, ${unverified.length} rules not marked verified.`);
   process.exit(failed === 0 ? 0 : 1);

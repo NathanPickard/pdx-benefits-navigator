@@ -162,6 +162,17 @@ data/zip-residency.json    share of each ZIP inside Portland and Multnomah Count
                            npx tsx scripts/build-zip-table.ts
 ```
 
+### Source watcher
+
+`npm run watch:sources` (`scripts/watch-sources.ts`, logic in `scripts/lib/watch.ts`) re-reads the official pages and says what changed. `.github/workflows/watch-sources.yml` runs it every Monday and opens an issue labelled `source-watch`, or adds a comment to the one already open. It edits nothing, calls no model and needs no secret: a person reads the page before the seed or a rule is changed ([`adr/0004`](adr/0004-seed-is-the-only-source.md)).
+
+- **Program sources.** For each record in `data/sources.json` with `check: "auto"`, every `expect` text must still be on the page. Every record, `auto` or `manual`, whose `changes_on` date has come (Oregon time) is listed as due for a re-read.
+- **Coverage-check quotes.** Each verified rule quote in `lib/coverage/rules.ts` and each Oregon page quote in `lib/coverage/facts.ts` must still be on the page it cites, word for word. The quote list and the matching are the ones `scripts/coverage/check-quotes.ts` uses on saved copies.
+
+Each check ends one of three ways, kept apart: `ok`; `changed` (the page was read and the text is not there); `unreachable` (network error, not HTTP 200, a robot check, almost no text, a file that is not text). An unreachable page is never reported as changed and does not fail the run. Exit code 0: nothing to do; 1: something changed or is due; 2: the watcher itself failed, and no issue is opened.
+
+Each page is fetched once however many records share it, one request at a time per host. eCFR reading pages (`www.ecfr.gov/current/...`) answer a plain fetch with a "request access" page, so `readAddress` in `scripts/lib/watch.ts` reads their text from eCFR's versioner API at the date the title is current to; every other page is fetched as it is. PDFs go through `pdftotext`, in reading order and with `-layout`, so a table row copied from either reading is found.
+
 Edit programs in the seed, add or update the source record for each figure in `data/sources.json`, run `npm run merge` then `npm run validate:data`, then re-bake fixtures. Scraped values are suggestions ([`adr/0004`](adr/0004-seed-is-the-only-source.md)): check one against the official page before copying it into the seed. `data/programs.report.md` records what the last scrape could and could not support with a quote.
 
 Program schema essentials (`types/program.ts`): `id`, `jurisdiction` (federal|oregon|multnomah|portland), `hidden_gem`, `urgency`, `estimated_annual_value{min,max,median}`, optional `benefit_schedule` (authoritative when its `kind` is `benefit`, the default; `partial_benefit`, `copay` and `assessed_value_exemption` rows are context, not dollar values; `per_additional_person` extends a table by household size beyond its last row), `eligibility.*` (income by `income_basis` fpl|smi|ami; boolean status gates; `triggered_by_event`).
@@ -213,6 +224,7 @@ Run it after any prompt or model change. The scoreboard in `evals/REPORT.md` is 
 |---|---|---|
 | eligibility rule or wording | `lib/eligibility.ts` (prompt) | `npm test`, `npm run eval`, `npm run bake` |
 | add/edit program | `data/programs.seed.json`, `data/sources.json` | `npm run merge && npm run validate:data && npm run bake` |
+| answer a `source-watch` issue | read the page; then the seed and `data/sources.json`, or `lib/coverage/rules.ts` / `facts.ts` | as for a program edit, or `check-quotes.ts` and `npm test` for a quote |
 | output shape | `types/program.ts` + `lib/eligibilitySchema.ts` + prompt schema block | tests in `lib/__tests__` |
 | results UI | `app/results/page.tsx`, `components/results/*`; data shaping in `lib/results/derive.ts`; loading in `app/results/useAnalysisLoader.ts` | `/demo/maria` for keyless visual check |
 | intake question | `components/intake/steps.tsx` (+ `fields.tsx`), `IntakeData` type, `lib/intakeSchema.ts`, `lib/scenarios.ts`, matching eval persona in `scripts/eval/cases/` | `npm test` (drift checks), re-bake |

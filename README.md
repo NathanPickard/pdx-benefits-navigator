@@ -176,10 +176,11 @@ There's no vector database and no retrieval step. All 30 programs fit in roughly
 
 ## Keeping the numbers honest
 
-An AI eligibility tool is only as trustworthy as its data, so the repo checks itself in five places:
+An AI eligibility tool is only as trustworthy as its data, so the repo checks itself in six places:
 
 - **Eligibility evals**: [`npm run eval`](scripts/eval/run-eval.ts) scores the live engine against 15 hand-derived households on program accuracy, dollar estimates, confidence, and reasoning. The latest run is committed at [`evals/REPORT.md`](evals/REPORT.md), failures included.
 - **Schema and invariant gate**: [`npm run validate:data`](scripts/validate-data.ts) validates the curated seed and the runtime data with Zod, and fails if the runtime data differs from the seed in any field. Scraped values are only suggestions ([`adr/0004`](adr/0004-seed-is-the-only-source.md)).
+- **Source watcher**: [`npm run watch:sources`](scripts/watch-sources.ts) re-reads the official page behind each figure and each quoted rule every week and opens an issue when the text the site relies on is gone or a figure's change date has come. It reports only; a person reads the page before the data is edited.
 - **Fixture regression tests**: each demo household's totals must add up, every match must point at a real program, and signature programs (Renter Relocation for María) must stay eligible.
 - **Script-maintained README numbers**: [`npm run sync:readme`](scripts/sync-readme-numbers.ts) rewrites the household table and María's comparison from the fixtures. CI fails if they drift.
 - **Browser smoke tests**: [`npm run test:e2e`](e2e/smoke.spec.ts) drives a production build with Playwright, with no API key: each demo household shows its baked total with no console errors, the intake form advances, and the key dialog traps and returns focus.

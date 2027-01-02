@@ -1,0 +1,76 @@
+name: Watch official pages
+# Re-reads the official pages the site's facts rest on and says what changed.
+# It only reports: a person reads the page before any data or rule is edited
+# (adr/0004). It calls no model and needs no secret.
+on:
+  schedule:
+    # Mondays at 14:17 UTC, early morning in Oregon and off the hour.
+    - cron: '17 14 * * 1'
+  workflow_dispatch:
+# The job reads the repo and writes one issue or one comment. Nothing else.
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: watch-sources
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      REPORT: watch-report.md
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install pdftotext
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+      # The watcher exits 0 (nothing to read), 1 (a page changed or a date
+      # came) or anything else (it broke). Only a broken run fails the job here.
+      # Exit 1 without a report is also a broken run: npm or the loader failed
+      # before the watcher could write one.
+      - name: Re-read the official pages
+        id: watch
+        run: |
+          set +e
+          npm run --silent watch:sources -- --report "$REPORT"
+          code=$?
+          set -e
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -eq 1 ] && [ ! -s "$REPORT" ]; then
+            echo "::error::The watcher exited 1 and wrote no report."
+            exit 1
+          fi
+          if [ "$code" -gt 1 ]; then
+            echo "::error::The watcher failed with exit code $code. No issue is opened for a failed run."
+            exit "$code"
+          fi
+
+      - name: Write the report to the job summary
+        if: always()
+        run: |
+          if [ -s "$REPORT" ]; then
+            cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The watcher wrote no report. See the log of the step before this one." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The report reaches gh as a file, never as part of a command line.
+      - name: Open an issue, or add to the open one
+        if: steps.watch.outputs.code == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create source-watch --description "An official page changed or is due for a re-read" --color BFD4F2 --force
+          open_issue="$(gh issue list --label source-watch --state open --limit 1 --json number --jq '.[0].number // empty')"
+          if [ -n "$open_issue" ]; then
+            gh issue comment "$open_issue" --body-file "$REPORT"
+          else
+            gh issue create --title "Official pages changed: $(TZ=America/Los_Angeles date +%F)" --label source-watch --body-file "$REPORT"
+          fi
