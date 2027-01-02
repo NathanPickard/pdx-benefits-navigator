@@ -27,6 +27,7 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 | Programs database (source of truth) | `data/programs.seed.json` |
 | Programs database (live build artifact) | `data/programs.json` |
 | Source of each program figure (page, date checked) | `data/sources.json` |
+| Weekly check of the official pages | `scripts/watch-sources.ts`, `scripts/lib/watch.ts`, `.github/workflows/watch-sources.yml` |
 | Program list, lookup by id, counts | `lib/programs.ts` |
 | Income tables (FPL, SMI, AMI, Water Bureau) | `lib/incomeTables.ts` |
 | ZIP code residency rules | `lib/zip.ts` (shares in `data/zip-residency.json`, built by `scripts/build-zip-table.ts`) |
@@ -66,6 +67,8 @@ Use the domain terms in `CONTEXT.md` (match, estimate, unestimated match, offici
 **Re-baking demo fixtures.** After changing the system prompt, the model, or the programs database, the pre-baked fixtures in `data/scenarios/*.json` go stale. Run `npm run bake` (alias for `scripts/precompute-scenarios.ts`), which calls `analyzeEligibilityStream()` from `lib/claudeBrowser.ts` directly in Node using `ANTHROPIC_API_KEY` from `.env.local`. It uses the same `ELIGIBILITY_MODEL` and `ELIGIBILITY_EFFORT` as the runtime, so demos match live results. Do NOT add a server-side AI route — that would violate hard rule #3.
 
 **Refreshing program data from official sites.** `scripts/scrape-programs.ts` uses Firecrawl. The seed file is the only source of live values; scrape output is a suggestion that `npm run merge` lists and never applies (`adr/0004`).
+
+**When the source watcher opens an issue.** `npm run watch:sources` runs every Monday in GitHub Actions and opens (or adds to) an issue labelled `source-watch` when an official page no longer holds text the site relies on, or a source record's `changes_on` date has come. The watcher only compares text and never edits anything: read the page yourself first (`adr/0004`). For a program record, edit `data/programs.seed.json` if the figure changed, then the record in `data/sources.json` (`expect`, `checked_on`, `changes_on`), then `npm run merge`, `npm run validate:data`, and re-bake. For a coverage-check quote, edit the rule in `lib/coverage/rules.ts` (and its date in `CHECKED`) or the fact in `lib/coverage/facts.ts`, update the wording files to match, run `check-quotes.ts` against fresh copies of the pages, then `npm test`. Pages listed as "could not be read" say nothing either way; `npm run watch:sources -- --only <id or host>` re-checks one locally.
 
 **Changing a work rule in the keep-your-coverage check.** Edit the rule record in `lib/coverage/rules.ts` (quote, citation, link) and any threshold in `lib/coverage/facts.ts`; wording lives in `lib/coverage/strings.ts`. Save fresh copies of the official pages to a folder and run `npx tsx scripts/coverage/check-quotes.ts <folder>` so every quote is checked word for word, then `npm test`. The check never calls the model, so there is nothing to re-bake.
 
