@@ -929,29 +929,29 @@
     "id": "property-tax-deferral-page",
     "covers": ["senior-prop-tax-deferral.eligibility", "senior-prop-tax-deferral.renewal_cycle", "senior-prop-tax-deferral.contact_phone"],
     "url": "https://www.oregon.gov/dor/programs/property/pages/senior-and-disabled-property-tax-deferral-program.aspx",
-    "checked_on": "2026-12-29",
-    "changes_on": "2027-01-01",
-    "expect": ["A lien will be placed on your property", "Deferral accounts accrue 6 percent interest yearly", "The household income limit for 2026 is $70,000", "all taxable and non-taxable income of the applicant(s) and their spouse(s)", "file late from April 16 to December 1 and pay a fee", "recertify for the deferral program every two years"],
+    "checked_on": "2027-01-01",
+    "changes_on": "2028-01-01",
+    "expect": ["A lien will be placed on your property", "Deferral accounts accrue 6 percent interest yearly", "The household income limit for 2027 is $74,000", "Real market value (RMV) minimum cap amount for 2027 increased to $310,500", "all taxable and non-taxable income of the applicant(s) and their spouse(s)", "file late from April 16 to December 1 and pay a fee", "recertify for the deferral program every two years"],
     "check": "auto"
   },
   {
     "id": "property-tax-deferral-booklet",
     "covers": ["senior-prop-tax-deferral.eligibility", "senior-prop-tax-deferral.documents_required", "senior-prop-tax-deferral.processing_time"],
     "url": "https://www.oregon.gov/dor/forms/FormsPubs/deferral-disabled-senior_490-015-1.pdf",
-    "checked_on": "2026-12-29",
-    "changes_on": "2027-01-01",
-    "expect": ["62 years old or older", "Your net worth is less than $500,000", "If you own the property with someone else", "from April 16 and by December 1 with a late filing fee", "We will notify you in writing by September"],
+    "checked_on": "2027-01-01",
+    "changes_on": "2028-01-01",
+    "expect": ["62 years old or older", "Your net worth is less than $500,000", "exceed the annual limit $74,000", "If you own the property with someone else", "from April 16 and by December 1 with a late filing fee", "We will notify you in writing by September"],
     "check": "auto"
   },
   {
     "id": "property-tax-deferral-home-value",
     "covers": ["senior-prop-tax-deferral.eligibility", "senior-prop-tax-deferral.estimated_annual_value"],
-    "url": "https://www.oregon.gov/dor/programs/property/Documents/%21%20WEB%20RMV%20Table%202026%20%282%29.xlsx",
-    "checked_on": "2026-12-29",
-    "changes_on": "2027-01-01",
-    "expect": ["771360", "1285600"],
+    "url": "https://www.oregon.gov/dor/programs/property/Documents/%21%20WEB%20RMV%20Table%202027.xlsx",
+    "checked_on": "2027-01-01",
+    "changes_on": "2028-01-01",
+    "expect": ["767805", "1279675"],
     "check": "manual",
-    "method": "Multnomah County row of the 2026 spreadsheet: under $771,360 for 5 to less than 17 years, $1,285,600 for 25 years or more. The lowest limit used in any county is $301,000."
+    "method": "Multnomah County column of the 2027 spreadsheet: under $767,805 for 5 to less than 17 years, $1,279,675 for 25 years or more. The lowest limit used in any county is $310,500."
   },
   {
     "id": "portland-tax-rates",
@@ -961,7 +961,7 @@
     "changes_on": "2027-07-01",
     "expect": ["27.5984", "23.6845"],
     "check": "auto",
-    "method": "Levy code 001 is the main Portland tax area: $27.5984 for each $1,000 of assessed value. Code 006 is the lowest Portland rate, $23.6845; one small area (code 151) is slightly above the main rate. Veterans exemption saving = exempt value x tax rate / 1,000. Minimum: $27,092 at the lowest rate = $642. Median: $27,092 at the main rate = $748. Maximum: $32,512 at the main rate = $897."
+    "method": "Levy code 001 is the main Portland tax area: $27.5984 for each $1,000 of assessed value. Code 006 is the lowest Portland rate, $23.6845; one small area (code 151) is slightly above the main rate. Veterans exemption saving = exempt value x tax rate / 1,000. Minimum: $27,905 at the lowest rate = $661. Median: $27,905 at the main rate = $770. Maximum: $33,487 at the main rate = $924."
   },
   {
     "id": "multnomah-assessed-value-ratio",
@@ -971,7 +971,7 @@
     "changes_on": "2027-07-01",
     "expect": ["Changed Property Ratios by Property Class", "0.499"],
     "check": "auto",
-    "method": "Average residential assessed value is 0.499 of market value (COUNTY row, 2026-2027). Yearly tax = market value x 0.499 x $27.5984 / 1,000. Minimum: a $301,000 home, the lowest home value limit the state uses, $4,145. Maximum: a $1,285,600 home, the highest limit in Multnomah County, $17,705. A home worth less than $301,000 would have a smaller bill."
+    "method": "Average residential assessed value is 0.499 of market value (COUNTY row, 2026-2027). Yearly tax = market value x 0.499 x $27.5984 / 1,000. Minimum: a $310,500 home, the lowest home value limit the state uses, $4,276. Maximum: a $1,279,675 home, the highest limit in Multnomah County, $17,623. A home worth less than $310,500 would have a smaller bill."
   },
   {
     "id": "portland-median-assessed-value",
@@ -987,9 +987,9 @@
     "id": "veterans-exemption-publication",
     "covers": ["veterans-prop-tax-exempt.eligibility", "veterans-prop-tax-exempt.benefit_schedule", "veterans-prop-tax-exempt.estimated_annual_value", "veterans-prop-tax-exempt.contact_phone", "veterans-prop-tax-exempt.documents_required", "veterans-prop-tax-exempt.renewal_cycle"],
     "url": "https://www.oregon.gov/dor/forms/FormsPubs/veteran-spouse-exemption_310-676.pdf",
-    "checked_on": "2026-12-29",
-    "changes_on": "2027-01-01",
-    "expect": ["$27,092", "$32,512", "increases by 3 percent each year", "on or before April 1 preceding the tax year", "503-378-4988 or 800-356-4222"],
+    "checked_on": "2027-01-01",
+    "changes_on": "2028-01-01",
+    "expect": ["$27,905", "$33,487", "increases by 3 percent each year", "on or before April 1 preceding the tax year", "503-378-4988 or 800-356-4222"],
     "check": "auto"
   },
   {
@@ -1042,11 +1042,10 @@
     "id": "oregon-eitc-credits-page",
     "covers": ["oregon-eitc.eligibility", "oregon-eitc.documents_required"],
     "url": "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
-    "checked_on": "2026-12-29",
-    "changes_on": "2027-01-01",
-    "expect": ["Oregon EIC for ITIN filers", "Schedule OR-EIC-ITIN", "9 percent of your federal EITC"],
-    "check": "auto",
-    "method": "On December 29, 2026 this page still showed the 2025 rates, 9% and 12%."
+    "checked_on": "2027-01-01",
+    "changes_on": "2028-01-01",
+    "expect": ["Oregon EIC for ITIN filers", "Schedule OR-EIC-ITIN", "your Oregon EIC is 17 percent of your federal EITC; otherwise, your EIC is 14 percent of your federal EITC"],
+    "check": "auto"
   },
   {
     "id": "oregon-eitc-federal-tables",
